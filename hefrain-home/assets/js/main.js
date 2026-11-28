@@ -475,7 +475,9 @@ form.addEventListener("submit", (e) => {
     $("#f-msg").value.trim() ? `• Detalhes: ${$("#f-msg").value.trim()}` : "",
   ].filter(Boolean).join("\n");
   note.textContent = "Abrindo o WhatsApp…";
-  window.open(waLink(msg), "_blank", "noopener");
+  const link = document.createElement("a");
+  link.href = waLink(msg); link.target = "_blank"; link.rel = "noopener";
+  document.body.appendChild(link); link.click(); link.remove();
   setTimeout(() => (note.textContent = "Obrigado! Responderemos rapidinho. ♡"), 1200);
 });
 $$(".form input, .form select").forEach((f) => f.addEventListener("input", () => f.parentElement.classList.remove("is-invalid")));
