@@ -5,8 +5,8 @@
 /* ---------- CONFIGURAÇÃO: edite aqui ---------- */
 const CONFIG = {
   // Número do WhatsApp com DDI + DDD, só números. Ex.: 5511999998888
-  whatsapp: "5500000000000",
-  whatsappDisplay: "(00) 00000-0000",
+  whatsapp: "5575998264324",
+  whatsappDisplay: "(75) 99826-4324",
   instagram: "https://instagram.com/hefrainhome",
   address: "Sua cidade · Brasil",
 };
