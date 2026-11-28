@@ -51,6 +51,26 @@ $$("[data-wa-display]").forEach((el) => (el.textContent = CONFIG.whatsappDisplay
 $$("[data-address]").forEach((el) => (el.textContent = CONFIG.address));
 $("#year").textContent = new Date().getFullYear();
 
+/* Horário de funcionamento (horário da Bahia). Minutos desde 00h; null = fechado.
+   Índice: 0 = domingo … 6 = sábado */
+const HOURS = [null, [480, 1080], [480, 1080], [480, 1080], [480, 1080], [480, 1080], [450, 870]];
+(function openStatus() {
+  const el = $("[data-open-status]");
+  if (!el) return;
+  try {
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat("en-US", { timeZone: "America/Bahia", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false })
+        .formatToParts(new Date()).map((p) => [p.type, p.value])
+    );
+    const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(parts.weekday);
+    const mins = (parseInt(parts.hour, 10) % 24) * 60 + parseInt(parts.minute, 10);
+    const h = HOURS[day];
+    const open = !!h && mins >= h[0] && mins < h[1];
+    el.textContent = open ? "Aberto agora" : "Fechado no momento";
+    el.classList.add(open ? "is-open" : "is-closed");
+  } catch { el.remove(); }
+})();
+
 /* ---------- Produtos ---------- */
 const productsEl = $("#products");
 productsEl.innerHTML = PRODUCTS.map(
