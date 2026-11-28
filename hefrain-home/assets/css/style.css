@@ -446,9 +446,9 @@ svg { width: 1em; height: 1em; flex-shrink: 0; }
 .footer__brand p { margin-top: 18px; color: rgba(252,247,242,.6); }
 .footer h4 { font-family: var(--f-serif); font-weight: 400; color: var(--cream); font-size: 1.2rem; margin-bottom: 18px; }
 .footer__col { display: flex; flex-direction: column; gap: 10px; }
-.footer__col a, .footer__col > span { display: inline-flex; align-items: center; gap: 10px; transition: color .3s, transform .4s var(--ease); width: fit-content; }
+.footer__col a, .footer__col > span { display: inline-flex; align-items: flex-start; gap: 10px; line-height: 1.5; transition: color .3s, transform .4s var(--ease); width: fit-content; }
 .footer__col a:hover { color: var(--rose); transform: translateX(4px); }
-.footer__col svg { color: var(--rose); font-size: 17px; }
+.footer__col svg { color: var(--rose); font-size: 17px; margin-top: .2em; }
 .footer__cta p { margin-bottom: 22px; }
 .footer__big { font-family: var(--f-serif); font-size: clamp(3rem, 11.5vw, 11.5rem); line-height: .9; text-align: center; white-space: nowrap; margin: clamp(60px, 8vw, 100px) 0 20px; background: linear-gradient(180deg, rgba(231,137,155,.28), rgba(231,137,155,0) 85%); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -.02em; user-select: none; }
 .footer__bottom { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-top: 24px; border-top: 1px solid rgba(252,247,242,.08); font-size: .85rem; }

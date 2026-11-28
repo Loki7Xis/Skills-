@@ -7,7 +7,7 @@ Abra `index.html` no navegador ou publique a pasta inteira em qualquer hospedage
 
 ## O que personalizar (`assets/js/main.js`, no topo)
 - `CONFIG.whatsapp`: número com DDI + DDD, só dígitos (ex.: `5511999998888`). Todos os botões "Encomendar" usam esse número.
-- `CONFIG.whatsappDisplay`, `CONFIG.instagram`, `CONFIG.address`
+- `CONFIG.whatsappDisplay`, `CONFIG.address`, `CONFIG.mapsQuery` (endereço usado no link do Google Maps)
 - `PRODUCTS`: nome, descrição, preço, foto, categoria e selo de cada item da coleção.
 
 No `index.html`, substitua também os **depoimentos** (seção Depoimentos) e os **números** do hero (`data-count`) pelos dados reais da loja.

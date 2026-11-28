@@ -7,8 +7,8 @@ const CONFIG = {
   // Número do WhatsApp com DDI + DDD, só números. Ex.: 5511999998888
   whatsapp: "5575998264324",
   whatsappDisplay: "(75) 99826-4324",
-  instagram: "https://instagram.com/hefrainhome",
-  address: "Sua cidade · Brasil",
+  address: "Av. Mario Andreazza, 174, Loja · Centro, Esplanada - BA · CEP 48370-000",
+  mapsQuery: "Avenida Mario Andreazza, 174, Centro, Esplanada - BA, 48370-000",
 };
 
 /* Produtos da coleção — altere nomes, preços e fotos livremente.
@@ -41,8 +41,8 @@ function bindContactLinks(root = document) {
     a.target = "_blank";
     a.rel = "noopener";
   });
-  $$("[data-ig]", root).forEach((a) => {
-    a.href = CONFIG.instagram;
+  $$("[data-map]", root).forEach((a) => {
+    a.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONFIG.mapsQuery)}`;
     a.target = "_blank";
     a.rel = "noopener";
   });
