@@ -9,10 +9,10 @@
 <meta property="og:title" content="Thaline Argôlo · Pilates & Fisioterapia">
 <meta property="og:description" content="Pilates e Fisioterapia no centro de Cardeal da Silva – BA. Agende sua avaliação ou aula experimental.">
 <meta property="og:image" content="assets/thaline.webp">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%237BC185'/%3E%3Ctext x='32' y='42' font-family='Georgia' font-size='28' fill='white' text-anchor='middle'%3ETA%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20660%20640%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23222%22%20stroke-width%3D%2226%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M328%2048%20C300%2060%20288%2090%20294%20125%20C298%20150%20292%20172%20274%20196%22/%3E%0A%20%3Cpath%20d%3D%22M138%20152%20C185%20160%20232%20172%20268%20196%22/%3E%0A%20%3Cpath%20d%3D%22M128%20206%20C172%20214%20212%20226%20232%20252%20C250%20285%20240%20320%20254%20360%20C266%20392%20250%20432%20246%20472%20C241%20520%20250%20560%20256%20604%22/%3E%0A%20%3Cpath%20d%3D%22M274%20196%20C266%20240%20262%20282%20274%20322%20C284%20360%20270%20398%20280%20440%22/%3E%0A%20%3Cpath%20d%3D%22M342%20200%20C392%20194%20448%20194%20502%20196%22/%3E%0A%20%3Cpath%20d%3D%22M346%20276%20C398%20262%20452%20256%20506%20254%22/%3E%0A%20%3Cpath%20d%3D%22M388%20266%20C380%20322%20372%20380%20366%20432%20C362%20484%20380%20540%20420%20604%22/%3E%0A%20%3Cpath%20d%3D%22M324%20566%20C330%20576%20336%20584%20344%20592%22/%3E%3C/g%3E%3Cpath%20fill%3D%22%2378B886%22%20d%3D%22M440%20628%20C300%20612%2070%20478%2018%20352%20C2%20306%2038%20282%2092%20290%20C52%20296%2040%20322%2062%20372%20C122%20484%20300%20594%20440%20628%20Z%22/%3E%3Cpath%20fill%3D%22%236FB6C6%22%20d%3D%22M276%20528%20C384%20444%20544%20300%20604%20140%20C622%2092%20612%2070%20576%2076%20C618%2078%20634%20108%20616%20160%20C566%20304%20400%20452%20276%20528%20Z%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Slab:wght@500;600&display=swap" rel="stylesheet">
 
 <!-- Dados estruturados para o Google (busca local) -->
 <script type="application/ld+json">
@@ -39,6 +39,8 @@
   --g50:#F3FAF4; --g100:#E4F3E7; --g200:#C9E7CF; --g300:#A6D8B0;
   --g400:#7BC185; /* verde do fundo da foto/logo */
   --g500:#5DAA6A; --g600:#3F8A50; --g700:#2E6B3E; --g800:#1F4D2D; --g900:#12301C;
+  --teal:#6FB6C6; --teal-d:#3E8FA2; --teal-l:#DDF0F4;
+  --logo-g:#78B886; --logo-txt:#6A9F75; --slate:#5E6466;
   --sand:#F6F1E9; --sand2:#EDE4D6;
   --ink:#16271C; --ink2:#46574B; --muted:#6B7C70;
   --white:#fff; --line:rgba(22,39,28,.10);
@@ -46,6 +48,7 @@
   --shadow:0 20px 60px -25px rgba(18,48,28,.35);
   --shadow-sm:0 8px 24px -12px rgba(18,48,28,.25);
   --serif:"Fraunces", Georgia, serif;
+  --slab:"Roboto Slab", Georgia, serif;
   --sans:"Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
   --ease:cubic-bezier(.22,1,.36,1);
   --wrap:1200px;
@@ -90,10 +93,14 @@ main{overflow-x:clip}
 .nav.scrolled{background:rgba(255,255,255,.82);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 1px 0 var(--line)}
 .nav.hide{transform:translateY(-100%)}
 .brand{display:flex;align-items:center;gap:12px;line-height:1.1}
+.brand-emb{width:54px;height:52px;flex:none;--emb-ink:#232323;--emb-w:1.5px;overflow:visible}
+.brand-emb .sw{transform-box:fill-box}
+.brand:hover .brand-emb .sw-g{transform:rotate(-8deg)}.brand:hover .brand-emb .sw-t{transform:rotate(8deg)}
+.brand-emb .sw{transition:transform .8s var(--ease);transform-origin:center}
 .brand-mark{width:42px;height:42px;border-radius:50%;background:var(--g400);display:grid;place-items:center;color:#fff;font-family:var(--serif);font-size:18px;font-weight:500;position:relative;flex:none}
 .brand-mark::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--g300)}
-.brand b{font-family:var(--serif);font-weight:500;font-size:19px;display:block;letter-spacing:-.01em}
-.brand small{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.brand b{font-family:var(--sans);font-weight:800;font-size:19px;display:block;letter-spacing:-.01em;color:var(--logo-txt)}
+.brand small{font-family:var(--slab);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--slate);font-weight:600}
 .menu{display:flex;gap:4px;align-items:center}
 .menu a{font-size:14.5px;font-weight:500;padding:9px 14px;border-radius:999px;color:var(--ink2);transition:background .3s,color .3s}
 .menu a:hover,.menu a.active{background:var(--g100);color:var(--g800)}
@@ -145,6 +152,11 @@ main{overflow-x:clip}
 @keyframes spin{to{transform:rotate(360deg)}}
 .photo{position:absolute;inset:12%;border-radius:50%;overflow:hidden;box-shadow:0 40px 80px -30px rgba(18,48,28,.5)}
 .photo img{width:100%;height:100%;object-fit:cover}
+.swoosh{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.swoosh .arc{fill:none;stroke-linecap:round}
+.arc-g{stroke:var(--logo-g);stroke-width:9}
+.arc-t{stroke:var(--teal);stroke-width:7}
+.no-js .swoosh .arc{stroke-dasharray:none}
 .spine{position:absolute;inset:4% 22%;display:flex;align-items:center;justify-content:center}
 .spine svg{height:100%;width:auto;overflow:visible}
 .vert rect{fill:#fff;stroke:var(--g600);stroke-width:2}
@@ -216,6 +228,7 @@ main{overflow-x:clip}
 .marquee-track{display:flex;gap:44px;width:max-content;animation:marq 38s linear infinite}
 .marquee span{font-family:var(--serif);font-size:clamp(24px,3vw,38px);font-weight:300;display:flex;align-items:center;gap:44px;white-space:nowrap}
 .marquee span::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--g300)}
+.marquee span:nth-child(even)::after{background:var(--teal)}
 @keyframes marq{to{transform:translateX(-50%)}}
 
 /* ---------- Pilates ---------- */
@@ -268,7 +281,7 @@ main{overflow-x:clip}
 .journey-sticky{position:sticky;top:120px;align-self:start}
 .timeline{position:relative;padding-left:46px}
 .timeline .track{position:absolute;left:15px;top:8px;bottom:8px;width:2px;background:var(--g100)}
-.timeline .fill{position:absolute;left:15px;top:8px;width:2px;height:calc(100% - 16px);background:var(--g500);transform-origin:top;transform:scaleY(0)}
+.timeline .fill{position:absolute;left:15px;top:8px;width:2px;height:calc(100% - 16px);background:linear-gradient(var(--g500),var(--teal));transform-origin:top;transform:scaleY(0)}
 .no-js .timeline .fill{transform:none}
 .tl-item{position:relative;padding:0 0 46px}
 .tl-item:last-child{padding-bottom:0}
@@ -280,7 +293,7 @@ main{overflow-x:clip}
 
 /* ---------- Dry Needling ---------- */
 .dry{background:var(--g900);color:#E8F2EA;overflow:hidden}
-.dry .eyebrow{color:var(--g300)}
+.dry .eyebrow{color:var(--teal)}
 .dry .lead{color:rgba(232,242,234,.78)}
 .dry-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,90px);align-items:center}
 .needle-art{position:relative;aspect-ratio:1;max-width:500px;width:100%;margin-inline:auto}
@@ -304,7 +317,7 @@ main{overflow-x:clip}
 .dry-note{margin-top:22px;font-size:13.5px;color:rgba(232,242,234,.55)}
 
 /* ---------- Desafios ---------- */
-.chal{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(30px,5vw,70px);align-items:center;background:linear-gradient(135deg,var(--g400),var(--g600));border-radius:clamp(28px,4vw,48px);padding:clamp(30px,6vw,80px);color:#fff;overflow:hidden;position:relative}
+.chal{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(30px,5vw,70px);align-items:center;background:linear-gradient(135deg,var(--g400) 0%,var(--g600) 60%,var(--teal-d) 130%);border-radius:clamp(28px,4vw,48px);padding:clamp(30px,6vw,80px);color:#fff;overflow:hidden;position:relative}
 .chal .eyebrow{color:#fff}
 .chal .lead{color:rgba(255,255,255,.88)}
 .chal::before{content:"";position:absolute;width:600px;height:600px;border-radius:50%;background:rgba(255,255,255,.08);left:-200px;bottom:-350px}
@@ -378,6 +391,7 @@ main{overflow-x:clip}
 
 /* ---------- CTA final + Rodapé ---------- */
 .final{text-align:center;padding:clamp(90px,12vw,160px) 0;overflow:hidden}
+.final-emb{width:clamp(90px,11vw,130px);height:auto;margin:0 auto 18px;overflow:visible}
 .final h2{font-family:var(--serif);font-weight:300;font-size:clamp(42px,7.4vw,104px);line-height:1;letter-spacing:-.035em;max-width:14ch;margin:18px auto 34px}
 .final h2 em{color:var(--g600);font-style:italic}
 .final .hero-ctas{justify-content:center}
@@ -385,7 +399,8 @@ main{overflow-x:clip}
 .final .leaf.l1{left:-40px;top:20%}.final .leaf.l2{right:-50px;bottom:6%;transform:scaleX(-1) rotate(20deg)}
 footer{background:var(--g900);color:rgba(232,242,234,.75);padding:70px 0 34px;font-size:15px}
 .ft-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px}
-footer .brand b{color:#fff}
+footer .brand b{color:var(--g300)}
+footer .brand-emb{--emb-ink:#E8F2EA}
 footer .brand small{color:rgba(232,242,234,.6)}
 footer h5{color:#fff;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px}
 footer ul{list-style:none;display:grid;gap:8px}
@@ -402,8 +417,17 @@ footer a:hover{color:#fff}
 .fab-tip{position:absolute;right:76px;background:#fff;color:var(--ink);padding:9px 14px;border-radius:12px;font-size:13.5px;font-weight:600;white-space:nowrap;box-shadow:var(--shadow-sm);opacity:0;transform:translateX(10px);transition:all .4s var(--ease);pointer-events:none}
 .fab:hover .fab-tip{opacity:1;transform:none}
 
+/* Abertura com o logo */
+.loader{display:none}
+.js .loader{display:flex;position:fixed;inset:0;z-index:100;background:#fff;align-items:center;justify-content:center}
+.loader-in{display:flex;align-items:center;gap:26px;padding:20px}
+.loader-emb{width:clamp(110px,18vw,170px);height:auto;overflow:visible}
+.loader-word b{display:block;font-weight:800;font-size:clamp(26px,4vw,40px);color:var(--logo-txt);letter-spacing:-.01em;line-height:1.1}
+.loader-word small{display:block;font-family:var(--slab);font-weight:600;font-size:clamp(13px,1.8vw,19px);color:var(--slate);text-transform:uppercase;letter-spacing:.03em;margin-top:4px}
+@media (max-width:600px){.loader-in{flex-direction:column;text-align:center;gap:14px}}
+
 /* Barra de progresso de leitura */
-.read-bar{position:fixed;left:0;top:0;height:3px;background:var(--g500);z-index:60;width:100%;transform-origin:left;transform:scaleX(0)}
+.read-bar{position:fixed;left:0;top:0;height:3px;background:linear-gradient(90deg,var(--logo-g),var(--teal));z-index:60;width:100%;transform-origin:left;transform:scaleX(0)}
 
 /* Revelações (só ativas com JS) */
 .js [data-reveal]{opacity:0;transform:translateY(40px)}
@@ -450,6 +474,8 @@ footer a:hover{color:#fff}
   .form .row{grid-template-columns:1fr}
   .ft-grid{grid-template-columns:1fr}
   .hero-ctas .btn{flex:1;justify-content:center;padding:14px 12px;font-size:14.5px}
+  .final .hero-ctas{flex-direction:column}
+  .final .hero-ctas .btn{width:100%}
   .brand small{font-size:10px}
   .phone-in{height:520px}
   .fab{width:56px;height:56px;right:16px;bottom:16px}
@@ -467,6 +493,42 @@ footer a:hover{color:#fff}
 </head>
 <body>
 <script>document.documentElement.classList.add('js')</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="emblem" viewBox="0 0 660 640">
+    <g fill="none" style="stroke:var(--emb-ink,#232323);stroke-width:var(--emb-w,1.5px)" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke">
+      <path vector-effect="non-scaling-stroke" d="M328 48 C300 60 288 90 294 125 C298 150 292 172 274 196"/>
+ <path vector-effect="non-scaling-stroke" d="M138 152 C185 160 232 172 268 196"/>
+ <path vector-effect="non-scaling-stroke" d="M128 206 C172 214 212 226 232 252 C250 285 240 320 254 360 C266 392 250 432 246 472 C241 520 250 560 256 604"/>
+ <path vector-effect="non-scaling-stroke" d="M274 196 C266 240 262 282 274 322 C284 360 270 398 280 440"/>
+ <path vector-effect="non-scaling-stroke" d="M342 200 C392 194 448 194 502 196"/>
+ <path vector-effect="non-scaling-stroke" d="M346 276 C398 262 452 256 506 254"/>
+ <path vector-effect="non-scaling-stroke" d="M388 266 C380 322 372 380 366 432 C362 484 380 540 420 604"/>
+ <path vector-effect="non-scaling-stroke" d="M324 566 C330 576 336 584 344 592"/>
+    </g>
+    <path class="sw sw-g" fill="#78B886" d="M440 628 C300 612 70 478 18 352 C2 306 38 282 92 290 C52 296 40 322 62 372 C122 484 300 594 440 628 Z"/>
+    <path class="sw sw-t" fill="#6FB6C6" d="M276 528 C384 444 544 300 604 140 C622 92 612 70 576 76 C618 78 634 108 616 160 C566 304 400 452 276 528 Z"/>
+  </symbol>
+</svg>
+
+<div class="loader" aria-hidden="true">
+  <div class="loader-in">
+    <svg class="loader-emb" viewBox="0 0 660 640">
+      <g class="ld-body" fill="none" stroke="#232323" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M328 48 C300 60 288 90 294 125 C298 150 292 172 274 196"/>
+ <path d="M138 152 C185 160 232 172 268 196"/>
+ <path d="M128 206 C172 214 212 226 232 252 C250 285 240 320 254 360 C266 392 250 432 246 472 C241 520 250 560 256 604"/>
+ <path d="M274 196 C266 240 262 282 274 322 C284 360 270 398 280 440"/>
+ <path d="M342 200 C392 194 448 194 502 196"/>
+ <path d="M346 276 C398 262 452 256 506 254"/>
+ <path d="M388 266 C380 322 372 380 366 432 C362 484 380 540 420 604"/>
+ <path d="M324 566 C330 576 336 584 344 592"/>
+      </g>
+      <path class="ld-g" fill="#78B886" d="M440 628 C300 612 70 478 18 352 C2 306 38 282 92 290 C52 296 40 322 62 372 C122 484 300 594 440 628 Z"/>
+      <path class="ld-t" fill="#6FB6C6" d="M276 528 C384 444 544 300 604 140 C622 92 612 70 576 76 C618 78 634 108 616 160 C566 304 400 452 276 528 Z"/>
+    </svg>
+    <div class="loader-word"><b>Thaline Argôlo</b><small>Pilates &amp; Fisioterapia</small></div>
+  </div>
+</div>
 
 <div class="read-bar" aria-hidden="true"></div>
 
@@ -474,7 +536,7 @@ footer a:hover{color:#fff}
 <header class="nav" id="nav">
   <div class="wrap nav-in">
     <a href="#inicio" class="brand" aria-label="Thaline Argôlo – início">
-      <span class="brand-mark">TA</span>
+      <svg class="brand-emb" viewBox="0 0 660 640" aria-hidden="true"><use href="#emblem"/></svg>
       <span><b>Thaline Argôlo</b><small>Pilates & Fisioterapia</small></span>
     </a>
     <nav class="menu" aria-label="Principal">
@@ -550,7 +612,9 @@ footer a:hover{color:#fff}
           <defs><path id="circ" d="M200,200 m-188,0 a188,188 0 1,1 376,0 a188,188 0 1,1 -376,0"/></defs>
           <text><textPath href="#circ">Pilates · Fisioterapia · Dry Needling · Postura · Respiração · Movimento · </textPath></text>
         </svg>
+        <svg class="swoosh swoosh-back" viewBox="0 0 400 400" aria-hidden="true"><path class="arc arc-t" d="M22.5 337.5 A205 72 -30 0 1 377.5 132.5"/></svg>
         <div class="photo"><img src="assets/thaline.webp" alt="Thaline Argôlo, fisioterapeuta, de jaleco branco com os braços cruzados" width="800" height="800"></div>
+        <svg class="swoosh swoosh-front" viewBox="0 0 400 400" aria-hidden="true"><path class="arc arc-g" d="M377.5 132.5 A205 72 -30 0 1 22.5 337.5"/></svg>
         <div class="spine" aria-hidden="true">
           <svg viewBox="-60 0 120 520">
             <path class="spine-glow" d="M0 18 V502"/>
@@ -612,7 +676,7 @@ footer a:hover{color:#fff}
         <defs><path id="st" d="M65,65 m-50,0 a50,50 0 1,1 100,0 a50,50 0 1,1 -100,0"/></defs>
         <circle cx="65" cy="65" r="64" fill="#fff"/>
         <text><textPath href="#st">Cuidar · Mover · Equilibrar · </textPath></text>
-        <circle cx="65" cy="65" r="16" fill="var(--g400)"/>
+        <use href="#emblem" x="43" y="44" width="44" height="42" style="--emb-w:1px"/>
       </svg>
       <div class="about-photo">
         <img src="assets/thaline.webp" alt="Retrato de Thaline Argôlo" loading="lazy" width="800" height="800">
@@ -750,7 +814,7 @@ footer a:hover{color:#fff}
     </div>
     <div>
       <span class="eyebrow" data-reveal>Dry Needling · Agulhamento a seco</span>
-      <h2 class="h-sec" id="dry-t" data-reveal>Uma técnica precisa para <em class="it" style="color:var(--g300)">soltar o que trava</em></h2>
+      <h2 class="h-sec" id="dry-t" data-reveal>Uma técnica precisa para <em class="it" style="color:var(--teal)">soltar o que trava</em></h2>
       <p class="lead" data-reveal>O Dry Needling utiliza agulhas finas e estéreis, sem medicamento, aplicadas em pontos de tensão muscular (os chamados pontos-gatilho). É um recurso da fisioterapia usado de forma complementar ao tratamento, sempre após avaliação.</p>
       <div class="faq" data-reveal>
         <details><summary>O que é e para que serve? <i></i></summary><div class="ans"><p>É uma técnica em que a fisioterapeuta insere agulhas finas em pontos de tensão no músculo. O objetivo é ajudar a reduzir a tensão muscular e o desconforto associado, facilitando o movimento e o trabalho de exercícios no restante do tratamento.</p></div></details>
@@ -864,6 +928,20 @@ footer a:hover{color:#fff}
   <svg class="leaf l1" viewBox="0 0 200 200" aria-hidden="true"><path d="M20 180 C20 80 90 20 180 20 C180 110 120 180 20 180Z" fill="var(--g100)"/><path d="M20 180 Q100 100 180 20" stroke="var(--g300)" stroke-width="2" fill="none"/></svg>
   <svg class="leaf l2" viewBox="0 0 200 200" aria-hidden="true"><path d="M20 180 C20 80 90 20 180 20 C180 110 120 180 20 180Z" fill="var(--g100)"/><path d="M20 180 Q100 100 180 20" stroke="var(--g300)" stroke-width="2" fill="none"/></svg>
   <div class="wrap">
+    <svg class="final-emb" viewBox="0 0 660 640" aria-hidden="true">
+      <g class="fe-body" fill="none" stroke="#232323" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M328 48 C300 60 288 90 294 125 C298 150 292 172 274 196"/>
+ <path d="M138 152 C185 160 232 172 268 196"/>
+ <path d="M128 206 C172 214 212 226 232 252 C250 285 240 320 254 360 C266 392 250 432 246 472 C241 520 250 560 256 604"/>
+ <path d="M274 196 C266 240 262 282 274 322 C284 360 270 398 280 440"/>
+ <path d="M342 200 C392 194 448 194 502 196"/>
+ <path d="M346 276 C398 262 452 256 506 254"/>
+ <path d="M388 266 C380 322 372 380 366 432 C362 484 380 540 420 604"/>
+ <path d="M324 566 C330 576 336 584 344 592"/>
+      </g>
+      <path class="fe-g" fill="#78B886" d="M440 628 C300 612 70 478 18 352 C2 306 38 282 92 290 C52 296 40 322 62 372 C122 484 300 594 440 628 Z"/>
+      <path class="fe-t" fill="#6FB6C6" d="M276 528 C384 444 544 300 604 140 C622 92 612 70 576 76 C618 78 634 108 616 160 C566 304 400 452 276 528 Z"/>
+    </svg>
     <span class="eyebrow" data-reveal>Seu próximo passo</span>
     <h2 data-reveal>Seu corpo pede <em>cuidado</em>. A gente começa juntas.</h2>
     <div class="hero-ctas" data-reveal>
@@ -879,7 +957,7 @@ footer a:hover{color:#fff}
   <div class="wrap">
     <div class="ft-grid">
       <div>
-        <a href="#inicio" class="brand"><span class="brand-mark">TA</span><span><b>Thaline Argôlo</b><small>Pilates & Fisioterapia</small></span></a>
+        <a href="#inicio" class="brand"><svg class="brand-emb" viewBox="0 0 660 640" aria-hidden="true"><use href="#emblem"/></svg><span><b>Thaline Argôlo</b><small>Pilates & Fisioterapia</small></span></a>
         <p class="ethic">Dra. Thaline Argôlo · Fisioterapeuta · CREFITO-7 nº <span data-placeholder>000000-F</span></p>
         <p class="ethic">As informações deste site têm caráter educativo e não substituem uma avaliação individual. Os resultados variam de pessoa para pessoa.</p>
       </div>
@@ -990,6 +1068,7 @@ const WHATSAPP = "5575900000000";
   }});
 
   if(reduce){
+    document.querySelector('.loader').remove();
     gsap.set('[data-reveal]',{opacity:1,x:0,y:0,scale:1});
     gsap.set('.s2,.s3',{autoAlpha:0}); gsap.set('.spine',{autoAlpha:0});
     document.querySelector('.hero').style.height='auto';
@@ -1012,7 +1091,23 @@ const WHATSAPP = "5575900000000";
   gsap.set('.tag',{autoAlpha:0,scale:.8});
 
   // intro (ao carregar)
-  const intro = gsap.timeline({defaults:{ease:'expo.out'}});
+  /* Prepara traços para "desenhar" */
+  const prepDraw = els => els.forEach(p=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;});
+  const ldPaths=[...document.querySelectorAll('.ld-body path')], fePaths=[...document.querySelectorAll('.fe-body path')], arcs=[...document.querySelectorAll('.swoosh .arc')];
+  prepDraw(ldPaths); prepDraw(fePaths); prepDraw(arcs);
+  document.body.style.overflow='hidden';
+
+  /* Abertura: o logo se desenha */
+  const loader = gsap.timeline({defaults:{ease:'power2.inOut'}});
+  loader.to(ldPaths,{strokeDashoffset:0,duration:.9,stagger:.07})
+    .from('.ld-g',{scale:0,rotation:-25,transformOrigin:'100% 100%',autoAlpha:0,duration:.8,ease:'expo.out'},'-=.55')
+    .from('.ld-t',{scale:0,rotation:25,transformOrigin:'0% 100%',autoAlpha:0,duration:.8,ease:'expo.out'},'-=.65')
+    .from('.loader-word b',{y:24,autoAlpha:0,duration:.6,ease:'expo.out'},'-=.6')
+    .from('.loader-word small',{y:16,autoAlpha:0,duration:.6,ease:'expo.out'},'-=.45')
+    .to('.loader',{yPercent:-100,duration:.9,ease:'expo.inOut',delay:.35,onComplete:()=>{document.querySelector('.loader').remove();document.body.style.overflow='';ScrollTrigger.refresh();}});
+
+  const intro = gsap.timeline({defaults:{ease:'expo.out'},paused:true});
+  loader.add(()=>intro.play(),'-=.45');
   intro.from('.s1 .eyebrow',{y:20,autoAlpha:0,duration:1})
        .from('.hero h1 .line>span',{yPercent:110,duration:1.3,stagger:.12},'-=.7')
        .from('.s1 .lead, .s1 .hero-ctas',{y:24,autoAlpha:0,duration:1,stagger:.1},'-=.9')
@@ -1050,6 +1145,8 @@ const WHATSAPP = "5575900000000";
     .to('.photo',{autoAlpha:1,scale:1,filter:'blur(0px)',duration:.9,ease:'power2.out'},3.1)
     .to('.s3',{autoAlpha:1,duration:.1},3.3)
     .to('.s3 > *',{y:0,autoAlpha:1,stagger:.12,duration:.5,ease:'power2.out'},3.3)
+    .to('.arc-t',{strokeDashoffset:0,duration:.8,ease:'power2.out'},3.2)
+    .to('.arc-g',{strokeDashoffset:0,duration:.8,ease:'power2.out'},3.35)
     .to('.tag',{autoAlpha:1,scale:1,stagger:.15,duration:.4,ease:'back.out(2)'},3.6)
     .to(bars[2],{scaleY:1,duration:1.2},3)
     .to({}, {duration:.6}); // respiro final antes de liberar a rolagem
@@ -1075,6 +1172,12 @@ const WHATSAPP = "5575900000000";
   gsap.fromTo('.about-photo img',{yPercent:-4},{yPercent:6,ease:'none',scrollTrigger:{trigger:'.about-photo',scrub:true}});
   gsap.fromTo('.marquee',{xPercent:3},{xPercent:-3,ease:'none',scrollTrigger:{trigger:'.marquee',scrub:true}});
   gsap.utils.toArray('.final .leaf').forEach((l,i)=>gsap.fromTo(l,{y:60,rotation:i?20:-10},{y:-60,rotation:i?35:5,ease:'none',scrollTrigger:{trigger:'.final',scrub:true}}));
+
+  /* Logo se desenha no CTA final */
+  const fe = gsap.timeline({scrollTrigger:{trigger:'.final-emb',start:'top 90%',end:'top 45%',scrub:1}});
+  fe.to(fePaths,{strokeDashoffset:0,stagger:.08,duration:1})
+    .from('.fe-g',{scale:0,rotation:-25,transformOrigin:'100% 100%',autoAlpha:0,duration:.6},'-=.5')
+    .from('.fe-t',{scale:0,rotation:25,transformOrigin:'0% 100%',autoAlpha:0,duration:.6},'-=.5');
 
   /* Linha do tempo da fisioterapia */
   gsap.to('.timeline .fill',{scaleY:1,ease:'none',scrollTrigger:{trigger:'.timeline',start:'top 65%',end:'bottom 65%',scrub:true}});
