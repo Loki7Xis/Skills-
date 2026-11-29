@@ -1,0 +1,1134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thaline Argôlo · Pilates & Fisioterapia</title>
+<meta name="description" content="Fisioterapia, Pilates e Dry Needling em Cardeal da Silva – BA. Mais de 9 anos de experiência cuidando do seu movimento com avaliação individual e acompanhamento próximo.">
+<meta name="theme-color" content="#7BC185">
+<meta property="og:title" content="Thaline Argôlo · Pilates & Fisioterapia">
+<meta property="og:description" content="Pilates e Fisioterapia no centro de Cardeal da Silva – BA. Agende sua avaliação ou aula experimental.">
+<meta property="og:image" content="assets/thaline.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%237BC185'/%3E%3Ctext x='32' y='42' font-family='Georgia' font-size='28' fill='white' text-anchor='middle'%3ETA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Dados estruturados para o Google (busca local) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MedicalBusiness",
+  "name": "Thaline Argôlo Pilates & Fisioterapia",
+  "image": "assets/thaline.webp",
+  "medicalSpecialty": "PhysicalTherapy",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Praça Divina Pastora, Centro (esquina do Banco do Brasil)",
+    "addressLocality": "Cardeal da Silva",
+    "addressRegion": "BA",
+    "addressCountry": "BR"
+  },
+  "areaServed": ["Cardeal da Silva", "Esplanada", "Entre Rios", "Conde"],
+  "sameAs": ["https://www.instagram.com/thalineargolofisio/"]
+}
+</script>
+
+<style>
+:root{
+  --g50:#F3FAF4; --g100:#E4F3E7; --g200:#C9E7CF; --g300:#A6D8B0;
+  --g400:#7BC185; /* verde do fundo da foto/logo */
+  --g500:#5DAA6A; --g600:#3F8A50; --g700:#2E6B3E; --g800:#1F4D2D; --g900:#12301C;
+  --sand:#F6F1E9; --sand2:#EDE4D6;
+  --ink:#16271C; --ink2:#46574B; --muted:#6B7C70;
+  --white:#fff; --line:rgba(22,39,28,.10);
+  --radius:22px; --radius-lg:36px;
+  --shadow:0 20px 60px -25px rgba(18,48,28,.35);
+  --shadow-sm:0 8px 24px -12px rgba(18,48,28,.25);
+  --serif:"Fraunces", Georgia, serif;
+  --sans:"Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --wrap:1200px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--white);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.65;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+:focus-visible{outline:3px solid var(--g500);outline-offset:3px;border-radius:8px}
+.wrap{width:min(var(--wrap),100% - 40px);margin-inline:auto}
+.serif{font-family:var(--serif)}
+em.it{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--g600)}
+
+/* ---------- Botões ---------- */
+.btn{display:inline-flex;align-items:center;gap:.6em;padding:15px 26px;border-radius:999px;font-weight:600;font-size:15.5px;letter-spacing:.01em;transition:transform .5s var(--ease),background .3s,box-shadow .4s,color .3s;position:relative;overflow:hidden;isolation:isolate;white-space:nowrap}
+.btn svg{width:18px;height:18px;flex:none;transition:transform .5s var(--ease)}
+.btn:hover svg{transform:translateX(4px)}
+.btn-primary{background:var(--g700);color:#fff;box-shadow:0 12px 30px -12px rgba(46,107,62,.7)}
+.btn-primary::before{content:"";position:absolute;inset:0;background:var(--g500);transform:translateY(101%);border-radius:inherit;transition:transform .5s var(--ease);z-index:-1}
+.btn-primary:hover::before{transform:none}
+.btn-primary:hover{transform:translateY(-2px)}
+.btn-ghost{background:rgba(255,255,255,.7);color:var(--g800);box-shadow:inset 0 0 0 1.5px var(--g300);backdrop-filter:blur(8px)}
+.btn-ghost:hover{background:var(--g100);transform:translateY(-2px)}
+.btn-light{background:#fff;color:var(--g800)}
+.btn-light:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.btn-wa{background:#25D366;color:#fff}
+.btn-wa:hover{transform:translateY(-2px);box-shadow:0 14px 30px -12px rgba(37,211,102,.7)}
+
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--g600)}
+.eyebrow::before{content:"";width:28px;height:1.5px;background:currentColor}
+.h-sec{font-family:var(--serif);font-weight:400;font-size:clamp(34px,5vw,60px);line-height:1.06;letter-spacing:-.02em;margin:14px 0 20px}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--ink2);max-width:60ch}
+section{position:relative}
+main{overflow-x:clip}
+.sec{padding:clamp(80px,12vw,150px) 0}
+
+/* ---------- Cabeçalho ---------- */
+.nav{position:fixed;inset:0 0 auto 0;z-index:50;transition:background .4s,box-shadow .4s,transform .5s var(--ease)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:78px;gap:20px}
+.nav.scrolled{background:rgba(255,255,255,.82);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 1px 0 var(--line)}
+.nav.hide{transform:translateY(-100%)}
+.brand{display:flex;align-items:center;gap:12px;line-height:1.1}
+.brand-mark{width:42px;height:42px;border-radius:50%;background:var(--g400);display:grid;place-items:center;color:#fff;font-family:var(--serif);font-size:18px;font-weight:500;position:relative;flex:none}
+.brand-mark::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--g300)}
+.brand b{font-family:var(--serif);font-weight:500;font-size:19px;display:block;letter-spacing:-.01em}
+.brand small{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.menu{display:flex;gap:4px;align-items:center}
+.menu a{font-size:14.5px;font-weight:500;padding:9px 14px;border-radius:999px;color:var(--ink2);transition:background .3s,color .3s}
+.menu a:hover,.menu a.active{background:var(--g100);color:var(--g800)}
+.nav .btn{padding:11px 20px;font-size:14px}
+.burger{display:none;width:46px;height:46px;border-radius:50%;background:var(--g100);position:relative}
+.burger span{position:absolute;left:14px;right:14px;height:2px;background:var(--g800);border-radius:2px;transition:transform .4s var(--ease),opacity .3s}
+.burger span:nth-child(1){top:17px}.burger span:nth-child(2){top:22px}.burger span:nth-child(3){top:27px}
+.menu-open .burger span:nth-child(1){transform:translateY(5px) rotate(45deg)}
+.menu-open .burger span:nth-child(2){opacity:0}
+.menu-open .burger span:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+.mobile-menu{position:fixed;inset:0;z-index:45;background:var(--g50);padding:110px 24px 40px;display:flex;flex-direction:column;gap:6px;clip-path:circle(0 at calc(100% - 43px) 39px);transition:clip-path .8s var(--ease);visibility:hidden}
+.menu-open .mobile-menu{clip-path:circle(150% at calc(100% - 43px) 39px);visibility:visible}
+.mobile-menu a{font-family:var(--serif);font-size:34px;padding:6px 0;border-bottom:1px solid var(--line);opacity:0;transform:translateY(20px);transition:opacity .5s,transform .6s var(--ease)}
+.menu-open .mobile-menu a{opacity:1;transform:none}
+.menu-open .mobile-menu a:nth-child(2){transition-delay:.05s}.menu-open .mobile-menu a:nth-child(3){transition-delay:.1s}.menu-open .mobile-menu a:nth-child(4){transition-delay:.15s}.menu-open .mobile-menu a:nth-child(5){transition-delay:.2s}.menu-open .mobile-menu a:nth-child(6){transition-delay:.25s}.menu-open .mobile-menu a:nth-child(7){transition-delay:.3s}
+.mobile-menu .btn{margin-top:22px;justify-content:center}
+
+/* ---------- HERO (rolagem fixada) ---------- */
+.hero{background:radial-gradient(120% 80% at 85% 10%,var(--g100) 0%,transparent 55%),linear-gradient(180deg,var(--g50),#fff 80%)}
+.js .hero{height:400vh}
+.hero-sticky{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;padding:110px 0 70px}
+.js .hero-sticky{position:sticky;top:0;height:100vh;height:100svh;min-height:0;padding:78px 0 0}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:40px}
+.hero-text{position:relative;min-height:440px}
+.stage{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center}
+.no-js .stage{position:relative}
+.no-js .stage:not(.s1){display:none}
+.hero h1{font-family:var(--serif);font-weight:350;font-size:clamp(40px,6.2vw,84px);line-height:1;letter-spacing:-.03em;margin:22px 0 24px}
+.hero h1 .line{display:block;overflow:hidden;padding-bottom:.08em}
+.hero h1 .line>span{display:inline-block}
+.hero h1 em{font-style:italic;color:var(--g600);font-weight:300}
+.hero p.lead{margin-bottom:32px}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:12px}
+.words{font-family:var(--serif);font-weight:350;font-size:clamp(52px,8vw,112px);line-height:1;letter-spacing:-.035em}
+.words div{color:var(--g200);transition:color .2s}
+.words div span{display:inline-block}
+.words-note{margin-top:28px;color:var(--ink2);max-width:42ch}
+.s3 h2{font-family:var(--serif);font-weight:350;font-size:clamp(40px,5.6vw,74px);line-height:1.02;letter-spacing:-.03em;margin:18px 0 18px}
+.s3 h2 em{color:var(--g600);font-style:italic}
+.hero-stats{display:flex;gap:30px;margin-top:30px;flex-wrap:wrap}
+.hero-stats div{border-left:2px solid var(--g300);padding-left:14px}
+.hero-stats b{font-family:var(--serif);font-size:38px;font-weight:400;color:var(--g700);display:block;line-height:1}
+.hero-stats div>span{font-size:13px;color:var(--muted)}
+
+.hero-visual{position:relative;aspect-ratio:1;width:min(100%,560px);justify-self:center}
+.halo{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,var(--g200),transparent 68%);filter:blur(10px)}
+.orbit{position:absolute;inset:0;animation:spin 40s linear infinite}
+.orbit text{font-family:var(--sans);font-size:11.5px;letter-spacing:.42em;font-weight:600;fill:var(--g600);text-transform:uppercase}
+@keyframes spin{to{transform:rotate(360deg)}}
+.photo{position:absolute;inset:12%;border-radius:50%;overflow:hidden;box-shadow:0 40px 80px -30px rgba(18,48,28,.5)}
+.photo img{width:100%;height:100%;object-fit:cover}
+.spine{position:absolute;inset:4% 22%;display:flex;align-items:center;justify-content:center}
+.spine svg{height:100%;width:auto;overflow:visible}
+.vert rect{fill:#fff;stroke:var(--g600);stroke-width:2}
+.vert .proc{fill:var(--g100);stroke:var(--g500);stroke-width:1.6}
+.disc{fill:var(--g400)}
+.spine-line{fill:none;stroke:var(--g500);stroke-width:2;stroke-dasharray:6 8}
+.spine-glow{fill:none;stroke:var(--g400);stroke-width:14;stroke-linecap:round;opacity:.25;filter:blur(6px)}
+.tag{position:absolute;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:var(--shadow-sm);font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px;color:var(--g800);white-space:nowrap}
+.tag i{width:30px;height:30px;border-radius:50%;background:var(--g100);display:grid;place-items:center;font-style:normal}
+.tag i svg{width:16px;height:16px;stroke:var(--g700)}
+.tag.t1{left:-2%;top:18%}.tag.t2{right:-4%;top:46%}.tag.t3{left:4%;bottom:10%}
+.no-js .spine{display:none}
+.scroll-hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.scroll-hint .mouse{width:24px;height:38px;border:1.5px solid var(--g500);border-radius:14px;position:relative}
+.scroll-hint .mouse::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:8px;border-radius:2px;background:var(--g600);transform:translateX(-50%);animation:wheel 1.8s var(--ease) infinite}
+@keyframes wheel{0%{opacity:0;transform:translate(-50%,0)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,12px)}}
+.hero-progress{position:absolute;right:24px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
+.hero-progress span{width:4px;height:34px;border-radius:4px;background:var(--g200);overflow:hidden;position:relative}
+.hero-progress span i{position:absolute;inset:0;background:var(--g600);transform:scaleY(0);transform-origin:top}
+.no-js .hero-progress,.no-js .scroll-hint{display:none}
+
+/* ---------- Duas portas ---------- */
+.doors{padding:clamp(70px,10vw,120px) 0 0}
+.doors-head{text-align:center;margin-bottom:46px}
+.doors-head .h-sec{margin-inline:auto;max-width:18ch}
+.doors-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.door{position:relative;border-radius:var(--radius-lg);padding:clamp(28px,4vw,48px);padding-top:88px;min-height:420px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;isolation:isolate;transition:transform .7s var(--ease)}
+.door:hover{transform:translateY(-6px)}
+.door.pil{background:var(--g700);color:#fff}
+.door.fis{background:var(--sand);color:var(--ink)}
+.door .art{position:absolute;inset:0;z-index:-1;transition:transform 1.2s var(--ease)}
+.door:hover .art{transform:scale(1.05)}
+.door .num{position:absolute;top:30px;left:clamp(28px,4vw,48px);font-size:13px;letter-spacing:.18em;font-weight:600;text-transform:uppercase;opacity:.75}
+.door h3{font-family:var(--serif);font-weight:400;font-size:clamp(32px,3.6vw,46px);line-height:1.05;letter-spacing:-.02em;margin-bottom:12px}
+.door p{opacity:.85;max-width:38ch;margin-bottom:24px}
+.door ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.door li{font-size:13px;padding:6px 12px;border-radius:999px;font-weight:500}
+.door.pil li{background:rgba(255,255,255,.12)}
+.door.fis li{background:#fff}
+.door .arrow{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;transition:transform .6s var(--ease)}
+.door.pil .arrow{background:#fff;color:var(--g800)}
+.door.fis .arrow{background:var(--g700);color:#fff}
+.door:hover .arrow{transform:rotate(-45deg) scale(1.08)}
+.door .arrow svg{width:22px;height:22px}
+.door .foot{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.door .foot span{font-weight:600}
+
+/* ---------- Sobre ---------- */
+.about-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(40px,6vw,90px);align-items:center}
+.about-photo{position:relative;aspect-ratio:4/5;border-radius:240px 240px var(--radius-lg) var(--radius-lg);background:var(--g400);overflow:hidden}
+.about-photo img{position:absolute;width:132%;left:-16%;top:-4%;max-width:none}
+.about-photo .badge{position:absolute;right:16px;bottom:16px;background:#fff;border-radius:20px;padding:16px 18px;box-shadow:var(--shadow);display:flex;align-items:center;gap:14px}
+.about-photo .badge b{font-family:var(--serif);font-size:40px;font-weight:400;color:var(--g700);line-height:1}
+.about-photo .badge>span{font-size:13px;line-height:1.3;color:var(--ink2)}
+.about-wrap{position:relative}
+.about-wrap .stamp{position:absolute;left:-40px;top:-40px;width:130px;height:130px;animation:spin 24s linear infinite;z-index:2}
+.about-wrap .stamp text{font-size:10.5px;letter-spacing:.32em;font-weight:600;fill:var(--g700)}
+.about-text p{color:var(--ink2);margin-bottom:16px}
+.about-text p strong{color:var(--ink);font-weight:600}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+.pillar{background:var(--g50);border-radius:18px;padding:18px;border:1px solid var(--g100)}
+.pillar svg{width:28px;height:28px;stroke:var(--g600);margin-bottom:10px}
+.pillar b{display:block;font-size:15px;margin-bottom:4px}
+.pillar span{font-size:13.5px;color:var(--muted);line-height:1.45;display:block}
+.sign{font-family:var(--serif);font-style:italic;font-size:30px;color:var(--g700);margin-top:26px}
+
+/* ---------- Marquee ---------- */
+.marquee{background:var(--g700);color:#fff;padding:26px 0;overflow:hidden;transform:rotate(-1.5deg);margin:20px -20px;box-shadow:var(--shadow)}
+.marquee-track{display:flex;gap:44px;width:max-content;animation:marq 38s linear infinite}
+.marquee span{font-family:var(--serif);font-size:clamp(24px,3vw,38px);font-weight:300;display:flex;align-items:center;gap:44px;white-space:nowrap}
+.marquee span::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--g300)}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* ---------- Pilates ---------- */
+.pilates{background:var(--g50)}
+.pil-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,90px);align-items:center}
+.breath{position:relative;aspect-ratio:1;max-width:480px;width:100%;margin-inline:auto;display:grid;place-items:center}
+.breath .ring{position:absolute;border-radius:50%;border:1.5px solid var(--g300)}
+.breath .r1{inset:0;opacity:.5}.breath .r2{inset:10%;opacity:.7}.breath .r3{inset:20%}
+.breath .core{width:54%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--g300),var(--g500));display:grid;place-items:center;color:#fff;box-shadow:0 30px 70px -20px rgba(63,138,80,.7);animation:breathe 8s ease-in-out infinite}
+.breath .core b{font-family:var(--serif);font-weight:400;font-size:clamp(22px,2.6vw,30px);position:absolute;transition:opacity .6s}
+@keyframes breathe{0%,100%{transform:scale(.78)}50%{transform:scale(1.08)}}
+.breath .ring{animation:ripple 8s ease-in-out infinite}
+.breath .r2{animation-delay:.3s}.breath .r3{animation-delay:.6s}
+@keyframes ripple{0%,100%{transform:scale(.94)}50%{transform:scale(1.03)}}
+.breath .caption{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap}
+.feat{display:grid;gap:14px;margin:30px 0}
+.feat-item{display:flex;gap:16px;padding:18px 20px;background:#fff;border-radius:18px;border:1px solid var(--g100);transition:transform .5s var(--ease),box-shadow .5s}
+.feat-item:hover{transform:translateX(6px);box-shadow:var(--shadow-sm)}
+.feat-item .ic{width:46px;height:46px;flex:none;border-radius:14px;background:var(--g100);display:grid;place-items:center}
+.feat-item .ic svg{width:22px;height:22px;stroke:var(--g700)}
+.feat-item b{display:block;margin-bottom:2px}
+.feat-item span{font-size:15px;color:var(--ink2)}
+.steps-pil{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:70px;counter-reset:s}
+.step{background:#fff;border-radius:22px;padding:26px;border:1px solid var(--g100);position:relative}
+.step::before{counter-increment:s;content:"0" counter(s);font-family:var(--serif);font-size:44px;color:var(--g300);line-height:1;display:block;margin-bottom:16px}
+.step b{display:block;font-size:17px;margin-bottom:6px}
+.step span{font-size:14.5px;color:var(--ink2);display:block}
+.turnos{margin-top:60px;background:var(--g800);border-radius:var(--radius-lg);padding:clamp(28px,4vw,50px);color:#fff;display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center;overflow:hidden;position:relative}
+.turnos::after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;border:1px solid rgba(255,255,255,.1);right:-120px;top:-180px;box-shadow:0 0 0 60px rgba(255,255,255,.03),0 0 0 120px rgba(255,255,255,.02)}
+.turnos h3{font-family:var(--serif);font-weight:400;font-size:clamp(26px,3vw,36px);line-height:1.1;margin-bottom:8px}
+.turnos p{opacity:.8}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;position:relative;z-index:1}
+.chip{padding:11px 18px;border-radius:999px;border:1.5px solid rgba(255,255,255,.25);font-weight:600;font-size:14.5px;transition:all .3s;display:flex;gap:8px;align-items:center}
+.chip:hover,.chip[aria-pressed="true"]{background:#fff;color:var(--g800);border-color:#fff}
+.turnos .btn{position:relative;z-index:1}
+
+/* ---------- Fisioterapia ---------- */
+.fisio-head{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:end;margin-bottom:50px}
+.complaints{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.cp{background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px;position:relative;overflow:hidden;transition:border-color .4s,transform .6s var(--ease),box-shadow .5s;min-height:230px;display:flex;flex-direction:column}
+.cp::before{content:"";position:absolute;inset:auto -40% -60% auto;width:200px;height:200px;border-radius:50%;background:var(--g100);transform:scale(0);transition:transform .8s var(--ease);z-index:0}
+.cp:hover{transform:translateY(-6px);border-color:var(--g300);box-shadow:var(--shadow-sm)}
+.cp:hover::before{transform:scale(1.4)}
+.cp>*{position:relative;z-index:1}
+.cp .ic{width:52px;height:52px;border-radius:16px;background:var(--g50);display:grid;place-items:center;margin-bottom:auto}
+.cp .ic svg{width:28px;height:28px;stroke:var(--g700)}
+.cp b{font-size:18px;display:block;margin:22px 0 6px;font-weight:600}
+.cp span{font-size:14.5px;color:var(--ink2);line-height:1.5}
+.journey{margin-top:90px;display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(30px,6vw,90px)}
+.journey-sticky{position:sticky;top:120px;align-self:start}
+.timeline{position:relative;padding-left:46px}
+.timeline .track{position:absolute;left:15px;top:8px;bottom:8px;width:2px;background:var(--g100)}
+.timeline .fill{position:absolute;left:15px;top:8px;width:2px;height:calc(100% - 16px);background:var(--g500);transform-origin:top;transform:scaleY(0)}
+.no-js .timeline .fill{transform:none}
+.tl-item{position:relative;padding:0 0 46px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item .dot{position:absolute;left:-46px;top:2px;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--g300);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--g700);transition:background .4s,border-color .4s,color .4s}
+.tl-item.on .dot{background:var(--g600);border-color:var(--g600);color:#fff}
+.tl-item h4{font-family:var(--serif);font-weight:400;font-size:28px;letter-spacing:-.01em;margin-bottom:6px}
+.tl-item p{color:var(--ink2)}
+.tl-item ul{margin-top:10px;padding-left:18px;color:var(--ink2);font-size:15.5px}
+
+/* ---------- Dry Needling ---------- */
+.dry{background:var(--g900);color:#E8F2EA;overflow:hidden}
+.dry .eyebrow{color:var(--g300)}
+.dry .lead{color:rgba(232,242,234,.78)}
+.dry-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,90px);align-items:center}
+.needle-art{position:relative;aspect-ratio:1;max-width:500px;width:100%;margin-inline:auto}
+.needle-art svg{width:100%;height:100%;overflow:visible}
+.fiber{fill:none;stroke:var(--g500);stroke-width:3;stroke-linecap:round;opacity:.75}
+.knot{fill:var(--g400);opacity:.35}
+.needle{stroke:#E8F2EA;stroke-width:2.5;stroke-linecap:round}
+.needle-hand{fill:var(--g300)}
+.pulse{fill:none;stroke:var(--g300);stroke-width:1.5}
+.faq{margin-top:34px;border-top:1px solid rgba(255,255,255,.12)}
+.faq details{border-bottom:1px solid rgba(255,255,255,.12)}
+.faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;cursor:pointer;font-weight:600;font-size:17.5px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary i{width:34px;height:34px;flex:none;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);position:relative;transition:transform .5s var(--ease),background .3s}
+.faq summary i::before,.faq summary i::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:1.5px;background:currentColor;transform:translate(-50%,-50%)}
+.faq summary i::after{transform:translate(-50%,-50%) rotate(90deg);transition:transform .4s var(--ease)}
+.faq details[open] summary i{background:var(--g500);border-color:var(--g500)}
+.faq details[open] summary i::after{transform:translate(-50%,-50%) rotate(0)}
+.faq .ans{overflow:hidden}
+.faq .ans p{padding:0 0 22px;color:rgba(232,242,234,.75);max-width:62ch}
+.dry-note{margin-top:22px;font-size:13.5px;color:rgba(232,242,234,.55)}
+
+/* ---------- Desafios ---------- */
+.chal{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(30px,5vw,70px);align-items:center;background:linear-gradient(135deg,var(--g400),var(--g600));border-radius:clamp(28px,4vw,48px);padding:clamp(30px,6vw,80px);color:#fff;overflow:hidden;position:relative}
+.chal .eyebrow{color:#fff}
+.chal .lead{color:rgba(255,255,255,.88)}
+.chal::before{content:"";position:absolute;width:600px;height:600px;border-radius:50%;background:rgba(255,255,255,.08);left:-200px;bottom:-350px}
+.chal>*{position:relative}
+.cal{background:#fff;color:var(--ink);border-radius:28px;padding:24px;box-shadow:0 40px 80px -30px rgba(18,48,28,.6)}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.cal-head b{font-family:var(--serif);font-weight:500;font-size:22px}
+.cal-head span{font-size:12.5px;background:var(--g100);color:var(--g800);padding:5px 10px;border-radius:999px;font-weight:600}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.day{aspect-ratio:1;border-radius:12px;background:var(--g50);display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--muted);position:relative}
+.day.done{background:var(--g500);color:#fff}
+.day.done::after{content:"";position:absolute;width:10px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg);top:7px;right:7px;opacity:.9}
+.cal-foot{display:flex;justify-content:space-between;margin-top:16px;font-size:13.5px;color:var(--ink2)}
+.bar{height:8px;border-radius:8px;background:var(--g100);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--g500);border-radius:inherit;transition:width 1.6s var(--ease)}
+.form{display:grid;gap:12px;margin-top:28px;max-width:520px}
+.form .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{position:relative}
+.field input,.field select{width:100%;padding:22px 18px 9px;border-radius:16px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:16px;outline:none;transition:border-color .3s,background .3s;appearance:none}
+.field select option{color:var(--ink)}
+.field label{position:absolute;left:18px;top:15px;font-size:15px;color:rgba(255,255,255,.8);pointer-events:none;transition:all .25s var(--ease)}
+.field input:focus,.field select:focus{border-color:#fff;background:rgba(255,255,255,.22)}
+.field input:focus+label,.field input:not(:placeholder-shown)+label,.field select+label{top:6px;font-size:11.5px;letter-spacing:.05em}
+.form .btn{justify-content:center}
+
+/* ---------- Localização ---------- */
+.loc-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(30px,5vw,70px);align-items:stretch}
+.map{border-radius:var(--radius-lg);overflow:hidden;min-height:420px;background:var(--g100);position:relative;box-shadow:var(--shadow)}
+.map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:saturate(.75) hue-rotate(-8deg)}
+.info-list{display:grid;gap:14px;margin-top:28px}
+.info{display:flex;gap:16px;align-items:flex-start;padding:18px;border-radius:18px;background:var(--g50)}
+.info .ic{width:44px;height:44px;flex:none;border-radius:50%;background:#fff;display:grid;place-items:center}
+.info .ic svg{width:20px;height:20px;stroke:var(--g700)}
+.info b{display:block}
+.info span{color:var(--ink2);font-size:15px}
+.cities{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.cities span{background:#fff;border:1px solid var(--g200);padding:4px 12px;border-radius:999px;font-size:13.5px;color:var(--g800)}
+
+/* ---------- Contato / WhatsApp ---------- */
+.contact{background:var(--sand)}
+.ct-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,90px);align-items:center}
+.phone{width:min(360px,100%);margin-inline:auto;border-radius:44px;background:#0F1A13;padding:12px;box-shadow:0 50px 100px -30px rgba(18,48,28,.55)}
+.phone-in{border-radius:34px;overflow:hidden;background:#ECE5DB;height:560px;display:flex;flex-direction:column}
+.wa-top{background:#1F4D2D;color:#fff;padding:16px 16px 12px;display:flex;gap:12px;align-items:center}
+.wa-top .av{width:40px;height:40px;border-radius:50%;overflow:hidden;background:var(--g400);flex:none}
+.wa-top .av img{width:100%;height:100%;object-fit:cover}
+.wa-top b{display:block;font-size:15px}
+.wa-top small{font-size:12px;opacity:.75}
+.chat{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:8px;overflow:hidden;background-image:radial-gradient(rgba(31,77,45,.06) 1px,transparent 1px);background-size:14px 14px}
+.msg{max-width:84%;padding:9px 12px 18px;border-radius:12px;font-size:14px;line-height:1.45;position:relative;box-shadow:0 1px 1px rgba(0,0,0,.06);opacity:0;transform:translateY(10px) scale(.98);transition:opacity .45s,transform .5s var(--ease)}
+.msg.show{opacity:1;transform:none}
+.msg small{position:absolute;right:9px;bottom:3px;font-size:10.5px;color:#7a8a7f}
+.msg.bot{background:#fff;align-self:flex-start;border-top-left-radius:3px}
+.msg.me{background:#D7F5C9;align-self:flex-end;border-top-right-radius:3px}
+.msg .opts{display:grid;gap:4px;margin-top:6px}
+.msg .opts span{display:block;padding:6px 10px;border-radius:8px;background:var(--g50);color:var(--g800);font-weight:600;font-size:13px}
+.typing{align-self:flex-start;background:#fff;border-radius:12px;padding:12px 14px;display:none;gap:4px}
+.typing.show{display:flex}
+.typing i{width:7px;height:7px;border-radius:50%;background:#9aa;animation:typ 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes typ{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+.wa-input{background:#fff;margin:8px;border-radius:999px;padding:10px 16px;font-size:13.5px;color:#9aa}
+.menu-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:28px 0}
+.mc{background:#fff;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:6px;border:1.5px solid transparent;transition:border-color .3s,transform .5s var(--ease),box-shadow .4s}
+.mc:hover{border-color:var(--g400);transform:translateY(-4px);box-shadow:var(--shadow-sm)}
+.mc .n{width:30px;height:30px;border-radius:50%;background:var(--g100);color:var(--g800);display:grid;place-items:center;font-weight:700;font-size:14px}
+.mc b{font-size:16.5px}
+.mc span{font-size:14px;color:var(--ink2);line-height:1.45}
+.hours{display:flex;gap:26px;flex-wrap:wrap;font-size:15px;color:var(--ink2)}
+.hours b{color:var(--ink);display:block}
+
+/* ---------- CTA final + Rodapé ---------- */
+.final{text-align:center;padding:clamp(90px,12vw,160px) 0;overflow:hidden}
+.final h2{font-family:var(--serif);font-weight:300;font-size:clamp(42px,7.4vw,104px);line-height:1;letter-spacing:-.035em;max-width:14ch;margin:18px auto 34px}
+.final h2 em{color:var(--g600);font-style:italic}
+.final .hero-ctas{justify-content:center}
+.final .leaf{position:absolute;width:clamp(160px,22vw,300px);opacity:.5;pointer-events:none}
+.final .leaf.l1{left:-40px;top:20%}.final .leaf.l2{right:-50px;bottom:6%;transform:scaleX(-1) rotate(20deg)}
+footer{background:var(--g900);color:rgba(232,242,234,.75);padding:70px 0 34px;font-size:15px}
+.ft-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px}
+footer .brand b{color:#fff}
+footer .brand small{color:rgba(232,242,234,.6)}
+footer h5{color:#fff;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px}
+footer ul{list-style:none;display:grid;gap:8px}
+footer a:hover{color:#fff}
+.ft-bottom{margin-top:50px;padding-top:24px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13px;color:rgba(232,242,234,.55)}
+.ethic{font-size:13px;color:rgba(232,242,234,.55);margin-top:16px;max-width:44ch}
+
+/* WhatsApp flutuante */
+.fab{position:fixed;right:20px;bottom:20px;z-index:40;width:62px;height:62px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 14px 34px -10px rgba(37,211,102,.7);transition:transform .5s var(--ease)}
+.fab:hover{transform:scale(1.08)}
+.fab svg{width:30px;height:30px;fill:#fff}
+.fab::before{content:"";position:absolute;inset:0;border-radius:50%;background:#25D366;animation:ping 2.4s var(--ease) infinite;z-index:-1}
+@keyframes ping{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.7);opacity:0}}
+.fab-tip{position:absolute;right:76px;background:#fff;color:var(--ink);padding:9px 14px;border-radius:12px;font-size:13.5px;font-weight:600;white-space:nowrap;box-shadow:var(--shadow-sm);opacity:0;transform:translateX(10px);transition:all .4s var(--ease);pointer-events:none}
+.fab:hover .fab-tip{opacity:1;transform:none}
+
+/* Barra de progresso de leitura */
+.read-bar{position:fixed;left:0;top:0;height:3px;background:var(--g500);z-index:60;width:100%;transform-origin:left;transform:scaleX(0)}
+
+/* Revelações (só ativas com JS) */
+.js [data-reveal]{opacity:0;transform:translateY(40px)}
+.js [data-reveal="left"]{transform:translateX(-50px)}
+.js [data-reveal="right"]{transform:translateX(50px)}
+.js [data-reveal="scale"]{transform:scale(.92)}
+
+/* ---------- Responsivo ---------- */
+@media (max-width:1080px){
+  .menu{display:none}.burger{display:block}.nav .btn{display:none}
+  .complaints{grid-template-columns:repeat(2,1fr)}
+  .steps-pil{grid-template-columns:repeat(2,1fr)}
+  .ft-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:900px){
+  body{font-size:16px}
+  .hero-grid{grid-template-columns:1fr;gap:0;align-content:center;height:100%}
+  .js .hero-sticky{padding-top:70px}
+  .hero-visual{order:-1;width:min(64vw,330px);margin-bottom:6px}
+  .hero-text{min-height:330px}
+  .js .hero-text{min-height:0;height:calc(100svh - 70px - min(64vw,330px) - 20px);max-height:420px}
+  .tag{display:none}
+  .hero-progress{right:10px}
+  .hero h1{margin:14px 0 14px}
+  .hero p.lead{margin-bottom:20px;font-size:15.5px}
+  .scroll-hint{display:none}
+  .hero-stats{gap:18px;margin-top:20px}
+  .hero-stats b{font-size:30px}
+  .words-note{margin-top:16px;font-size:15px}
+  .doors-grid,.about-grid,.pil-grid,.fisio-head,.journey,.dry-grid,.chal,.loc-grid,.ct-grid{grid-template-columns:1fr}
+  .door{min-height:360px}
+  .about-photo{max-width:420px;margin-inline:auto;width:100%}
+  .about-wrap .stamp{left:-6px;top:-30px;width:104px;height:104px}
+  .journey-sticky{position:static}
+  .turnos{grid-template-columns:1fr}
+  .needle-art{max-width:380px}
+  .map{min-height:340px}
+}
+@media (max-width:600px){
+  .wrap{width:calc(100% - 32px)}
+  .pillars{grid-template-columns:1fr}
+  .complaints,.steps-pil,.menu-cards{grid-template-columns:1fr}
+  .cp{min-height:0}
+  .form .row{grid-template-columns:1fr}
+  .ft-grid{grid-template-columns:1fr}
+  .hero-ctas .btn{flex:1;justify-content:center;padding:14px 12px;font-size:14.5px}
+  .brand small{font-size:10px}
+  .phone-in{height:520px}
+  .fab{width:56px;height:56px;right:16px;bottom:16px}
+}
+@media (max-height:700px) and (max-width:900px){
+  .hero-visual{width:min(48vw,230px)}
+  .js .hero-text{height:calc(100svh - 70px - min(48vw,230px) - 10px)}
+  .hero h1{font-size:36px}
+  .hero p.lead{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+
+<div class="read-bar" aria-hidden="true"></div>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a href="#inicio" class="brand" aria-label="Thaline Argôlo – início">
+      <span class="brand-mark">TA</span>
+      <span><b>Thaline Argôlo</b><small>Pilates & Fisioterapia</small></span>
+    </a>
+    <nav class="menu" aria-label="Principal">
+      <a href="#sobre">Sobre</a>
+      <a href="#pilates">Pilates</a>
+      <a href="#fisioterapia">Fisioterapia</a>
+      <a href="#dry-needling">Dry Needling</a>
+      <a href="#desafios">Desafios</a>
+      <a href="#localizacao">Onde estamos</a>
+    </nav>
+    <a class="btn btn-primary" data-wa="Olá, Thaline! Vim pelo site e gostaria de agendar um horário.">Agendar
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <button class="burger" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<nav class="mobile-menu" aria-label="Menu móvel">
+  <a href="#sobre">Sobre</a>
+  <a href="#pilates">Pilates</a>
+  <a href="#fisioterapia">Fisioterapia</a>
+  <a href="#dry-needling">Dry Needling</a>
+  <a href="#desafios">Desafios</a>
+  <a href="#localizacao">Onde estamos</a>
+  <a class="btn btn-wa" data-wa="Olá, Thaline! Vim pelo site e gostaria de agendar um horário.">Falar no WhatsApp</a>
+</nav>
+
+<main>
+<!-- ============ HERO ============ -->
+<section class="hero" id="inicio">
+  <div class="hero-sticky">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <!-- Etapa 1 -->
+        <div class="stage s1">
+          <span class="eyebrow">Pilates & Fisioterapia · Cardeal da Silva – BA</span>
+          <h1>
+            <span class="line"><span>Movimento</span></span>
+            <span class="line"><span>com <em>cuidado</em>,</span></span>
+            <span class="line"><span>corpo em equilíbrio.</span></span>
+          </h1>
+          <p class="lead">Fisioterapia individualizada, Pilates em turmas reduzidas e Dry Needling — no centro de Cardeal da Silva, com mais de 9 anos de experiência cuidando de pessoas.</p>
+          <div class="hero-ctas">
+            <a href="#pilates" class="btn btn-primary">Quero fazer Pilates
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a href="#fisioterapia" class="btn btn-ghost">Preciso de fisioterapia</a>
+          </div>
+        </div>
+        <!-- Etapa 2 -->
+        <div class="stage s2" aria-hidden="true">
+          <span class="eyebrow">O método</span>
+          <div class="words" style="margin-top:18px">
+            <div><span>Avaliar.</span></div>
+            <div><span>Alinhar.</span></div>
+            <div><span>Fortalecer.</span></div>
+          </div>
+          <p class="words-note">Cada plano começa entendendo o seu corpo, a sua rotina e a sua queixa — e evolui no seu ritmo, sessão após sessão.</p>
+        </div>
+        <!-- Etapa 3 -->
+        <div class="stage s3" aria-hidden="true">
+          <span class="eyebrow">Prazer, eu sou a</span>
+          <h2>Thaline <em>Argôlo</em></h2>
+          <p class="lead">Fisioterapeuta e instrutora de Pilates. Acredito em atendimento próximo, explicação clara e exercício com propósito — para você entender o que está tratando e participar de cada etapa.</p>
+          <div class="hero-stats">
+            <div><b><span data-count="9">9</span>+</b><span>anos de experiência</span></div>
+            <div><b>3</b><span>frentes de cuidado</span></div>
+            <div><b>1</b><span>plano feito para você</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="halo"></div>
+        <svg class="orbit" viewBox="0 0 400 400" aria-hidden="true">
+          <defs><path id="circ" d="M200,200 m-188,0 a188,188 0 1,1 376,0 a188,188 0 1,1 -376,0"/></defs>
+          <text><textPath href="#circ">Pilates · Fisioterapia · Dry Needling · Postura · Respiração · Movimento · </textPath></text>
+        </svg>
+        <div class="photo"><img src="assets/thaline.webp" alt="Thaline Argôlo, fisioterapeuta, de jaleco branco com os braços cruzados" width="800" height="800"></div>
+        <div class="spine" aria-hidden="true">
+          <svg viewBox="-60 0 120 520">
+            <path class="spine-glow" d="M0 18 V502"/>
+            <path class="spine-line" d="M0 10 V510"/>
+            <g id="vertebrae"></g>
+          </svg>
+        </div>
+        <div class="tag t1"><i><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></i>Atendimento individual</div>
+        <div class="tag t2"><i><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 12h3l2-6 4 12 2-6h5"/></svg></i>Avaliação completa</div>
+        <div class="tag t3"><i><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i>+9 anos de experiência</div>
+      </div>
+    </div>
+    <div class="hero-progress" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span></div>
+    <div class="scroll-hint" aria-hidden="true"><div class="mouse"></div>Role para descobrir</div>
+  </div>
+</section>
+
+<!-- ============ DUAS PORTAS ============ -->
+<section class="doors" aria-labelledby="doors-t">
+  <div class="wrap">
+    <div class="doors-head" data-reveal>
+      <span class="eyebrow">Por onde começar?</span>
+      <h2 class="h-sec" id="doors-t">Dois caminhos, <em class="it">um mesmo cuidado</em></h2>
+      <p class="lead" style="margin-inline:auto">Escolha o que combina com você agora. Se ficar em dúvida, a Thaline te orienta na avaliação.</p>
+    </div>
+    <div class="doors-grid">
+      <a href="#pilates" class="door pil" data-reveal="left">
+        <svg class="art" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <circle cx="470" cy="110" r="170" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="60"/>
+          <circle cx="470" cy="110" r="70" fill="rgba(123,193,133,.35)"/>
+          <path d="M380 160 q60 -80 140 -20" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <span class="num">01 · Pilates</span>
+        <h3>Quero fazer Pilates</h3>
+        <p>Para quem busca fortalecer o corpo, melhorar a postura, ganhar mobilidade e cuidar da saúde com regularidade.</p>
+        <ul><li>Turmas reduzidas</li><li>Aula experimental</li><li>Matrícula mensal</li></ul>
+        <div class="foot"><span>Conhecer as turmas</span><span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+      <a href="#fisioterapia" class="door fis" data-reveal="right">
+        <svg class="art" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <circle cx="480" cy="100" r="150" fill="var(--g100)"/>
+          <path d="M470 20 c-30 50 30 70 0 120 s30 70 0 120" fill="none" stroke="var(--g400)" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 10"/>
+        </svg>
+        <span class="num">02 · Fisioterapia</span>
+        <h3>Preciso de fisioterapia</h3>
+        <p>Para quem sente dor, está se recuperando de cirurgia ou lesão, ou precisa de reabilitação com um plano de começo, meio e alta.</p>
+        <ul><li>Avaliação individual</li><li>Plano de sessões</li><li>Dry Needling</li></ul>
+        <div class="foot"><span>Ver o que tratamos</span><span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SOBRE ============ -->
+<section class="sec" id="sobre" aria-labelledby="sobre-t">
+  <div class="wrap about-grid">
+    <div class="about-wrap" data-reveal="scale">
+      <svg class="stamp" viewBox="0 0 130 130" aria-hidden="true">
+        <defs><path id="st" d="M65,65 m-50,0 a50,50 0 1,1 100,0 a50,50 0 1,1 -100,0"/></defs>
+        <circle cx="65" cy="65" r="64" fill="#fff"/>
+        <text><textPath href="#st">Cuidar · Mover · Equilibrar · </textPath></text>
+        <circle cx="65" cy="65" r="16" fill="var(--g400)"/>
+      </svg>
+      <div class="about-photo">
+        <img src="assets/thaline.webp" alt="Retrato de Thaline Argôlo" loading="lazy" width="800" height="800">
+        <div class="badge"><b><span data-count="9">9</span>+</b><span>anos dedicados<br>à fisioterapia</span></div>
+      </div>
+    </div>
+    <div class="about-text">
+      <span class="eyebrow" data-reveal>Sobre a Thaline</span>
+      <h2 class="h-sec" id="sobre-t" data-reveal>Cuidado de perto, <em class="it">explicado com calma</em></h2>
+      <p data-reveal>Thaline Argôlo é <strong>fisioterapeuta há mais de 9 anos</strong> e atende no coração de Cardeal da Silva, na Praça Divina Pastora. Ao longo desse tempo, construiu um trabalho reconhecido pela atenção a cada detalhe: escutar a queixa com paciência, avaliar o corpo como um todo e explicar, em palavras simples, o porquê de cada exercício.</p>
+      <p data-reveal>No consultório, une duas frentes que se complementam. Na <strong>Fisioterapia</strong>, conduz tratamentos com começo, meio e alta — da dor lombar à reabilitação pós-cirúrgica. No <strong>Pilates</strong>, acompanha alunos que querem manter o corpo forte, móvel e sem dor, em turmas pequenas onde cada pessoa é corrigida e vista de perto. Também utiliza o <strong>Dry Needling</strong> como recurso complementar no tratamento de dores musculares.</p>
+      <p data-reveal>Os <strong>Desafios</strong> que organiza com seus alunos mostram o outro lado do seu trabalho: incentivar constância, criar comunidade e tornar o cuidado com a saúde algo leve e possível no dia a dia.</p>
+      <div class="pillars">
+        <div class="pillar" data-reveal><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><b>Avaliação criteriosa</b><span>Entender a origem da queixa antes de qualquer conduta.</span></div>
+        <div class="pillar" data-reveal><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg><b>Atenção individual</b><span>Turmas pequenas e sessões acompanhadas de perto.</span></div>
+        <div class="pillar" data-reveal><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><b>Evolução clara</b><span>Metas revisadas e conversadas ao longo do caminho.</span></div>
+      </div>
+      <p class="sign" data-reveal>Thaline Argôlo</p>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Pilates</span><span>Fisioterapia</span><span>Dry Needling</span><span>Postura</span><span>Reabilitação</span><span>Respiração</span><span>Mobilidade</span><span>Qualidade de vida</span>
+    <span>Pilates</span><span>Fisioterapia</span><span>Dry Needling</span><span>Postura</span><span>Reabilitação</span><span>Respiração</span><span>Mobilidade</span><span>Qualidade de vida</span>
+  </div>
+</div>
+
+<!-- ============ PILATES ============ -->
+<section class="sec pilates" id="pilates" aria-labelledby="pil-t">
+  <div class="wrap">
+    <div class="pil-grid">
+      <div data-reveal="scale">
+        <div class="breath" aria-hidden="true">
+          <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+          <div class="core"><b class="b-in">Inspire</b><b class="b-out" style="opacity:0">Expire</b></div>
+          <span class="caption">Respiração · base do Pilates</span>
+        </div>
+      </div>
+      <div>
+        <span class="eyebrow" data-reveal>Pilates</span>
+        <h2 class="h-sec" id="pil-t" data-reveal>Força, postura e <em class="it">consciência</em> em cada movimento</h2>
+        <p class="lead" data-reveal>O Pilates trabalha o corpo de forma integrada: fortalece o centro (o famoso “core”), melhora a mobilidade, a postura e a respiração. Com orientação de uma fisioterapeuta, cada exercício é adaptado ao seu momento — seja você iniciante, alguém que convive com dores ou quem já treina e quer ir além.</p>
+        <div class="feat">
+          <div class="feat-item" data-reveal><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/></svg></span><div><b>Turmas reduzidas</b><span>Poucos alunos por horário, para que cada movimento seja acompanhado e corrigido.</span></div></div>
+          <div class="feat-item" data-reveal><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M9 12l2 2 4-4"/><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4"/></svg></span><div><b>Avaliação antes de começar</b><span>Entendemos sua postura, histórico e objetivos para montar o seu ponto de partida.</span></div></div>
+          <div class="feat-item" data-reveal><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg></span><div><b>Para todas as idades</b><span>De jovens a idosos, gestantes (com liberação médica) e pessoas em pós-reabilitação.</span></div></div>
+        </div>
+        <a class="btn btn-primary" data-reveal data-wa="Olá, Thaline! Vim pelo site e quero agendar uma aula experimental de Pilates.">Agendar aula experimental
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+
+    <div class="steps-pil">
+      <div class="step" data-reveal><b>Aula experimental</b><span>Você conhece o espaço, a dinâmica e sente o método na prática.</span></div>
+      <div class="step" data-reveal><b>Avaliação postural</b><span>Mapeamos pontos de atenção, limitações e seus objetivos.</span></div>
+      <div class="step" data-reveal><b>Matrícula & turma</b><span>Você escolhe o turno e a frequência semanal que cabem na rotina.</span></div>
+      <div class="step" data-reveal><b>Evolução contínua</b><span>Exercícios progridem conforme seu corpo responde, com reavaliações.</span></div>
+    </div>
+
+    <div class="turnos" data-reveal>
+      <div>
+        <h3>Qual turno combina com você?</h3>
+        <p>Escolha o período preferido e a gente te mostra as vagas disponíveis pelo WhatsApp.</p>
+        <div class="chips" role="group" aria-label="Turno preferido">
+          <button class="chip" aria-pressed="false" data-turno="manhã">☀️ Manhã</button>
+          <button class="chip" aria-pressed="false" data-turno="tarde">🌤️ Tarde</button>
+          <button class="chip" aria-pressed="false" data-turno="noite">🌙 Noite</button>
+        </div>
+      </div>
+      <a class="btn btn-light" id="turnoBtn" data-wa="Olá, Thaline! Vim pelo site e quero saber dos horários de Pilates.">Ver vagas
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FISIOTERAPIA ============ -->
+<section class="sec" id="fisioterapia" aria-labelledby="fis-t">
+  <div class="wrap">
+    <div class="fisio-head">
+      <div>
+        <span class="eyebrow" data-reveal>Fisioterapia</span>
+        <h2 class="h-sec" id="fis-t" data-reveal>Onde dói? <em class="it">Vamos entender juntas.</em></h2>
+      </div>
+      <p class="lead" data-reveal>Você não precisa saber o nome da técnica — basta saber o que está sentindo. A partir da sua queixa, a Thaline faz uma avaliação completa e monta um plano de tratamento individual, acompanhando a sua evolução sessão a sessão.</p>
+    </div>
+
+    <div class="complaints">
+      <div class="cp" data-reveal><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><path d="M12 2v20"/><path d="M9 5h6M8.5 9h7M8.5 13h7M9 17h6"/></svg></span><b>Dor lombar</b><span>Dor na região baixa das costas, travamentos, dor que irradia para a perna.</span></div>
+      <div class="cp" data-reveal><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="5" r="3"/><path d="M12 8v4M7 14c1.5-1.3 3.2-2 5-2s3.5.7 5 2"/></svg></span><b>Pescoço e ombros</b><span>Tensão cervical, dor de cabeça tensional, ombro dolorido ou com movimento limitado.</span></div>
+      <div class="cp" data-reveal><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><path d="M4 12h4l2-5 4 10 2-5h4"/></svg></span><b>Pós-cirúrgico</b><span>Reabilitação após cirurgias ortopédicas, com retorno gradual às atividades.</span></div>
+      <div class="cp" data-reveal><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><path d="M12 3c-1 3 1 4 0 7s1 4 0 7 1 3 0 4"/><circle cx="12" cy="3" r="1"/></svg></span><b>Postura</b><span>Desconfortos causados por longas horas sentado, em pé ou em posições repetitivas.</span></div>
+      <div class="cp" data-reveal><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="4" r="2"/><path d="M10 6v7l-3 8M10 13l3 8M7 9l3-1 3 2M17 10v11"/></svg></span><b>Saúde do idoso</b><span>Equilíbrio, força e autonomia para o dia a dia, com foco na prevenção de quedas.</span></div>
+      <div class="cp" data-reveal><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><path d="M9 3v7l-2 4 3 7M15 3v7l2 4-3 7"/><path d="M8 10h8"/></svg></span><b>Joelhos e quadril</b><span>Dores articulares, desgaste, instabilidade e dificuldade para subir escadas.</span></div>
+      <div class="cp" data-reveal><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><circle cx="14" cy="4" r="2"/><path d="M6 20l4-6 3 2 2-5 4 3M10 14l-2-4 5-2"/></svg></span><b>Lesões esportivas</b><span>Entorses, distensões e sobrecargas, com retorno seguro ao esporte.</span></div>
+      <div class="cp" data-reveal><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></span><b>Dores musculares</b><span>Pontos de tensão e contraturas — onde o Dry Needling pode ser um aliado.</span></div>
+    </div>
+
+    <div class="journey">
+      <div class="journey-sticky">
+        <span class="eyebrow" data-reveal>Como funciona</span>
+        <h2 class="h-sec" data-reveal style="font-size:clamp(30px,4vw,48px)">O seu tratamento, <em class="it">do início à alta</em></h2>
+        <p class="lead" data-reveal style="margin-bottom:26px">Transparência em cada etapa: você sabe o que está sendo feito, por que, e qual o próximo passo.</p>
+        <a class="btn btn-primary" data-reveal data-wa="Olá, Thaline! Vim pelo site e gostaria de agendar uma avaliação de fisioterapia.">Agendar avaliação
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="timeline">
+        <div class="track"></div><div class="fill"></div>
+        <div class="tl-item"><span class="dot">1</span><h4>Avaliação</h4><p>Conversa detalhada sobre sua queixa, histórico, rotina e exames. Em seguida, testes de movimento, força, postura e sensibilidade para entender a origem do problema.</p></div>
+        <div class="tl-item"><span class="dot">2</span><h4>Plano individual</h4><p>Com base na avaliação, você recebe um plano com objetivos claros, frequência de sessões e os recursos que serão utilizados.</p>
+          <ul><li>Terapia manual e exercícios terapêuticos</li><li>Dry Needling, quando indicado</li><li>Orientações para casa e para o trabalho</li></ul></div>
+        <div class="tl-item"><span class="dot">3</span><h4>Sessões com acompanhamento</h4><p>Cada sessão é registrada e ajustada conforme sua resposta. Reavaliações periódicas mostram a evolução e orientam os próximos passos.</p></div>
+        <div class="tl-item"><span class="dot">4</span><h4>Alta & manutenção</h4><p>Ao atingir os objetivos, você recebe alta com orientações de autocuidado. Muitos pacientes seguem no Pilates para manter o corpo forte e prevenir novas dores.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DRY NEEDLING ============ -->
+<section class="sec dry" id="dry-needling" aria-labelledby="dry-t">
+  <div class="wrap dry-grid">
+    <div class="needle-art" data-reveal="scale" aria-hidden="true">
+      <svg viewBox="0 0 400 400" id="needleSvg">
+        <circle cx="200" cy="200" r="190" fill="rgba(123,193,133,.06)"/>
+        <g id="fibers"></g>
+        <circle class="knot" cx="200" cy="230" r="34"/>
+        <circle class="pulse" cx="200" cy="230" r="34" opacity="0"/>
+        <circle class="pulse p2" cx="200" cy="230" r="34" opacity="0"/>
+        <g id="needleG">
+          <line class="needle" x1="200" y1="40" x2="200" y2="190"/>
+          <rect class="needle-hand" x="193" y="10" width="14" height="38" rx="4"/>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <span class="eyebrow" data-reveal>Dry Needling · Agulhamento a seco</span>
+      <h2 class="h-sec" id="dry-t" data-reveal>Uma técnica precisa para <em class="it" style="color:var(--g300)">soltar o que trava</em></h2>
+      <p class="lead" data-reveal>O Dry Needling utiliza agulhas finas e estéreis, sem medicamento, aplicadas em pontos de tensão muscular (os chamados pontos-gatilho). É um recurso da fisioterapia usado de forma complementar ao tratamento, sempre após avaliação.</p>
+      <div class="faq" data-reveal>
+        <details><summary>O que é e para que serve? <i></i></summary><div class="ans"><p>É uma técnica em que a fisioterapeuta insere agulhas finas em pontos de tensão no músculo. O objetivo é ajudar a reduzir a tensão muscular e o desconforto associado, facilitando o movimento e o trabalho de exercícios no restante do tratamento.</p></div></details>
+        <details><summary>Dói? <i></i></summary><div class="ans"><p>A agulha é muito fina. Algumas pessoas sentem uma pequena fisgada ou uma contração rápida do músculo no momento da aplicação, e pode haver uma leve sensibilidade local nas horas seguintes. Tudo é explicado antes e você pode conversar sobre qualquer desconforto durante a sessão.</p></div></details>
+        <details><summary>É a mesma coisa que acupuntura? <i></i></summary><div class="ans"><p>Não. Apesar de também usar agulhas, o Dry Needling se baseia na avaliação musculoesquelética da fisioterapia e atua diretamente em pontos de tensão muscular identificados no exame.</p></div></details>
+        <details><summary>Quem pode fazer? <i></i></summary><div class="ans"><p>A indicação é feita após a avaliação. Algumas condições exigem cuidado ou contraindicam a técnica — como medo intenso de agulhas, uso de anticoagulantes, infecções na pele ou gestação em determinadas regiões. Por isso, a avaliação individual vem sempre antes.</p></div></details>
+        <details><summary>Quantas sessões são necessárias? <i></i></summary><div class="ans"><p>Depende de cada caso. O número de sessões é definido no plano de tratamento e revisto conforme a sua resposta — não existe um pacote igual para todo mundo.</p></div></details>
+      </div>
+      <p class="dry-note">Conteúdo informativo. Não substitui a avaliação individual com a fisioterapeuta.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DESAFIOS ============ -->
+<section class="sec" id="desafios" aria-labelledby="des-t">
+  <div class="wrap">
+    <div class="chal">
+      <div>
+        <span class="eyebrow" data-reveal>Desafios Thaline Argôlo</span>
+        <h2 class="h-sec" id="des-t" data-reveal>Constância vira hábito <em class="it" style="color:#fff">quando a gente faz junto</em></h2>
+        <p class="lead" data-reveal>Os Desafios já são tradição no Instagram: um período de metas diárias de movimento, hidratação e autocuidado, com acompanhamento e um grupo que incentiva. Entre na lista e seja avisada(o) assim que as inscrições da próxima edição abrirem.</p>
+        <form class="form" id="chalForm" data-reveal>
+          <div class="row">
+            <div class="field"><input id="cn" name="nome" placeholder=" " required autocomplete="name"><label for="cn">Seu nome</label></div>
+            <div class="field"><input id="cw" name="whats" placeholder=" " inputmode="tel" autocomplete="tel"><label for="cw">WhatsApp</label></div>
+          </div>
+          <div class="field">
+            <select id="co" name="objetivo">
+              <option>Criar o hábito de me exercitar</option>
+              <option>Melhorar a postura</option>
+              <option>Ter mais disposição no dia a dia</option>
+              <option>Conhecer o Pilates</option>
+            </select><label for="co">Meu objetivo</label>
+          </div>
+          <button class="btn btn-light" type="submit">Entrar na lista de espera
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </form>
+      </div>
+      <div class="cal" data-reveal="right" aria-hidden="true">
+        <div class="cal-head"><b>Próxima edição</b><span>Em breve</span></div>
+        <div class="days" id="days"></div>
+        <div class="cal-foot"><span>Seu progresso</span><b id="pct">0%</b></div>
+        <div class="bar"><i id="barFill"></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOCALIZAÇÃO ============ -->
+<section class="sec" id="localizacao" style="padding-top:0" aria-labelledby="loc-t">
+  <div class="wrap loc-grid">
+    <div>
+      <span class="eyebrow" data-reveal>Onde estamos</span>
+      <h2 class="h-sec" id="loc-t" data-reveal>No centro de <em class="it">Cardeal da Silva</em></h2>
+      <p class="lead" data-reveal>Fácil de chegar e de encontrar: na Praça Divina Pastora, na esquina do Banco do Brasil.</p>
+      <div class="info-list">
+        <div class="info" data-reveal><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><b>Endereço</b><span>Praça Divina Pastora, Centro — esquina do Banco do Brasil. Cardeal da Silva – BA</span></div></div>
+        <div class="info" data-reveal><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span><div><b>Também atendemos quem vem de</b><div class="cities"><span>Esplanada</span><span>Entre Rios</span><span>Conde</span><span>Região</span></div></div></div>
+        <div class="info" data-reveal><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg></span><div><b>Instagram</b><span><a href="https://www.instagram.com/thalineargolofisio/" target="_blank" rel="noopener" style="color:var(--g700);font-weight:600">@thalineargolofisio</a></span></div></div>
+      </div>
+      <a class="btn btn-ghost" style="margin-top:22px" href="https://www.google.com/maps/search/?api=1&query=Pra%C3%A7a+Divina+Pastora+Cardeal+da+Silva+BA" target="_blank" rel="noopener" data-reveal>Abrir rota no mapa
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+    </div>
+    <div class="map" data-reveal="scale">
+      <iframe title="Mapa – Praça Divina Pastora, Cardeal da Silva – BA" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        src="https://www.google.com/maps?q=Pra%C3%A7a+Divina+Pastora,+Cardeal+da+Silva+-+BA&z=17&output=embed"></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTATO ============ -->
+<section class="sec contact" id="contato" aria-labelledby="ct-t">
+  <div class="wrap ct-grid">
+    <div>
+      <span class="eyebrow" data-reveal>Contato</span>
+      <h2 class="h-sec" id="ct-t" data-reveal>Fale com a gente <em class="it">do jeito certo</em></h2>
+      <p class="lead" data-reveal>Escolha o assunto e sua mensagem já chega organizada no WhatsApp — assim você é atendida(o) mais rápido.</p>
+      <div class="menu-cards">
+        <a class="mc" data-reveal data-wa="Olá! Quero saber sobre o *Pilates* (turmas e horários)."><span class="n">1</span><b>Pilates</b><span>Turmas, horários e aula experimental</span></a>
+        <a class="mc" data-reveal data-wa="Olá! Preciso de *Fisioterapia* e gostaria de agendar uma avaliação."><span class="n">2</span><b>Fisioterapia</b><span>Agendar avaliação ou sessão</span></a>
+        <a class="mc" data-reveal data-wa="Olá! Tenho uma *dúvida* e gostaria de ajuda."><span class="n">3</span><b>Dúvidas</b><span>Dry Needling, convênios, outros assuntos</span></a>
+        <a class="mc" data-reveal data-wa="Olá! Quero fazer minha *matrícula* no Pilates."><span class="n">4</span><b>Matrícula</b><span>Garantir sua vaga na turma</span></a>
+      </div>
+      <div class="hours" data-reveal>
+        <div><b>Segunda a sexta</b>Horários conforme agenda</div>
+        <div><b>Sábado</b>Sob agendamento</div>
+      </div>
+    </div>
+    <div data-reveal="scale">
+      <div class="phone" aria-label="Demonstração do atendimento automático no WhatsApp">
+        <div class="phone-in">
+          <div class="wa-top"><span class="av"><img src="assets/thaline.webp" alt=""></span><div><b>Thaline Argôlo Fisio</b><small>online</small></div></div>
+          <div class="chat" id="chat">
+            <div class="msg bot">Olá! 👋 Que bom te ver por aqui. Sou a assistente da Thaline. Como posso ajudar?
+              <div class="opts"><span>1 · Pilates</span><span>2 · Fisioterapia</span><span>3 · Dúvidas</span><span>4 · Matrícula</span></div><small>09:12</small></div>
+            <div class="msg me">2<small>09:12</small></div>
+            <div class="msg bot">Perfeito! Para agilizar sua avaliação, me conta: qual seu nome e onde está sentindo desconforto?<small>09:12</small></div>
+            <div class="msg me">Sou a Maria, sinto dor na lombar há umas semanas 😕<small>09:13</small></div>
+            <div class="msg bot">Obrigada, Maria! Qual turno fica melhor pra você: manhã, tarde ou noite? A Thaline já te responde com os horários. 💚<small>09:13</small></div>
+            <div class="typing"><i></i><i></i><i></i></div>
+          </div>
+          <div class="wa-input">Mensagem</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA FINAL ============ -->
+<section class="final">
+  <svg class="leaf l1" viewBox="0 0 200 200" aria-hidden="true"><path d="M20 180 C20 80 90 20 180 20 C180 110 120 180 20 180Z" fill="var(--g100)"/><path d="M20 180 Q100 100 180 20" stroke="var(--g300)" stroke-width="2" fill="none"/></svg>
+  <svg class="leaf l2" viewBox="0 0 200 200" aria-hidden="true"><path d="M20 180 C20 80 90 20 180 20 C180 110 120 180 20 180Z" fill="var(--g100)"/><path d="M20 180 Q100 100 180 20" stroke="var(--g300)" stroke-width="2" fill="none"/></svg>
+  <div class="wrap">
+    <span class="eyebrow" data-reveal>Seu próximo passo</span>
+    <h2 data-reveal>Seu corpo pede <em>cuidado</em>. A gente começa juntas.</h2>
+    <div class="hero-ctas" data-reveal>
+      <a class="btn btn-primary" data-wa="Olá, Thaline! Vim pelo site e quero agendar uma aula experimental de Pilates.">Aula experimental de Pilates
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-ghost" data-wa="Olá, Thaline! Vim pelo site e gostaria de agendar uma avaliação de fisioterapia.">Agendar avaliação</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ft-grid">
+      <div>
+        <a href="#inicio" class="brand"><span class="brand-mark">TA</span><span><b>Thaline Argôlo</b><small>Pilates & Fisioterapia</small></span></a>
+        <p class="ethic">Dra. Thaline Argôlo · Fisioterapeuta · CREFITO-7 nº <span data-placeholder>000000-F</span></p>
+        <p class="ethic">As informações deste site têm caráter educativo e não substituem uma avaliação individual. Os resultados variam de pessoa para pessoa.</p>
+      </div>
+      <div><h5>Atendimento</h5><ul><li><a href="#pilates">Pilates</a></li><li><a href="#fisioterapia">Fisioterapia</a></li><li><a href="#dry-needling">Dry Needling</a></li><li><a href="#desafios">Desafios</a></li></ul></div>
+      <div><h5>Conheça</h5><ul><li><a href="#sobre">Sobre a Thaline</a></li><li><a href="#localizacao">Onde estamos</a></li><li><a href="#contato">Contato</a></li></ul></div>
+      <div><h5>Fale com a gente</h5><ul><li><a data-wa="Olá, Thaline! Vim pelo site.">WhatsApp</a></li><li><a href="https://www.instagram.com/thalineargolofisio/" target="_blank" rel="noopener">Instagram</a></li><li>Praça Divina Pastora, Centro<br>Cardeal da Silva – BA</li></ul></div>
+    </div>
+    <div class="ft-bottom"><span>© <span id="yr">2026</span> Thaline Argôlo Pilates & Fisioterapia</span><span>Feito com cuidado 💚</span></div>
+  </div>
+</footer>
+
+<a class="fab" aria-label="Conversar no WhatsApp" data-wa="Olá, Thaline! Vim pelo site e gostaria de mais informações.">
+  <span class="fab-tip">Fale com a Thaline</span>
+  <svg viewBox="0 0 32 32"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.5.7 4.8 2 6.8L3 29l6.8-2.2c1.9 1 4 1.6 6.2 1.6 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm0 23.1c-2 0-3.9-.6-5.6-1.6l-.4-.2-4 1.3 1.3-3.9-.3-.4a10.4 10.4 0 0 1-1.6-5.6C5.4 9.8 10.1 5.2 16 5.2s10.6 4.6 10.6 10.5S21.9 26.1 16 26.1zm5.8-7.8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.6 8.6 0 0 1-4.3-3.7c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.8 1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 2.1.9 3 1 4 .8.7-.1 1.9-.8 2.2-1.5s.3-1.3.2-1.5c-.1-.1-.3-.2-.6-.3z"/></svg>
+</a>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+/* ===== CONFIGURAÇÃO: coloque aqui o WhatsApp da Thaline (DDI+DDD+número, só dígitos) ===== */
+const WHATSAPP = "5575900000000";
+
+(function(){
+  const root = document.documentElement;
+  const waLink = msg => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+  document.querySelectorAll('[data-wa]').forEach(a=>{
+    a.href = waLink(a.dataset.wa); a.target = "_blank"; a.rel = "noopener";
+  });
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  /* Menu móvel */
+  const burger = document.querySelector('.burger');
+  const toggleMenu = open => {
+    document.body.classList.toggle('menu-open', open);
+    burger.setAttribute('aria-expanded', open);
+    burger.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+  burger.addEventListener('click', ()=>toggleMenu(!document.body.classList.contains('menu-open')));
+  document.querySelectorAll('.mobile-menu a').forEach(a=>a.addEventListener('click',()=>toggleMenu(false)));
+
+  /* Turnos de Pilates */
+  const turnoBtn = document.getElementById('turnoBtn');
+  document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+    document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));
+    c.setAttribute('aria-pressed','true');
+    turnoBtn.href = waLink(`Olá, Thaline! Vim pelo site e tenho interesse em Pilates no turno da ${c.dataset.turno}. Quais horários têm vaga?`);
+    turnoBtn.firstChild.textContent = `Ver vagas (${c.dataset.turno}) `;
+  }));
+
+  /* Formulário dos Desafios -> WhatsApp */
+  document.getElementById('chalForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const f = e.target;
+    const msg = `Olá, Thaline! Quero entrar na lista de espera do próximo *Desafio*.\nNome: ${f.nome.value}\nWhatsApp: ${f.whats.value || '-'}\nObjetivo: ${f.objetivo.value}`;
+    window.open(waLink(msg), '_blank', 'noopener');
+  });
+
+  /* Calendário do Desafio */
+  const daysEl = document.getElementById('days');
+  for(let i=1;i<=21;i++){ const d=document.createElement('div'); d.className='day'; d.textContent=i; daysEl.appendChild(d); }
+
+  /* Respiração: alterna texto Inspire/Expire sincronizado com a animação (8s) */
+  const bIn=document.querySelector('.b-in'), bOut=document.querySelector('.b-out');
+  let inhale=true; setInterval(()=>{inhale=!inhale;bIn.style.opacity=inhale?1:0;bOut.style.opacity=inhale?0:1},4000);
+
+  /* Vértebras da coluna (SVG) */
+  const vg = document.getElementById('vertebrae');
+  const N = 13, gap = 38, ns = 'http://www.w3.org/2000/svg';
+  const verts = [];
+  for(let i=0;i<N;i++){
+    const y = 22 + i*gap, w = 34 + i*1.8, h = 24;
+    const g = document.createElementNS(ns,'g'); g.setAttribute('class','vert');
+    g.innerHTML = `<rect class="proc" x="${-w/2-12}" y="${y+7}" width="${w+24}" height="9" rx="4.5"/>
+                   <rect x="${-w/2}" y="${y}" width="${w}" height="${h}" rx="9"/>
+                   ${i<N-1?`<ellipse class="disc" cx="0" cy="${y+h+7}" rx="${w/2-5}" ry="3"/>`:''}`;
+    vg.appendChild(g); verts.push(g);
+  }
+
+  /* Fibras musculares do Dry Needling */
+  const fg = document.getElementById('fibers'); const fibers=[];
+  for(let i=0;i<9;i++){
+    const y = 150 + i*20;
+    const p = document.createElementNS(ns,'path'); p.setAttribute('class','fiber');
+    p.dataset.y = y; fg.appendChild(p); fibers.push(p);
+  }
+  const drawFibers = (k)=>{ // k=1 contraído (nó), k=0 relaxado
+    fibers.forEach((p,i)=>{
+      const y=+p.dataset.y, pull=(230-y)*0.55*k;
+      p.setAttribute('d',`M40 ${y} C120 ${y} 150 ${y+pull} 200 ${y+pull} S280 ${y} 360 ${y}`);
+    });
+  };
+  drawFibers(1);
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!window.gsap || !window.ScrollTrigger){
+    root.classList.remove('js'); root.classList.add('no-js'); return;
+  }
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* Barra de leitura + nav */
+  gsap.to('.read-bar',{scaleX:1,ease:'none',scrollTrigger:{start:0,end:'max',scrub:true}});
+  const nav = document.getElementById('nav'); let lastY=0;
+  ScrollTrigger.create({start:0,end:'max',onUpdate:self=>{
+    const y=self.scroll(); nav.classList.toggle('scrolled',y>30);
+    nav.classList.toggle('hide', y>lastY && y>window.innerHeight*3.4 && !document.body.classList.contains('menu-open'));
+    lastY=y;
+  }});
+
+  if(reduce){
+    gsap.set('[data-reveal]',{opacity:1,x:0,y:0,scale:1});
+    gsap.set('.s2,.s3',{autoAlpha:0}); gsap.set('.spine',{autoAlpha:0});
+    document.querySelector('.hero').style.height='auto';
+    document.querySelectorAll('.day').forEach((d,i)=>i<14&&d.classList.add('done'));
+    document.getElementById('barFill').style.width='67%'; document.getElementById('pct').textContent='67%';
+    document.querySelectorAll('.msg').forEach(m=>m.classList.add('show'));
+    return;
+  }
+
+  /* ================= HERO: animação de rolagem ================= */
+  // estado inicial: coluna desalinhada (curva em S), foto escondida
+  verts.forEach((v,i)=>{
+    const t=i/(N-1);
+    gsap.set(v,{x:Math.sin(t*Math.PI*1.6)*28,rotation:Math.sin(t*Math.PI*1.6+.6)*14,svgOrigin:`0 ${22+i*gap+12}`});
+  });
+  gsap.set('.photo',{scale:.55,autoAlpha:0,filter:'blur(8px)'});
+  gsap.set('.s2,.s3',{autoAlpha:0});
+  gsap.set('.s2 .words span',{yPercent:110});
+  gsap.set('.s3 > *',{y:30,autoAlpha:0});
+  gsap.set('.tag',{autoAlpha:0,scale:.8});
+
+  // intro (ao carregar)
+  const intro = gsap.timeline({defaults:{ease:'expo.out'}});
+  intro.from('.s1 .eyebrow',{y:20,autoAlpha:0,duration:1})
+       .from('.hero h1 .line>span',{yPercent:110,duration:1.3,stagger:.12},'-=.7')
+       .from('.s1 .lead, .s1 .hero-ctas',{y:24,autoAlpha:0,duration:1,stagger:.1},'-=.9')
+       .from('.orbit',{autoAlpha:0,scale:.9,duration:1.6},0.2)
+       .from(verts,{autoAlpha:0,y:-30,duration:1,stagger:.05},0.3)
+       .from('.spine-line,.spine-glow',{autoAlpha:0,duration:1},0.6)
+       .from('.scroll-hint',{autoAlpha:0,y:10,duration:1},'-=.4');
+
+  const bars = gsap.utils.toArray('.hero-progress i');
+  const htl = gsap.timeline({
+    defaults:{ease:'none'},
+    scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom bottom',scrub:1}
+  });
+  htl
+    // etapa 1 -> 2 : texto sai, coluna começa a alinhar
+    .to('.scroll-hint',{autoAlpha:0,duration:.3},0)
+    .to(bars[0],{scaleY:1,duration:1},0)
+    .to('.s1',{autoAlpha:0,y:-60,duration:.6},.4)
+    .set('.s1',{pointerEvents:'none'},1)
+    .to('.s2',{autoAlpha:1,duration:.2},.9)
+    .to('.s2 .words span',{yPercent:0,stagger:.15,duration:.5,ease:'power2.out'},.9)
+    .to('.s2 .words div:nth-child(1)',{color:'#3F8A50',duration:.3},1.1)
+    // alinhamento progressivo das vértebras
+    .to(verts,{x:0,rotation:0,duration:1.6,stagger:{each:.06,from:'center'},ease:'power2.inOut'},1)
+    .to('.s2 .words div:nth-child(1)',{color:'#C9E7CF',duration:.3},1.6)
+    .to('.s2 .words div:nth-child(2)',{color:'#3F8A50',duration:.3},1.6)
+    .to(bars[1],{scaleY:1,duration:1.4},1)
+    .to('.s2 .words div:nth-child(2)',{color:'#C9E7CF',duration:.3},2.2)
+    .to('.s2 .words div:nth-child(3)',{color:'#3F8A50',duration:.3},2.2)
+    .fromTo('.disc',{fill:'#A6D8B0'},{fill:'#3F8A50',duration:.6,stagger:.03},2.2)
+    .to('.spine-glow',{opacity:.7,duration:.4},2.6)
+    // etapa 2 -> 3 : coluna dá lugar à foto
+    .to('.s2',{autoAlpha:0,y:-60,duration:.5},3)
+    .to('.spine',{autoAlpha:0,scale:1.25,duration:.7},3)
+    .to('.photo',{autoAlpha:1,scale:1,filter:'blur(0px)',duration:.9,ease:'power2.out'},3.1)
+    .to('.s3',{autoAlpha:1,duration:.1},3.3)
+    .to('.s3 > *',{y:0,autoAlpha:1,stagger:.12,duration:.5,ease:'power2.out'},3.3)
+    .to('.tag',{autoAlpha:1,scale:1,stagger:.15,duration:.4,ease:'back.out(2)'},3.6)
+    .to(bars[2],{scaleY:1,duration:1.2},3)
+    .to({}, {duration:.6}); // respiro final antes de liberar a rolagem
+
+  // halo "respira" levemente com a rolagem
+  gsap.to('.halo',{scale:1.15,scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom bottom',scrub:2}});
+
+  /* ================= Revelações gerais ================= */
+  gsap.utils.toArray('[data-reveal]').forEach(el=>{
+    gsap.to(el,{opacity:1,x:0,y:0,scale:1,duration:1.1,ease:'expo.out',
+      scrollTrigger:{trigger:el,start:'top 88%',once:true}});
+  });
+
+  /* Contadores */
+  gsap.utils.toArray('[data-count]').forEach(el=>{
+    const end=+el.dataset.count, o={v:0};
+    ScrollTrigger.create({trigger:el,start:'top 90%',once:true,onEnter:()=>
+      gsap.to(o,{v:end,duration:1.6,ease:'power2.out',onUpdate:()=>el.textContent=Math.round(o.v)})});
+  });
+
+  /* Parallax nas portas e na foto do "Sobre" */
+  gsap.utils.toArray('.door .art').forEach(a=>gsap.fromTo(a,{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:a.parentNode,scrub:true}}));
+  gsap.fromTo('.about-photo img',{yPercent:-4},{yPercent:6,ease:'none',scrollTrigger:{trigger:'.about-photo',scrub:true}});
+  gsap.fromTo('.marquee',{xPercent:3},{xPercent:-3,ease:'none',scrollTrigger:{trigger:'.marquee',scrub:true}});
+  gsap.utils.toArray('.final .leaf').forEach((l,i)=>gsap.fromTo(l,{y:60,rotation:i?20:-10},{y:-60,rotation:i?35:5,ease:'none',scrollTrigger:{trigger:'.final',scrub:true}}));
+
+  /* Linha do tempo da fisioterapia */
+  gsap.to('.timeline .fill',{scaleY:1,ease:'none',scrollTrigger:{trigger:'.timeline',start:'top 65%',end:'bottom 65%',scrub:true}});
+  gsap.utils.toArray('.tl-item').forEach(it=>{
+    gsap.from(it,{autoAlpha:0,x:40,duration:1,ease:'expo.out',scrollTrigger:{trigger:it,start:'top 85%',once:true}});
+    ScrollTrigger.create({trigger:it,start:'top 65%',onEnter:()=>it.classList.add('on'),onLeaveBack:()=>it.classList.remove('on')});
+  });
+
+  /* Dry Needling: agulha entra, nó muscular se desfaz (scrub) */
+  const knot={k:1};
+  const dtl = gsap.timeline({scrollTrigger:{trigger:'.needle-art',start:'top 75%',end:'bottom 35%',scrub:1}});
+  dtl.fromTo('#needleG',{y:-60,autoAlpha:0},{y:40,autoAlpha:1,duration:1,ease:'power2.out'})
+     .to('.pulse',{attr:{r:90},opacity:.0,duration:1,stagger:.25,startAt:{opacity:.8,attr:{r:34}}},'>-0.1')
+     .to(knot,{k:0,duration:1.2,ease:'power2.inOut',onUpdate:()=>drawFibers(knot.k)},'<')
+     .to('.knot',{attr:{r:14},opacity:.12,duration:1.2},'<')
+     .to('#needleG',{y:-80,autoAlpha:0,duration:.8},'>-0.2');
+
+  /* FAQ: abertura suave */
+  document.querySelectorAll('.faq details').forEach(d=>{
+    const s=d.querySelector('summary'), a=d.querySelector('.ans');
+    s.addEventListener('click',e=>{
+      e.preventDefault();
+      if(d.open){ gsap.to(a,{height:0,duration:.45,ease:'power2.inOut',onComplete:()=>{d.open=false;a.style.height=''}}); }
+      else{ d.open=true; gsap.fromTo(a,{height:0},{height:'auto',duration:.55,ease:'expo.out'}); }
+    });
+  });
+
+  /* Desafio: dias sendo marcados */
+  ScrollTrigger.create({trigger:'.cal',start:'top 75%',once:true,onEnter:()=>{
+    const ds=document.querySelectorAll('.day'), done=14;
+    ds.forEach((d,i)=>{ if(i<done) setTimeout(()=>{d.classList.add('done');gsap.from(d,{scale:.6,duration:.5,ease:'back.out(3)'})}, 120*i); });
+    const o={v:0}; gsap.to(o,{v:Math.round(done/21*100),duration:120*done/1000,ease:'none',onUpdate:()=>document.getElementById('pct').textContent=Math.round(o.v)+'%'});
+    document.getElementById('barFill').style.width=Math.round(done/21*100)+'%';
+  }});
+
+  /* WhatsApp: conversa sendo digitada */
+  ScrollTrigger.create({trigger:'.phone',start:'top 70%',once:true,onEnter:()=>{
+    const msgs=[...document.querySelectorAll('#chat .msg')], typing=document.querySelector('.typing');
+    let t=200;
+    msgs.forEach(m=>{
+      const bot=m.classList.contains('bot');
+      if(bot){ setTimeout(()=>{typing.classList.add('show');m.parentNode.insertBefore(typing,m)},t); t+=900; }
+      setTimeout(()=>{typing.classList.remove('show');m.classList.add('show')},t); t+= bot?900:700;
+    });
+  }});
+
+  /* Link ativo no menu */
+  ['sobre','pilates','fisioterapia','dry-needling','desafios','localizacao'].forEach(id=>{
+    const link=document.querySelector(`.menu a[href="#${id}"]`), sec=document.getElementById(id);
+    ScrollTrigger.create({trigger:sec,start:'top 50%',end:'bottom 50%',onToggle:s=>link.classList.toggle('active',s.isActive)});
+  });
+
+  window.addEventListener('load',()=>ScrollTrigger.refresh());
+})();
+</script>
+</body>
+</html>
