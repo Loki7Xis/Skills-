@@ -14,9 +14,25 @@
   const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
   const waUrl = (msg) => `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
 
-  /* ---------- Entrada da página ---------- */
-  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('is-ready')));
-  document.body.classList.add('is-ready');
+  /* ---------- Entrada da página (com intro da marca na 1ª visita) ---------- */
+  const ready = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.documentElement.classList.add('is-ready');
+    document.body.classList.add('is-ready');
+  }));
+  const intro = $('.intro');
+  if (intro && !document.documentElement.classList.contains('no-intro')) {
+    try { sessionStorage.setItem('pi-intro', '1'); } catch (e) { /* sem storage */ }
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => {
+      intro.classList.add('out');
+      document.body.style.overflow = '';
+      setTimeout(ready, 250);
+      setTimeout(() => intro.remove(), 1100);
+    }, 1650);
+  } else {
+    if (intro) intro.remove();
+    ready();
+  }
 
   /* ---------- Header ---------- */
   const header = $('.header');
@@ -47,6 +63,30 @@
   menuBtn && menuBtn.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
   mmenu && $$('a', mmenu).forEach((a) => a.addEventListener('click', () => setMenu(false)));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+
+  /* ---------- Títulos revelados palavra a palavra ---------- */
+  if (!reduce) {
+    $$('.sec-head .h2, .about .h2, .owners-form .h2, .contact .h2').forEach((h) => {
+      let i = 0;
+      const walk = (node) => {
+        Array.from(node.childNodes).forEach((n) => {
+          if (n.nodeType === 3) {
+            const frag = document.createDocumentFragment();
+            n.textContent.split(/(\s+)/).forEach((part) => {
+              if (!part) return;
+              if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+              const w = document.createElement('span'); w.className = 'w';
+              const inner = document.createElement('span'); inner.textContent = part; inner.style.setProperty('--i', i++);
+              w.appendChild(inner); frag.appendChild(w);
+            });
+            n.replaceWith(frag);
+          } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
+        });
+      };
+      walk(h);
+      if (!h.closest('[data-reveal]')) h.setAttribute('data-reveal', '');
+    });
+  }
 
   /* ---------- Reveal on scroll ---------- */
   const io = 'IntersectionObserver' in window && !reduce
@@ -96,6 +136,7 @@
         $('.cap-p', cap).textContent = d.p;
         $('.count b', cap).textContent = String(i + 1).padStart(2, '0');
         $('.cap-link', cap).href = d.u;
+        $('.cap-link', cap).dataset.id = d.id;
         cap.classList.remove('swap');
       }, 350);
       t0 = performance.now();
@@ -145,7 +186,7 @@
     const price = o.fin === 'locacao' ? `${brl(o.p)} <small>/mês</small>` : brl(o.p);
     const tag = o.tags && o.tags[0] ? `<span class="pc-tag">${esc(o.tags[0])}</span>` : '';
     return `<a class="pc" href="${prefix}${o.u}" data-id="${o.id}" style="animation-delay:${Math.min(k, 8) * 60}ms">
-      <div class="pc-img"><img src="${prefix}${o.img}" alt="${esc(o.t)} em ${esc(o.b)}, ${esc(o.c)}" loading="lazy" decoding="async" style="view-transition-name: im-${o.id}">${tag}<span class="pc-view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></div>
+      <div class="pc-img"><img src="${prefix}${o.img}" alt="${esc(o.t)} em ${esc(o.b)}, ${esc(o.c)}" loading="lazy" decoding="async">${tag}<span class="pc-view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></div>
       <div class="pc-body">
         <span class="pc-loc">${o.fin === 'locacao' ? 'Locação' : 'Venda'} · ${esc(o.b)}, ${esc(o.c)}</span>
         <h3 class="pc-title">${esc(o.t)}</h3>
@@ -477,4 +518,214 @@
     });
     st.addEventListener('click', (e) => { if (e.target === st) close(); });
   }
+
+  /* =========================================================
+     Portal de entrada: a foto ocupa a tela, a câmera avança até a
+     porta, as folhas se abrem em 3D e atravessamos para o interior.
+     ========================================================= */
+  const PD = window.PI_DATA ? Object.fromEntries(window.PI_DATA.map((o) => [o.id, o])) : {};
+  const imgFor = (o, i) => `${prefix}assets/img/imoveis/${o.id}/${i + 1}.webp`;
+  const largeFrom = (src, o) => {
+    const m = String(src).match(/\/(\d+)\.webp/);
+    return m ? { src, idx: Number(m[1]) - 1 } : { src: imgFor(o, o.cv), idx: o.cv };
+  };
+  const pickInterior = (o, extIdx) => {
+    const c = (o.ints || []).find((i) => i !== extIdx);
+    return c == null ? extIdx : c;
+  };
+  const prefetched = new Set();
+  const prefetch = (a) => {
+    const o = PD[a.dataset.id];
+    if (!o || prefetched.has(o.id)) return;
+    prefetched.add(o.id);
+    const l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href; document.head.appendChild(l);
+    const im = $('img', a);
+    const ext = largeFrom(im ? (im.currentSrc || im.src) : '', o);
+    [ext.src, imgFor(o, pickInterior(o, ext.idx))].forEach((s) => { const i = new Image(); i.src = s; });
+  };
+
+  let portalBusy = false;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const runPortal = async (a, srcEl, srcImg) => {
+    const o = PD[a.dataset.id];
+    const ext = largeFrom(srcImg, o);
+    const intIdx = pickInterior(o, ext.idx);
+    const intSrc = imgFor(o, intIdx);
+    const r = srcEl.getBoundingClientRect();
+    const W = window.innerWidth, H = window.innerHeight;
+    const cur = $('.cursor'); cur && cur.classList.remove('on');
+
+    const el = document.createElement('div');
+    el.className = 'portal';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `
+      <div class="portal-int"><img alt="" src="${intSrc}"></div>
+      <div class="portal-ext" style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px"><img alt="" src="${srcImg}"></div>
+      <div class="portal-doors">
+        <div class="leaf l"><span class="handle"></span><span class="shade"></span></div>
+        <div class="leaf r"><span class="handle"></span><div class="plaque">Cód. ${esc(o.code)}<b>${esc(o.b)}</b></div><span class="shade"></span></div>
+        <div class="spill"></div><div class="portal-frame"></div>
+      </div>
+      <span class="portal-hint">Toque para pular</span>`;
+    document.body.appendChild(el);
+
+    let done = false;
+    const go = () => {
+      if (done) return; done = true;
+      try { sessionStorage.setItem('pi-arrive', JSON.stringify({ id: o.id, src: new URL(intSrc, location.href).href, idx: intIdx })); } catch (e) { /* sem storage */ }
+      location.href = a.href;
+    };
+    el.addEventListener('click', go);
+    const onKey = (e) => { if (e.key === 'Escape' || e.key === 'Enter') go(); };
+    document.addEventListener('keydown', onKey, { once: true });
+    requestAnimationFrame(() => el.classList.add('go'));
+
+    const extBox = $('.portal-ext', el), extImg = $('img', extBox);
+    const doors = $('.portal-doors', el), intBox = $('.portal-int', el), intImg = $('img', intBox);
+    const L = $('.leaf.l', el), R = $('.leaf.r', el), spill = $('.spill', el);
+    const E = 'cubic-bezier(.76, 0, .24, 1)';
+
+    // versão em alta resolução da foto externa, sem bloquear a animação
+    const big = new Image(); big.src = ext.src;
+    big.decode().then(() => { if (!done) extImg.src = ext.src; }).catch(() => {});
+    const intReady = intImg.decode().catch(() => {});
+
+    // 1. a foto do card cresce até ocupar a tela
+    await extBox.animate([
+      { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' },
+      { left: '0px', top: '0px', width: W + 'px', height: H + 'px' },
+    ], { duration: 700, easing: E, fill: 'forwards' }).finished;
+    if (done) return;
+
+    // 2. a câmera avança em direção à entrada; a porta entra em foco
+    extImg.style.transformOrigin = '50% 58%';
+    extImg.animate([
+      { transform: 'scale(1)', filter: 'brightness(1) blur(0px)' },
+      { transform: 'scale(1.6)', filter: 'brightness(.45) blur(6px)' },
+    ], { duration: 950, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'forwards' });
+    await doors.animate([
+      { opacity: 0, transform: 'scale(1.12)' },
+      { opacity: 1, transform: 'scale(1)' },
+    ], { duration: 600, delay: 380, easing: 'cubic-bezier(.2, .7, .1, 1)', fill: 'forwards' }).finished;
+    if (done) return;
+    intBox.style.opacity = '1';
+    extBox.style.visibility = 'hidden';
+    await Promise.race([intReady, wait(900)]);
+    await wait(180);
+    if (done) return;
+
+    // 3. as folhas se abrem, a luz do interior entra e a câmera atravessa a porta
+    const OPEN = 1250, ease = 'cubic-bezier(.62, 0, .22, 1)';
+    L.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-102deg)' }], { duration: OPEN, easing: ease, fill: 'forwards' });
+    R.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(102deg)' }], { duration: OPEN, easing: ease, fill: 'forwards' });
+    $$('.shade', el).forEach((s) => s.animate([{ opacity: 0 }, { opacity: .75 }], { duration: OPEN, easing: ease, fill: 'forwards' }));
+    spill.animate([
+      { opacity: 0, transform: 'translateX(-50%) scaleX(.02)' },
+      { opacity: 1, transform: 'translateX(-50%) scaleX(.45)', offset: .35 },
+      { opacity: 0, transform: 'translateX(-50%) scaleX(1.5)' },
+    ], { duration: OPEN, easing: 'ease-out', fill: 'forwards' });
+    doors.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }], { duration: OPEN + 150, easing: ease, fill: 'forwards' });
+    await intImg.animate([
+      { transform: 'scale(1.3)', filter: 'brightness(1.45) saturate(.85)' },
+      { transform: 'scale(1)', filter: 'brightness(1) saturate(1)' },
+    ], { duration: OPEN + 250, easing: ease, fill: 'forwards' }).finished;
+    go();
+  };
+
+  if (!reduce && window.PI_DATA) {
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a.pc[data-id], a.cap-link[data-id]');
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || portalBusy) return;
+      if (!PD[a.dataset.id]) return;
+      e.preventDefault();
+      portalBusy = true;
+      let srcEl, srcImg;
+      if (a.classList.contains('cap-link')) {
+        srcEl = $('.hero-media');
+        const act = $('.hero-slide.active img');
+        srcImg = act.currentSrc || act.src;
+      } else {
+        srcEl = $('.pc-img', a);
+        const im = $('img', a);
+        srcImg = im.currentSrc || im.src;
+      }
+      runPortal(a, srcEl, srcImg).catch(() => { location.href = a.href; });
+    });
+    ['pointerover', 'focusin', 'touchstart'].forEach((ev) => document.addEventListener(ev, (e) => {
+      const a = e.target.closest && e.target.closest('a.pc[data-id], a.cap-link[data-id]');
+      if (a) prefetch(a);
+    }, { passive: true }));
+  }
+  // voltar pelo histórico (bfcache) não deve mostrar o portal aberto
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) { $$('.portal').forEach((p) => p.remove()); portalBusy = false; }
+  });
+
+  /* ---------- Chegada na página do imóvel ---------- */
+  const arrive = $('.arrive');
+  const html = document.documentElement;
+  if (arrive && !arrive.hidden) {
+    window.scrollTo(0, 0);
+    arrive.style.cssText = `inset:auto;left:0;top:0;width:${window.innerWidth}px;height:${window.innerHeight}px`;
+    const tiles = $$('.gallery [data-lb]').filter((b) => b.offsetParent);
+    const target = tiles.find((b) => b.dataset.lb === arrive.dataset.idx) || tiles[0];
+    const start = () => {
+      const t = target ? target.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
+      setTimeout(() => html.classList.remove('arriving'), 420);
+      arrive.animate([
+        { left: '0px', top: '0px', width: window.innerWidth + 'px', height: window.innerHeight + 'px' },
+        { left: t.left + 'px', top: t.top + 'px', width: t.width + 'px', height: t.height + 'px' },
+      ], { duration: 1150, delay: 300, easing: 'cubic-bezier(.76, 0, .24, 1)', fill: 'forwards' }).finished
+        .then(() => arrive.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'forwards' }).finished)
+        .then(() => arrive.remove());
+    };
+    const im = $('img', arrive);
+    (im.complete ? Promise.resolve() : im.decode().catch(() => {})).then(() => requestAnimationFrame(start));
+  } else if (arrive) {
+    arrive.remove();
+  }
+  if (html.classList.contains('gal-anim')) setTimeout(() => html.classList.add('gal-in'), 120);
+
+  /* ---------- Cursor "Entrar" ---------- */
+  if (!reduce && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const c = document.createElement('div');
+    c.className = 'cursor';
+    c.setAttribute('aria-hidden', 'true');
+    c.innerHTML = '<span>Entrar</span>';
+    document.body.appendChild(c);
+    html.classList.add('has-cursor');
+    let x = -200, y = -200, tx = x, ty = y;
+    window.addEventListener('pointermove', (e) => {
+      tx = e.clientX; ty = e.clientY;
+      const t = e.target.closest && e.target.closest('.pc, .gallery button');
+      if (t && !$('.portal')) {
+        c.firstChild.textContent = t.classList.contains('pc') ? 'Entrar' : 'Ampliar';
+        c.classList.add('on');
+      } else c.classList.remove('on');
+    }, { passive: true });
+    const loop = () => {
+      x += (tx - x) * 0.18; y += (ty - y) * 0.18;
+      c.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      requestAnimationFrame(loop);
+    };
+    loop();
+  }
+
+  /* ---------- Contador (apenas números reais) ---------- */
+  $$('.fact b').forEach((b) => {
+    const n = Number(b.textContent.trim());
+    if (!n || n < 100 || n > 2000 || reduce || !('IntersectionObserver' in window)) return;
+    const ob = new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting) return;
+      ob.disconnect();
+      const t0 = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / 1600);
+        b.textContent = Math.round(n * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, { threshold: .6 });
+    ob.observe(b);
+  });
 })();

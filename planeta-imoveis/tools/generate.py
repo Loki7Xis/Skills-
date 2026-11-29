@@ -48,6 +48,10 @@ COVER = {"4367129": 3, "4385059": 1, "4532399": 2, "3294356": 2, "4360557": 1, "
 # Imóveis cujas imagens são perspectivas da incorporadora
 RENDER = {"4467818"}
 
+# Fotos de "interior" usadas na animação de entrada (índices 0-based da galeria local)
+INTERIOR = {"3294356": [2, 3], "4360557": [0, 3], "4367129": [5, 2], "4384427": [4, 1], "4385059": [3, 1],
+            "4532399": [0, 3], "4467818": [2, 1], "4280626": [5, 0], "4391428": [1, 4]}
+
 HERO = [("4367129", 3), ("4280626", 1), ("4391428", 1)]
 CURATED = [("3294356", 2), ("4467818", 1), ("4384427", 1), ("4532399", 2), ("4360557", 3), ("4385059", 2)]
 
@@ -309,7 +313,7 @@ def card(o, prefix="", img=None, eager=False, reveal=True):
     rv = ' data-reveal="img"' if reveal else ""
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
     return f'''<a class="pc" href="{prefix}{o['path']}" data-id="{o['id']}">
-  <div class="pc-img"{rv}><img src="{src}" alt="{esc(o['titulo'])} em {esc(o['bairro'])}, {esc(o['cidade'])}" {load} decoding="async" style="view-transition-name: im-{o['id']}">{tag}<span class="pc-view">{ARROW}</span></div>
+  <div class="pc-img"{rv}><img src="{src}" alt="{esc(o['titulo'])} em {esc(o['bairro'])}, {esc(o['cidade'])}" {load} decoding="async">{tag}<span class="pc-view">{ARROW}</span></div>
   <div class="pc-body">
     <span class="pc-loc">{fin_label(o)} · {esc(o['bairro'])}, {esc(o['cidade'])}</span>
     <h3 class="pc-title">{esc(o['titulo'])}</h3>
@@ -479,7 +483,7 @@ def build_index():
         hero_slides += f'<div class="hero-slide{" active" if i == 0 else ""}"><img src="{img_path(iid, n)}" alt="{esc(o["titulo"])} em {esc(o["bairro"])}" {load} decoding="async"></div>'
         hero_data.append({"k": f"{fin_label(o)} · {o['bairro']}, {o['cidade']}", "t": o["titulo"],
                           "p": (brl(o["preco"]) + (" / mês" if o["finalidade"] == "locacao" else "")) + " · " + " · ".join(specs_list(o)[:3]),
-                          "u": o["path"]})
+                          "u": o["path"], "id": iid})
     h0 = hero_data[0]
 
     curated = "\n".join(card(BY[i], p, img=n) for i, n in CURATED)
@@ -519,6 +523,11 @@ def build_index():
                SITE_URL, p, img_path(*HERO[0]), extra)
     doc += f'''
 <body class="home">
+<div class="intro" aria-hidden="true"><div class="intro-in">
+  <svg viewBox="0 0 40 40"><path class="roof" d="M3 17.2 20 4.5l17 12.7"/><path class="mono" d="M10.2 19.6h7.4c3.6 0 5.8 2 5.8 5.1s-2.2 5.1-5.8 5.1h-3.6v5.6h-3.8zm3.8 3.2v3.9h3.3c1.5 0 2.3-.7 2.3-2s-.8-1.9-2.3-1.9zM25.6 19.6h3.8v15.8h-3.8z"/><rect class="base" x="8.6" y="37" width="22.8" height="1.2"/></svg>
+  <div class="intro-word"><span>Planeta Imóveis</span></div>
+</div></div>
+<script>try{{if(sessionStorage.getItem('pi-intro')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-intro')}}catch(e){{document.documentElement.classList.add('no-intro')}}</script>
 {header(p, "home")}
 <main id="conteudo">
 
@@ -562,7 +571,7 @@ def build_index():
         <button type="button" data-dir="-1" aria-label="Imóvel anterior">{ARROW_L}</button>
         <button type="button" data-dir="1" aria-label="Próximo imóvel">{ARROW}</button>
       </div>
-      <a class="cap-link" href="{h0['u']}" aria-label="Ver imóvel em destaque"></a>
+      <a class="cap-link" href="{h0['u']}" data-id="{h0['id']}" aria-label="Ver imóvel em destaque"></a>
     </div>
   </div>
   <script type="application/json" id="hero-data">{json.dumps(hero_data, ensure_ascii=False)}</script>
@@ -782,7 +791,7 @@ def build_property(o):
         show = order[:3]
     gal = ""
     for k, i in enumerate(show):
-        vt = f' style="view-transition-name: im-{o["id"]}"' if k == 0 else ""
+        vt = ""
         load = 'fetchpriority="high"' if k == 0 else 'loading="lazy"'
         all_btn = f'<span class="all">{GRID_ICON}Ver as {n} fotos</span>' if k == len(show) - 1 and n > 1 else ""
         gal += f'<button type="button" data-lb="{i}" aria-label="Abrir foto {i + 1} de {n}"><img src="{imgs_abs[i]}" alt="{esc(o["titulo"])} — foto {i + 1}" {load} decoding="async"{vt}>{all_btn}</button>'
@@ -865,6 +874,8 @@ def build_property(o):
     doc = head(title, meta_desc, canonical, p, imgs_all[COVER.get(o['id'], 1) - 1] if not imgs_all[0].startswith("http") else imgs_all[0], extra)
     doc += f'''
 <body class="property">
+<div class="arrive" hidden aria-hidden="true"><img alt=""></div>
+<script>(function(){{try{{var a=JSON.parse(sessionStorage.getItem('pi-arrive')||'null');sessionStorage.removeItem('pi-arrive');var h=document.documentElement;if(a&&a.id==='{o['id']}'){{var el=document.querySelector('.arrive');el.hidden=false;el.querySelector('img').src=a.src;el.dataset.idx=a.idx;h.classList.add('arriving');}}else if(!matchMedia('(prefers-reduced-motion: reduce)').matches){{h.classList.add('gal-anim');}}}}catch(e){{}}}})();</script>
 {header(p, "comprar" if o["finalidade"] == "venda" else "alugar")}
 <main id="conteudo" class="pp">
   <div class="wrap">
@@ -939,6 +950,7 @@ def build_property(o):
   <div class="lb-thumbs"></div>
 </div>
 <script type="application/json" id="gallery-data">{gal_json}</script>
+<script src="{p}assets/js/imoveis-data.js" defer></script>
 <script src="{p}assets/js/site.js" defer></script>
 </body>
 </html>'''
@@ -948,6 +960,18 @@ def build_property(o):
 
 
 # ---------------------------------------------------------------- dados JS, sitemap
+def local_count(o):
+    return sum(1 for x in o["imgs"] if not x.startswith("http"))
+
+
+def interiors(o):
+    L = local_count(o)
+    cv = COVER.get(o["id"], 1) - 1
+    pref = [i for i in INTERIOR.get(o["id"], []) if i < L]
+    rest = [i for i in range(L) if i != cv and i not in pref]
+    return pref + rest[:2]
+
+
 def build_data_js():
     rows = []
     for o in IM:
@@ -956,6 +980,7 @@ def build_data_js():
             "t": o["titulo"], "fin": o["finalidade"], "cat": o["categoria"], "tipo": o["tipo"],
             "b": o["bairro"], "c": o["cidade"], "p": o["preco"], "q": o["quartos"], "s": o["suites"],
             "v": o["vagas"], "a": o["area"], "code": o["code"], "tags": o["tags"],
+            "L": local_count(o), "cv": COVER.get(o["id"], 1) - 1, "ints": interiors(o),
         })
     regs = {r["key"]: {"bairros": r.get("bairros"), "cidadesExceto": r.get("cidades_exceto")} for r in REGIOES}
     js = ("/* Gerado por tools/generate.py — não editar manualmente */\n"

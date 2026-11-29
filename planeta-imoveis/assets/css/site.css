@@ -649,3 +649,111 @@ section { position: relative; }
 .dark .h2 em, .dark .h3 em, .footer .big em { color: #cfc6b8; }
 .footer .brand-mark .ink { fill: var(--on-deep); }
 .menu-open .brand-mark .ink { fill: var(--on-deep); }
+
+/* =========================================================
+   Animações cinematográficas
+   ========================================================= */
+
+/* ---------- Intro da marca (primeira visita da sessão) ---------- */
+.intro {
+  position: fixed; inset: 0; z-index: 120; background: var(--deep); color: var(--on-deep);
+  display: grid; place-items: center; clip-path: inset(0 0 0 0);
+  transition: clip-path 1s cubic-bezier(.76, 0, .24, 1);
+}
+.no-intro .intro { display: none; }
+.intro.out { clip-path: inset(0 0 100% 0); }
+.intro-in { display: grid; justify-items: center; gap: 22px; transition: transform 1s cubic-bezier(.76, 0, .24, 1), opacity .6s; }
+.intro.out .intro-in { transform: translateY(-40px); opacity: 0; }
+.intro svg { width: 92px; height: 92px; overflow: visible; }
+.intro .roof { fill: none; stroke: var(--brand); stroke-width: 1.6; stroke-dasharray: 80; stroke-dashoffset: 80; animation: drawRoof 1s cubic-bezier(.65, 0, .35, 1) .1s forwards; }
+.intro .mono { fill: var(--on-deep); opacity: 0; transform: translateY(6px); animation: monoIn .7s var(--ease) .55s forwards; }
+.intro .base { fill: var(--brand); transform: scaleX(0); transform-origin: center; animation: baseIn .7s var(--ease) .8s forwards; }
+.intro-word { font-size: 12px; letter-spacing: .5em; text-transform: uppercase; padding-left: .5em; overflow: hidden; }
+.intro-word span { display: inline-block; transform: translateY(110%); animation: wordUp .8s var(--ease) .7s forwards; }
+@keyframes drawRoof { to { stroke-dashoffset: 0; } }
+@keyframes monoIn { to { opacity: 1; transform: none; } }
+@keyframes baseIn { to { transform: scaleX(1); } }
+@keyframes wordUp { to { transform: none; } }
+
+/* ---------- Títulos palavra a palavra ---------- */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em; }
+.w > span { display: inline-block; transform: translateY(108%); transition: transform 1.1s var(--ease); transition-delay: calc(var(--i, 0) * 55ms + 80ms); }
+.in .w > span, .w.in > span { transform: none; }
+
+/* ---------- Cursor "Entrar" ---------- */
+.cursor {
+  position: fixed; left: 0; top: 0; z-index: 70; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%;
+  background: var(--paper); color: var(--ink); display: grid; place-items: center; pointer-events: none;
+  font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+  transform: translate3d(-200px, -200px, 0) scale(0); transition: scale .45s var(--ease), opacity .3s; opacity: 0;
+  box-shadow: 0 16px 40px -18px rgba(0,0,0,.5);
+}
+.cursor.on { opacity: 1; scale: 1; }
+.cursor span { display: inline-flex; align-items: center; gap: 6px; }
+@media (hover: hover) and (pointer: fine) {
+  .has-cursor .pc .pc-view { display: none; }
+  .has-cursor .pc, .has-cursor .gallery button { cursor: none; }
+}
+
+/* ---------- Portal: câmera → porta → interior ---------- */
+.portal { position: fixed; inset: 0; z-index: 95; overflow: hidden; perspective: 1700px; pointer-events: auto; background: transparent; }
+.portal-ext { position: absolute; overflow: hidden; background: var(--deep); will-change: top, left, width, height; }
+.portal-ext img, .portal-int img { width: 100%; height: 100%; object-fit: cover; will-change: transform, filter; }
+.portal-int { position: absolute; inset: 0; opacity: 0; background: var(--deep); }
+.portal-doors { position: absolute; inset: 0; opacity: 0; transform-style: preserve-3d; }
+.portal-frame { position: absolute; inset: 0; box-shadow: inset 0 0 0 clamp(10px, 1.6vw, 22px) #12110f; pointer-events: none; z-index: 3; }
+.leaf {
+  position: absolute; top: 0; bottom: 0; width: 50.2%; backface-visibility: hidden; transform-style: preserve-3d;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.28), rgba(255,255,255,.035) 55%, rgba(0,0,0,.32)),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, rgba(0,0,0,.18) 1px 2px, transparent 2px 26px),
+    linear-gradient(180deg, #2a2622, #1a1816 70%, #141210);
+}
+.leaf.l { left: 0; transform-origin: 0 50%; box-shadow: inset -1px 0 0 rgba(0,0,0,.6); }
+.leaf.r { right: 0; transform-origin: 100% 50%; box-shadow: inset 1px 0 0 rgba(255,255,255,.06); }
+.leaf::before { content: ""; position: absolute; inset: 7vh 3.2vw; border: 1px solid rgba(255,255,255,.07); box-shadow: inset 0 0 0 6px rgba(0,0,0,.12); }
+.leaf .shade { position: absolute; inset: 0; background: #000; opacity: 0; }
+.handle {
+  position: absolute; top: 37%; height: 26vh; width: 7px; border-radius: 4px;
+  background: linear-gradient(90deg, #7d6038, #e3cb9c 45%, #a8854f 70%, #6f5531);
+  box-shadow: 0 6px 18px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.25);
+}
+.leaf.l .handle { right: 2.4vw; }
+.leaf.r .handle { left: 2.4vw; }
+.plaque {
+  position: absolute; left: 4.6vw; top: 13vh; padding: 14px 18px 12px; border: 1px solid rgba(214,188,140,.55);
+  color: #e3cb9c; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; line-height: 1.5;
+  background: linear-gradient(180deg, rgba(227,203,156,.08), rgba(227,203,156,.02));
+}
+.plaque b { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(22px, 2.2vw, 30px); letter-spacing: 0; text-transform: none; color: #efe0c0; margin-top: 4px; }
+.spill {
+  position: absolute; top: -10%; bottom: -10%; left: 50%; width: 70vw; transform: translateX(-50%) scaleX(.02); opacity: 0;
+  background: radial-gradient(ellipse 50% 60% at 50% 50%, rgba(255,241,214,.85), rgba(255,231,190,.25) 45%, transparent 70%);
+  mix-blend-mode: screen; pointer-events: none; z-index: 2;
+}
+.portal-hint { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 4; color: rgba(255,255,255,.6); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; opacity: 0; transition: opacity .4s .6s; }
+.portal.go .portal-hint { opacity: 1; }
+
+/* chegada na página do imóvel */
+.arrive { position: fixed; z-index: 95; inset: 0; overflow: hidden; background: var(--deep); }
+.arrive img { width: 100%; height: 100%; object-fit: cover; }
+.arriving .header, .arriving .crumbs, .arriving .pp-head { opacity: 0; }
+.header, .crumbs, .pp-head { transition: opacity .8s var(--ease); }
+.pp-head > div > *, .pp-price { transition: transform 1s var(--ease), opacity 1s var(--ease); }
+.arriving .pp-head > div > *, .arriving .pp-price { transform: translateY(16px); }
+
+/* galeria entra em cascata */
+.gallery button { clip-path: inset(0 0 0 0); }
+.gal-anim .gallery button { clip-path: inset(100% 0 0 0); }
+.gal-anim.gal-in .gallery button { clip-path: inset(0); transition: clip-path 1.2s cubic-bezier(.76, 0, .24, 1); }
+.gal-anim.gal-in .gallery button:nth-child(2) { transition-delay: .08s; }
+.gal-anim.gal-in .gallery button:nth-child(3) { transition-delay: .16s; }
+.gal-anim.gal-in .gallery button:nth-child(4) { transition-delay: .24s; }
+.gal-anim.gal-in .gallery button:nth-child(5) { transition-delay: .32s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro { display: none; }
+  .w > span { transform: none !important; }
+  .cursor { display: none; }
+  .gal-anim .gallery button { clip-path: none !important; }
+}
