@@ -1,0 +1,205 @@
+// Tipos centrais do domínio. Pensados para migrar 1:1 para tabelas no Supabase.
+
+export type ProductKind = 'sob-encomenda' | 'pronta-entrega'
+export type ProductStatus = 'ativo' | 'pausado'
+
+export type SoleShape = 'quadrada' | 'arredondada'
+export type StrapStyle = 'tira-v' | 'slingback-placa'
+
+/** Elementos 3D que o gerador sabe desenhar. */
+export type OrnamentKind =
+  | 'perola'
+  | 'perola-dourada'
+  | 'navete-perola'
+  | 'strass'
+  | 'gota'
+  | 'navete'
+  | 'rivoli'
+  | 'micanga'
+  | 'flor-cristal'
+  | 'flor-esmalte'
+  | 'borboleta'
+  | 'ancora'
+  | 'leme'
+  | 'girassol'
+  | 'estrela-mar'
+  | 'tartaruga'
+  | 'concha'
+  | 'coracao-perolas'
+  | 'corrente-coracao'
+  | 'corrente-pontos'
+
+export interface ColorOption {
+  id: string
+  name: string
+  hex: string
+  /** cor ligeiramente mais escura para laterais/realce */
+  shade?: string
+}
+
+export interface MaterialOption {
+  id: MaterialId
+  name: string
+  description: string
+  image: string
+  price: number
+  available: boolean
+}
+
+export type MaterialId =
+  | 'perolas'
+  | 'strass'
+  | 'cristais'
+  | 'pedrarias'
+  | 'micangas'
+  | 'flores'
+  | 'apliques'
+  | 'conchas'
+
+export type DecorationStyleId = 'assinatura' | 'minimalista' | 'delicada' | 'brilhante' | 'floral' | 'classica'
+export type PositionId = 'frente' | 'centro' | 'laterais' | 'tira-inteira' | 'placa'
+
+export interface DecorationStyle {
+  id: DecorationStyleId
+  name: string
+  description: string
+  price: number
+}
+
+export interface PositionOption {
+  id: PositionId
+  name: string
+  description: string
+  price: number
+}
+
+/** Pistas de geometria/ornamentação que preservam a identidade de cada modelo real. */
+export interface ModelSignature {
+  /** peça central sobre o dedo (ponto de encontro das tiras) */
+  centerpiece?: OrnamentKind
+  /** aplique principal, posicionado numa das tiras */
+  applique?: OrnamentKind
+  /** aplique secundário repetido ao longo da tira */
+  accent?: OrnamentKind
+  /** pingente em corrente entre as tiras */
+  chain?: OrnamentKind
+  /** tiras revestidas com fileira(s) de strass enrolado */
+  strassWrap?: 0 | 1 | 2 | 3
+  /** tira trançada em X (fita cruzada) */
+  braided?: boolean
+  /** paleta de miçangas (placas étnicas) */
+  beadPalette?: string[]
+  /** cor secundária (navetes/folhas ou pedras alternadas) */
+  accentStone?: string
+  /** cor fixa da gota central */
+  centerStone?: string
+  /** alterna a cor escolhida com accentStone ao longo da tira */
+  alternateStones?: boolean
+  /** sequência original de peças ao longo da tira (estilo "assinatura") */
+  pattern?: OrnamentKind[]
+  /** peças encostadas umas nas outras */
+  dense?: boolean
+  /** cor do esmalte do aplique */
+  appliqueColor?: string
+  /** pedras-ponto opalinas (leitosas) */
+  opal?: boolean
+}
+
+export interface SandalModel {
+  id: string
+  name: string
+  tagline: string
+  description: string
+  images: string[]
+  basePrice: number
+  kind: ProductKind
+  status: ProductStatus
+  collection: 'floral' | 'brilho' | 'perolas' | 'marinho' | 'etnica' | 'noir'
+  geometry: { sole: SoleShape; strap: StrapStyle }
+  sizes: { size: number; available: boolean }[]
+  baseColors: string[]
+  strapColors: string[]
+  stoneColors: string[]
+  materials: MaterialId[]
+  styles: DecorationStyleId[]
+  positions: PositionId[]
+  signature: ModelSignature
+  defaults: Omit<SandalConfig, 'modelId'>
+}
+
+export interface SandalConfig {
+  modelId: string
+  size: number | null
+  baseColor: string
+  strapColor: string
+  stoneColor: string
+  materials: MaterialId[]
+  style: DecorationStyleId
+  position: PositionId
+  notes?: string
+}
+
+export interface ReadyProduct {
+  id: string
+  name: string
+  modelId: string
+  image: string
+  description: string
+  color: string
+  decoration: string
+  price: number
+  stock: { size: number; qty: number }[]
+}
+
+export type CartItem =
+  | {
+      id: string
+      type: 'personalizada'
+      config: SandalConfig
+      unitPrice: number
+      qty: number
+      snapshot?: string
+    }
+  | {
+      id: string
+      type: 'pronta-entrega'
+      productId: string
+      size: number
+      unitPrice: number
+      qty: number
+    }
+
+export type OrderStatus = 'recebido' | 'pago' | 'producao' | 'finalizado' | 'enviado' | 'entregue'
+
+export interface Customer {
+  name: string
+  email: string
+  phone: string
+}
+
+export interface Address {
+  cep: string
+  state: string
+  city: string
+  district: string
+  street: string
+  number: string
+  complement?: string
+}
+
+export interface Order {
+  id: string
+  number: number
+  createdAt: string
+  customer: Customer
+  address: Address
+  items: CartItem[]
+  subtotal: number
+  shipping: number
+  total: number
+  payment: { method: 'pix' | 'cartao'; installments?: number; demo: true }
+  status: OrderStatus
+  history: { status: OrderStatus; at: string }[]
+  productionDueAt: string
+  demoSeed?: boolean
+}

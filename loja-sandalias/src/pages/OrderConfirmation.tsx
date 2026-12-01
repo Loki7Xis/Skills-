@@ -1,0 +1,102 @@
+import { CalendarClock, MapPin, MessageCircle } from 'lucide-react'
+import { Link, useParams } from 'react-router-dom'
+import { ConfigSummary, itemImage, itemTitle, ReadySummary } from '../components/ConfigSummary'
+import { brand, operation } from '../config/brand'
+import { ordersRepo, statusLabel, useOrders } from '../lib/orders'
+import { money } from '../lib/pricing'
+
+export const fmtDate = (iso: string, withTime = false) =>
+  new Date(iso).toLocaleDateString('pt-BR', withTime ? { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' } : { day: '2-digit', month: 'long', year: 'numeric' })
+
+export default function OrderConfirmation() {
+  const { id = '' } = useParams()
+  useOrders()
+  const order = ordersRepo.get(id)
+  if (!order)
+    return (
+      <section className="container-lux py-24 text-center">
+        <h1 className="text-[40px]">Pedido não encontrado</h1>
+        <Link to="/" className="btn-primary mt-8">Voltar à loja</Link>
+      </section>
+    )
+  const first = order.customer.name.split(' ')[0]
+  const wa = `https://wa.me/${brand.whatsapp}?text=${encodeURIComponent(`Olá! Acabei de fazer o pedido #${order.number}.`)}`
+  return (
+    <section className="container-lux py-14 lg:py-20">
+      <div className="mx-auto max-w-2xl text-center">
+        <svg viewBox="0 0 52 52" className="animate-fade-in mx-auto h-16 w-16">
+          <circle cx="26" cy="26" r="24" fill="none" stroke="#B8955A" strokeWidth="1" />
+          <path className="check-path" d="M15 27 l7 7 l15 -16" fill="none" stroke="#3B2E26" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <p className="eyebrow animate-fade-up delay-1 mt-8">Pedido nº {order.number}</p>
+        <h1 className="animate-fade-up delay-2 mt-4 text-[40px] leading-tight sm:text-[56px]">
+          Obrigada, {first}! <br />
+          <em className="text-gold-deep">Seu pedido foi recebido.</em>
+        </h1>
+        <p className="animate-fade-up delay-3 mx-auto mt-6 max-w-lg text-[15px] leading-relaxed text-mocha">
+          Agora nossa equipe irá preparar sua sandália especialmente para você. O prazo de produção é de até {operation.productionDays} dias — depois, ela segue para o envio.
+        </p>
+      </div>
+
+      <div className="animate-fade-up delay-4 mx-auto mt-14 grid max-w-4xl gap-px overflow-hidden border border-sand bg-sand sm:grid-cols-3">
+        {[
+          { icon: CalendarClock, t: 'Produção prevista até', v: fmtDate(order.productionDueAt) },
+          { icon: MapPin, t: 'Entrega em', v: `${order.address.city} — ${order.address.state}` },
+          { icon: MessageCircle, t: 'Status', v: statusLabel(order.status) },
+        ].map((b) => (
+          <div key={b.t} className="bg-ivory p-6">
+            <b.icon className="h-5 w-5 text-gold" strokeWidth={1.3} />
+            <p className="mt-3 text-[11px] uppercase tracking-[0.16em] text-mocha">{b.t}</p>
+            <p className="mt-1 font-serif text-[21px] text-ink">{b.v}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mx-auto mt-14 max-w-4xl">
+        <p className="eyebrow">Itens do pedido</p>
+        <ul className="mt-4 divide-y divide-sand border-y border-sand">
+          {order.items.map((it) => (
+            <li key={it.id} className="grid grid-cols-[90px_1fr] gap-5 py-6 sm:grid-cols-[140px_1fr_auto]">
+              <img src={itemImage(it)} alt="" className="aspect-square w-full bg-cream object-cover" />
+              <div>
+                <h3 className="text-[24px] leading-tight">{itemTitle(it)}</h3>
+                <p className="mb-3 text-[12px] text-mocha">Quantidade: {it.qty}</p>
+                {it.type === 'personalizada' ? <ConfigSummary config={it.config} dense /> : <ReadySummary item={it} />}
+              </div>
+              <p className="col-start-2 text-[15px] sm:col-start-3">{money(it.unitPrice * it.qty)}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-8 grid gap-8 sm:grid-cols-2">
+          <div className="text-[14px] leading-relaxed">
+            <p className="eyebrow mb-3">Entrega</p>
+            <p className="text-ink">{order.customer.name}</p>
+            <p className="text-mocha">
+              {order.address.street}, {order.address.number} {order.address.complement && `— ${order.address.complement}`}
+              <br />
+              {order.address.district} · {order.address.city}/{order.address.state} · {order.address.cep}
+            </p>
+            <p className="mt-2 text-mocha">{order.customer.email} · {order.customer.phone}</p>
+          </div>
+          <div className="text-[14px]">
+            <p className="eyebrow mb-3">Valores</p>
+            <div className="flex justify-between"><span className="text-mocha">Subtotal</span><span>{money(order.subtotal)}</span></div>
+            <div className="flex justify-between"><span className="text-mocha">Frete</span><span>{order.shipping ? money(order.shipping) : 'Grátis'}</span></div>
+            <div className="flex justify-between"><span className="text-mocha">Pagamento</span><span>{order.payment.method === 'pix' ? 'Pix' : `Cartão ${order.payment.installments}x`} (demo)</span></div>
+            <div className="mt-3 flex items-baseline justify-between border-t border-sand pt-3">
+              <span className="uppercase tracking-[0.16em] text-mocha">Total</span>
+              <span className="font-serif text-[28px] text-ink">{money(order.total)}</span>
+            </div>
+          </div>
+        </div>
+        <div className="mt-12 flex flex-wrap justify-center gap-3">
+          <Link to="/" className="btn-primary">Voltar à loja</Link>
+          <a href={wa} target="_blank" rel="noreferrer" className="btn-ghost">
+            <MessageCircle className="h-4 w-4" strokeWidth={1.4} /> Falar com o ateliê
+          </a>
+          <Link to={`/admin/pedidos/${order.id}`} className="btn-ghost">Ver no painel (demo)</Link>
+        </div>
+      </div>
+    </section>
+  )
+}

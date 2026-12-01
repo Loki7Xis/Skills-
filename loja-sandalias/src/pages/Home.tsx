@@ -1,0 +1,243 @@
+import { ArrowRight, Gem, Hand, Package, Palette, Rotate3d } from 'lucide-react'
+import { lazy, Suspense } from 'react'
+import { Link } from 'react-router-dom'
+import { ModelCard } from '../components/ProductCard'
+import { Reveal, SectionTitle } from '../components/ui'
+import { operation } from '../config/brand'
+import { comingSoon, inspirations, readyProducts } from '../data/catalog'
+import { getModel } from '../data/models'
+import { materials } from '../data/options'
+import { money } from '../lib/pricing'
+import { isModelOn, useSettings } from '../lib/settings'
+
+const SandalViewer = lazy(() => import('../three/SandalViewer').then((m) => ({ default: m.SandalViewer })))
+
+export default function Home() {
+  const settings = useSettings()
+  const featured = ['jardim-encantado', 'coracao-perolas', 'marinheira', 'etnica-coral', 'flor-noir', 'borboleta-azul']
+    .map((id) => getModel(id)!)
+    .filter((m) => isModelOn(settings, m.id))
+  const demo = getModel('rivoli-rose')!
+  return (
+    <>
+      {/* HERO */}
+      <section className="relative -mt-[72px] overflow-hidden bg-gradient-to-b from-cream via-ivory to-ivory pt-[72px]">
+        <div className="container-lux grid items-center gap-12 pb-16 pt-10 lg:min-h-[calc(100vh-110px)] lg:grid-cols-[1.05fr_1fr] lg:gap-20 lg:pb-24">
+          <div>
+            <p className="eyebrow animate-fade-up">Ateliê de sandálias bordadas à mão</p>
+            <h1 className="animate-fade-up delay-1 mt-6 text-[46px] leading-[1.02] sm:text-[64px] lg:text-[80px]">
+              Seu estilo.
+              <br />
+              Sua sandália.
+              <br />
+              <em className="text-gold-deep">Sua criação.</em>
+            </h1>
+            <p className="animate-fade-up delay-2 mt-8 max-w-md text-[16px] leading-relaxed text-mocha">
+              Escolha seu modelo, personalize cada detalhe e transforme uma sandália em uma peça única — bordada à mão, só para você.
+            </p>
+            <div className="animate-fade-up delay-3 mt-10 flex flex-wrap gap-3">
+              <Link to="/personalizar" className="btn-primary">
+                Personalizar agora <ArrowRight className="h-4 w-4" strokeWidth={1.4} />
+              </Link>
+              <Link to="/modelos" className="btn-ghost">
+                Conhecer modelos
+              </Link>
+            </div>
+            <div className="animate-fade-up delay-4 mt-14 grid max-w-md grid-cols-3 gap-6 border-t border-sand pt-8">
+              {[
+                ['15', 'modelos autorais'],
+                ['8', 'tipos de material'],
+                [`${operation.productionDays} dias`, 'de produção'],
+              ].map(([n, l]) => (
+                <div key={l}>
+                  <p className="font-serif text-[30px] leading-none text-ink">{n}</p>
+                  <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-mocha">{l}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="relative mx-auto w-full max-w-[440px] lg:max-w-[520px]">
+            <div className="animate-fade-in relative aspect-[4/5] overflow-hidden rounded-t-[999px] bg-cream shadow-lift">
+              <img src="img/modelos/concha-perola.jpg" alt="Sandália bordada com conchas e pérolas" className="animate-slow-zoom h-full w-full object-cover" />
+            </div>
+            <div className="animate-fade-up delay-3 absolute -bottom-8 -left-4 w-[42%] overflow-hidden border-[6px] border-ivory shadow-lift sm:-left-12">
+              <img src="img/modelos/coracao-perolas.jpg" alt="" className="aspect-square w-full object-cover" />
+            </div>
+            <div className="animate-fade-up delay-4 absolute -right-2 top-10 hidden bg-ivory/95 px-5 py-4 shadow-soft backdrop-blur sm:block">
+              <p className="font-serif text-lg italic text-ink">Feita à mão</p>
+              <p className="text-[11px] uppercase tracking-[0.16em] text-mocha">peça por peça</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* MATERIAIS — faixa */}
+      <div className="overflow-hidden border-y border-sand bg-cream/70 py-5" aria-hidden>
+        <div className="marquee flex w-max gap-12 whitespace-nowrap font-serif text-[22px] italic text-mocha/90">
+          {[0, 1].map((k) =>
+            ['Pérolas', 'Cristais', 'Strass', 'Pedrarias', 'Miçangas', 'Flores esmaltadas', 'Apliques dourados', 'Conchas'].map((w) => (
+              <span key={w + k} className="flex items-center gap-12">
+                {w} <span className="text-[14px] not-italic text-gold">✦</span>
+              </span>
+            )),
+          )}
+        </div>
+      </div>
+
+      {/* COMO FUNCIONA */}
+      <section className="container-lux py-24 lg:py-32">
+        <SectionTitle eyebrow="Como funciona" title={<>Do seu desejo<br className="hidden sm:block" /> ao nosso bordado</>} />
+        <div className="mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { icon: Palette, t: 'Escolha o modelo', d: 'Cada modelo nasce de uma peça real do ateliê, com identidade própria.' },
+            { icon: Gem, t: 'Personalize', d: 'Numeração, cores, materiais, estilo e posição — vendo tudo em 3D.' },
+            { icon: Hand, t: 'Bordamos à mão', d: `Sua sandália é montada especialmente para você em até ${operation.productionDays} dias.` },
+            { icon: Package, t: 'Receba em casa', d: 'Embalada com cuidado e enviada para todo o Brasil.' },
+          ].map((s, i) => (
+            <Reveal key={s.t} delay={i * 110}>
+              <p className="font-serif text-[15px] italic text-gold-deep">0{i + 1}</p>
+              <s.icon className="mt-5 h-6 w-6 text-espresso" strokeWidth={1.1} />
+              <h3 className="mt-5 text-[26px]">{s.t}</h3>
+              <p className="mt-3 text-[14px] leading-relaxed text-mocha">{s.d}</p>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* DESTAQUES */}
+      <section className="bg-cream/50 py-24 lg:py-32">
+        <div className="container-lux">
+          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+            <SectionTitle eyebrow="Coleção autoral" title="Modelos do ateliê" text="Escolha uma base e deixe-a com a sua cara. Os preços consideram a composição original de cada peça." />
+            <Link to="/modelos" className="btn-link shrink-0">
+              Ver todos os modelos <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          <div className="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+            {featured.map((m, i) => (
+              <Reveal key={m.id} delay={(i % 3) * 120} className={i % 3 === 1 ? 'lg:mt-16' : ''}>
+                <ModelCard model={m} />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3D */}
+      <section className="container-lux py-24 lg:py-32">
+        <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.25fr]">
+          <Reveal>
+            <p className="eyebrow">Personalizador 3D</p>
+            <h2 className="mt-4 text-[38px] leading-[1.06] sm:text-[50px]">
+              Veja sua sandália <em className="text-gold-deep">antes</em> de ela existir.
+            </h2>
+            <p className="mt-6 max-w-md text-[15px] leading-relaxed text-mocha">
+              Gire, aproxime e observe cada pérola e cristal. A cada escolha, a peça se transforma na sua frente — e o pedido chega ao ateliê com todos os detalhes.
+            </p>
+            <ul className="mt-8 space-y-3 text-[14px] text-espresso">
+              {['Arraste para girar · pinça para aproximar', 'Cores, materiais e posições em tempo real', 'Preço atualizado a cada detalhe'].map((t) => (
+                <li key={t} className="flex items-center gap-3">
+                  <span className="h-px w-6 bg-gold" /> {t}
+                </li>
+              ))}
+            </ul>
+            <Link to={`/personalizar/${demo.id}`} className="btn-primary mt-10">
+              <Rotate3d className="h-4 w-4" strokeWidth={1.4} /> Abrir o personalizador
+            </Link>
+          </Reveal>
+          <Reveal delay={150}>
+            <div className="viewer-bg relative aspect-[4/3.2] w-full overflow-hidden border border-sand">
+              <Suspense fallback={<div className="h-full w-full animate-pulse bg-cream" />}>
+                <SandalViewer config={{ modelId: demo.id, ...demo.defaults }} pair autoRotate className="h-full w-full" fallbackImage={demo.images[0]} />
+              </Suspense>
+              <span className="pointer-events-none absolute bottom-4 left-4 text-[10px] uppercase tracking-[0.2em] text-mocha">Rivoli Rosé · modelo 3D interativo</span>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* MATERIAIS */}
+      <section className="bg-espresso py-24 text-ivory lg:py-32">
+        <div className="container-lux">
+          <div className="max-w-2xl">
+            <p className="eyebrow text-gold-soft">Materiais</p>
+            <h2 className="mt-4 text-[38px] leading-[1.06] text-ivory sm:text-[50px]">Cada brilho, escolhido por você</h2>
+          </div>
+          <div className="no-scrollbar -mx-4 mt-14 flex snap-x gap-5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:px-0">
+            {materials.map((m, i) => (
+              <Reveal key={m.id} delay={(i % 4) * 90} className="w-[62vw] shrink-0 snap-start sm:w-auto">
+                <div className="group overflow-hidden">
+                  <img src={m.image} alt={m.name} loading="lazy" className="img-hover aspect-square w-full object-cover" />
+                </div>
+                <p className="mt-4 font-serif text-[21px] text-ivory">{m.name}</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-ivory/55">{m.description}</p>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* INSPIRAÇÕES + PRONTA-ENTREGA */}
+      <section className="container-lux grid gap-16 py-24 lg:grid-cols-2 lg:py-32">
+        <Reveal>
+          <p className="eyebrow">Inspirações</p>
+          <h2 className="mt-4 text-[36px] leading-tight">Encontre a sua próxima favorita</h2>
+          <div className="mt-8 grid grid-cols-3 gap-3">
+            {inspirations.slice(0, 6).map((i) => (
+              <Link key={i.id} to="/inspiracoes" className="group overflow-hidden">
+                <img src={i.image} alt={i.title} loading="lazy" className="img-hover aspect-[3/4] w-full object-cover" />
+              </Link>
+            ))}
+          </div>
+          <Link to="/inspiracoes" className="btn-link mt-8">
+            Ver galeria <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </Reveal>
+        <Reveal delay={150}>
+          <p className="eyebrow">Pronta-entrega</p>
+          <h2 className="mt-4 text-[36px] leading-tight">Peças prontas, envio imediato</h2>
+          <div className="mt-8 divide-y divide-sand border-y border-sand">
+            {readyProducts.slice(0, 4).map((p) => (
+              <Link key={p.id} to="/pronta-entrega" className="group flex items-center gap-5 py-4">
+                <img src={p.image} alt="" loading="lazy" className="h-20 w-16 object-cover" />
+                <div className="flex-1">
+                  <p className="font-serif text-xl text-ink">{p.name}</p>
+                  <p className="text-[12px] text-mocha">Nº {p.stock.filter((s) => s.qty > 0).map((s) => s.size).join(', ') || 'esgotado'}</p>
+                </div>
+                <p className="text-[14px] text-ink">{money(p.price)}</p>
+                <ArrowRight className="h-4 w-4 -translate-x-2 text-gold opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
+              </Link>
+            ))}
+          </div>
+          <Link to="/pronta-entrega" className="btn-link mt-8">
+            Ver pronta-entrega <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </Reveal>
+      </section>
+
+      {/* NOVIDADES */}
+      <section className="container-lux">
+        <Reveal className="relative overflow-hidden bg-blush/50 px-6 py-16 sm:px-14">
+          <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-center">
+            <div>
+              <p className="eyebrow">Em breve</p>
+              <h2 className="mt-4 text-[38px] leading-tight">Novidades chegando</h2>
+              <p className="mt-4 text-[14px] leading-relaxed text-mocha">Roupas e novas coleções para compor com suas sandálias.</p>
+              <Link to="/novidades" className="btn-ghost mt-8">Quero ser avisada</Link>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              {comingSoon.map((c) => (
+                <div key={c.title} className="border border-white/70 bg-ivory/70 p-5">
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-gold-deep">{c.tag}</p>
+                  <p className="mt-3 font-serif text-xl text-ink">{c.title}</p>
+                  <p className="mt-2 text-[12.5px] leading-relaxed text-mocha">{c.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+    </>
+  )
+}
