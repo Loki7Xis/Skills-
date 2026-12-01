@@ -103,6 +103,10 @@ export interface ModelSignature {
   appliqueColor?: string
   /** pedras-ponto opalinas (leitosas) */
   opal?: boolean
+  /** tamanho das peças da tira em relação ao padrão (fotos: peças menores e mais numerosas) */
+  pieceScale?: number
+  /** peças em cacho: duas fileiras lado a lado, levemente sobrepostas */
+  cluster?: boolean
 }
 
 export interface SandalModel {

@@ -74,6 +74,8 @@ export interface Placed {
   color: string
   color2?: string
   opal?: boolean
+  /** giro em torno da tira (desloca a peça para a lateral, formando cachos) */
+  roll?: number
 }
 
 export interface Layout {
@@ -226,7 +228,7 @@ export function buildLayout(model: SandalModel, config: SandalConfig): Layout {
     if (!center) center = M.has('cristais') ? 'gota' : M.has('pedrarias') ? 'rivoli' : M.has('flores') ? 'flor-cristal' : M.has('perolas') ? 'perola' : undefined
     if (center) {
       const color = center === 'gota' && sig.centerStone && isDefaultStone ? findColor(stoneColors, sig.centerStone).hex : stone
-      placed.push({ kind: center, side: 0, t: 0, scale: 1.25, color, color2: alt })
+      placed.push({ kind: center, side: 0, t: 0, scale: 1.25 * Math.max(0.8, Math.sqrt(sig.pieceScale ?? 1)), color, color2: alt })
     }
   }
 
@@ -242,6 +244,7 @@ export function buildLayout(model: SandalModel, config: SandalConfig): Layout {
   for (const side of [1, -1] as const) {
     if (!seq.length) break
     const items: { kind: OrnamentKind; t: number }[] = []
+    const pieceScale = style === 'assinatura' || style === 'classica' || style === 'brilhante' ? sig.pieceScale ?? 1 : 1
     if (style === 'minimalista') {
       seq.forEach((kind, i) => items.push({ kind, t: start + ((b - start) * (i + 0.5)) / seq.length }))
     } else {
@@ -250,7 +253,7 @@ export function buildLayout(model: SandalModel, config: SandalConfig): Layout {
       // repete o padrão até completar o trecho
       while (i < 60) {
         const kind = seq[i % seq.length]
-        const fp = ((FOOTPRINT[kind] ?? 0.2) * scaleMul * K + gap) / len
+        const fp = ((FOOTPRINT[kind] ?? 0.2) * scaleMul * pieceScale * K * (sig.cluster ? 0.48 : 1) + gap) / len
         if (cursor + fp > b + 0.01) break
         items.push({ kind, t: cursor + fp / 2 })
         cursor += fp
@@ -262,7 +265,7 @@ export function buildLayout(model: SandalModel, config: SandalConfig): Layout {
       items.forEach((it) => (it.t += shift))
     }
     let k = 0
-    items.forEach(({ kind, t }) => {
+    items.forEach(({ kind, t }, n) => {
       if (appliqueItem && side === appliqueItem.side && Math.abs(t - appliqueItem.t) < appliqueHalf + ((FOOTPRINT[kind] ?? 0.2) * K * 0.5) / len) return
       let color = stone
       if (kind === 'navete' && sig.accentStone) color = alt
@@ -270,7 +273,8 @@ export function buildLayout(model: SandalModel, config: SandalConfig): Layout {
       else if (kind === 'flor-cristal' && k % 3 === 1) color = '#' + new THREE.Color(stone).lerp(new THREE.Color('#ffffff'), 0.45).getHexString()
       if (COLORED.includes(kind)) k++
       const base = kind === 'strass' ? 0.9 : 1
-      placed.push({ kind, side, t, scale: base * scaleMul, color, opal: sig.opal && kind === 'perola' })
+      const roll = sig.cluster && kind !== 'strass' ? (n % 2 ? 0.55 : -0.55) : 0
+      placed.push({ kind, side, t, scale: base * scaleMul * pieceScale, color, opal: sig.opal && kind === 'perola', roll })
     })
   }
 

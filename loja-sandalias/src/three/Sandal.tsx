@@ -122,7 +122,7 @@ function VStraps({ model, layout, strapHex, baseHex }: { model: SandalModel; lay
       <Instanced geometry={cupGeom()} material={gold()} matrices={wrap} />
 
       {layout.placed.map((p, i) => {
-        const matrix = p.side === 0 ? center.clone() : FLAT_APPLIQUES.includes(p.kind) ? flatFrame(curves[p.side], p.t) : strapFrame(curves[p.side], p.t, p.side)
+        const matrix = p.side === 0 ? center.clone() : FLAT_APPLIQUES.includes(p.kind) ? flatFrame(curves[p.side], p.t) : strapFrame(curves[p.side], p.t, p.side, 0, p.roll ?? 0)
         const k = p.scale * ORNAMENT_SCALE
         matrix.scale(new THREE.Vector3(k, k, k))
         return (

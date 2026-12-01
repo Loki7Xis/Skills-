@@ -36,6 +36,8 @@ export const models: SandalModel[] = [
       centerpiece: 'gota',
       pattern: ['flor-cristal', 'navete', 'strass', 'flor-cristal', 'navete', 'strass', 'flor-cristal', 'navete'],
       strassWrap: 1,
+      cluster: true,
+      pieceScale: 0.85,
       accentStone: 'verde-agua',
       centerStone: 'rosa',
     },
@@ -60,7 +62,7 @@ export const models: SandalModel[] = [
     materials: ['pedrarias', 'strass', 'cristais', 'perolas'],
     styles: ALL_STYLES,
     positions: V_POSITIONS,
-    signature: { centerpiece: 'rivoli', pattern: ['strass', 'rivoli', 'strass', 'rivoli', 'strass', 'rivoli'], chain: 'corrente-coracao', strassWrap: 1 },
+    signature: { centerpiece: 'rivoli', pattern: ['strass', 'rivoli'], chain: 'corrente-coracao', strassWrap: 1, pieceScale: 0.82 },
     defaults: { size: null, baseColor: 'rosa-cha', strapColor: 'cetim-malva', stoneColor: 'cristal', materials: ['pedrarias', 'strass'], style: 'assinatura', position: 'tira-inteira' },
   },
   {
@@ -104,7 +106,7 @@ export const models: SandalModel[] = [
     materials: ['perolas', 'cristais', 'strass'],
     styles: ['assinatura', 'delicada', 'classica'],
     positions: ['frente', 'laterais', 'tira-inteira'],
-    signature: { applique: 'coracao-perolas', pattern: ['perola', 'perola-dourada', 'perola', 'perola-dourada', 'perola', 'perola-dourada', 'perola', 'perola-dourada', 'perola', 'perola-dourada'], dense: true },
+    signature: { applique: 'coracao-perolas', pattern: ['perola', 'perola', 'perola-dourada'], dense: true, pieceScale: 0.62 },
     defaults: { size: null, baseColor: 'nude', strapColor: 'cetim-bronze', stoneColor: 'ambar', materials: ['perolas'], style: 'assinatura', position: 'tira-inteira' },
   },
   {
@@ -126,7 +128,7 @@ export const models: SandalModel[] = [
     materials: ['apliques', 'pedrarias', 'strass', 'cristais'],
     styles: ALL_STYLES,
     positions: V_POSITIONS,
-    signature: { centerpiece: 'leme', pattern: ['rivoli', 'rivoli', 'ancora', 'rivoli', 'rivoli'], accentStone: 'safira', alternateStones: true },
+    signature: { centerpiece: 'leme', pattern: ['rivoli', 'rivoli', 'rivoli', 'ancora', 'rivoli', 'rivoli'], accentStone: 'safira', alternateStones: true, pieceScale: 0.62 },
     defaults: { size: null, baseColor: 'off-white', strapColor: 'cetim-champagne', stoneColor: 'rubi', materials: ['apliques', 'pedrarias'], style: 'assinatura', position: 'tira-inteira' },
   },
   {
@@ -170,7 +172,7 @@ export const models: SandalModel[] = [
     materials: ['cristais', 'strass', 'perolas', 'pedrarias'],
     styles: ALL_STYLES,
     positions: V_POSITIONS,
-    signature: { centerpiece: 'gota', pattern: ['gota', 'strass', 'gota', 'strass', 'gota', 'strass', 'gota'], chain: 'corrente-pontos', strassWrap: 1 },
+    signature: { centerpiece: 'gota', pattern: ['gota', 'strass', 'gota', 'strass'], chain: 'corrente-pontos', strassWrap: 1, pieceScale: 0.78 },
     defaults: { size: null, baseColor: 'rosa-cha', strapColor: 'cetim-rose', stoneColor: 'cristal', materials: ['cristais', 'strass'], style: 'assinatura', position: 'tira-inteira' },
   },
   {
@@ -192,7 +194,7 @@ export const models: SandalModel[] = [
     materials: ['pedrarias', 'strass', 'cristais', 'perolas'],
     styles: ALL_STYLES,
     positions: V_POSITIONS,
-    signature: { centerpiece: 'rivoli', pattern: ['strass', 'rivoli', 'strass', 'rivoli', 'strass', 'rivoli'], chain: 'corrente-coracao', strassWrap: 2 },
+    signature: { centerpiece: 'rivoli', pattern: ['strass', 'rivoli'], chain: 'corrente-coracao', strassWrap: 2, pieceScale: 0.78 },
     defaults: { size: null, baseColor: 'preto', strapColor: 'cetim-preto', stoneColor: 'onix', materials: ['pedrarias', 'strass'], style: 'assinatura', position: 'tira-inteira' },
   },
   {
@@ -214,7 +216,7 @@ export const models: SandalModel[] = [
     materials: ['flores', 'cristais', 'strass', 'perolas'],
     styles: ALL_STYLES,
     positions: V_POSITIONS,
-    signature: { applique: 'flor-esmalte', pattern: ['gota', 'strass', 'gota', 'strass', 'gota', 'strass'], strassWrap: 2, appliqueColor: '#F3A5BC' },
+    signature: { applique: 'flor-esmalte', pattern: ['gota', 'strass'], strassWrap: 2, appliqueColor: '#F3A5BC', pieceScale: 0.8 },
     defaults: { size: null, baseColor: 'terracota', strapColor: 'cetim-malva', stoneColor: 'rosa', materials: ['flores', 'cristais', 'strass'], style: 'assinatura', position: 'tira-inteira' },
   },
   {
@@ -236,7 +238,7 @@ export const models: SandalModel[] = [
     materials: ['apliques', 'cristais', 'strass', 'perolas'],
     styles: ALL_STYLES,
     positions: V_POSITIONS,
-    signature: { applique: 'borboleta', centerpiece: 'gota', pattern: ['gota', 'strass', 'gota', 'strass', 'gota'], strassWrap: 3 },
+    signature: { applique: 'borboleta', centerpiece: 'gota', pattern: ['gota', 'strass'], strassWrap: 3, pieceScale: 0.8 },
     defaults: { size: null, baseColor: 'areia', strapColor: 'cetim-champagne', stoneColor: 'azul-celeste', materials: ['apliques', 'cristais', 'strass'], style: 'assinatura', position: 'tira-inteira' },
   },
   {
@@ -258,7 +260,7 @@ export const models: SandalModel[] = [
     materials: ['conchas', 'perolas', 'cristais', 'strass'],
     styles: ALL_STYLES,
     positions: V_POSITIONS,
-    signature: { centerpiece: 'gota', pattern: ['estrela-mar', 'perola', 'tartaruga', 'perola', 'estrela-mar', 'perola'], strassWrap: 2, opal: true },
+    signature: { centerpiece: 'gota', pattern: ['estrela-mar', 'perola', 'tartaruga', 'perola'], strassWrap: 2, opal: true, pieceScale: 0.82 },
     defaults: { size: null, baseColor: 'nude', strapColor: 'cetim-rose', stoneColor: 'cristal', materials: ['conchas', 'perolas', 'cristais', 'strass'], style: 'assinatura', position: 'tira-inteira' },
   },
   {
@@ -280,7 +282,7 @@ export const models: SandalModel[] = [
     materials: ['flores', 'cristais', 'strass'],
     styles: ALL_STYLES,
     positions: V_POSITIONS,
-    signature: { centerpiece: 'gota', pattern: ['navete', 'flor-esmalte', 'gota', 'strass', 'gota'], strassWrap: 3, appliqueColor: '#1b1819' },
+    signature: { centerpiece: 'gota', pattern: ['navete', 'flor-esmalte', 'strass', 'gota', 'strass'], strassWrap: 3, appliqueColor: '#1b1819', pieceScale: 0.72 },
     defaults: { size: null, baseColor: 'preto', strapColor: 'cetim-preto', stoneColor: 'onix', materials: ['flores', 'cristais', 'strass'], style: 'assinatura', position: 'tira-inteira' },
   },
   {
