@@ -148,7 +148,8 @@ p{margin:0}
 
 /* ---------- Cards de experiência ---------- */
 .cards{display:grid;gap:18px}
-@media (min-width:760px){.cards{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:600px) and (max-width:899px){.card{display:grid;grid-template-columns:1fr 1.2fr}.card-img{aspect-ratio:auto;min-height:220px}.card-body{align-self:center}}
+@media (min-width:900px){.cards{grid-template-columns:repeat(3,1fr)}}
 .card{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .4s ease,border-color .4s ease}
 .card:hover{transform:translateY(-6px);border-color:rgba(201,162,94,.4)}
 .card-img{aspect-ratio:4/3;overflow:hidden;background:var(--bg-3)}
@@ -194,7 +195,7 @@ p{margin:0}
 .stars{display:flex;gap:4px;color:var(--gold);font-size:1.25rem;letter-spacing:2px}
 .score small{color:var(--muted);font-size:.95rem;display:block;margin-top:8px}
 .quotes{display:grid;gap:18px}
-.quote{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(28px,4vw,40px);display:flex;flex-direction:column;gap:22px;transition:border-color .3s,transform .4s}
+.quote{margin:0;background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(28px,4vw,40px);display:flex;flex-direction:column;gap:22px;transition:border-color .3s,transform .4s}
 .quote:hover{border-color:rgba(201,162,94,.4);transform:translateY(-4px)}
 .quote blockquote{margin:0;font-family:var(--serif);font-size:clamp(1.45rem,2.8vw,2rem);line-height:1.25;letter-spacing:-.005em}
 .quote blockquote::before{content:"\201C";color:var(--gold)}
@@ -276,6 +277,7 @@ p{margin:0}
 .wa-float:active{transform:scale(.94)}
 @keyframes pop{to{transform:scale(1)}}
 @media (min-width:900px){.wa-float{display:none}}
+@media (max-width:899px){.footer{padding-bottom:96px}}
 
 /* ---------- Fade-in ao rolar ---------- */
 .reveal{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
@@ -383,7 +385,7 @@ p{margin:0}
       </article>
       <article class="card reveal" data-delay="2">
         <!-- TROCAR FOTO: ambiente -->
-        <div class="card-img"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&q=65&auto=format&fit=crop" alt="Ambiente aconchegante da barbearia com cadeira clássica e decoração em madeira"></div>
+        <div class="card-img"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1592647420148-bfcc177e2117?w=800&q=65&auto=format&fit=crop" alt="Ambiente aconchegante da barbearia com cadeira clássica e decoração em madeira"></div>
         <div class="card-body">
           <span class="card-num">03</span>
           <h3>Ambiente aconchegante</h3>
