@@ -1,4 +1,5 @@
 import { ArrowRight, Clock, Hammer, Inbox, RotateCcw, Wallet } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getModel } from '../../data/models'
 import { ordersRepo, statusLabel, useOrders } from '../../lib/orders'
@@ -8,6 +9,7 @@ import { AdminTitle, DueChip, StatusPill, itemLine } from './shared'
 
 export default function Dashboard() {
   const orders = useOrders()
+  const [confirming, setConfirming] = useState(false)
   const received = orders.filter((o) => o.status === 'recebido' || o.status === 'pago')
   const inProd = orders.filter((o) => o.status === 'producao')
   const done = orders.filter((o) => ['finalizado', 'enviado', 'entregue'].includes(o.status))
@@ -28,10 +30,15 @@ export default function Dashboard() {
     <div className="animate-fade-in">
       <AdminTitle eyebrow="Visão geral" title="Bom dia, ateliê">
         <button
-          onClick={() => confirm('Restaurar os pedidos de exemplo? Pedidos criados na demonstração serão apagados.') && ordersRepo.resetDemo()}
-          className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-mocha hover:text-ink"
+          onClick={() => {
+            if (!confirming) return setConfirming(true)
+            ordersRepo.resetDemo()
+            setConfirming(false)
+          }}
+          onBlur={() => setConfirming(false)}
+          className={`inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] ${confirming ? 'text-red-800' : 'text-mocha hover:text-ink'}`}
         >
-          <RotateCcw className="h-3.5 w-3.5" /> Restaurar exemplos
+          <RotateCcw className="h-3.5 w-3.5" /> {confirming ? 'Clique de novo: apaga pedidos da demo' : 'Restaurar exemplos'}
         </button>
       </AdminTitle>
 
