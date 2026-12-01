@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { braidTexture, cordWrapTexture, solePatternTexture } from './textures'
+import { braidTexture, cordWrapTexture, gemEnvTexture, glitterTexture, solePatternTexture } from './textures'
 
 // Materiais compartilhados e cacheados por cor — evita recriar a cada render.
 const cache = new Map<string, THREE.Material>()
@@ -12,16 +12,40 @@ const get = <T extends THREE.Material>(key: string, make: () => T): T => {
   return m
 }
 
+// ouro polido: reflete o ambiente de joalheria (contraste real de metal)
 export const gold = () =>
-  get('gold', () => new THREE.MeshStandardMaterial({ color: '#E5C27F', metalness: 1, roughness: 0.24, envMapIntensity: 1.4 }))
+  get('gold', () => new THREE.MeshStandardMaterial({ color: '#F3CC80', metalness: 1, roughness: 0.2, envMap: gemEnvTexture('gold'), envMapIntensity: 1.5 }))
+
+/** Drusa: superfície de microcristais (granulada e cintilante). */
+export const druzyMat = () =>
+  get('druzy', () => {
+    const tex = glitterTexture().clone()
+    tex.needsUpdate = true
+    tex.colorSpace = THREE.NoColorSpace
+    tex.repeat.set(3, 3)
+    return new THREE.MeshPhysicalMaterial({
+      color: '#1b1a1d',
+      metalness: 0.85,
+      roughness: 0.28,
+      bumpMap: tex,
+      bumpScale: 6,
+      roughnessMap: tex,
+      envMap: gemEnvTexture(),
+      envMapIntensity: 2.2,
+      iridescence: 0.25,
+    })
+  })
 
 export const darkMetal = () =>
   get('darkMetal', () => new THREE.MeshStandardMaterial({ color: '#8d8a86', metalness: 1, roughness: 0.3 }))
 
 export const chainGold = () =>
-  get('chainGold', () => new THREE.MeshStandardMaterial({ color: '#E8C987', metalness: 1, roughness: 0.18 }))
+  get('chainGold', () => new THREE.MeshStandardMaterial({ color: '#F2CF8A', metalness: 1, roughness: 0.15, envMap: gemEnvTexture('gold'), envMapIntensity: 1.6 }))
 
-/** Cristal facetado. Sem transmissão (caro) — brilho vem dos reflexos do ambiente. */
+/**
+ * Cristal lapidado com fundo espelhado (como strass/chaton com foil):
+ * reflete o ambiente de joalheria → facetas escuras + pontos de luz.
+ */
 export function gem(hex: string, opts: { ab?: boolean; opal?: boolean } = {}) {
   return get(`gem:${hex}:${opts.ab ? 1 : 0}:${opts.opal ? 1 : 0}`, () => {
     const c = new THREE.Color(hex)
@@ -31,28 +55,53 @@ export function gem(hex: string, opts: { ab?: boolean; opal?: boolean } = {}) {
     const dark = hsl.l < 0.12
     if (opts.opal) {
       return new THREE.MeshPhysicalMaterial({
-        color: '#F1EEE6',
-        roughness: 0.35,
+        color: '#EDEAE3',
+        roughness: 0.32,
         metalness: 0,
         clearcoat: 1,
-        clearcoatRoughness: 0.1,
+        clearcoatRoughness: 0.08,
         sheen: 1,
-        sheenColor: new THREE.Color('#dfe9f5'),
-        transmission: 0,
+        sheenColor: new THREE.Color('#d8e6f5'),
+        iridescence: 0.4,
       })
     }
+    const env = gemEnvTexture()
+    if (clear)
+      return new THREE.MeshPhysicalMaterial({
+        color: '#ffffff',
+        metalness: 1,
+        roughness: 0.03,
+        envMap: env,
+        envMapIntensity: 2.4,
+        flatShading: true,
+        iridescence: opts.ab ? 1 : 0.5,
+        iridescenceIOR: 1.9,
+        iridescenceThicknessRange: [180, 620],
+        emissive: new THREE.Color('#ffffff'),
+        emissiveIntensity: 0.03,
+      })
+    if (dark)
+      return new THREE.MeshPhysicalMaterial({
+        color: '#4a4a4f',
+        metalness: 1,
+        roughness: 0.04,
+        envMap: env,
+        envMapIntensity: 1.5,
+        flatShading: true,
+        iridescence: opts.ab ? 1 : 0.15,
+      })
+    // pedra colorida: reflexos tingidos + corpo de cor saturada
     return new THREE.MeshPhysicalMaterial({
-      color: clear ? new THREE.Color('#dde3ea') : c,
-      metalness: clear ? 0.94 : dark ? 0.55 : 0.32,
-      roughness: 0.04,
-      clearcoat: 1,
-      clearcoatRoughness: 0.02,
+      color: c.clone().lerp(new THREE.Color('#ffffff'), 0.1),
+      metalness: 0.9,
+      roughness: 0.03,
+      envMap: env,
+      envMapIntensity: 2.6,
       flatShading: true,
-      envMapIntensity: clear ? 1.7 : 2,
-      emissive: clear || dark ? new THREE.Color('#000') : c.clone().multiplyScalar(0.18),
-      iridescence: opts.ab ? 1 : clear ? 0.55 : 0.15,
-      iridescenceIOR: 1.6,
-      specularIntensity: 1,
+      emissive: c,
+      emissiveIntensity: 0.38,
+      iridescence: opts.ab ? 1 : 0.2,
+      iridescenceIOR: 1.7,
     })
   })
 }
@@ -74,7 +123,7 @@ export const pearl = (tone: 'marfim' | 'champagne' = 'marfim') =>
   )
 
 export const enamel = (hex: string) =>
-  get(`enamel:${hex}`, () => new THREE.MeshPhysicalMaterial({ color: hex, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.05 }))
+  get(`enamel:${hex}`, () => new THREE.MeshPhysicalMaterial({ color: hex, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.12, envMapIntensity: 0.6 }))
 
 export const wood = (hex: string) =>
   get(`wood:${hex}`, () => new THREE.MeshStandardMaterial({ color: hex, roughness: 0.55, metalness: 0 }))

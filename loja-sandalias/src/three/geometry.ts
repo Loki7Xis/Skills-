@@ -124,9 +124,57 @@ export function shellShape(r: number) {
   return s
 }
 
-/** Extrusão facetada (bisel de 1 segmento = lapidação). */
+/**
+ * Lapidação a partir de um contorno: mesa no topo, coroa com facetas estrela/
+ * pipa (anel intermediário deslocado) e pavilhão em ponta. Cada triângulo tem
+ * normal própria → facetas nítidas que cintilam com o ambiente.
+ */
+export function cutGem(outline: THREE.Vector2[], crown: number, pavilion: number, table = 0.52, culetPoint = true) {
+  const n = outline.length
+  const c = outline.reduce((a, p) => a.add(p), new THREE.Vector2()).multiplyScalar(1 / n)
+  const at = (p: THREE.Vector2, k: number, z: number) => new THREE.Vector3(c.x + (p.x - c.x) * k, c.y + (p.y - c.y) * k, z)
+  const G = outline.map((p) => at(p, 1, 0))
+  const Tt = outline.map((p) => at(p, table, crown))
+  const M = outline.map((p, i) => at(p.clone().add(outline[(i + 1) % n]).multiplyScalar(0.5), 0.8, crown * 0.55))
+  const P = outline.map((p, i) => at(p.clone().add(outline[(i + 1) % n]).multiplyScalar(0.5), 0.5, -pavilion * 0.55))
+  const top = new THREE.Vector3(c.x, c.y, crown)
+  const culet = new THREE.Vector3(c.x, c.y, -pavilion)
+  const pos: number[] = []
+  const tri = (a: THREE.Vector3, b: THREE.Vector3, d: THREE.Vector3, up: boolean) => {
+    const nrm = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(d, a))
+    if (nrm.z >= 0 !== up) [b, d] = [d, b]
+    pos.push(a.x, a.y, a.z, b.x, b.y, b.z, d.x, d.y, d.z)
+  }
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n
+    if (table > 0.02) tri(top, Tt[i], Tt[j], true)
+    tri(G[i], G[j], M[i], true)
+    tri(G[j], Tt[j], M[i], true)
+    tri(Tt[j], Tt[i], M[i], true)
+    tri(Tt[i], G[i], M[i], true)
+    // pavilhão
+    tri(G[i], G[j], P[i], false)
+    if (culetPoint) {
+      tri(G[i], P[i], culet, false)
+      tri(G[j], culet, P[i], false)
+    }
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.computeVertexNormals()
+  return g
+}
+
+/**
+ * Peça facetada a partir de uma forma. segments=1 → pedra lapidada (cutGem);
+ * segments>1 → extrusão arredondada (metal, esmalte).
+ */
 export function faceted(key: string, shape: () => THREE.Shape, depth: number, bevel: number, segments = 1) {
   return cached(`fac:${key}`, () => {
+    if (segments === 1) {
+      const pts = shape().getSpacedPoints(22).slice(0, 22)
+      return cutGem(pts, depth / 2 + bevel, depth / 2 + bevel * 1.3)
+    }
     const g = new THREE.ExtrudeGeometry(shape(), {
       depth,
       bevelEnabled: true,
@@ -150,16 +198,15 @@ export function plate(key: string, shape: () => THREE.Shape, depth: number) {
   })
 }
 
-/** Pedra redonda lapidada (brilhante). pointed=true → rivoli. */
+/** Pedra redonda lapidada (brilhante/chaton). pointed=true → rivoli. */
 export function roundGem(segments = 8, pointed = false) {
   return cached(`round:${segments}:${pointed}`, () => {
-    const pts = pointed
-      ? [new THREE.Vector2(0, -0.55), new THREE.Vector2(0.62, -0.08), new THREE.Vector2(1, 0), new THREE.Vector2(0.62, 0.28), new THREE.Vector2(0, 0.62)]
-      : [new THREE.Vector2(0, -0.7), new THREE.Vector2(1, 0), new THREE.Vector2(0.62, 0.38), new THREE.Vector2(0.001, 0.4)]
-    const g = new THREE.LatheGeometry(pts, segments)
-    g.rotateX(Math.PI / 2)
-    g.computeVertexNormals()
-    return g
+    const n = Math.max(8, segments)
+    const ring = Array.from({ length: n }, (_, i) => {
+      const a = (i / n) * Math.PI * 2
+      return new THREE.Vector2(Math.cos(a), Math.sin(a))
+    })
+    return pointed ? cutGem(ring, 0.62, 0.55, 0.12) : cutGem(ring, 0.42, 0.7, 0.55)
   })
 }
 

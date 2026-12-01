@@ -1,18 +1,21 @@
-import { ContactShadows, Environment, Lightformer, OrbitControls } from '@react-three/drei'
+import { ContactShadows, OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Component, Suspense, forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import type { SandalConfig } from '../types'
 import { Sandal } from './Sandal'
 
-export type CameraView = 'livre' | 'superior' | 'lateral' | 'frente' | 'detalhe'
+export type CameraView = 'livre' | 'superior' | 'lateral' | 'frente' | 'detalhe' | 'foto'
 
 const VIEWS: Record<Exclude<CameraView, 'livre'>, { pos: [number, number, number]; target: [number, number, number] }> = {
   frente: { pos: [4.7, 3.9, -2.7], target: [0, 0.2, -0.2] },
   superior: { pos: [0.01, 8.6, 0.6], target: [0, 0, 0] },
   lateral: { pos: [7.2, 1.5, 0.4], target: [0, 0.3, 0] },
   detalhe: { pos: [1.2, 2.6, -3.4], target: [0, 0.4, -0.9] },
+  // mesmo ângulo das fotos do ateliê: de cima, dedos voltados para a câmera
+  foto: { pos: [0, 7.6, -3.2], target: [0, 0, -0.15] },
 }
 
 export interface ViewerHandle {
@@ -73,10 +76,10 @@ export const SandalViewer = forwardRef<ViewerHandle, Props>(function SandalViewe
     <div className={`relative ${className}`}>
       <ErrorBoundary fallback={fallback}>
         <Canvas
-          shadows={false}
+          shadows="soft"
           dpr={[1, 1.75]}
           camera={{ fov: 32, position: VIEWS[initialView].pos, near: 0.1, far: 60 }}
-          gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.92 }}
+          gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.82 }}
           style={{ touchAction: interactive ? 'none' : 'auto' }}
         >
           <Suspense fallback={null}>
@@ -167,18 +170,25 @@ function Scene({
 
   return (
     <>
-      <ambientLight intensity={0.12} />
-      <directionalLight position={[4, 7, -3]} intensity={1.1} color="#fff3e2" />
-      <directionalLight position={[-5, 3, 3]} intensity={0.35} color="#eef0ff" />
-      <Environment resolution={256} frames={1}>
-        <color attach="background" args={['#b3a491']} />
-        <Lightformer intensity={1.6} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[6, 6, 1]} />
-        <Lightformer intensity={1.2} position={[-6, 2, -2]} rotation-y={Math.PI / 2} scale={[5, 2, 1]} />
-        <Lightformer intensity={1.2} position={[6, 2, 2]} rotation-y={-Math.PI / 2} scale={[5, 2, 1]} />
-        <Lightformer intensity={0.9} color="#ffe3c2" position={[0, 2, -6]} scale={[8, 1.5, 1]} />
-        <Lightformer intensity={3} form="ring" position={[2, 4, -3]} scale={0.8} />
-        <Lightformer intensity={3} form="circle" position={[-2, 5, 2]} scale={0.5} />
-      </Environment>
+      <StudioEnvironment />
+      <hemisphereLight args={['#fff8ef', '#b9a58c', 0.18]} />
+      <directionalLight
+        position={[2.5, 7, -3.5]}
+        intensity={1.25}
+        color="#fff4e6"
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.015}
+        shadow-radius={4}
+        shadow-camera-left={-3.2}
+        shadow-camera-right={3.2}
+        shadow-camera-top={3.2}
+        shadow-camera-bottom={-3.2}
+        shadow-camera-near={1}
+        shadow-camera-far={16}
+      />
+      <directionalLight position={[-5, 3, 3]} intensity={0.3} color="#eef0ff" />
 
       <group ref={group}>
         {pair ? (
@@ -212,4 +222,21 @@ function Scene({
       />
     </>
   )
+}
+
+/** Ambiente de estúdio gerado em código (sem downloads): reflexos nítidos para metais e cristais. */
+function StudioEnvironment() {
+  const { gl, scene } = useThree()
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl)
+    const env = pmrem.fromScene(new RoomEnvironment(), 0.035).texture
+    scene.environment = env
+    scene.environmentIntensity = 0.55
+    return () => {
+      scene.environment = null
+      env.dispose()
+      pmrem.dispose()
+    }
+  }, [gl, scene])
+  return null
 }

@@ -2,15 +2,17 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 import { getModel } from '../data/models'
 import { baseColors, findColor, strapColors } from '../data/options'
-import type { SandalConfig, SandalModel } from '../types'
-import { SOLE_THICKNESS, bead, cupGeom, cylinder, roundGem, sphere, soleGeometry } from './geometry'
-import { POST, STRAP_RADIUS, buildLayout, centerFrame, strapCurve, strapFrame, type Layout } from './layout'
+import type { OrnamentKind, SandalConfig, SandalModel } from '../types'
+import { SOLE_THICKNESS, bead, cupGeom, cylinder, roundGem, sphere, soleGeometry, torus } from './geometry'
+import { ORNAMENT_WORLD_SCALE, POST, STRAP_RADIUS, buildLayout, flatFrame, centerFrame, strapCurve, strapFrame, type Layout } from './layout'
 import { backing, chainGold, darkMetal, gem, gold, rubber, satinStrap, soleSide, soleTop, wood } from './materials'
 import { HeartPendant, Instanced, Ornament } from './ornaments'
 
 const T = SOLE_THICKNESS
 /** ornamentos em escala próxima às fotos (peças maiores que a largura da tira) */
-const ORNAMENT_SCALE = 1.45
+const ORNAMENT_SCALE = ORNAMENT_WORLD_SCALE
+/** apliques grandes ficam deitados sobre o pé, como nas fotos */
+const FLAT_APPLIQUES: OrnamentKind[] = ['coracao-perolas', 'borboleta', 'girassol', 'flor-esmalte']
 
 export function Sandal({ config }: { config: SandalConfig }) {
   const model = getModel(config.modelId)
@@ -112,15 +114,15 @@ function VStraps({ model, layout, strapHex, baseHex }: { model: SandalModel; lay
         const end = curves[s].getPointAt(1)
         return <mesh key={s} geometry={cylinder(0.07, 0.06, 12)} material={rubber(baseHex)} position={[end.x, T - 0.02, end.z]} />
       })}
-      <mesh geometry={tubes[1]} material={strapMat} castShadow />
-      <mesh geometry={tubes[-1]} material={strapMat} castShadow />
+      <mesh geometry={tubes[1]} material={strapMat} castShadow receiveShadow />
+      <mesh geometry={tubes[-1]} material={strapMat} castShadow receiveShadow />
       <mesh geometry={sphere(14)} material={strapMat} position={curves[1].getPointAt(0)} scale={STRAP_RADIUS * 1.15} />
 
       <Instanced geometry={roundGem(8)} material={gem(model.id === 'borboleta-dourada' ? '#F3DFA2' : '#F4F6F8', { ab: model.id === 'borboleta-dourada' })} matrices={wrap} />
       <Instanced geometry={cupGeom()} material={gold()} matrices={wrap} />
 
       {layout.placed.map((p, i) => {
-        const matrix = p.side === 0 ? center.clone() : strapFrame(curves[p.side], p.t, p.side)
+        const matrix = p.side === 0 ? center.clone() : FLAT_APPLIQUES.includes(p.kind) ? flatFrame(curves[p.side], p.t) : strapFrame(curves[p.side], p.t, p.side)
         const k = p.scale * ORNAMENT_SCALE
         matrix.scale(new THREE.Vector3(k, k, k))
         return (
@@ -161,15 +163,15 @@ function PlateSandal({ layout, strapHex, baseHex }: { layout: Layout; strapHex: 
     const normal = new THREE.Vector3(0, 0.9, -0.42).normalize()
     const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal)
     const circles = [
-      { c: new THREE.Vector3(POST.x * 0.6, T + 0.24, -1.12), r: 0.27 },
-      { c: new THREE.Vector3(POST.x * 0.4, T + 0.46, -0.6), r: 0.3 },
+      { c: new THREE.Vector3(POST.x * 0.6, T + 0.27, -1.16), r: 0.34 },
+      { c: new THREE.Vector3(POST.x * 0.4, T + 0.5, -0.5), r: 0.37 },
     ]
     // orelhas: laços que descem até as laterais
     const ears = ([1, -1] as const).map((s) => {
-      const start = circles[1].c.clone().add(new THREE.Vector3(0.12 * s, 0.03, 0.22))
-      const tip = new THREE.Vector3(s === 1 ? 0.66 : -0.58, T + 0.16, 0.22)
+      const start = circles[1].c.clone().add(new THREE.Vector3(0.14 * s, 0.0, 0.3))
+      const tip = new THREE.Vector3(s === 1 ? 0.74 : -0.66, T + 0.14, 0.78)
       const mid = start.clone().lerp(tip, 0.5).add(new THREE.Vector3(0, 0.2, -0.02))
-      const w = new THREE.Vector3(-0.09 * s, 0, 0.11)
+      const w = new THREE.Vector3(-0.1 * s, 0, 0.09)
       const loop = new THREE.CatmullRomCurve3(
         [start.clone().add(w), mid.clone().add(w.clone().multiplyScalar(1.3)), tip.clone().add(w.clone().multiplyScalar(0.4)), tip, tip.clone().sub(w.clone().multiplyScalar(0.4)), mid.clone().sub(w), start.clone().sub(w.clone().multiplyScalar(0.6))],
         true,
@@ -179,13 +181,13 @@ function PlateSandal({ layout, strapHex, baseHex }: { layout: Layout; strapHex: 
     })
     const back = new THREE.CatmullRomCurve3(
       [
-        new THREE.Vector3(0.7, T - 0.02, 0.3),
-        new THREE.Vector3(0.74, T + 0.25, 0.9),
+        new THREE.Vector3(0.72, T - 0.02, 0.8),
+        new THREE.Vector3(0.76, T + 0.2, 1.2),
         new THREE.Vector3(0.58, T + 0.45, 1.75),
         new THREE.Vector3(0, T + 0.55, 2.22),
         new THREE.Vector3(-0.52, T + 0.45, 1.75),
-        new THREE.Vector3(-0.66, T + 0.25, 0.9),
-        new THREE.Vector3(-0.6, T - 0.02, 0.3),
+        new THREE.Vector3(-0.68, T + 0.2, 1.2),
+        new THREE.Vector3(-0.64, T - 0.02, 0.8),
       ],
       false,
       'centripetal',
@@ -197,41 +199,38 @@ function PlateSandal({ layout, strapHex, baseHex }: { layout: Layout; strapHex: 
     const rings: { m: THREE.Matrix4; color: string; kind: 'wood' | 'metal' | 'strass' }[] = []
     const pal = spec.beads
     const sm = (p: THREE.Vector3, s: number) => new THREE.Matrix4().compose(p, data.q, new THREE.Vector3(s, s, s))
+    const pushRow = (pts: THREE.Vector3[], size: number, kind: 'wood' | 'metal' | 'strass', offset = 0) =>
+      pts.forEach((p, i) =>
+        rings.push({ m: sm(p, size), color: kind === 'wood' && pal ? pal[(i + offset) % pal.length] : '', kind: kind === 'wood' && !pal ? 'metal' : kind }),
+      )
+    const ringPts = (c: THREE.Vector3, rr: number, step: number, lift: number) => {
+      const n = Math.max(8, Math.round((Math.PI * 2 * rr) / step))
+      return Array.from({ length: n }, (_, i) => {
+        const a = (i / n) * Math.PI * 2
+        return c.clone().add(new THREE.Vector3(Math.cos(a) * rr, Math.sin(a) * rr, lift).applyQuaternion(data.q))
+      })
+    }
+    // círculos: corrente de bolinhas + fileiras de miçangas encostadas + contorno
     data.circles.forEach(({ c, r }) => {
-      const radii = [r * 0.62, r * 0.8, r * 0.98].slice(0, spec.rows + 1)
-      radii.forEach((rr, ri) => {
-        const n = Math.round((Math.PI * 2 * rr) / 0.046)
-        for (let i = 0; i < n; i++) {
-          const a = (i / n) * Math.PI * 2
-          const local = new THREE.Vector3(Math.cos(a) * rr, Math.sin(a) * rr, 0.03).applyQuaternion(data.q)
-          const p = c.clone().add(local)
-          if (ri === 0) rings.push({ m: sm(p, 0.017), color: '', kind: 'metal' })
-          else if (pal) rings.push({ m: sm(p, 0.024), color: pal[(i + ri * 3) % pal.length], kind: 'wood' })
-          else rings.push({ m: sm(p, 0.02), color: '', kind: 'metal' })
-        }
-      })
-      if (spec.strassRim) {
-        const rr = r * 1.1
-        const n = Math.round((Math.PI * 2 * rr) / 0.04)
-        for (let i = 0; i < n; i++) {
-          const a = (i / n) * Math.PI * 2
-          const p = c.clone().add(new THREE.Vector3(Math.cos(a) * rr, Math.sin(a) * rr, 0.02).applyQuaternion(data.q))
-          rings.push({ m: sm(p, 0.017), color: '', kind: 'strass' })
-        }
-      }
+      pushRow(ringPts(c, r * 0.56, 0.028, 0.035), 0.013, 'metal')
+      const colored = spec.rows >= 2 ? [r * 0.69, r * 0.84] : [r * 0.75]
+      if (spec.rows >= 3) colored.push(r * 0.98)
+      colored.forEach((rr, ri) => pushRow(ringPts(c, rr, 0.056, 0.04), 0.03, 'wood', ri * 3))
+      const outer = colored[colored.length - 1] + 0.05
+      pushRow(ringPts(c, outer, 0.03, 0.03), 0.014, spec.strassRim ? 'strass' : 'metal')
     })
+    // orelhas: laços cheios de miçangas, com contorno metálico
     data.ears.forEach(({ loop }) => {
-      const centroid = loop.getSpacedPoints(40).reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(1 / 41)
-      const shrink = [1, 0.72, 0.45].slice(0, spec.rows + 1)
-      shrink.forEach((k, ri) => {
-        const pts = loop.getSpacedPoints(Math.round(52 * k + 10))
-        pts.forEach((p, i) => {
-          const pp = centroid.clone().lerp(p, k).add(new THREE.Vector3(0, 0.035, 0))
-          if (ri === 0 && spec.strassRim) rings.push({ m: sm(pp, 0.017), color: '', kind: 'strass' })
-          else if (ri === 0 || !pal) rings.push({ m: sm(pp, 0.018), color: '', kind: 'metal' })
-          else rings.push({ m: sm(pp, 0.025), color: pal[(i + ri) % pal.length], kind: 'wood' })
-        })
-      })
+      const pts0 = loop.getSpacedPoints(80)
+      const centroid = pts0.reduce((a, p) => a.add(p.clone()), new THREE.Vector3()).multiplyScalar(1 / pts0.length)
+      const L = loop.getLength()
+      const band = (k: number, step: number) =>
+        loop.getSpacedPoints(Math.max(10, Math.round((L * k) / step))).slice(0, -1).map((p) => centroid.clone().lerp(p, k).add(new THREE.Vector3(0, 0.04, 0)))
+      pushRow(band(1.04, 0.03), 0.014, spec.strassRim ? 'strass' : 'metal')
+      const ks = spec.rows >= 2 ? [0.86, 0.66] : [0.76]
+      if (spec.rows >= 3) ks.push(0.47)
+      ks.forEach((k, ri) => pushRow(band(k, 0.056), 0.029, 'wood', ri * 2 + 1))
+      pushRow(band(ks[ks.length - 1] - 0.15, 0.03), 0.012, 'metal')
     })
     const byColor = new Map<string, THREE.Matrix4[]>()
     const metalM: THREE.Matrix4[] = []
@@ -244,7 +243,7 @@ function PlateSandal({ layout, strapHex, baseHex }: { layout: Layout; strapHex: 
     return { byColor, metalM, strassM }
   }, [spec, data])
 
-  const backTube = useMemo(() => new THREE.TubeGeometry(data.back, 80, 0.06, 10, false), [data.back])
+  const backTube = useMemo(() => new THREE.TubeGeometry(data.back, 80, 0.04, 10, false), [data.back])
   const earTubes = useMemo(() => data.ears.map((e) => new THREE.TubeGeometry(e.loop, 90, 0.05, 8, true)), [data.ears])
   const backingMat = backing(spec.metal === 'silver' ? '#2b2522' : '#8A6A3E')
 
@@ -259,7 +258,8 @@ function PlateSandal({ layout, strapHex, baseHex }: { layout: Layout; strapHex: 
         <group key={i} position={c} quaternion={data.q}>
           <mesh geometry={cylinder(1, 1, 32)} material={backingMat} rotation={[Math.PI / 2, 0, 0]} scale={[r * 1.12, 0.04, r * 1.12]} castShadow />
           {/* moldura + pedra gota central */}
-          <mesh geometry={cylinder(1, 1, 24)} material={metal} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.03]} scale={[r * 0.5, 0.03, r * 0.5]} />
+          <mesh geometry={cylinder(1, 1, 24)} material={backingMat} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.025]} scale={[r * 0.5, 0.03, r * 0.5]} />
+          <mesh geometry={torus(1, 0.1, 40)} material={darkMetal()} position={[0, 0, 0.045]} scale={[r * 0.42, r * 0.5, r * 0.4]} />
           {spec.stone ? (
             <group position={[0, 0, 0.05]} rotation={[0, 0, -Math.PI / 2]} scale={1.05}>
               <Ornament kind="gota" color={spec.stone} />

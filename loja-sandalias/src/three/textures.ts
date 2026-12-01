@@ -111,3 +111,64 @@ export function glitterTexture() {
     }
   }, true)
 }
+
+/**
+ * Ambiente "de joalheria" para as pedras: fundo escuro com muitos pontos e
+ * softboxes de luz. Cada faceta reflete uma região diferente → contraste
+ * preto/branco e cintilância de cristal lapidado. É uma textura comum
+ * (equiretangular), então funciona em vários canvases ao mesmo tempo.
+ */
+export function gemEnvTexture(variant: 'gem' | 'gold' = 'gem') {
+  const hit = cache.get('env:' + variant)
+  if (hit) return hit
+  const W = 1024
+  const H = 512
+  const c = document.createElement('canvas')
+  c.width = W
+  c.height = H
+  const ctx = c.getContext('2d')!
+  // "tenda de luz" de joalheiro: fundo quase preto + muitos painéis claros
+  ctx.fillStyle = variant === 'gold' ? '#7a6f63' : '#121110'
+  ctx.fillRect(0, 0, W, H)
+  let seed = 11
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
+  // painéis (retângulos inclinados) — ~35% da área clara
+  for (let i = 0; i < 60; i++) {
+    const x = rnd() * W
+    const y = rnd() * H * 0.9
+    const w = 18 + rnd() * 70
+    const h = 10 + rnd() * 45
+    const v = 200 + rnd() * 55
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate((rnd() - 0.5) * 0.8)
+    ctx.fillStyle = `rgb(${v},${v - rnd() * 8},${v - 6 - rnd() * 14})`
+    ctx.fillRect(-w / 2, -h / 2, w, h)
+    ctx.restore()
+  }
+  // cinzas médios para meio-tom
+  for (let i = 0; i < 40; i++) {
+    const v = 70 + rnd() * 60
+    ctx.fillStyle = `rgb(${v},${v},${v})`
+    ctx.fillRect(rnd() * W, rnd() * H, 20 + rnd() * 60, 10 + rnd() * 40)
+  }
+  // pontos muito brilhantes (cintilância)
+  for (let i = 0; i < 120; i++) {
+    const x = rnd() * W
+    const y = rnd() * H * 0.9
+    const r = 2 + rnd() * 5
+    const rg = ctx.createRadialGradient(x, y, 0, x, y, r * 2.5)
+    rg.addColorStop(0, '#ffffff')
+    rg.addColorStop(0.5, 'rgba(255,252,245,0.85)')
+    rg.addColorStop(1, 'rgba(255,252,245,0)')
+    ctx.fillStyle = rg
+    ctx.beginPath()
+    ctx.arc(x, y, r * 2.5, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  const tex = new THREE.CanvasTexture(c)
+  tex.mapping = THREE.EquirectangularReflectionMapping
+  tex.colorSpace = THREE.SRGBColorSpace
+  cache.set('env:' + variant, tex)
+  return tex
+}

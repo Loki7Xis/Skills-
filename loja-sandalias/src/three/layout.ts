@@ -6,7 +6,7 @@ import { SOLE_THICKNESS } from './geometry'
 const T = SOLE_THICKNESS
 
 // ——— Estrutura das tiras ———
-export const STRAP_RADIUS = 0.078
+export const STRAP_RADIUS = 0.09
 export const POST = new THREE.Vector3(-0.17, T, -1.32)
 
 export function strapCurve(side: 1 | -1, sole: SandalModel['geometry']['sole']) {
@@ -38,6 +38,19 @@ export function strapFrame(curve: THREE.Curve<THREE.Vector3>, t: number, side: n
   const y = new THREE.Vector3().crossVectors(n, tan).normalize()
   const m = new THREE.Matrix4().makeBasis(tan, y, n)
   m.setPosition(p.addScaledVector(n, STRAP_RADIUS * 0.8 + lift))
+  return m
+}
+
+/** Aplique grande "deitado" sobre o peito do pé (face para cima), preso à tira. */
+export function flatFrame(curve: THREE.Curve<THREE.Vector3>, t: number, lift = 0) {
+  const p = curve.getPointAt(t)
+  const tan = curve.getTangentAt(t)
+  tan.y = 0
+  tan.normalize()
+  const n = new THREE.Vector3(0, 1, 0)
+  const y = new THREE.Vector3().crossVectors(n, tan).normalize()
+  const m = new THREE.Matrix4().makeBasis(tan, y, n)
+  m.setPosition(p.add(new THREE.Vector3(0, STRAP_RADIUS * 0.9 + lift, 0)))
   return m
 }
 
@@ -103,6 +116,31 @@ const RANGES: Record<string, [number, number]> = {
   placa: [0, 1],
 }
 
+/** Escala aplicada aos ornamentos em cena (ver Sandal.tsx). */
+export const ORNAMENT_WORLD_SCALE = 1.75
+
+/** Comprimento aproximado de cada peça ao longo da tira (escala 1). */
+const FOOTPRINT: Partial<Record<OrnamentKind, number>> = {
+  perola: 0.105,
+  'perola-dourada': 0.09,
+  'navete-perola': 0.3,
+  strass: 0.08,
+  gota: 0.235,
+  navete: 0.245,
+  rivoli: 0.28,
+  micanga: 0.16,
+  'flor-cristal': 0.24,
+  'flor-esmalte': 0.36,
+  borboleta: 0.48,
+  ancora: 0.3,
+  leme: 0.3,
+  girassol: 0.4,
+  'estrela-mar': 0.2,
+  tartaruga: 0.2,
+  concha: 0.2,
+  'coracao-perolas': 0.62,
+}
+
 const COLORED: OrnamentKind[] = ['gota', 'rivoli', 'flor-cristal', 'navete']
 
 export function buildLayout(model: SandalModel, config: SandalConfig): Layout {
@@ -165,40 +203,20 @@ export function buildLayout(model: SandalModel, config: SandalConfig): Layout {
     }
   }
   if (style === 'minimalista' && seq.length > 3) seq = seq.slice(0, 3)
-  if (sig.dense && style === 'assinatura' && seq.length) {
-    const base = seq
-    seq = Array.from({ length: 22 }, (_, i) => base[i % base.length])
-  }
 
   const scaleMul = style === 'minimalista' || style === 'delicada' ? 0.85 : style === 'brilhante' ? 1.06 : 1
   const placed: Placed[] = []
 
+  // lado do aplique: o coração de pérolas fica no lado interno do pé (como na foto)
+  const appliqueSide: 1 | -1 = sig.applique === 'coracao-perolas' ? -1 : 1
   // 2. aplique principal (lateral externa)
   let appliqueT = -1
   if (sig.applique && has(sig.applique) && style !== 'minimalista') {
     appliqueT = sig.applique === 'girassol' ? 0.24 : sig.applique === 'coracao-perolas' ? 0.3 : Math.min(0.55, Math.max(0.3, (a + b) / 2))
-    placed.push({ kind: sig.applique, side: 1, t: appliqueT, scale: 1, color: sig.appliqueColor ?? stone, color2: alt })
+    placed.push({ kind: sig.applique, side: appliqueSide, t: appliqueT, scale: 1, color: sig.appliqueColor ?? stone, color2: alt })
   } else if (sig.applique && has(sig.applique) && style === 'minimalista') {
     appliqueT = 0.3
-    placed.push({ kind: sig.applique, side: 1, t: appliqueT, scale: 0.8, color: sig.appliqueColor ?? stone, color2: alt })
-  }
-
-  // 3. sequência ao longo das duas tiras
-  const n = seq.length
-  for (const side of [1, -1] as const) {
-    seq.forEach((kind, i) => {
-      const t = a + ((b - a) * (i + 0.5)) / n
-      if (side === 1 && appliqueT >= 0) {
-        const clearance = sig.applique === 'coracao-perolas' ? 0.3 : 0.17
-        if (Math.abs(t - appliqueT) < clearance) return
-      }
-      let color = stone
-      if (kind === 'navete' && sig.accentStone) color = alt
-      else if (sig.alternateStones && COLORED.includes(kind)) color = i % 2 ? alt : stone
-      else if (kind === 'flor-cristal' && i % 3 === 1) color = '#' + new THREE.Color(stone).lerp(new THREE.Color('#ffffff'), 0.45).getHexString()
-      const base = kind === 'strass' ? 0.9 : 1
-      placed.push({ kind, side, t, scale: base * scaleMul, color, opal: sig.opal && kind === 'perola' })
-    })
+    placed.push({ kind: sig.applique, side: appliqueSide, t: appliqueT, scale: 0.8, color: sig.appliqueColor ?? stone, color2: alt })
   }
 
   // 4. peça central
@@ -210,6 +228,50 @@ export function buildLayout(model: SandalModel, config: SandalConfig): Layout {
       const color = center === 'gota' && sig.centerStone && isDefaultStone ? findColor(stoneColors, sig.centerStone).hex : stone
       placed.push({ kind: center, side: 0, t: 0, scale: 1.25, color, color2: alt })
     }
+  }
+
+  // 3. preenchimento das tiras: peças encostadas umas nas outras, como no bordado real
+  const len = strapCurve(1, model.geometry.sole).getLength()
+  const K = ORNAMENT_WORLD_SCALE
+  const centerItem = placed.find((p) => p.side === 0)
+  const start = centerItem ? Math.max(a, ((FOOTPRINT[centerItem.kind] ?? 0.2) * centerItem.scale * K * 0.55) / len) : a
+  const gap = style === 'delicada' ? 0.07 : 0.012
+  const appliqueItem = placed.find((p) => p.side !== 0 && p.kind === sig.applique)
+  const appliqueHalf = appliqueItem ? ((FOOTPRINT[appliqueItem.kind] ?? 0.3) * K * appliqueItem.scale * 0.5 + 0.03) / len : 0
+
+  for (const side of [1, -1] as const) {
+    if (!seq.length) break
+    const items: { kind: OrnamentKind; t: number }[] = []
+    if (style === 'minimalista') {
+      seq.forEach((kind, i) => items.push({ kind, t: start + ((b - start) * (i + 0.5)) / seq.length }))
+    } else {
+      let cursor = start
+      let i = 0
+      // repete o padrão até completar o trecho
+      while (i < 60) {
+        const kind = seq[i % seq.length]
+        const fp = ((FOOTPRINT[kind] ?? 0.2) * scaleMul * K + gap) / len
+        if (cursor + fp > b + 0.01) break
+        items.push({ kind, t: cursor + fp / 2 })
+        cursor += fp
+        i++
+      }
+      // centraliza o conjunto no trecho escolhido
+      const used = cursor - start
+      const shift = Math.max(0, (b - start - used) / 2)
+      items.forEach((it) => (it.t += shift))
+    }
+    let k = 0
+    items.forEach(({ kind, t }) => {
+      if (appliqueItem && side === appliqueItem.side && Math.abs(t - appliqueItem.t) < appliqueHalf + ((FOOTPRINT[kind] ?? 0.2) * K * 0.5) / len) return
+      let color = stone
+      if (kind === 'navete' && sig.accentStone) color = alt
+      else if (sig.alternateStones && COLORED.includes(kind)) color = k % 2 ? alt : stone
+      else if (kind === 'flor-cristal' && k % 3 === 1) color = '#' + new THREE.Color(stone).lerp(new THREE.Color('#ffffff'), 0.45).getHexString()
+      if (COLORED.includes(kind)) k++
+      const base = kind === 'strass' ? 0.9 : 1
+      placed.push({ kind, side, t, scale: base * scaleMul, color, opal: sig.opal && kind === 'perola' })
+    })
   }
 
   // 5. strass enrolado

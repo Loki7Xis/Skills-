@@ -17,7 +17,7 @@ import {
   torus,
   wingShape,
 } from './geometry'
-import { chainGold, enamel, gem, gold, pearl } from './materials'
+import { chainGold, druzyMat, enamel, gem, gold, pearl } from './materials'
 
 // ——— Instancing genérico ———
 export function Instanced({ geometry, material, matrices }: { geometry: THREE.BufferGeometry; material: THREE.Material; matrices: THREE.Matrix4[] }) {
@@ -78,7 +78,7 @@ function Gota({ color, len = 0.15, r = 0.075 }: { color: string; len?: number; r
   return (
     <group>
       <mesh geometry={faceted(`pear:${key}`, () => pearShape(r, len), 0.02, 0.032)} material={gem(color)} position={[0, 0, 0.03]} castShadow />
-      <mesh geometry={plate(`pearbez:${key}`, () => pearShape(r * 1.12, len * 1.12), 0.02)} material={gold()} position={[0, 0, 0.005]} />
+      <mesh geometry={plate(`pearbez:${key}`, () => pearShape(r * 1.06, len * 1.05), 0.012)} material={gold()} position={[0, 0, 0.005]} />
       {[[-len * 0.9, 0], [r * 0.15, r * 0.95], [r * 0.15, -r * 0.95], [r * 0.95, 0]].map(([x, y], i) => (
         <mesh key={i} geometry={sphere(8)} material={gold()} position={[x, y, 0.035]} scale={0.012} />
       ))}
@@ -90,23 +90,36 @@ function Navete({ color, len = 0.12, w = 0.048 }: { color: string; len?: number;
   return (
     <group>
       <mesh geometry={faceted(`marq:${len}:${w}`, () => marquiseShape(len, w), 0.015, 0.026)} material={gem(color)} position={[0, 0, 0.026]} castShadow />
-      <mesh geometry={plate(`marqbez:${len}:${w}`, () => marquiseShape(len * 1.1, w * 1.15), 0.016)} material={gold()} />
+      <mesh geometry={plate(`marqbez:${len}:${w}`, () => marquiseShape(len * 1.05, w * 1.08), 0.01)} material={gold()} />
     </group>
   )
 }
 
-function Rivoli({ color, r = 0.088, halo = true }: { color: string; r?: number; halo?: boolean }) {
+function Rivoli({ color, r = 0.1, halo = true }: { color: string; r?: number; halo?: boolean }) {
   const haloM = useMemo(() => {
-    const n = 14
+    const n = 20
     return Array.from({ length: n }, (_, i) => {
       const a = (i / n) * Math.PI * 2
-      return mat4(Math.cos(a) * r * 1.33, Math.sin(a) * r * 1.33, 0.022, r * 0.24)
+      return mat4(Math.cos(a) * r * 1.2, Math.sin(a) * r * 1.2, 0.03, r * 0.15)
     })
   }, [r])
+  const druzy = isDark(color)
   return (
     <group>
-      <mesh geometry={roundGem(12, true)} material={gem(color)} position={[0, 0, 0.045]} scale={[r, r, r * 0.9]} castShadow />
-      <mesh geometry={cylinder(1, 1, 24)} material={gold()} rotation={[Math.PI / 2, 0, 0]} scale={[r * 1.65, 0.02, r * 1.65]} />
+      {druzy ? (
+        // drusa ônix: domo granulado e cintilante
+        <mesh geometry={sphere(24)} material={druzyMat()} position={[0, 0, 0.012]} scale={[r * 0.98, r * 0.98, r * 0.5]} castShadow />
+      ) : (
+        <mesh geometry={roundGem(12, true)} material={gem(color)} position={[0, 0, 0.045]} scale={[r, r, r * 0.9]} castShadow />
+      )}
+      {/* garras + aro fino de ouro */}
+      <mesh geometry={torus(1, 0.09, 40)} material={gold()} position={[0, 0, 0.018]} scale={[r * 1.04, r * 1.04, r]} />
+      {halo && <mesh geometry={torus(1, 0.07, 48)} material={gold()} position={[0, 0, 0.02]} scale={[r * 1.36, r * 1.36, r]} />}
+      <mesh geometry={cylinder(1, 1, 32)} material={gold()} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.004]} scale={[r * (halo ? 1.4 : 1.1), 0.012, r * (halo ? 1.4 : 1.1)]} />
+      {[0, 1, 2, 3].map((i) => {
+        const a = (i / 4) * Math.PI * 2 + Math.PI / 4
+        return <mesh key={i} geometry={sphere(8)} material={gold()} position={[Math.cos(a) * r * 0.98, Math.sin(a) * r * 0.98, 0.04]} scale={[r * 0.12, r * 0.12, r * 0.18]} />
+      })}
       {halo && (
         <>
           <Instanced geometry={roundGem(8)} material={gem('#F4F6F8')} matrices={haloM} />
@@ -117,6 +130,13 @@ function Rivoli({ color, r = 0.088, halo = true }: { color: string; r?: number; 
   )
 }
 
+const isDark = (hex: string) => {
+  const c = new THREE.Color(hex)
+  const hsl = { h: 0, s: 0, l: 0 }
+  c.getHSL(hsl)
+  return hsl.l < 0.12
+}
+
 function FlorCristal({ color }: { color: string }) {
   return (
     <group>
@@ -125,9 +145,9 @@ function FlorCristal({ color }: { color: string }) {
         return (
           <mesh
             key={i}
-            geometry={faceted('petal', () => pearShape(0.036, 0.07), 0.012, 0.02)}
+            geometry={faceted('petal', () => pearShape(0.044, 0.084), 0.012, 0.022)}
             material={gem(color)}
-            position={[Math.cos(a) * 0.058, Math.sin(a) * 0.058, 0.028]}
+            position={[Math.cos(a) * 0.07, Math.sin(a) * 0.07, 0.03]}
             rotation={[0, 0, a]}
             castShadow
           />
@@ -141,6 +161,8 @@ function FlorCristal({ color }: { color: string }) {
 
 function FlorEsmalte({ color, scale = 1 }: { color: string; scale?: number }) {
   const petal = () => pearShape(0.07, 0.11)
+  const base = new THREE.Color(color)
+  const inner = '#' + (isDark(color) ? base.clone().lerp(new THREE.Color('#3a3236'), 0.5) : base.clone().lerp(new THREE.Color('#d81b60'), 0.45)).getHexString()
   return (
     <group scale={scale}>
       {Array.from({ length: 5 }, (_, i) => {
@@ -149,6 +171,13 @@ function FlorEsmalte({ color, scale = 1 }: { color: string; scale?: number }) {
           <group key={i} position={[Math.cos(a) * 0.1, Math.sin(a) * 0.1, 0]} rotation={[0, 0, a]}>
             <mesh geometry={plate('enPetalGold', () => pearShape(0.078, 0.12), 0.02)} material={gold()} position={[0, 0, 0.012]} />
             <mesh geometry={faceted('enPetal', petal, 0.012, 0.012, 3)} material={enamel(color)} position={[0, 0, 0.03]} castShadow />
+            {/* degradê: miolo da pétala em tom mais intenso */}
+            <mesh geometry={faceted('enPetalIn', () => pearShape(0.042, 0.07), 0.006, 0.008, 3)} material={enamel(inner)} position={[-0.018, 0, 0.046]} />
+            {/* veios dourados */}
+            <mesh geometry={cylinder(0.004, 0.075, 5)} material={gold()} rotation={[0, 0, Math.PI / 2]} position={[0.012, 0, 0.056]} />
+            {[1, -1].map((k) => (
+              <mesh key={k} geometry={cylinder(0.003, 0.04, 5)} material={gold()} rotation={[0, 0, Math.PI / 2 - k * 0.7]} position={[0.03, k * 0.014, 0.054]} />
+            ))}
           </group>
         )
       })}
@@ -166,8 +195,8 @@ function Borboleta({ color, color2 }: { color: string; color2?: string }) {
   const H = 0.2
   const upper = useMemo(() => wingShape(W, H, true), [])
   const lower = useMemo(() => wingShape(W * 0.82, H * 0.85, false), [])
-  const dotsU = useMemo(() => dotsInShape(upper, 0.034, 0.03, 0.014), [upper])
-  const dotsL = useMemo(() => dotsInShape(lower, 0.034, 0.03, 0.014), [lower])
+  const dotsU = useMemo(() => dotsInShape(upper, 0.03, 0.045, 0.013), [upper])
+  const dotsL = useMemo(() => dotsInShape(lower, 0.03, 0.045, 0.013), [lower])
   const accent = color2 ?? color
   const wing = (side: 1 | -1) => (
     <group scale={[side, 1, 1]}>
@@ -255,7 +284,7 @@ function Girassol({ color }: { color: string }) {
 
 function EstrelaMar() {
   const shape = useMemo(() => starShape(0.1, 0.045), [])
-  const dots = useMemo(() => dotsInShape(shape, 0.03, 0.03, 0.01), [shape])
+  const dots = useMemo(() => dotsInShape(shape, 0.021, 0.042, 0.0085), [shape])
   return (
     <group>
       <mesh geometry={faceted('star', () => shape, 0.012, 0.018, 3)} material={gold()} position={[0, 0, 0.012]} castShadow />
@@ -266,10 +295,10 @@ function EstrelaMar() {
 
 function Tartaruga() {
   const dots = useMemo(() => {
-    const out: THREE.Matrix4[] = [mat4(0, 0, 0.045, 0.016)]
+    const out: THREE.Matrix4[] = [mat4(0, 0, 0.05, 0.017)]
     for (let i = 0; i < 7; i++) {
       const a = (i / 7) * Math.PI * 2
-      out.push(mat4(Math.cos(a) * 0.05, Math.sin(a) * 0.038, 0.036, 0.013))
+      out.push(mat4(Math.cos(a) * 0.05, Math.sin(a) * 0.038, 0.042, 0.013))
     }
     return out
   }, [])
@@ -298,15 +327,19 @@ function Concha() {
   )
 }
 
+/** Ramo de navetes perladas (como espiga): 3 pares ao longo da tira. */
 function NavetePerola() {
   return (
     <group>
-      {[0.45, -0.45].map((a, i) => (
-        <group key={i} rotation={[0, 0, a]}>
-          <mesh geometry={sphere(14)} material={pearl()} position={[0.05, 0, 0.03]} scale={[0.06, 0.028, 0.026]} castShadow />
-          <mesh geometry={plate('np', () => marquiseShape(0.07, 0.022), 0.012)} material={gold()} position={[0.05, 0, 0.008]} />
-        </group>
-      ))}
+      <mesh geometry={cylinder(0.006, 0.26, 6)} material={gold()} rotation={[0, 0, Math.PI / 2]} position={[0, 0, 0.01]} />
+      {[-0.08, 0, 0.08].flatMap((x, j) =>
+        [0.6, -0.6].map((a, i) => (
+          <group key={`${j}-${i}`} position={[x, 0, 0]} rotation={[0, 0, a]}>
+            <mesh geometry={sphere(14)} material={pearl()} position={[0.055, 0, 0.032]} scale={[0.058, 0.026, 0.025]} castShadow />
+            <mesh geometry={plate('np', () => marquiseShape(0.064, 0.024), 0.01)} material={gold()} position={[0.055, 0, 0.008]} />
+          </group>
+        )),
+      )}
     </group>
   )
 }
@@ -387,8 +420,8 @@ export function Ornament({ kind, color, opal }: { kind: OrnamentKind; color: str
     case 'strass':
       return (
         <group>
-          <StrassDot y={0.04} z={0.012} r={0.036} />
-          <StrassDot y={-0.04} z={0.012} r={0.036} />
+          <StrassDot y={0.043} z={0.014} r={0.041} />
+          <StrassDot y={-0.043} z={0.014} r={0.041} />
         </group>
       )
     case 'gota':

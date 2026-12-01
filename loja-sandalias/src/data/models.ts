@@ -303,7 +303,7 @@ export const models: SandalModel[] = [
     styles: ALL_STYLES,
     positions: V_POSITIONS,
     signature: { centerpiece: 'gota', pattern: ['navete-perola', 'navete-perola', 'concha', 'estrela-mar', 'strass'], strassWrap: 2, opal: true },
-    defaults: { size: null, baseColor: 'areia', strapColor: 'cetim-champagne', stoneColor: 'cristal', materials: ['conchas', 'perolas', 'cristais', 'strass'], style: 'assinatura', position: 'frente' },
+    defaults: { size: null, baseColor: 'areia', strapColor: 'cetim-champagne', stoneColor: 'cristal', materials: ['conchas', 'perolas', 'cristais', 'strass'], style: 'assinatura', position: 'tira-inteira' },
   },
   {
     id: 'etnica-coral',
@@ -325,7 +325,7 @@ export const models: SandalModel[] = [
     styles: ['assinatura', 'brilhante', 'minimalista'],
     positions: ['placa'],
     signature: { beadPalette: ['#E8417A', '#F28C28', '#F6D23C', '#1FA39A', '#F3E6CC', '#3DB1C9', '#E05A2B', '#9C5A2E'] },
-    defaults: { size: null, baseColor: 'nude', strapColor: 'cetim-bronze', stoneColor: 'rubi', materials: ['micangas', 'cristais'], style: 'assinatura', position: 'placa' },
+    defaults: { size: null, baseColor: 'caramelo', strapColor: 'cetim-bronze', stoneColor: 'rubi', materials: ['micangas', 'cristais'], style: 'assinatura', position: 'placa' },
   },
   {
     id: 'etnica-terra',
