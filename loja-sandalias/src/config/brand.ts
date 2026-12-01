@@ -1,11 +1,13 @@
-// Identidade PROVISÓRIA — troque aqui nome, contatos e textos institucionais.
+// Identidade da marca — nome, logo, contatos e textos institucionais.
 export const brand = {
-  name: 'Maison Aurea',
-  monogram: 'A',
+  name: 'Ande Firme',
+  monogram: 'AF',
+  logo: 'img/marca/logo-ande-firme.png',
+  logoSmall: 'img/marca/logo-ande-firme-sm.png',
   tagline: 'Ateliê de sandálias bordadas à mão',
-  instagram: '@maisonaurea',
+  instagram: '@andefirme',
   whatsapp: '5511999999999',
-  email: 'contato@maisonaurea.com.br',
+  email: 'contato@andefirme.com.br',
   city: 'Feito à mão no Brasil',
 }
 

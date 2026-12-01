@@ -1,8 +1,8 @@
-# Maison Aurea — protótipo de e-commerce com personalizador 3D
+# Ande Firme — protótipo de e-commerce com personalizador 3D
 
 Protótipo navegável de uma loja de sandálias artesanais personalizadas: catálogo baseado nas peças reais do ateliê, personalizador 3D em etapas, sacola, checkout demonstrativo, confirmação e painel da proprietária com quadro de produção.
 
-> **Marca provisória.** Nome, contatos e textos ficam em `src/config/brand.ts`. Valores e prazos são demonstrativos.
+> **Marca:** Ande Firme — logo em `public/img/marca/`, nome e contatos em `src/config/brand.ts`. Valores e prazos são demonstrativos.
 
 ## Rodar
 

@@ -2,7 +2,7 @@
 // A camada de repositórios (orders.ts, settings.ts) usa só estas funções,
 // então trocar por Supabase significa reimplementar os repositórios — não a UI.
 
-const PREFIX = 'aurea:v1:'
+const PREFIX = 'andefirme:v1:'
 
 export function readJSON<T>(key: string, fallback: T): T {
   try {

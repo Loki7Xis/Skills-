@@ -10,9 +10,9 @@ export default {
         linen: '#D9CAB3',
         taupe: '#A89580',
         mocha: '#7A6250',
-        espresso: '#3B2E26',
-        ink: '#2A211B',
-        gold: { DEFAULT: '#B8955A', soft: '#D8C29A', deep: '#9A7843' },
+        espresso: '#1E1B18',
+        ink: '#151311',
+        gold: { DEFAULT: '#BC9443', soft: '#DCC48E', deep: '#957130' },
         blush: '#E9D3CB',
       },
       fontFamily: {

@@ -1,11 +1,11 @@
 import { ExternalLink, KanbanSquare, LayoutDashboard, ListOrdered, LogOut, Settings2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
-import { DemoBadge, Logo } from '../../components/ui'
+import { BrandSeal, DemoBadge, Logo } from '../../components/ui'
 import { brand } from '../../config/brand'
 
 // Autenticação SIMULADA — substituir por Supabase Auth (ou similar) na versão final.
-const KEY = 'aurea:admin-session'
+const KEY = 'andefirme:admin-session'
 const isLogged = () => {
   try {
     return sessionStorage.getItem(KEY) === '1'
@@ -117,8 +117,8 @@ function Login({ onLogin }: { onLogin: () => void }) {
             onLogin()
           }}
         >
-          <Logo />
-          <h1 className="mt-10 text-[36px] leading-tight">Painel do ateliê</h1>
+          <BrandSeal size={120} />
+          <h1 className="mt-8 text-[36px] leading-tight">Painel {brand.name}</h1>
           <p className="mt-2 text-[14px] text-mocha">Área restrita à proprietária.</p>
           <div className="mt-10 space-y-6">
             <div>

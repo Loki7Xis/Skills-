@@ -6,7 +6,7 @@ import { money } from '../lib/pricing'
 import { cart, useCart } from '../store/cart'
 import type { CartItem } from '../types'
 import { itemImage, itemTitle } from './ConfigSummary'
-import { Logo } from './ui'
+import { BrandSeal, Logo } from './ui'
 
 const NAV = [
   { to: '/modelos', label: 'Modelos' },
@@ -124,7 +124,7 @@ function Footer() {
     <footer className="mt-24 bg-espresso text-ivory/80">
       <div className="container-lux grid gap-12 py-16 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
         <div>
-          <Logo light />
+          <BrandSeal size={112} />
           <p className="mt-6 max-w-xs text-[14px] leading-relaxed text-ivory/60">
             Sandálias bordadas à mão, peça por peça, com pérolas, cristais e pedrarias escolhidos por você.
           </p>
@@ -157,7 +157,7 @@ function Footer() {
       </div>
       <div className="border-t border-white/10">
         <div className="container-lux flex flex-col gap-2 py-6 text-[11px] uppercase tracking-[0.16em] text-ivory/40 sm:flex-row sm:justify-between">
-          <span>© {new Date().getFullYear()} {brand.name} — marca provisória</span>
+          <span>© {new Date().getFullYear()} {brand.name}</span>
           <span>{operation.demoNotice}</span>
         </div>
       </div>

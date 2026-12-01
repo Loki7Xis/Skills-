@@ -6,21 +6,20 @@ export function Logo({ light = false, compact = false }: { light?: boolean; comp
   const c = light ? 'text-ivory' : 'text-ink'
   return (
     <span className={`flex items-center gap-3 ${c}`}>
-      <svg viewBox="0 0 40 40" className="h-9 w-9 shrink-0" aria-hidden>
-        <circle cx="20" cy="20" r="18.5" fill="none" stroke="#B8955A" strokeWidth="0.8" />
-        <circle cx="20" cy="20" r="15.5" fill="none" stroke="#B8955A" strokeWidth="0.4" opacity="0.6" />
-        <text x="20" y="26.5" textAnchor="middle" fontFamily="Cormorant Garamond, Georgia, serif" fontSize="19" fill="currentColor" fontStyle="italic">
-          {brand.monogram}
-        </text>
-      </svg>
+      <img src={brand.logoSmall} alt={`Logo ${brand.name}`} width={44} height={44} className="h-11 w-11 shrink-0 rounded-full shadow-[0_2px_10px_-4px_rgba(0,0,0,0.5)]" />
       {!compact && (
         <span className="leading-none">
-          <span className="block font-serif text-[22px] tracking-[0.04em]">{brand.name}</span>
-          <span className="mt-1 block text-[9px] uppercase tracking-[0.3em] opacity-70">ateliê artesanal</span>
+          <span className="block font-serif text-[23px] tracking-[0.03em]">{brand.name}</span>
+          <span className="mt-1 block text-[9px] uppercase tracking-[0.3em] opacity-70">sandálias artesanais</span>
         </span>
       )}
     </span>
   )
+}
+
+/** Selo grande da marca (rodapé, login, confirmação). */
+export function BrandSeal({ size = 160, className = '' }: { size?: number; className?: string }) {
+  return <img src={brand.logo} alt={`${brand.name} — logo`} width={size} height={size} className={`rounded-full shadow-lift ${className}`} style={{ width: size, height: size }} />
 }
 
 export function Reveal({ children, className = '', delay = 0, as: Tag = 'div' }: { children: ReactNode; className?: string; delay?: number; as?: 'div' | 'section' | 'li' }) {

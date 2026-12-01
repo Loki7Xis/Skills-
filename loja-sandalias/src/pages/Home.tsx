@@ -2,8 +2,8 @@ import { ArrowRight, Gem, Hand, Package, Palette, Rotate3d } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import { ModelCard } from '../components/ProductCard'
-import { Reveal, SectionTitle } from '../components/ui'
-import { operation } from '../config/brand'
+import { BrandSeal, Reveal, SectionTitle } from '../components/ui'
+import { brand, operation } from '../config/brand'
 import { comingSoon, inspirations, readyProducts } from '../data/catalog'
 import { getModel } from '../data/models'
 import { materials } from '../data/options'
@@ -24,7 +24,7 @@ export default function Home() {
       <section className="relative -mt-[72px] overflow-hidden bg-gradient-to-b from-cream via-ivory to-ivory pt-[72px]">
         <div className="container-lux grid items-center gap-12 pb-16 pt-10 lg:min-h-[calc(100vh-110px)] lg:grid-cols-[1.05fr_1fr] lg:gap-20 lg:pb-24">
           <div>
-            <p className="eyebrow animate-fade-up">Ateliê de sandálias bordadas à mão</p>
+            <p className="eyebrow animate-fade-up">{brand.name} · sandálias bordadas à mão</p>
             <h1 className="animate-fade-up delay-1 mt-6 text-[46px] leading-[1.02] sm:text-[64px] lg:text-[80px]">
               Seu estilo.
               <br />
@@ -63,9 +63,8 @@ export default function Home() {
             <div className="animate-fade-up delay-3 absolute -bottom-8 -left-4 w-[42%] overflow-hidden border-[6px] border-ivory shadow-lift sm:-left-12">
               <img src="img/modelos/coracao-perolas.jpg" alt="" className="aspect-square w-full object-cover" />
             </div>
-            <div className="animate-fade-up delay-4 absolute -right-2 top-10 hidden bg-ivory/95 px-5 py-4 shadow-soft backdrop-blur sm:block">
-              <p className="font-serif text-lg italic text-ink">Feita à mão</p>
-              <p className="text-[11px] uppercase tracking-[0.16em] text-mocha">peça por peça</p>
+            <div className="animate-fade-up delay-4 absolute -right-3 top-6 sm:-right-8">
+              <BrandSeal size={112} className="ring-4 ring-ivory" />
             </div>
           </div>
         </div>
