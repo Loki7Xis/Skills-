@@ -1,15 +1,16 @@
 // Gera o Pix direto (chave da loja) para um pedido já registrado.
 // Entrada: { orderId }
 // Saída:   { payload, total, txid, key, name } — o valor é recalculado aqui, nunca vem do navegador.
+import { pix as pixDefault } from '../../src/config/brand'
 import { pixPayload } from './pix'
 import { cors, db, json, type OrderRow, reprice } from './shared'
 
 declare const Deno: { serve(h: (req: Request) => Response | Promise<Response>): void; env: { get(k: string): string | undefined } }
 
 const pix = {
-  key: Deno.env.get('PIX_KEY') ?? '',
-  name: Deno.env.get('PIX_NAME') ?? '',
-  city: Deno.env.get('PIX_CITY') ?? '',
+  key: Deno.env.get('PIX_KEY') || pixDefault.key,
+  name: Deno.env.get('PIX_NAME') || pixDefault.name,
+  city: Deno.env.get('PIX_CITY') || pixDefault.city,
 }
 
 Deno.serve(async (req) => {

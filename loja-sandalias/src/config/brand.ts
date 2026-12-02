@@ -13,6 +13,14 @@ export const brand = {
   city: 'Feito à mão no Brasil',
 }
 
+/** Pix direto (sem taxa). Não é segredo: aparece para a cliente na hora de pagar.
+ *  Usado no servidor (Edge Function pix-pedido). Os secrets PIX_KEY, PIX_NAME e PIX_CITY no Supabase, se existirem, têm prioridade. */
+export const pix = {
+  key: '+5575998000492',
+  name: 'Joaquim Santos Nogueira',
+  city: 'Cardeal da Silva',
+}
+
 /** Link do WhatsApp da loja, com mensagem pronta opcional. */
 export function whatsappLink(text = 'Olá! Vim pelo site da Ande Firme e queria mais informações.') {
   return `https://wa.me/${brand.whatsapp}?text=${encodeURIComponent(text)}`
