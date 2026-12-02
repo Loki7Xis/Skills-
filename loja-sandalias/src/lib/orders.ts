@@ -3,6 +3,7 @@ import { operation } from '../config/brand'
 import { getModel } from '../data/models'
 import type { CartItem, Order, OrderStatus } from '../types'
 import { cartSubtotal, priceOf, shippingFor } from './pricing'
+import { isRemote, supabase, track } from './remote'
 import { createStore, uid } from './storage'
 
 export const STATUS_FLOW: { id: OrderStatus; label: string; short: string }[] = [
@@ -21,13 +22,15 @@ export const addDays = (iso: string, days: number) => {
   return d.toISOString()
 }
 
-const store = createStore<Order[]>('orders', seedOrders)
+// Com banco: o cache local começa vazio e é preenchido do Supabase (painel)
+// ou só com os pedidos feitos neste aparelho (cliente).
+const store = createStore<Order[]>(isRemote ? 'orders-remote' : 'orders', isRemote ? () => [] : seedOrders)
 
 /** Repositório de pedidos. Interface pensada para trocar por Supabase (insert/select/update). */
 export const ordersRepo = {
   list: () => store.get(),
   get: (id: string) => store.get().find((o) => o.id === id),
-  create(input: Pick<Order, 'customer' | 'address' | 'items' | 'payment'>): Order {
+  async create(input: Pick<Order, 'customer' | 'address' | 'items' | 'payment'>): Promise<Order> {
     const now = new Date().toISOString()
     const subtotal = cartSubtotal(input.items)
     const shipping = shippingFor(subtotal, input.address.cep)
@@ -45,20 +48,116 @@ export const ordersRepo = {
       history: [{ status: 'recebido', at: now }],
       productionDueAt: addDays(now, hasCustom ? operation.productionDays : 1),
     }
+    if (supabase) {
+      // fotos do 3D ficam só no aparelho da cliente (pesadas para o banco)
+      const items = input.items.map((i) => (i.type === 'personalizada' ? { ...i, snapshot: undefined } : i))
+      const rows = await track<{ id: string; number: number; created_at: string }[]>('pedido', () =>
+        supabase!.rpc('create_order', { p: { ...order, items } }),
+      )
+      const row = rows?.[0]
+      if (!row) throw new Error('Pedido não confirmado pelo banco')
+      Object.assign(order, { id: row.id, number: row.number, createdAt: row.created_at })
+      refreshSold()
+    }
     store.set((prev) => [order, ...prev])
     return order
+  },
+  /** Painel: carrega todos os pedidos do banco. */
+  async refresh() {
+    if (!supabase) return
+    const { data, error } = await supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(500)
+    if (error) throw new Error(error.message)
+    store.set((data ?? []).map(fromRow))
   },
   setStatus(id: string, status: OrderStatus) {
     store.set((prev) =>
       prev.map((o) => (o.id === id ? { ...o, status, history: [...o.history, { status, at: new Date().toISOString() }] } : o)),
     )
+    const o = store.get().find((x) => x.id === id)
+    if (supabase && o) track('status do pedido', () => supabase!.from('orders').update({ status: o.status, history: o.history }).eq('id', id)).catch(() => {})
   },
   remove(id: string) {
     store.set((prev) => prev.filter((o) => o.id !== id))
+    if (supabase) track('exclusão do pedido', () => supabase!.from('orders').delete().eq('id', id)).catch(() => {})
   },
   resetDemo() {
     store.set(seedOrders())
   },
+}
+
+interface OrderRow {
+  id: string
+  number: number
+  created_at: string
+  customer: Order['customer']
+  address: Order['address']
+  items: Order['items']
+  subtotal: number | string
+  shipping: number | string
+  total: number | string
+  payment: Order['payment']
+  status: Order['status']
+  history: Order['history']
+  production_due_at: string
+}
+const fromRow = (r: OrderRow): Order => ({
+  id: r.id,
+  number: r.number,
+  createdAt: r.created_at,
+  customer: r.customer,
+  address: r.address,
+  items: r.items,
+  subtotal: Number(r.subtotal),
+  shipping: Number(r.shipping),
+  total: Number(r.total),
+  payment: r.payment,
+  status: r.status,
+  history: r.history,
+  productionDueAt: r.production_due_at,
+})
+
+/** Painel: recebe pedidos novos e mudanças em tempo real. */
+export function watchOrders() {
+  if (!supabase) return () => {}
+  const ch = supabase
+    .channel('orders')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
+      ordersRepo.refresh().catch(() => {})
+    })
+    .subscribe()
+  return () => {
+    supabase!.removeChannel(ch)
+  }
+}
+
+// ——— estoque vendido da pronta-entrega ———
+type Sold = Record<string, number> // `${productId}:${size}` → qtd
+let sold: Sold = {}
+const soldListeners = new Set<() => void>()
+export async function refreshSold() {
+  if (!supabase) return
+  const { data } = await supabase.rpc('ready_sold')
+  sold = Object.fromEntries(((data ?? []) as { product_id: string; size: number; qty: number }[]).map((r) => [`${r.product_id}:${r.size}`, r.qty]))
+  soldListeners.forEach((l) => l())
+}
+if (isRemote) refreshSold()
+const soldStore = {
+  get: () => sold,
+  subscribe: (l: () => void) => {
+    soldListeners.add(l)
+    return () => soldListeners.delete(l)
+  },
+}
+/** Quantas unidades de cada peça pronta já foram vendidas. */
+export function useSold(): (productId: string, size: number) => number {
+  const orders = useOrders()
+  const remote = useSyncExternalStore(soldStore.subscribe, soldStore.get, soldStore.get)
+  if (isRemote) return (id, size) => remote[`${id}:${size}`] ?? 0
+  return (id, size) =>
+    orders
+      .flatMap((o) => o.items)
+      .filter((it) => it.type === 'pronta-entrega' && it.productId === id && it.size === size)
+      .reduce((a, it) => a + it.qty, 0)
 }
 
 export function useOrders() {

@@ -32,6 +32,7 @@ export default function Checkout() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [cepLoading, setCepLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
 
   if (!items.length && !submitting) return <Navigate to="/carrinho" replace />
 
@@ -79,11 +80,20 @@ export default function Checkout() {
       return
     }
     setSubmitting(true)
-    setTimeout(() => {
-      const order = ordersRepo.create({ customer, address, items, payment: { method, installments: method === 'cartao' ? installments : undefined, demo: true } })
-      cart.clear()
-      navigate(`/pedido/${order.id}`, { replace: true })
-    }, 1400)
+    setSubmitError('')
+    const started = Date.now()
+    ordersRepo
+      .create({ customer, address, items, payment: { method, installments: method === 'cartao' ? installments : undefined, demo: true } })
+      .then(async (order) => {
+        // pequena pausa para a animação de "processando" não piscar
+        await new Promise((r) => setTimeout(r, Math.max(0, 900 - (Date.now() - started))))
+        cart.clear()
+        navigate(`/pedido/${order.id}`, { replace: true })
+      })
+      .catch(() => {
+        setSubmitting(false)
+        setSubmitError('Não conseguimos registrar o pedido agora. Verifique a internet e toque em “Finalizar pedido” de novo. Nada foi cobrado.')
+      })
   }
 
   return (
@@ -243,6 +253,7 @@ export default function Checkout() {
                 </>
               )}
             </button>
+            {submitError && <p role="alert" className="mt-3 border-l-2 border-red-700/60 bg-red-50 px-3 py-2 text-[12.5px] text-red-800">{submitError}</p>}
             <p className="mt-3 text-center text-[11px] text-taupe">Pagamento simulado · ambiente de demonstração</p>
           </div>
           {items.some((i) => i.type === 'personalizada') && (

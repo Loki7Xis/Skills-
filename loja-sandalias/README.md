@@ -54,10 +54,20 @@ Nada é baixado: sola, tiras e ornamentos são gerados em código (Three.js / Re
 - `three/layout.ts` transforma a configuração (materiais + estilo + posição) em uma composição. O estilo **Assinatura** reproduz a sequência da foto de cada modelo.
 - Se o dispositivo não tiver WebGL, aparece a foto do modelo no lugar.
 
+## Banco de dados (Supabase)
+
+A loja funciona em dois modos:
+
+- **Demonstração** (padrão): os dados ficam no navegador de quem usou.
+- **Banco de dados**: preencha `public/config.js` (ou `config.js` no site publicado) com a URL e a chave *anon* do Supabase. O passo a passo está em [`supabase/COMO-CONECTAR.md`](supabase/COMO-CONECTAR.md) e o esquema com as regras de segurança em [`supabase/schema.sql`](supabase/schema.sql).
+
+No modo banco:
+- as clientes criam pedidos pela função `create_order` e não conseguem ler pedidos alheios;
+- a proprietária entra com e-mail e senha (Supabase Auth mais a tabela `admins`);
+- catálogo e ajustes ficam em `store_state`, e as fotos no bucket `produtos`.
+
 ## Próximos passos para produção
 
-- **Backend:** reimplementar `ordersRepo`, `settingsRepo` e o catálogo com Supabase (as interfaces já estão separadas da interface).
-- **Autenticação** real no painel (Supabase Auth).
 - **Pagamento:** gateway (Mercado Pago / Stripe / Pagar.me) no checkout. Hoje o pagamento é simulado.
 - **Frete** real (Correios / Melhor Envio) no lugar de `shippingFor`.
 - Edição de preços, cores e prazos pelo próprio painel.

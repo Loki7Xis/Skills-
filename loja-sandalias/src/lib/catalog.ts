@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { archivedReady, BASE_READY, readyProducts } from '../data/catalog'
 import { archivedModels, BASE_MODELS, models } from '../data/models'
 import type { ReadyProduct, SandalModel } from '../types'
+import { isRemote, loadState, saveState, uploadPhoto, watchState } from './remote'
 import { createStore, uid } from './storage'
 
 // Catálogo editável pelo painel. Guarda apenas as diferenças em relação aos
@@ -36,6 +37,18 @@ function apply() {
 apply()
 store.subscribe(apply)
 
+/** Grava localmente e, com banco configurado, no Supabase. */
+const commit = (fn: (s: CatalogState) => CatalogState) => {
+  const ok = store.set(fn)
+  saveState('catalog', store.get())
+  return isRemote || ok
+}
+if (isRemote) {
+  loadState<CatalogState>('catalog').then((v) => v && store.set({ ...store.get(), ...v }))
+  watchState('catalog', (v) => store.set({ ...store.get(), ...(v as CatalogState) }))
+}
+export { uploadPhoto }
+
 const isBase = (id: string) => BASE_MODELS.some((m) => m.id === id)
 const slug = (t: string) =>
   t
@@ -50,7 +63,7 @@ const slug = (t: string) =>
 export const catalogRepo = {
   isBase,
   saveModel(id: string, edit: ModelEdit): boolean {
-    return store.set((s) => ({ ...s, edits: { ...s.edits, [id]: { ...(s.edits[id] ?? {}), ...edit } } }))
+    return commit((s) => ({ ...s, edits: { ...s.edits, [id]: { ...(s.edits[id] ?? {}), ...edit } } }))
   },
   /** Cria um modelo a partir da estrutura 3D de um modelo existente. */
   createModel(templateId: string, data: Required<Pick<ModelEdit, 'name' | 'tagline' | 'description' | 'basePrice' | 'sizes' | 'images' | 'collection'>>): string | null {
@@ -58,27 +71,27 @@ export const catalogRepo = {
     let id = slug(data.name)
     if (models.some((m) => m.id === id) || archivedModels.some((m) => m.id === id)) id = `${id}-${uid().slice(0, 4)}`
     const model: SandalModel = { ...tpl, ...data, id, status: 'ativo', kind: 'sob-encomenda' }
-    return store.set((s) => ({ ...s, custom: [...s.custom, model] })) ? id : null
+    return commit((s) => ({ ...s, custom: [...s.custom, model] })) ? id : null
   },
   removeModel(id: string) {
-    store.set((s) => {
+    commit((s) => {
       if (isBase(id)) return { ...s, removed: [...new Set([...s.removed, id])] }
       const m = s.custom.find((x) => x.id === id)
       return { ...s, custom: s.custom.filter((x) => x.id !== id), trash: m ? [...s.trash, { ...m, ...(s.edits[id] ?? {}) }] : s.trash }
     })
   },
   restoreBase() {
-    store.set((s) => ({ ...s, removed: [], edits: Object.fromEntries(Object.entries(s.edits).filter(([k]) => !isBase(k))) }))
+    commit((s) => ({ ...s, removed: [], edits: Object.fromEntries(Object.entries(s.edits).filter(([k]) => !isBase(k))) }))
   },
   saveReady(p: ReadyProduct): boolean {
-    return store.set((s) => {
+    return commit((s) => {
       const list = s.ready ?? BASE_READY
       const exists = list.some((x) => x.id === p.id)
       return { ...s, ready: exists ? list.map((x) => (x.id === p.id ? p : x)) : [...list, p] }
     })
   },
   removeReady(id: string) {
-    store.set((s) => {
+    commit((s) => {
       const list = s.ready ?? BASE_READY
       const p = list.find((x) => x.id === id)
       return { ...s, ready: list.filter((x) => x.id !== id), readyTrash: p ? [...s.readyTrash, p] : s.readyTrash }

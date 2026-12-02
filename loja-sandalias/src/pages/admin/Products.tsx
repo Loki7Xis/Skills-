@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { BASE_MODELS, collections, models } from '../../data/models'
 import { readyProducts } from '../../data/catalog'
 import { materials, SIZES } from '../../data/options'
-import { catalogRepo, readPhoto, useCatalog } from '../../lib/catalog'
+import { catalogRepo, readPhoto, uploadPhoto, useCatalog } from '../../lib/catalog'
 import { money, startingPrice } from '../../lib/pricing'
 import { isMaterialOn, isModelOn, settingsRepo, useSettings } from '../../lib/settings'
 import type { ReadyProduct, SandalModel } from '../../types'
@@ -315,22 +315,32 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
     sizes: base ? base.sizes.filter((s) => s.available).map((s) => s.size) : [...SIZES],
   })
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }))
   const template = models.find((m) => m.id === tpl)
 
-  const save = () => {
+  const save = async () => {
     const price = Number(f.basePrice.replace(/\./g, '').replace(',', '.'))
     if (!f.name.trim()) return setError('Dê um nome ao modelo.')
     if (!price || price <= 0) return setError('Informe o preço-base, por exemplo 59,90.')
     if (!f.sizes.length) return setError('Marque pelo menos uma numeração disponível.')
     const image = f.image || template?.images[0] || ''
+    let photo = image
+    try {
+      setSaving(true)
+      photo = await uploadPhoto(image)
+    } catch {
+      setSaving(false)
+      return setError('Não foi possível enviar a foto. Verifique a internet e tente de novo.')
+    }
+    setSaving(false)
     const data = {
       name: f.name.trim(),
       tagline: f.tagline.trim() || 'Sandália bordada à mão',
       description: f.description.trim() || f.tagline.trim(),
       collection: f.collection,
       basePrice: price,
-      images: [image],
+      images: [photo],
       sizes: SIZES.map((size) => ({ size, available: f.sizes.includes(size) })),
     }
     const ok = isNew ? catalogRepo.createModel(tpl, data) !== null : catalogRepo.saveModel(base!.id, data)
@@ -346,7 +356,7 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
       footer={
         <>
           <button onClick={onClose} className="btn-ghost flex-1 px-4">Cancelar</button>
-          <button onClick={save} className="btn-primary flex-1 px-4">{isNew ? 'Adicionar modelo' : 'Salvar alterações'}</button>
+          <button onClick={save} disabled={saving} className="btn-primary flex-1 px-4">{saving ? 'Enviando foto…' : isNew ? 'Adicionar modelo' : 'Salvar alterações'}</button>
         </>
       }
     >
@@ -419,19 +429,29 @@ function ReadyEditor({ product, onClose, flash }: { product: ReadyProduct | 'nov
     stock: Object.fromEntries(SIZES.map((s) => [s, p?.stock.find((x) => x.size === s)?.qty ?? 0])) as Record<number, number>,
   })
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }))
 
-  const save = () => {
+  const save = async () => {
     const price = Number(f.price.replace(/\./g, '').replace(',', '.'))
     if (!f.name.trim()) return setError('Dê um nome à peça.')
     if (!price || price <= 0) return setError('Informe o preço, por exemplo 89,90.')
     const image = f.image || models.find((m) => m.id === f.modelId)?.images[0] || ''
     if (!image) return setError('Adicione uma foto da peça.')
+    let photo = image
+    try {
+      setSaving(true)
+      photo = await uploadPhoto(image)
+    } catch {
+      setSaving(false)
+      return setError('Não foi possível enviar a foto. Verifique a internet e tente de novo.')
+    }
+    setSaving(false)
     const ok = catalogRepo.saveReady({
       id: p?.id ?? catalogRepo.newReadyId(),
       name: f.name.trim(),
       modelId: f.modelId,
-      image,
+      image: photo,
       description: f.description.trim(),
       color: f.color.trim() || 'Sob consulta',
       decoration: f.decoration.trim() || 'Bordado artesanal',
@@ -450,7 +470,7 @@ function ReadyEditor({ product, onClose, flash }: { product: ReadyProduct | 'nov
       footer={
         <>
           <button onClick={onClose} className="btn-ghost flex-1 px-4">Cancelar</button>
-          <button onClick={save} className="btn-primary flex-1 px-4">{isNew ? 'Adicionar peça' : 'Salvar alterações'}</button>
+          <button onClick={save} disabled={saving} className="btn-primary flex-1 px-4">{saving ? 'Enviando foto…' : isNew ? 'Adicionar peça' : 'Salvar alterações'}</button>
         </>
       }
     >

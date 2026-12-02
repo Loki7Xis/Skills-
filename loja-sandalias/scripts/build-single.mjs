@@ -42,6 +42,8 @@ html = html
   .replace(/<link rel="stylesheet"[^>]*href="\.\/assets\/[^"]+"[^>]*>\s*/g, '')
   .replace(/<link rel="icon"[^>]*>/, () => `<link rel="icon" type="image/png" href="${dataUri('favicon.png')}" />`)
   .replace(/<link rel="apple-touch-icon"[^>]*>\s*/, '')
+  // arquivo único = demonstração: sem config.js (o modo banco usa o site publicado)
+  .replace(/<script src="\.\/config\.js"><\/script>\s*/, '')
   .replace('</head>', () => `<style>${styles}</style>\n  </head>`)
   .replace('</body>', () => `<script>${imgMap}</script>\n<script type="module">${code}</script>\n  </body>`)
 

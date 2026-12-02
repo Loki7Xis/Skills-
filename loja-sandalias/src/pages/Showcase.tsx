@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Reveal, SectionTitle } from '../components/ui'
 import { comingSoon, inspirations, readyProducts } from '../data/catalog'
-import { useOrders } from '../lib/orders'
+import { useSold } from '../lib/orders'
 import { money } from '../lib/pricing'
 import { writeJSON } from '../lib/storage'
 import { cart, useCart } from '../store/cart'
@@ -11,7 +11,7 @@ import { cart, useCart } from '../store/cart'
 // ——— Pronta-entrega ———
 export function ReadyMade() {
   const items = useCart()
-  const orders = useOrders()
+  const sold = useSold()
   return (
     <section className="container-lux py-14 lg:py-20">
       <p className="eyebrow animate-fade-up">Pronta-entrega</p>
@@ -22,11 +22,10 @@ export function ReadyMade() {
       </div>
       <div className="mt-14 grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
         {readyProducts.map((p, i) => {
-          // reservado = já na sacola + já vendido em pedidos (estoque real virá do backend)
+          // reservado = já na sacola + já vendido (banco ou pedidos deste aparelho)
           const inCart = (size: number) =>
-            [...items, ...orders.flatMap((o) => o.items)]
-              .filter((it) => it.type === 'pronta-entrega' && it.productId === p.id && it.size === size)
-              .reduce((a, it) => a + it.qty, 0)
+            sold(p.id, size) +
+            items.filter((it) => it.type === 'pronta-entrega' && it.productId === p.id && it.size === size).reduce((a, it) => a + it.qty, 0)
           return (
             <Reveal key={p.id} delay={(i % 3) * 100}>
               <ReadyCard product={p} inCart={inCart} />

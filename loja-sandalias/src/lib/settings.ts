@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { models } from '../data/models'
 import { materials } from '../data/options'
 import type { MaterialId, ProductStatus } from '../types'
+import { loadState, saveState, watchState } from './remote'
 import { createStore } from './storage'
 
 // Ajustes que a proprietária controla pelo painel (disponibilidade de materiais e modelos).
@@ -15,12 +16,19 @@ const store = createStore<Settings>('settings', () => ({
   modelStatus: Object.fromEntries(models.map((m) => [m.id, m.status])),
 }))
 
+loadState<Settings>('settings').then((v) => v && store.set(v))
+watchState('settings', (v) => store.set(v as Settings))
+const commit = (fn: (s: Settings) => Settings) => {
+  store.set(fn)
+  saveState('settings', store.get())
+}
+
 export const settingsRepo = {
   get: store.get,
   toggleMaterial: (id: MaterialId) =>
-    store.set((s) => ({ ...s, materialAvailable: { ...s.materialAvailable, [id]: !(s.materialAvailable[id] ?? true) } })),
+    commit((s) => ({ ...s, materialAvailable: { ...s.materialAvailable, [id]: !(s.materialAvailable[id] ?? true) } })),
   toggleModel: (id: string) =>
-    store.set((s) => ({ ...s, modelStatus: { ...s.modelStatus, [id]: s.modelStatus[id] === 'pausado' ? 'ativo' : 'pausado' } })),
+    commit((s) => ({ ...s, modelStatus: { ...s.modelStatus, [id]: s.modelStatus[id] === 'pausado' ? 'ativo' : 'pausado' } })),
 }
 
 export const useSettings = () => useSyncExternalStore(store.subscribe, store.get, store.get)

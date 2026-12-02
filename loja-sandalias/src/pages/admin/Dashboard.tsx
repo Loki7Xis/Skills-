@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getModel } from '../../data/models'
 import { ordersRepo, statusLabel, useOrders } from '../../lib/orders'
+import { isRemote } from '../../lib/remote'
 import { money } from '../../lib/pricing'
 import { fmtDate } from '../OrderConfirmation'
 import { AdminTitle, DueChip, StatusPill, itemLine } from './shared'
@@ -29,6 +30,7 @@ export default function Dashboard() {
   return (
     <div className="animate-fade-in">
       <AdminTitle eyebrow="Visão geral" title="Bom dia, ateliê">
+        {!isRemote && (
         <button
           onClick={() => {
             if (!confirming) return setConfirming(true)
@@ -40,6 +42,7 @@ export default function Dashboard() {
         >
           <RotateCcw className="h-3.5 w-3.5" /> {confirming ? 'Clique de novo: apaga pedidos da demo' : 'Restaurar exemplos'}
         </button>
+        )}
       </AdminTitle>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
