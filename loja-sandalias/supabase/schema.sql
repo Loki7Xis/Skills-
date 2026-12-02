@@ -91,7 +91,12 @@ begin
     (p ->> 'subtotal')::numeric,
     (p ->> 'shipping')::numeric,
     (p ->> 'total')::numeric,
-    p -> 'payment',
+    -- só o método escolhido: o status do pagamento é escrito apenas pelo servidor
+    jsonb_build_object(
+      'method', case when p -> 'payment' ->> 'method' = 'cartao' then 'cartao' else 'pix' end,
+      'installments', least(greatest(coalesce((p -> 'payment' ->> 'installments')::int, 1), 1), 12),
+      'demo', false
+    ),
     'recebido',
     jsonb_build_array(jsonb_build_object('status', 'recebido', 'at', now())),
     coalesce((p ->> 'productionDueAt')::timestamptz, now() + interval '5 days')
@@ -146,3 +151,17 @@ end $$;
 --    insert into public.admins (user_id) select id from auth.users where email = 'proprietaria@exemplo.com';
 -- 3. Authentication > Sign In / Providers: desative "Allow new users to sign up".
 -- ============================================================================
+
+-- ============================================================================
+-- Pagamentos (Mercado Pago)
+-- ============================================================================
+-- A cliente consulta só o status do pagamento do pedido dela (o id do pedido é
+-- aleatório e funciona como comprovante). Não expõe dados pessoais.
+create or replace function public.order_payment(p_id text)
+returns table (status text, payment_status text, total numeric, method text)
+language sql stable security definer set search_path = public
+as $$
+  select o.status, o.payment ->> 'status', o.total, o.payment ->> 'method'
+  from public.orders o where o.id = p_id
+$$;
+grant execute on function public.order_payment(text) to anon, authenticated;

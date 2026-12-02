@@ -7,6 +7,7 @@ import { getModel } from '../../data/models'
 import { STATUS_FLOW, ordersRepo, statusLabel, useOrders } from '../../lib/orders'
 import { money } from '../../lib/pricing'
 import { fmtDate } from '../OrderConfirmation'
+import type { Order } from '../../types'
 import { DueChip, StatusPill } from './shared'
 
 const SandalViewer = lazy(() => import('../../three/SandalViewer').then((m) => ({ default: m.SandalViewer })))
@@ -144,8 +145,13 @@ export default function OrderDetail() {
           <p className="text-mocha">{o.address.city}/{o.address.state} · CEP {o.address.cep}</p>
         </section>
         <section className="border border-sand bg-white p-5 text-[14px]">
-          <p className="eyebrow mb-3">Pagamento (demo)</p>
-          <p className="text-ink">{o.payment.method === 'pix' ? 'Pix' : `Cartão em ${o.payment.installments}x`}</p>
+          <p className="eyebrow mb-3">{o.payment.demo ? 'Pagamento (demonstração)' : 'Pagamento'}</p>
+          <p className="text-ink">
+            {o.payment.paymentType === 'credit_card' || (o.payment.method === 'cartao' && !o.payment.paymentType)
+              ? `Cartão${o.payment.installments ? ` em ${o.payment.installments}x` : ''}`
+              : 'Pix'}
+          </p>
+          {!o.payment.demo && <PaymentStatus p={o.payment} />}
           <div className="mt-2 space-y-0.5 text-mocha">
             <div className="flex justify-between"><span>Subtotal</span><span>{money(o.subtotal)}</span></div>
             <div className="flex justify-between"><span>Frete</span><span>{o.shipping ? money(o.shipping) : 'Grátis'}</span></div>
@@ -172,5 +178,24 @@ function DeleteOrder({ id, number }: { id: string; number: number }) {
     >
       <Trash2 className="h-4 w-4" strokeWidth={1.4} /> {armed ? `Excluir pedido #${number}` : 'Excluir'}
     </button>
+  )
+}
+
+const PAY_LABEL: Record<string, [string, string]> = {
+  approved: ['Pago no Mercado Pago', 'bg-green-50 text-green-800'],
+  pending: ['Aguardando pagamento', 'bg-amber-50 text-amber-800'],
+  in_process: ['Pagamento em análise', 'bg-amber-50 text-amber-800'],
+  rejected: ['Pagamento recusado', 'bg-red-50 text-red-800'],
+  cancelled: ['Pagamento cancelado', 'bg-red-50 text-red-800'],
+  refunded: ['Pagamento devolvido', 'bg-cream text-mocha'],
+  valor_divergente: ['Valor pago diferente do pedido: confira', 'bg-red-50 text-red-800'],
+}
+function PaymentStatus({ p }: { p: Order['payment'] }) {
+  const [label, cls] = PAY_LABEL[p.status ?? ''] ?? ['Pagamento não iniciado', 'bg-cream text-mocha']
+  return (
+    <div className="mt-2 space-y-1">
+      <span className={`inline-block rounded-full px-2.5 py-1 text-[11.5px] ${cls}`}>{label}</span>
+      {p.paymentId && <p className="text-[12px] text-taupe">Mercado Pago nº {p.paymentId}{p.paidAt ? `, ${fmtDate(p.paidAt, true)}` : ''}</p>}
+    </div>
   )
 }

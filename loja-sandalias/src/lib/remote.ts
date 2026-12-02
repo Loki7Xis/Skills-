@@ -120,3 +120,36 @@ export async function currentAdmin(): Promise<boolean> {
   const { data: ok } = await supabase.rpc('is_admin')
   return !!ok
 }
+
+// ——— pagamentos (Mercado Pago, via Edge Function) ———
+export type StartPaymentResult = { url: string } | { error: 'nao_configurado' | 'falhou'; detail?: string }
+
+/** Pede ao servidor o link de pagamento do pedido (preço recalculado lá). */
+export async function startPayment(orderId: string, method: 'pix' | 'cartao', installments?: number): Promise<StartPaymentResult> {
+  if (!supabase) return { error: 'nao_configurado' }
+  const returnUrl = `${location.origin}${location.pathname}`
+  const { data, error } = await supabase.functions.invoke('criar-pagamento', { body: { orderId, method, installments, returnUrl } })
+  if (data?.url) return { url: data.url as string }
+  // FunctionsHttpError traz a resposta em error.context
+  let body: { error?: string; detail?: string } | null = null
+  try {
+    body = await (error as { context?: Response } | null)?.context?.json()
+  } catch {
+    /* sem corpo */
+  }
+  if (body?.error === 'pagamento_nao_configurado') return { error: 'nao_configurado' }
+  return { error: 'falhou', detail: body?.detail ?? body?.error ?? error?.message }
+}
+
+export interface PaymentInfo {
+  status: string
+  payment_status: string | null
+  total: number
+  method: string | null
+}
+/** Status do pagamento de um pedido (consulta pública pelo id do pedido). */
+export async function orderPayment(orderId: string): Promise<PaymentInfo | null> {
+  if (!supabase) return null
+  const { data } = await supabase.rpc('order_payment', { p_id: orderId })
+  return ((data as PaymentInfo[] | null) ?? [])[0] ?? null
+}

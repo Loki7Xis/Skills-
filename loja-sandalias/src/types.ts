@@ -210,7 +210,21 @@ export interface Order {
   subtotal: number
   shipping: number
   total: number
-  payment: { method: 'pix' | 'cartao'; installments?: number; demo: true }
+  payment: {
+    method: 'pix' | 'cartao'
+    installments?: number
+    /** true = simulação (modo demonstração) */
+    demo: boolean
+    provider?: 'mercadopago'
+    /** status no Mercado Pago: pending, approved, rejected, cancelled, in_process… */
+    status?: string
+    paymentId?: string
+    preferenceId?: string
+    paidWith?: string
+    paymentType?: string
+    paidAt?: string
+    amount?: number
+  }
   status: OrderStatus
   history: { status: OrderStatus; at: string }[]
   productionDueAt: string

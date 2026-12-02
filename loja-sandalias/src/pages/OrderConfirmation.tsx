@@ -1,5 +1,9 @@
 import { CalendarClock, MapPin, MessageCircle } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Loader2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { isRemote, orderPayment, startPayment, type PaymentInfo } from '../lib/remote'
+import type { OrderStatus } from '../types'
 import { ConfigSummary, itemImage, itemTitle, ReadySummary } from '../components/ConfigSummary'
 import { brand, operation } from '../config/brand'
 import { ordersRepo, statusLabel, useOrders } from '../lib/orders'
@@ -37,6 +41,8 @@ export default function OrderConfirmation() {
           Agora nossa equipe irá preparar sua sandália especialmente para você. O prazo de produção é de até {operation.productionDays} dias — depois, ela segue para o envio.
         </p>
       </div>
+
+      {isRemote && <PaymentPanel orderId={order.id} method={order.payment.method} installments={order.payment.installments} />}
 
       <div className="animate-fade-up delay-4 mx-auto mt-14 grid max-w-4xl gap-px overflow-hidden border border-sand bg-sand sm:grid-cols-3">
         {[
@@ -82,7 +88,7 @@ export default function OrderConfirmation() {
             <p className="eyebrow mb-3">Valores</p>
             <div className="flex justify-between"><span className="text-mocha">Subtotal</span><span>{money(order.subtotal)}</span></div>
             <div className="flex justify-between"><span className="text-mocha">Frete</span><span>{order.shipping ? money(order.shipping) : 'Grátis'}</span></div>
-            <div className="flex justify-between"><span className="text-mocha">Pagamento</span><span>{order.payment.method === 'pix' ? 'Pix' : `Cartão ${order.payment.installments}x`} (demo)</span></div>
+            <div className="flex justify-between"><span className="text-mocha">Pagamento</span><span>{order.payment.method === 'pix' ? 'Pix' : `Cartão${order.payment.installments ? ` até ${order.payment.installments}x` : ''}`}{order.payment.demo ? ' (demo)' : ''}</span></div>
             <div className="mt-3 flex items-baseline justify-between border-t border-sand pt-3">
               <span className="uppercase tracking-[0.16em] text-mocha">Total</span>
               <span className="font-serif text-[28px] text-ink">{money(order.total)}</span>
@@ -98,5 +104,75 @@ export default function OrderConfirmation() {
         </div>
       </div>
     </section>
+  )
+}
+
+/** Status do pagamento no Mercado Pago (atualiza sozinho enquanto estiver pendente). */
+function PaymentPanel({ orderId, method, installments }: { orderId: string; method: 'pix' | 'cartao'; installments?: number }) {
+  const [params] = useSearchParams()
+  const [info, setInfo] = useState<PaymentInfo | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState(params.get('pagamento') === 'falhou' ? 'Não conseguimos abrir o pagamento. Tente de novo.' : '')
+  const notConfigured = params.get('pagamento') === 'nao_configurado'
+  const paid = info?.payment_status === 'approved' || (info && ['pago', 'producao', 'finalizado', 'enviado', 'entregue'].includes(info.status))
+  const failed = info?.payment_status === 'rejected' || info?.payment_status === 'cancelled'
+
+  useEffect(() => {
+    let stop = false
+    let n = 0
+    const tick = async () => {
+      const r = await orderPayment(orderId)
+      if (stop) return
+      setInfo(r)
+      if (r && r.status !== 'recebido') ordersRepo.markLocal(orderId, r.status as OrderStatus)
+      const done = r && (r.payment_status === 'approved' || r.status !== 'recebido')
+      if (!done && n++ < 60) window.setTimeout(tick, 5000)
+    }
+    tick()
+    return () => {
+      stop = true
+    }
+  }, [orderId])
+
+  const pay = async () => {
+    setBusy(true)
+    setErr('')
+    const r = await startPayment(orderId, method, installments)
+    if ('url' in r) return void (window.location.href = r.url)
+    setBusy(false)
+    setErr(r.error === 'nao_configurado' ? 'O pagamento online ainda não está ativo.' : 'Não conseguimos abrir o pagamento. Tente de novo em instantes.')
+  }
+
+  let tone = 'border-gold/50 bg-cream/60'
+  let title = 'Aguardando pagamento'
+  let text = method === 'pix' ? 'Assim que o Pix for pago, esta página confirma sozinha. Pode levar alguns segundos.' : 'Assim que o cartão for aprovado, esta página confirma sozinha.'
+  if (paid) {
+    tone = 'border-green-700/40 bg-green-50'
+    title = 'Pagamento confirmado'
+    text = 'Recebemos o seu pagamento. Sua sandália já entrou na fila de produção.'
+  } else if (failed) {
+    tone = 'border-red-700/40 bg-red-50'
+    title = 'Pagamento não aprovado'
+    text = 'O pagamento foi recusado ou cancelado. Você pode tentar de novo, com outro cartão ou com Pix.'
+  } else if (notConfigured) {
+    title = 'Pagamento será combinado com você'
+    text = 'Seu pedido foi registrado. Nossa equipe vai te chamar no WhatsApp para combinar o pagamento.'
+  }
+  return (
+    <div role="status" className={`animate-fade-up delay-3 mx-auto mt-10 flex max-w-2xl flex-col gap-4 border p-5 sm:flex-row sm:items-center ${tone}`}>
+      <div className="flex-1">
+        <p className="flex items-center gap-2 font-serif text-[22px] text-ink">
+          {!paid && !failed && !notConfigured && <Loader2 className="h-4 w-4 animate-spin text-gold" />}
+          {title}
+        </p>
+        <p className="mt-1 text-[13.5px] leading-relaxed text-mocha">{text}</p>
+        {err && <p className="mt-2 text-[13px] text-red-800">{err}</p>}
+      </div>
+      {!paid && !notConfigured && (
+        <button onClick={pay} disabled={busy} className="btn-primary shrink-0">
+          {busy ? 'Abrindo…' : failed ? 'Tentar pagar de novo' : 'Pagar agora'}
+        </button>
+      )}
+    </div>
   )
 }

@@ -75,9 +75,12 @@ npm run build
 cp supabase/config.producao.js dist/config.js   # o public/config.js do repositório fica vazio (modo demonstração)
 ```
 
+### Pagamentos (Mercado Pago)
+
+Pix e cartão pelo Checkout Pro do Mercado Pago. O preço é recalculado no servidor, e o pedido vira "pago" quando o Mercado Pago confirma. Para ativar, basta colocar o secret `MP_ACCESS_TOKEN` no Supabase: veja [`supabase/PAGAMENTOS.md`](supabase/PAGAMENTOS.md).
+
 ## Próximos passos para produção
 
-- **Pagamento:** gateway (Mercado Pago / Stripe / Pagar.me) no checkout. Hoje o pagamento é simulado.
 - **Frete** real (Correios / Melhor Envio) no lugar de `shippingFor`.
 - Edição de preços, cores e prazos pelo próprio painel.
 - Notificação de novo pedido (e-mail / WhatsApp) para a proprietária.

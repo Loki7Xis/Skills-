@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { itemImage, itemTitle } from '../components/ConfigSummary'
 import { DemoBadge, ProductionNote } from '../components/ui'
 import { ordersRepo } from '../lib/orders'
+import { isRemote, startPayment } from '../lib/remote'
 import { cartSubtotal, money, shippingFor } from '../lib/pricing'
 import { cart, useCart } from '../store/cart'
 import type { Address, Customer } from '../types'
@@ -83,11 +84,21 @@ export default function Checkout() {
     setSubmitError('')
     const started = Date.now()
     ordersRepo
-      .create({ customer, address, items, payment: { method, installments: method === 'cartao' ? installments : undefined, demo: true } })
+      .create({ customer, address, items, payment: { method, installments: method === 'cartao' ? installments : undefined, demo: !isRemote } })
       .then(async (order) => {
+        cart.clear()
+        if (isRemote) {
+          // pedido registrado → pagamento no Mercado Pago (valor recalculado no servidor)
+          const r = await startPayment(order.id, method, method === 'cartao' ? installments : 1)
+          if ('url' in r) {
+            window.location.href = r.url
+            return
+          }
+          navigate(`/pedido/${order.id}?pagamento=${r.error}`, { replace: true })
+          return
+        }
         // pequena pausa para a animação de "processando" não piscar
         await new Promise((r) => setTimeout(r, Math.max(0, 900 - (Date.now() - started))))
-        cart.clear()
         navigate(`/pedido/${order.id}`, { replace: true })
       })
       .catch(() => {
@@ -100,7 +111,7 @@ export default function Checkout() {
     <section className="container-lux py-12 lg:py-16">
       <div className="flex flex-wrap items-center gap-3">
         <p className="eyebrow">Checkout</p>
-        <DemoBadge />
+        {!isRemote && <DemoBadge />}
       </div>
       <h1 className="mt-3 text-[42px] leading-tight sm:text-[54px]">Finalizar pedido</h1>
 
@@ -190,7 +201,26 @@ export default function Checkout() {
               ))}
             </div>
             <div key={method} className="animate-fade-in mt-5 border border-dashed border-gold/50 bg-cream/50 p-5">
-              {method === 'pix' ? (
+              {isRemote ? (
+                <>
+                {method === 'cartao' && (
+                  <div className="mb-4">
+                    <label className="label" htmlFor="inst">Parcelamento máximo</label>
+                    <select id="inst" className="field max-w-xs" value={installments} onChange={(e) => setInstallments(Number(e.target.value))}>
+                      {[1, 2, 3].map((n) => (
+                        <option key={n} value={n}>até {n}x de {money(total / n)}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                <p className="flex items-start gap-2 text-[13px] leading-relaxed text-mocha">
+                  <Lock className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.4} />
+                  {method === 'pix'
+                    ? 'Ao finalizar, você vai para o Mercado Pago e paga com Pix pelo QR Code ou pelo código copia e cola. A confirmação é automática.'
+                    : 'Ao finalizar, você vai para o Mercado Pago e digita os dados do cartão no ambiente seguro deles. A loja não vê nem guarda os dados do cartão.'}
+                </p>
+                </>
+              ) : method === 'pix' ? (
                 <div className="flex items-center gap-5">
                   <FakeQr />
                   <p className="text-[13px] leading-relaxed text-mocha">
@@ -203,7 +233,7 @@ export default function Checkout() {
                   <select id="inst" className="field max-w-xs" value={installments} onChange={(e) => setInstallments(Number(e.target.value))}>
                     {[1, 2, 3].map((n) => (
                       <option key={n} value={n}>
-                        {n}x de {money(total / n)} sem juros
+                        {n}x de {money(total / n)}{isRemote ? '' : ' sem juros'}
                       </option>
                     ))}
                   </select>
@@ -249,12 +279,12 @@ export default function Checkout() {
                 </>
               ) : (
                 <>
-                  <ShieldCheck className="h-4 w-4" strokeWidth={1.4} /> Finalizar pedido
+                  <ShieldCheck className="h-4 w-4" strokeWidth={1.4} /> {isRemote ? 'Ir para o pagamento' : 'Finalizar pedido'}
                 </>
               )}
             </button>
             {submitError && <p role="alert" className="mt-3 border-l-2 border-red-700/60 bg-red-50 px-3 py-2 text-[12.5px] text-red-800">{submitError}</p>}
-            <p className="mt-3 text-center text-[11px] text-taupe">Pagamento simulado · ambiente de demonstração</p>
+            <p className="mt-3 text-center text-[12px] text-taupe">{isRemote ? 'Pagamento seguro pelo Mercado Pago' : 'Pagamento simulado, ambiente de demonstração'}</p>
           </div>
           {items.some((i) => i.type === 'personalizada') && (
             <div className="mt-5">

@@ -76,6 +76,10 @@ export const ordersRepo = {
     const o = store.get().find((x) => x.id === id)
     if (supabase && o) track('status do pedido', () => supabase!.from('orders').update({ status: o.status, history: o.history }).eq('id', id)).catch(() => {})
   },
+  /** Atualiza só o cache deste aparelho (ex.: cliente vê o pagamento confirmado pelo servidor). */
+  markLocal(id: string, status: OrderStatus) {
+    store.set((prev) => prev.map((o) => (o.id === id && o.status !== status ? { ...o, status } : o)))
+  },
   remove(id: string) {
     store.set((prev) => prev.filter((o) => o.id !== id))
     if (supabase) track('exclusão do pedido', () => supabase!.from('orders').delete().eq('id', id)).catch(() => {})
