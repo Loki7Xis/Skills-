@@ -1,3 +1,4 @@
+import { useCatalog } from '../lib/catalog'
 import { Check, ChevronLeft, ChevronRight, Eye, ImageIcon, Minus, Plus, RotateCcw, ShoppingBag, Sparkles } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -27,6 +28,7 @@ const STEPS = [
 type StepId = (typeof STEPS)[number]['id']
 
 export default function Customizer() {
+  useCatalog() // redesenha quando o catálogo chega do banco
   const { modelId } = useParams()
   const model = modelId ? getModel(modelId) : undefined
   if (!model) return <ChooseModel />

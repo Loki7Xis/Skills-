@@ -1,3 +1,4 @@
+import { useCatalog } from '../../lib/catalog'
 import { ArrowLeft, Check, ChevronRight, MessageCircle, Printer, Trash2 } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { useState } from 'react'
@@ -13,6 +14,7 @@ import { DueChip, StatusPill } from './shared'
 const SandalViewer = lazy(() => import('../../three/SandalViewer').then((m) => ({ default: m.SandalViewer })))
 
 export default function OrderDetail() {
+  useCatalog() // redesenha quando o catálogo chega do banco
   const { id = '' } = useParams()
   useOrders()
   const o = ordersRepo.get(id)

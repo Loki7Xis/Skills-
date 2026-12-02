@@ -1,3 +1,4 @@
+import { useCatalog } from '../lib/catalog'
 import { useState } from 'react'
 import { ModelCard } from '../components/ProductCard'
 import { ProductionNote, Reveal } from '../components/ui'
@@ -6,6 +7,7 @@ import { isModelOn, useSettings } from '../lib/settings'
 import type { SandalModel } from '../types'
 
 export default function Catalog() {
+  useCatalog() // redesenha quando o catálogo chega do banco
   const settings = useSettings()
   const [filter, setFilter] = useState<SandalModel['collection'] | 'todas'>('todas')
   const list = models.filter((m) => isModelOn(settings, m.id) && (filter === 'todas' || m.collection === filter))

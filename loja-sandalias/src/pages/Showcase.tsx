@@ -1,3 +1,4 @@
+import { useCatalog } from '../lib/catalog'
 import { ArrowRight, Bell, Check, PackageCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -10,6 +11,7 @@ import { cart, useCart } from '../store/cart'
 
 // ——— Pronta-entrega ———
 export function ReadyMade() {
+  useCatalog() // redesenha quando o catálogo chega do banco
   const items = useCart()
   const sold = useSold()
   return (
@@ -88,6 +90,7 @@ function ReadyCard({ product: p, inCart }: { product: (typeof readyProducts)[num
 
 // ——— Inspirações ———
 export function Inspirations() {
+  useCatalog() // redesenha quando o catálogo chega do banco
   const styles = ['Todas', ...Array.from(new Set(inspirations.map((i) => i.style)))]
   const [f, setF] = useState('Todas')
   const list = inspirations.filter((i) => f === 'Todas' || i.style === f)
@@ -129,6 +132,7 @@ export function Inspirations() {
 
 // ——— Novidades ———
 export function News() {
+  useCatalog() // redesenha quando o catálogo chega do banco
   const [email, setEmail] = useState('')
   const [done, setDone] = useState(false)
   return (

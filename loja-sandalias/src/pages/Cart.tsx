@@ -1,3 +1,4 @@
+import { useCatalog } from '../lib/catalog'
 import { ArrowRight, Minus, Pencil, Plus, ShoppingBag, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ConfigSummary, itemImage, itemTitle, ReadySummary } from '../components/ConfigSummary'
@@ -8,6 +9,7 @@ import { cartSubtotal, money, shippingFor } from '../lib/pricing'
 import { cart, useCart } from '../store/cart'
 
 export default function Cart() {
+  useCatalog() // redesenha quando o catálogo chega do banco
   const items = useCart()
   const subtotal = cartSubtotal(items)
   const shipping = shippingFor(subtotal)

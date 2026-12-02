@@ -1,3 +1,4 @@
+import { useCatalog } from '../../lib/catalog'
 import { ArrowRight, Clock, Hammer, Inbox, RotateCcw, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -9,6 +10,7 @@ import { fmtDate } from '../OrderConfirmation'
 import { AdminTitle, DueChip, StatusPill, itemLine } from './shared'
 
 export default function Dashboard() {
+  useCatalog() // redesenha quando o catálogo chega do banco
   const orders = useOrders()
   const [confirming, setConfirming] = useState(false)
   const received = orders.filter((o) => o.status === 'recebido' || o.status === 'pago')

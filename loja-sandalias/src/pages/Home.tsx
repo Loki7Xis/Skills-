@@ -1,3 +1,4 @@
+import { useCatalog } from '../lib/catalog'
 import { ArrowRight, Gem, Hand, Package, Palette, Rotate3d } from 'lucide-react'
 import { lazy, Suspense, useEffect } from 'react'
 import { Link } from 'react-router-dom'
@@ -13,6 +14,7 @@ import { isModelOn, useSettings } from '../lib/settings'
 const SandalViewer = lazy(() => import('../three/SandalViewer').then((m) => ({ default: m.SandalViewer })))
 
 export default function Home() {
+  useCatalog() // redesenha quando o catálogo chega do banco
   useParallax()
   const settings = useSettings()
   const featured = ['jardim-encantado', 'coracao-perolas', 'marinheira', 'etnica-coral', 'flor-noir', 'borboleta-azul']
