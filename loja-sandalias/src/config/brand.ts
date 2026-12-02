@@ -16,8 +16,8 @@ export const brand = {
 /** Pix direto (sem taxa). Não é segredo: aparece para a cliente na hora de pagar.
  *  Usado no servidor (Edge Function pix-pedido). Os secrets PIX_KEY, PIX_NAME e PIX_CITY no Supabase, se existirem, têm prioridade. */
 export const pix = {
-  key: '+5575998000492',
-  name: 'Joaquim Santos Nogueira',
+  key: '+5575998005872',
+  name: 'Franciele Souza dos Reis',
   city: 'Cardeal da Silva',
 }
 
