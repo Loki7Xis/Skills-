@@ -1,7 +1,7 @@
 import { Instagram, MessageCircle, ShoppingBag, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { brand, operation } from '../config/brand'
+import { brand, operation, whatsappLink } from '../config/brand'
 import { money } from '../lib/pricing'
 import { cart, useCart } from '../store/cart'
 import { useCatalog } from '../lib/catalog'
@@ -30,6 +30,7 @@ export function StoreLayout() {
         <Outlet />
       </main>
       <Footer />
+      <WhatsAppButton />
       <AddedToBag />
     </div>
   )
@@ -160,11 +161,34 @@ function MobileMenu({ open, onClose, count }: { open: boolean; onClose: () => vo
         </ul>
         <div className="mobile-menu-item mt-auto border-t border-white/10 pt-6 text-[13px] text-ivory/60" style={{ transitionDelay: open ? '520ms' : '0ms' }}>
           <Link to="/admin" tabIndex={open ? 0 : -1} className="block py-2 text-ivory/80 hover:text-ivory">Painel da proprietária</Link>
-          <p className="mt-2">{brand.instagram}</p>
+          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" tabIndex={open ? 0 : -1} className="mt-2 flex items-center gap-2 py-1 hover:text-ivory">
+            <MessageCircle className="h-4 w-4" strokeWidth={1.4} /> WhatsApp {brand.whatsappDisplay}
+          </a>
+          <a href={brand.instagramUrl} target="_blank" rel="noopener noreferrer" tabIndex={open ? 0 : -1} className="flex items-center gap-2 py-1 hover:text-ivory">
+            <Instagram className="h-4 w-4" strokeWidth={1.4} /> {brand.instagram}
+          </a>
           <p className="mt-1">Produção em até {operation.productionDays} dias</p>
         </div>
       </nav>
     </div>
+  )
+}
+
+/** Botão flutuante de WhatsApp. Some nas telas com barra fixa embaixo. */
+function WhatsAppButton() {
+  const { pathname } = useLocation()
+  if (pathname.startsWith('/personalizar') || pathname.startsWith('/checkout')) return null
+  return (
+    <a
+      href={whatsappLink()}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Mais informações pelo WhatsApp ${brand.whatsappDisplay}`}
+      className="group fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-espresso py-3 pl-3 pr-3 text-ivory shadow-lg ring-1 ring-gold/40 transition hover:bg-black sm:pr-5"
+    >
+      <MessageCircle className="h-6 w-6 text-gold-soft" strokeWidth={1.5} />
+      <span className="hidden text-[13px] tracking-[0.04em] sm:inline">Mais informações</span>
+    </a>
   )
 }
 
@@ -198,8 +222,16 @@ function Footer() {
         <div>
           <p className="eyebrow mb-5 text-gold-soft">Contato</p>
           <ul className="space-y-3 text-[14px]">
-            <li className="flex items-center gap-2"><Instagram className="h-4 w-4" strokeWidth={1.4} /> {brand.instagram}</li>
-            <li className="flex items-center gap-2"><MessageCircle className="h-4 w-4" strokeWidth={1.4} /> WhatsApp</li>
+            <li>
+              <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white">
+                <MessageCircle className="h-4 w-4" strokeWidth={1.4} /> {brand.whatsappDisplay}
+              </a>
+            </li>
+            <li>
+              <a href={brand.instagramUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white">
+                <Instagram className="h-4 w-4" strokeWidth={1.4} /> {brand.instagram}
+              </a>
+            </li>
             <li>{brand.email}</li>
           </ul>
         </div>

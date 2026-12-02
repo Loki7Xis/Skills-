@@ -5,10 +5,17 @@ export const brand = {
   logo: 'img/marca/logo-ande-firme.png',
   logoSmall: 'img/marca/logo-ande-firme-sm.png',
   tagline: 'Ateliê de sandálias bordadas à mão',
-  instagram: '@andefirme',
-  whatsapp: '5511999999999',
+  instagram: '@andefirme1',
+  instagramUrl: 'https://www.instagram.com/andefirme1/',
+  whatsapp: '5575998005872',
+  whatsappDisplay: '(75) 99800-5872',
   email: 'contato@andefirme.com.br',
   city: 'Feito à mão no Brasil',
+}
+
+/** Link do WhatsApp da loja, com mensagem pronta opcional. */
+export function whatsappLink(text = 'Olá! Vim pelo site da Ande Firme e queria mais informações.') {
+  return `https://wa.me/${brand.whatsapp}?text=${encodeURIComponent(text)}`
 }
 
 // Regras de operação editáveis pela proprietária.
