@@ -1,13 +1,16 @@
-import { ImagePlus, Pencil, Plus, RotateCcw, Trash2, X } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ChevronDown, ChevronUp, ImagePlus, Pencil, Plus, RotateCcw, Trash2, X } from 'lucide-react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { BASE_MODELS, collections, models } from '../../data/models'
 import { readyProducts } from '../../data/catalog'
-import { materials, SIZES } from '../../data/options'
+import { baseColors, materials, SIZES, stoneColors, strapColors } from '../../data/options'
+import { APPLIQUES, CENTER_PIECES, CHAINS, pieceMaterial, pieceName, STRAP_PIECES } from '../../data/pieces'
 import { catalogRepo, readPhoto, uploadPhoto, useCatalog } from '../../lib/catalog'
 import { money, startingPrice } from '../../lib/pricing'
 import { isMaterialOn, isModelOn, settingsRepo, useSettings } from '../../lib/settings'
-import type { ReadyProduct, SandalModel } from '../../types'
+import type { MaterialId, OrnamentKind, ReadyProduct, SandalModel } from '../../types'
+
+const SandalViewer = lazy(() => import('../../three/SandalViewer').then((m) => ({ default: m.SandalViewer })))
 import { AdminTitle } from './shared'
 
 type Tab = 'modelos' | 'pronta' | 'materiais'
@@ -216,7 +219,7 @@ function MaterialList() {
 
 // ——— gaveta de edição ———
 
-function Drawer({ title, onClose, children, footer }: { title: string; onClose: () => void; children: ReactNode; footer: ReactNode }) {
+function Drawer({ title, onClose, children, footer, aside }: { title: string; onClose: () => void; children: ReactNode; footer: ReactNode; aside?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const prev = document.body.style.overflow
@@ -232,14 +235,17 @@ function Drawer({ title, onClose, children, footer }: { title: string; onClose: 
   return (
     <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label={title}>
       <div className="animate-fade-in absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={onClose} />
-      <div ref={ref} className="animate-slide-in absolute inset-y-0 right-0 flex w-full max-w-[520px] flex-col bg-ivory shadow-lift">
+      <div ref={ref} className={`animate-slide-in absolute inset-y-0 right-0 flex w-full flex-col bg-ivory shadow-lift ${aside ? 'max-w-[1080px]' : 'max-w-[520px]'}`}>
         <header className="flex items-center justify-between border-b border-sand px-6 py-4">
           <h2 className="text-[26px]">{title}</h2>
           <button onClick={onClose} aria-label="Fechar" className="grid h-9 w-9 place-items-center rounded-full text-mocha hover:bg-cream hover:text-ink">
             <X className="h-5 w-5" strokeWidth={1.4} />
           </button>
         </header>
-        <div className="flex-1 space-y-6 overflow-y-auto px-6 py-6">{children}</div>
+        <div className={`min-h-0 flex-1 ${aside ? 'overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1fr)_460px] lg:overflow-hidden' : 'overflow-y-auto'}`}>
+          {aside && <div className="viewer-bg relative h-[300px] border-b border-sand lg:h-full lg:border-b-0 lg:border-r">{aside}</div>}
+          <div className={`space-y-6 px-6 py-6 ${aside ? 'lg:overflow-y-auto' : ''}`}>{children}</div>
+        </div>
         <footer className="flex gap-3 border-t border-sand px-6 py-4">{footer}</footer>
       </div>
     </div>
@@ -305,6 +311,7 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
   const isNew = model === 'novo'
   const base = isNew ? null : model
   const [tpl, setTpl] = useState(models[0]?.id ?? BASE_MODELS[0].id)
+  const start = base ?? models.find((m) => m.id === tpl) ?? BASE_MODELS[0]
   const [f, setF] = useState({
     name: base?.name ?? '',
     tagline: base?.tagline ?? '',
@@ -314,17 +321,57 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
     image: base?.images[0] ?? '',
     sizes: base ? base.sizes.filter((s) => s.available).map((s) => s.size) : [...SIZES],
   })
+  // composição 3D (rascunho)
+  const [look, setLook] = useState(() => ({
+    geometry: start.geometry,
+    signature: { ...start.signature },
+    defaults: { ...start.defaults },
+    materials: [...start.materials],
+  }))
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }))
-  const template = models.find((m) => m.id === tpl)
+  const sig = look.signature
+  const setSig = (patch: Partial<SandalModel['signature']>) => setLook((l) => ({ ...l, signature: { ...l.signature, ...patch } }))
+  const setDef = (patch: Partial<SandalModel['defaults']>) => setLook((l) => ({ ...l, defaults: { ...l.defaults, ...patch } }))
+
+  const pickTemplate = (id: string) => {
+    setTpl(id)
+    const m = models.find((x) => x.id === id)
+    if (m) setLook({ geometry: m.geometry, signature: { ...m.signature }, defaults: { ...m.defaults }, materials: [...m.materials] })
+  }
+
+  /** materiais oferecidos = os escolhidos + os que as peças da composição usam */
+  const neededMaterials = (): MaterialId[] => {
+    if (look.geometry.strap === 'slingback-placa') return look.defaults.materials
+    const kinds = [...(sig.pattern ?? []), sig.centerpiece, sig.applique].filter(Boolean) as OrnamentKind[]
+    const need = kinds.map(pieceMaterial).filter(Boolean) as MaterialId[]
+    if (sig.chain || (sig.strassWrap && sig.wrapStyle !== 'contas')) need.push('strass')
+    if (sig.wrapStyle === 'contas') need.push('micangas')
+    return [...new Set(need)]
+  }
+  const draft: SandalModel = useMemo(() => {
+    const need = neededMaterials()
+    const mats = [...new Set([...look.materials, ...need])]
+    return {
+      ...start,
+      id: base?.id ?? '__rascunho',
+      geometry: look.geometry,
+      signature: sig,
+      materials: mats,
+      // composição original = exatamente as peças montadas
+      defaults: { ...look.defaults, materials: need },
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [look])
+  const previewConfig = useMemo(() => ({ ...draft.defaults, modelId: draft.id, style: 'assinatura' as const }), [draft])
 
   const save = async () => {
     const price = Number(f.basePrice.replace(/\./g, '').replace(',', '.'))
     if (!f.name.trim()) return setError('Dê um nome ao modelo.')
     if (!price || price <= 0) return setError('Informe o preço-base, por exemplo 59,90.')
     if (!f.sizes.length) return setError('Marque pelo menos uma numeração disponível.')
-    const image = f.image || template?.images[0] || ''
+    const image = f.image || start.images[0] || ''
     let photo = image
     try {
       setSaving(true)
@@ -342,6 +389,10 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
       basePrice: price,
       images: [photo],
       sizes: SIZES.map((size) => ({ size, available: f.sizes.includes(size) })),
+      geometry: draft.geometry,
+      signature: draft.signature,
+      defaults: draft.defaults,
+      materials: draft.materials,
     }
     const ok = isNew ? catalogRepo.createModel(tpl, data) !== null : catalogRepo.saveModel(base!.id, data)
     if (!ok) return setError('O navegador ficou sem espaço para salvar. Use uma foto menor ou remova peças antigas.')
@@ -349,10 +400,24 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
     onClose()
   }
 
+  const basePriceNum = Number(f.basePrice.replace(/\./g, '').replace(',', '.')) || 0
+  const extras = draft.defaults.materials.reduce((t, id) => t + (materials.find((m) => m.id === id)?.price ?? 0), 0)
+  const finalHint = basePriceNum ? `Com as peças montadas, a cliente vê ${money(basePriceNum + extras)} (base + ${money(extras)} em materiais).` : undefined
+  const plate = look.geometry.strap === 'slingback-placa'
+  const pattern = sig.pattern ?? []
+
   return (
     <Drawer
       title={isNew ? 'Novo modelo' : 'Editar modelo'}
       onClose={onClose}
+      aside={
+        <>
+          <Suspense fallback={null}>
+            <SandalViewer key={look.geometry.strap} model={draft} config={previewConfig} className="absolute inset-0 h-full w-full" />
+          </Suspense>
+          <p className="pointer-events-none absolute bottom-3 left-4 right-4 text-[12px] text-mocha">Prévia do 3D com as cores originais. Arraste para girar.</p>
+        </>
+      }
       footer={
         <>
           <button onClick={onClose} className="btn-ghost flex-1 px-4">Cancelar</button>
@@ -371,7 +436,7 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
         <textarea id="m-desc" rows={3} className="field resize-none" value={f.description} onChange={(e) => set('description', e.target.value)} placeholder="Materiais, cores e detalhes que a cliente precisa saber." />
       </Field>
       <div className="grid grid-cols-2 gap-5">
-        <Field id="m-price" label="Preço-base (R$)">
+        <Field id="m-price" label="Preço-base (R$)" hint={finalHint}>
           <input id="m-price" inputMode="decimal" className="field" value={f.basePrice} onChange={(e) => set('basePrice', e.target.value)} placeholder="59,90" />
         </Field>
         <Field id="m-col" label="Coleção">
@@ -401,17 +466,164 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
           })}
         </div>
       </div>
-      {isNew && (
-        <Field id="m-tpl" label="Visualização 3D" hint="O 3D do personalizador usa a estrutura de um modelo parecido: tipo de tira, pedras e enfeites. Cores e materiais continuam escolhidos pela cliente.">
-          <select id="m-tpl" className="field" value={tpl} onChange={(e) => setTpl(e.target.value)}>
-            {models.map((m) => (
-              <option key={m.id} value={m.id}>Parecido com {m.name}</option>
-            ))}
-          </select>
-        </Field>
-      )}
+
+      <section className="space-y-5 border-t border-sand pt-6">
+        <div>
+          <h3 className="text-[24px]">Montagem do 3D</h3>
+          <p className="mt-1 text-[13px] leading-relaxed text-mocha">Escolha as peças como você borda. A prévia muda na hora. As clientes ainda podem trocar cores e materiais no personalizador.</p>
+        </div>
+        {isNew && (
+          <Field id="m-tpl" label="Começar a partir de">
+            <select id="m-tpl" className="field" value={tpl} onChange={(e) => pickTemplate(e.target.value)}>
+              {models.map((m) => (
+                <option key={m.id} value={m.id}>{m.name}</option>
+              ))}
+            </select>
+          </Field>
+        )}
+        {plate ? (
+          <p className="bg-cream/70 p-3 text-[13px] text-mocha">Este modelo é uma rasteira com placa de miçangas. A placa é montada automaticamente; ajuste abaixo só as cores originais.</p>
+        ) : (
+          <>
+            <Field id="m-center" label="Peça central (sobre o dedo)">
+              <select id="m-center" className="field" value={sig.centerpiece ?? ''} onChange={(e) => setSig({ centerpiece: (e.target.value || undefined) as OrnamentKind | undefined })}>
+                <option value="">Nenhuma</option>
+                {CENTER_PIECES.map((p) => (
+                  <option key={p.id} value={p.id}>{p.name}</option>
+                ))}
+              </select>
+            </Field>
+            <Field id="m-app" label="Aplique grande (na lateral)">
+              <select id="m-app" className="field" value={sig.applique ?? ''} onChange={(e) => setSig({ applique: (e.target.value || undefined) as OrnamentKind | undefined })}>
+                <option value="">Nenhum</option>
+                {APPLIQUES.map((p) => (
+                  <option key={p.id} value={p.id}>{p.name}</option>
+                ))}
+              </select>
+            </Field>
+            <div>
+              <span className="label">Sequência ao longo da tira</span>
+              <p className="mb-2 text-[12px] text-taupe">Do dedo para a lateral. O padrão se repete até preencher a tira.</p>
+              <ol className="space-y-1.5">
+                {pattern.map((k, i) => (
+                  <li key={`${k}-${i}`} className="flex items-center gap-2 border border-sand bg-white px-3 py-2 text-[13.5px]">
+                    <span className="w-5 text-[12px] text-taupe">{i + 1}</span>
+                    <span className="flex-1 text-ink">{pieceName(k)}</span>
+                    <button type="button" aria-label={`Subir ${pieceName(k)}`} disabled={i === 0} onClick={() => setSig({ pattern: move(pattern, i, -1) })} className="grid h-8 w-8 place-items-center rounded-full text-mocha hover:bg-cream disabled:opacity-25">
+                      <ChevronUp className="h-4 w-4" />
+                    </button>
+                    <button type="button" aria-label={`Descer ${pieceName(k)}`} disabled={i === pattern.length - 1} onClick={() => setSig({ pattern: move(pattern, i, 1) })} className="grid h-8 w-8 place-items-center rounded-full text-mocha hover:bg-cream disabled:opacity-25">
+                      <ChevronDown className="h-4 w-4" />
+                    </button>
+                    <button type="button" aria-label={`Tirar ${pieceName(k)}`} onClick={() => setSig({ pattern: pattern.filter((_, j) => j !== i) })} className="grid h-8 w-8 place-items-center rounded-full text-mocha hover:bg-cream hover:text-red-800">
+                      <X className="h-4 w-4" />
+                    </button>
+                  </li>
+                ))}
+                {!pattern.length && <li className="border border-dashed border-linen px-3 py-3 text-[13px] text-taupe">Sem peças na tira: só o revestimento aparece.</li>}
+              </ol>
+              {pattern.length < 8 && (
+                <select
+                  aria-label="Adicionar peça à sequência"
+                  className="field mt-2"
+                  value=""
+                  onChange={(e) => e.target.value && setSig({ pattern: [...pattern, e.target.value as OrnamentKind] })}
+                >
+                  <option value="">+ Adicionar peça…</option>
+                  {STRAP_PIECES.map((p) => (
+                    <option key={p.id} value={p.id}>{p.name}</option>
+                  ))}
+                </select>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-5">
+              <Field id="m-wrap" label="Revestimento da tira">
+                <select
+                  id="m-wrap"
+                  className="field"
+                  value={sig.wrapStyle === 'contas' ? 'contas' : String(sig.strassWrap ?? 0)}
+                  onChange={(e) => (e.target.value === 'contas' ? setSig({ wrapStyle: 'contas', strassWrap: 2 }) : setSig({ wrapStyle: 'strass', strassWrap: Number(e.target.value) as 0 | 1 | 2 | 3 }))}
+                >
+                  <option value="0">Só o cordão</option>
+                  <option value="1">1 fileira de strass</option>
+                  <option value="2">2 fileiras de strass</option>
+                  <option value="3">3 fileiras de strass</option>
+                  <option value="contas">Contas de cristal</option>
+                </select>
+              </Field>
+              <Field id="m-chain" label="Corrente">
+                <select id="m-chain" className="field" value={sig.chain ?? ''} onChange={(e) => setSig({ chain: (e.target.value || undefined) as OrnamentKind | undefined })}>
+                  <option value="">Sem corrente</option>
+                  {CHAINS.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+            <div className="grid grid-cols-2 items-end gap-5">
+              <Field id="m-size" label={`Tamanho das peças: ${Math.round((sig.pieceScale ?? 1) * 100)}%`}>
+                <input id="m-size" type="range" min={0.6} max={1.15} step={0.05} value={sig.pieceScale ?? 1} onChange={(e) => setSig({ pieceScale: Number(e.target.value) })} className="w-full accent-[#BC9443]" />
+              </Field>
+              <label className="flex items-center gap-3 pb-1 text-[13.5px] text-espresso">
+                <input type="checkbox" checked={!!sig.cluster} onChange={(e) => setSig({ cluster: e.target.checked })} className="h-5 w-5 accent-[#1E1B18]" />
+                Peças em cacho (duas fileiras)
+              </label>
+            </div>
+          </>
+        )}
+        <div className="grid grid-cols-3 gap-4">
+          <ColorSelect id="m-cb" label="Cor da base" options={baseColors} value={look.defaults.baseColor} onChange={(v) => setDef({ baseColor: v })} />
+          <ColorSelect id="m-cs" label="Cor da tira" options={strapColors} value={look.defaults.strapColor} onChange={(v) => setDef({ strapColor: v })} />
+          <ColorSelect id="m-cp" label="Cor das pedras" options={stoneColors} value={look.defaults.stoneColor} onChange={(v) => setDef({ stoneColor: v })} />
+        </div>
+        <div>
+          <span className="label">Materiais que a cliente pode escolher</span>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {materials.map((m) => {
+              const used = draft.materials.includes(m.id) && !look.materials.includes(m.id)
+              const on = draft.materials.includes(m.id)
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  aria-pressed={on}
+                  title={used ? 'Usado pelas peças da composição' : undefined}
+                  onClick={() => !used && setLook((l) => ({ ...l, materials: on ? l.materials.filter((x) => x !== m.id) : [...l.materials, m.id] }))}
+                  className={`rounded-full border px-3 py-1.5 text-[12.5px] transition ${on ? 'border-espresso bg-espresso text-ivory' : 'border-linen text-mocha hover:border-espresso'} ${used ? 'cursor-default opacity-80' : ''}`}
+                >
+                  {m.name}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </section>
       {error && <p role="alert" className="border-l-2 border-red-700/60 bg-red-50 px-3 py-2 text-[13px] text-red-800">{error}</p>}
     </Drawer>
+  )
+}
+
+function move<T>(list: T[], i: number, d: number) {
+  const out = [...list]
+  const [x] = out.splice(i, 1)
+  out.splice(i + d, 0, x)
+  return out
+}
+
+function ColorSelect({ id, label, options, value, onChange }: { id: string; label: string; options: { id: string; name: string; hex: string }[]; value: string; onChange: (v: string) => void }) {
+  const cur = options.find((o) => o.id === value)
+  return (
+    <div>
+      <label className="label" htmlFor={id}>{label}</label>
+      <div className="flex items-center gap-2">
+        <span className="h-5 w-5 shrink-0 rounded-full ring-1 ring-black/10" style={{ background: cur?.hex }} />
+        <select id={id} className="field" value={value} onChange={(e) => onChange(e.target.value)}>
+          {options.map((o) => (
+            <option key={o.id} value={o.id}>{o.name}</option>
+          ))}
+        </select>
+      </div>
+    </div>
   )
 }
 

@@ -8,7 +8,7 @@ import { createStore, uid } from './storage'
 // Catálogo editável pelo painel. Guarda apenas as diferenças em relação aos
 // modelos de fábrica; na versão final vira tabelas `models` e `ready_products`.
 
-export type ModelEdit = Partial<Pick<SandalModel, 'name' | 'tagline' | 'description' | 'basePrice' | 'sizes' | 'images' | 'collection'>>
+export type ModelEdit = Partial<Pick<SandalModel, 'name' | 'tagline' | 'description' | 'basePrice' | 'sizes' | 'images' | 'collection' | 'signature' | 'defaults' | 'geometry' | 'materials'>>
 
 interface CatalogState {
   edits: Record<string, ModelEdit>
@@ -66,7 +66,7 @@ export const catalogRepo = {
     return commit((s) => ({ ...s, edits: { ...s.edits, [id]: { ...(s.edits[id] ?? {}), ...edit } } }))
   },
   /** Cria um modelo a partir da estrutura 3D de um modelo existente. */
-  createModel(templateId: string, data: Required<Pick<ModelEdit, 'name' | 'tagline' | 'description' | 'basePrice' | 'sizes' | 'images' | 'collection'>>): string | null {
+  createModel(templateId: string, data: Required<Pick<ModelEdit, 'name' | 'tagline' | 'description' | 'basePrice' | 'sizes' | 'images' | 'collection'>> & ModelEdit): string | null {
     const tpl = models.find((m) => m.id === templateId) ?? BASE_MODELS[0]
     let id = slug(data.name)
     if (models.some((m) => m.id === id) || archivedModels.some((m) => m.id === id)) id = `${id}-${uid().slice(0, 4)}`

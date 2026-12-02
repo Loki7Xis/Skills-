@@ -122,6 +122,17 @@ export const pearl = (tone: 'marfim' | 'champagne' = 'marfim') =>
     }),
   )
 
+/** Pedra opalina (leitosa, translúcida) tingida — navetes das espigas. */
+export const opaline = (hex: string) =>
+  get(`opaline:${hex}`, () => {
+    const c = new THREE.Color(hex).lerp(new THREE.Color('#ffffff'), 0.22)
+    return new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08, sheen: 1, sheenColor: new THREE.Color('#ffffff'), iridescence: 0.25, envMapIntensity: 0.9 })
+  })
+
+/** Conta de cristal facetada escura (hematita/ônix). */
+export const darkCrystal = () =>
+  get('darkCrystal', () => new THREE.MeshPhysicalMaterial({ color: '#2a2a30', metalness: 0.9, roughness: 0.08, flatShading: true, envMap: gemEnvTexture(), envMapIntensity: 1.8, iridescence: 0.2 }))
+
 export const enamel = (hex: string) =>
   get(`enamel:${hex}`, () => new THREE.MeshPhysicalMaterial({ color: hex, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.12, envMapIntensity: 0.6 }))
 

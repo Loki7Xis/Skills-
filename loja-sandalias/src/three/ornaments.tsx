@@ -17,7 +17,7 @@ import {
   torus,
   wingShape,
 } from './geometry'
-import { chainGold, druzyMat, enamel, gem, gold, pearl } from './materials'
+import { chainGold, darkCrystal, druzyMat, enamel, gem, gold, opaline, pearl } from './materials'
 
 // ——— Instancing genérico ———
 export function Instanced({ geometry, material, matrices }: { geometry: THREE.BufferGeometry; material: THREE.Material; matrices: THREE.Matrix4[] }) {
@@ -402,6 +402,120 @@ function Micangas({ palette }: { palette?: string[] }) {
   )
 }
 
+// ——— enfeites novos (fotos de 2026) ———
+
+/** Espiga: ramo de navetes opalinas em garras douradas (Sereia Rosé). */
+function Espiga({ color }: { color: string }) {
+  return (
+    <group>
+      <mesh geometry={cylinder(0.006, 0.3, 6)} material={gold()} rotation={[0, 0, Math.PI / 2]} position={[0, 0, 0.012]} />
+      {[-0.1, -0.02, 0.06].flatMap((x, j) =>
+        [0.62, -0.62].map((a, i) => (
+          <group key={`${j}-${i}`} position={[x, 0, 0]} rotation={[0, 0, a]}>
+            <mesh geometry={faceted('esp', () => marquiseShape(0.06, 0.022), 0.012, 0.012, 3)} material={opaline(color)} position={[0.058, 0, 0.03]} castShadow />
+            <mesh geometry={plate('espb', () => marquiseShape(0.064, 0.025), 0.01)} material={gold()} position={[0.058, 0, 0.012]} />
+          </group>
+        )),
+      )}
+      <mesh geometry={faceted('esp', () => marquiseShape(0.06, 0.022), 0.012, 0.012, 3)} material={opaline(color)} position={[0.15, 0, 0.03]} castShadow />
+    </group>
+  )
+}
+
+/** Laço de contas de cristal com centro dourado (Laço Noir). */
+function Laco({ color }: { color: string }) {
+  const { dark, light } = useMemo(() => {
+    const dark: THREE.Matrix4[] = []
+    const light: THREE.Matrix4[] = []
+    const loop = (cx: number, cy: number, rx: number, ry: number, rot: number, step: number, z: number, size: number, out: THREE.Matrix4[]) => {
+      const n = Math.max(8, Math.round((Math.PI * (rx + ry)) / step))
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2
+        const x = Math.cos(a) * rx
+        const y = Math.sin(a) * ry
+        out.push(mat4(cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot), z, size))
+      }
+    }
+    for (const s of [1, -1]) {
+      loop(s * 0.17, 0.03, 0.15, 0.11, s * 0.25, 0.034, 0.03, 0.017, dark)
+      loop(s * 0.17, 0.03, 0.11, 0.075, s * 0.25, 0.026, 0.034, 0.012, light)
+      loop(s * 0.17, 0.03, 0.065, 0.04, s * 0.25, 0.026, 0.032, 0.014, dark)
+      loop(s * 0.09, -0.14, 0.075, 0.05, s * 0.9, 0.032, 0.028, 0.015, dark)
+      loop(s * 0.09, -0.14, 0.045, 0.026, s * 0.9, 0.026, 0.03, 0.011, light)
+    }
+    return { dark, light }
+  }, [])
+  return (
+    <group>
+      <Instanced geometry={roundGem(8)} material={darkCrystal()} matrices={dark} />
+      <Instanced geometry={roundGem(8)} material={gem(color)} matrices={light} />
+      <mesh geometry={sphere(18)} material={gold()} position={[0, 0.01, 0.045]} scale={[0.06, 0.075, 0.04]} castShadow />
+    </group>
+  )
+}
+
+/** Concha nautilus dourada (espiral). */
+function Nautilo() {
+  const tube = useMemo(() => {
+    const pts: THREE.Vector3[] = []
+    for (let i = 0; i <= 60; i++) {
+      const a = (i / 60) * Math.PI * 3.2
+      const r = 0.012 * Math.exp(0.21 * a)
+      pts.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, 0.03 + i * 0.0003))
+    }
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 0.009, 6, false)
+  }, [])
+  return (
+    <group>
+      <mesh geometry={sphere(18)} material={gold()} position={[-0.005, 0, 0.012]} scale={[0.095, 0.09, 0.035]} castShadow />
+      <mesh geometry={tube} material={gold()} />
+      {Array.from({ length: 7 }, (_, i) => {
+        const a = (i / 7) * Math.PI * 1.6 + 1
+        return <mesh key={i} geometry={cylinder(0.004, 0.06, 5)} material={gold()} position={[Math.cos(a) * 0.05, Math.sin(a) * 0.05, 0.04]} rotation={[0, 0, a]} />
+      })}
+    </group>
+  )
+}
+
+/** Estrela-do-mar esmaltada em branco com contorno dourado. */
+function EstrelaEsmalte() {
+  return (
+    <group rotation={[0, 0, 0.3]}>
+      <mesh geometry={plate('starGold', () => starShape(0.112, 0.05), 0.02)} material={gold()} position={[0, 0, 0.012]} />
+      <mesh geometry={faceted('starEn', () => starShape(0.1, 0.043), 0.012, 0.014, 3)} material={enamel('#F6F2EA')} position={[0, 0, 0.03]} castShadow />
+    </group>
+  )
+}
+
+/** Concha (vieira) esmaltada em branco com nervuras douradas. */
+function ConchaEsmalte() {
+  return (
+    <group rotation={[0, 0, -Math.PI / 2]}>
+      <mesh geometry={plate('shellGold', () => shellShape(0.12), 0.02)} material={gold()} position={[0, 0, 0.01]} />
+      <mesh geometry={faceted('shellEn', () => shellShape(0.11), 0.012, 0.014, 3)} material={enamel('#F7F3EC')} position={[0, 0, 0.028]} castShadow />
+      {Array.from({ length: 7 }, (_, i) => {
+        const a = Math.PI * 0.18 + (Math.PI * 0.64 * i) / 6
+        return <mesh key={i} geometry={cylinder(0.003, 0.09, 5)} material={gold()} position={[Math.cos(a) * 0.055, Math.sin(a) * 0.055, 0.046]} rotation={[0, 0, a - Math.PI / 2]} />
+      })}
+    </group>
+  )
+}
+
+/** Pingente de cauda de sereia dourada. */
+export function TailPendant() {
+  const fin = useMemo(() => wingShape(0.05, 0.045, true), [])
+  return (
+    <group rotation={[0, 0, Math.PI]}>
+      <mesh geometry={sphere(12)} material={chainGold()} position={[0, 0.03, 0]} scale={[0.016, 0.045, 0.01]} />
+      {[1, -1].map((s) => (
+        <group key={s} position={[0, -0.01, 0]} scale={[s, 1, 1]} rotation={[0, 0, -0.9]}>
+          <mesh geometry={plate('tail', () => fin, 0.008)} material={chainGold()} />
+        </group>
+      ))}
+    </group>
+  )
+}
+
 export function Ornament({ kind, color, opal }: { kind: OrnamentKind; color: string; color2?: string; opal?: boolean }) {
   switch (kind) {
     case 'perola':
@@ -452,6 +566,18 @@ export function Ornament({ kind, color, opal }: { kind: OrnamentKind; color: str
       return <Concha />
     case 'coracao-perolas':
       return <CoracaoPerolas />
+    case 'espiga':
+      return <Espiga color={color} />
+    case 'laco':
+      return <Laco color={color === '#151315' ? '#9FC3E6' : color} />
+    case 'nautilo':
+      return <Nautilo />
+    case 'estrela-esmalte':
+      return <EstrelaEsmalte />
+    case 'concha-esmalte':
+      return <ConchaEsmalte />
+    case 'conta-cristal':
+      return <mesh geometry={roundGem(8)} material={darkCrystal()} position={[0, 0, 0.03]} scale={0.045} castShadow />
     default:
       return null
   }

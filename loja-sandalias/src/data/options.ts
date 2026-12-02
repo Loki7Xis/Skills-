@@ -8,6 +8,8 @@ export const baseColors: ColorOption[] = [
   { id: 'rosa-cha', name: 'Rosa chá', hex: '#C99AA3', shade: '#B4848D' },
   { id: 'terracota', name: 'Rosa terracota', hex: '#B9706E', shade: '#A25E5C' },
   { id: 'caramelo', name: 'Caramelo', hex: '#B78466', shade: '#A07055' },
+  { id: 'rosa-bebe', name: 'Rosa bebê', hex: '#E9C8C6', shade: '#D8B4B2' },
+  { id: 'grafite', name: 'Grafite', hex: '#5D5E62', shade: '#4C4D51' },
   { id: 'preto', name: 'Preto', hex: '#2A2726', shade: '#1D1B1A' },
 ]
 
@@ -18,11 +20,14 @@ export const strapColors: ColorOption[] = [
   { id: 'cetim-rose', name: 'Rosé', hex: '#E2AFA6' },
   { id: 'cetim-malva', name: 'Malva', hex: '#A86A7E' },
   { id: 'cetim-bronze', name: 'Bronze', hex: '#A7714F' },
+  { id: 'cetim-rose-gold', name: 'Rose gold', hex: '#C99A86' },
+  { id: 'cetim-prata', name: 'Prata', hex: '#B8BBC1' },
   { id: 'cetim-preto', name: 'Preto', hex: '#232021' },
 ]
 
 export const stoneColors: ColorOption[] = [
   { id: 'cristal', name: 'Cristal', hex: '#F4F6F8' },
+  { id: 'champagne', name: 'Champagne', hex: '#E7C995' },
   { id: 'rosa', name: 'Rosa', hex: '#F2A8BE' },
   { id: 'fucsia', name: 'Fúcsia', hex: '#C2185B' },
   { id: 'verde-agua', name: 'Verde-água', hex: '#A9DCC4' },

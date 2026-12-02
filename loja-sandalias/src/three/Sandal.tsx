@@ -5,17 +5,17 @@ import { baseColors, findColor, strapColors } from '../data/options'
 import type { OrnamentKind, SandalConfig, SandalModel } from '../types'
 import { SOLE_THICKNESS, bead, cupGeom, cylinder, roundGem, sphere, soleGeometry, torus } from './geometry'
 import { ORNAMENT_WORLD_SCALE, POST, STRAP_RADIUS, buildLayout, flatFrame, centerFrame, strapCurve, strapFrame, type Layout } from './layout'
-import { backing, chainGold, darkMetal, gem, gold, rubber, satinStrap, soleSide, soleTop, wood } from './materials'
-import { HeartPendant, Instanced, Ornament } from './ornaments'
+import { backing, chainGold, darkMetal, gem, gold, rubber, satinStrap, soleSide, soleTop, wood, darkCrystal } from './materials'
+import { HeartPendant, Instanced, Ornament, TailPendant } from './ornaments'
 
 const T = SOLE_THICKNESS
 /** ornamentos em escala próxima às fotos (peças maiores que a largura da tira) */
 const ORNAMENT_SCALE = ORNAMENT_WORLD_SCALE
 /** apliques grandes ficam deitados sobre o pé, como nas fotos */
-const FLAT_APPLIQUES: OrnamentKind[] = ['coracao-perolas', 'borboleta', 'girassol', 'flor-esmalte']
+const FLAT_APPLIQUES: OrnamentKind[] = ['coracao-perolas', 'borboleta', 'girassol', 'flor-esmalte', 'laco']
 
-export function Sandal({ config }: { config: SandalConfig }) {
-  const model = getModel(config.modelId)
+export function Sandal({ config, model: draft }: { config: SandalConfig; model?: SandalModel }) {
+  const model = draft ?? getModel(config.modelId)
   const layout = useMemo(() => (model ? buildLayout(model, config) : null), [model, config])
   if (!model || !layout) return null
   const base = findColor(baseColors, config.baseColor)
@@ -67,16 +67,18 @@ function VStraps({ model, layout, strapHex, baseHex }: { model: SandalModel; lay
   const wrap = useMemo(() => {
     const out: THREE.Matrix4[] = []
     if (!layout.wrapRows) return out
-    const angles = layout.wrapRows === 1 ? [0] : layout.wrapRows === 2 ? [-0.42, 0.42] : [-0.7, 0, 0.7]
+    const contas = layout.wrapStyle === 'contas'
+    const angles = layout.wrapRows === 1 ? [0] : layout.wrapRows === 2 ? (contas ? [-0.55, 0.55] : [-0.42, 0.42]) : [-0.7, 0, 0.7]
+    const size = contas ? 0.04 : 0.024
     for (const side of [1, -1] as const) {
       const c = curves[side]
       const len = c.getLength()
       for (const [a, b] of layout.wrapRanges) {
-        const step = 0.058 / len
+        const step = (contas ? 0.085 : 0.058) / len
         for (let t = a; t <= Math.min(b, 0.97); t += step) {
           angles.forEach((ang) => {
             const m = strapFrame(c, t, side, STRAP_RADIUS * 0.22, ang)
-            m.scale(new THREE.Vector3(0.024, 0.024, 0.024))
+            m.scale(new THREE.Vector3(size, size, size))
             out.push(m)
           })
         }
@@ -118,8 +120,14 @@ function VStraps({ model, layout, strapHex, baseHex }: { model: SandalModel; lay
       <mesh geometry={tubes[-1]} material={strapMat} castShadow receiveShadow />
       <mesh geometry={sphere(14)} material={strapMat} position={curves[1].getPointAt(0)} scale={STRAP_RADIUS * 1.15} />
 
-      <Instanced geometry={roundGem(8)} material={gem(model.id === 'borboleta-dourada' ? '#F3DFA2' : '#F4F6F8', { ab: model.id === 'borboleta-dourada' })} matrices={wrap} />
-      <Instanced geometry={cupGeom()} material={gold()} matrices={wrap} />
+      {layout.wrapStyle === 'contas' ? (
+        <Instanced geometry={roundGem(8)} material={darkCrystal()} matrices={wrap} />
+      ) : (
+        <>
+          <Instanced geometry={roundGem(8)} material={gem(model.id === 'borboleta-dourada' ? '#F3DFA2' : '#F4F6F8', { ab: model.id === 'borboleta-dourada' })} matrices={wrap} />
+          <Instanced geometry={cupGeom()} material={gold()} matrices={wrap} />
+        </>
+      )}
 
       {layout.placed.map((p, i) => {
         const matrix = p.side === 0 ? center.clone() : FLAT_APPLIQUES.includes(p.kind) ? flatFrame(curves[p.side], p.t) : strapFrame(curves[p.side], p.t, p.side, 0, p.roll ?? 0)
@@ -143,9 +151,7 @@ function VStraps({ model, layout, strapHex, baseHex }: { model: SandalModel; lay
             </>
           ) : (
             <group position={chain.pendantPos} rotation={[-Math.PI / 2 + 0.25, 0, 0]}>
-              <group position={[0, -0.075, 0]}>
-                <HeartPendant />
-              </group>
+              <group position={[0, -0.075, 0]}>{layout.chain?.kind === 'corrente-sereia' ? <TailPendant /> : <HeartPendant />}</group>
             </group>
           )}
         </group>

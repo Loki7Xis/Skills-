@@ -5,7 +5,7 @@ import { ModelCard } from '../components/ProductCard'
 import { BrandSeal, Reveal, SectionTitle } from '../components/ui'
 import { brand, operation } from '../config/brand'
 import { comingSoon, inspirations, readyProducts } from '../data/catalog'
-import { getModel } from '../data/models'
+import { getModel, models } from '../data/models'
 import { materials } from '../data/options'
 import { money } from '../lib/pricing'
 import { isModelOn, useSettings } from '../lib/settings'
@@ -46,7 +46,7 @@ export default function Home() {
             </div>
             <div className="animate-fade-up delay-4 mt-14 grid max-w-md grid-cols-3 gap-6 border-t border-sand pt-8">
               {[
-                ['15', 'modelos autorais'],
+                [String(models.length), 'modelos autorais'],
                 ['8', 'tipos de material'],
                 [`${operation.productionDays} dias`, 'de produção'],
               ].map(([n, l]) => (

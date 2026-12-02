@@ -30,7 +30,7 @@ As rotas usam hash (`/#/admin`), então o `dist/` funciona em qualquer hospedage
 ```
 src/
   config/brand.ts        identidade provisória, prazo de produção, frete grátis
-  data/models.ts         15 modelos (geometria, cores, materiais, tamanhos, "assinatura" 3D)
+  data/models.ts         20 modelos (geometria, cores, materiais, tamanhos, "assinatura" 3D)
   data/options.ts        cores, materiais (com fotos), estilos, posições e preços adicionais
   data/catalog.ts        pronta-entrega (estoque por numeração), inspirações, novidades
   lib/pricing.ts         todas as regras de preço e frete

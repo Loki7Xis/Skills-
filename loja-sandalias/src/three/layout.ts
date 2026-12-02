@@ -81,6 +81,7 @@ export interface Placed {
 export interface Layout {
   placed: Placed[]
   wrapRows: number
+  wrapStyle: 'strass' | 'contas'
   wrapRanges: [number, number][]
   braided: boolean
   chain?: { kind: OrnamentKind; color: string }
@@ -95,6 +96,13 @@ const KIND_MATERIAL: Record<OrnamentKind, MaterialId> = {
   strass: 'strass',
   'corrente-coracao': 'strass',
   'corrente-pontos': 'strass',
+  'corrente-sereia': 'strass',
+  espiga: 'cristais',
+  laco: 'apliques',
+  nautilo: 'conchas',
+  'estrela-esmalte': 'conchas',
+  'concha-esmalte': 'conchas',
+  'conta-cristal': 'micangas',
   gota: 'cristais',
   navete: 'cristais',
   rivoli: 'pedrarias',
@@ -141,6 +149,12 @@ const FOOTPRINT: Partial<Record<OrnamentKind, number>> = {
   tartaruga: 0.2,
   concha: 0.2,
   'coracao-perolas': 0.62,
+  espiga: 0.3,
+  laco: 0.5,
+  nautilo: 0.2,
+  'estrela-esmalte': 0.22,
+  'concha-esmalte': 0.24,
+  'conta-cristal': 0.09,
 }
 
 const COLORED: OrnamentKind[] = ['gota', 'rivoli', 'flor-cristal', 'navete']
@@ -159,6 +173,7 @@ export function buildLayout(model: SandalModel, config: SandalConfig): Layout {
     return {
       placed: [],
       wrapRows: 0,
+      wrapStyle: 'strass',
       wrapRanges: [],
       braided: false,
       plate: {
@@ -282,6 +297,8 @@ export function buildLayout(model: SandalModel, config: SandalConfig): Layout {
   let wrapRows = 0
   if (M.has('strass') && style !== 'minimalista') wrapRows = style === 'brilhante' ? 3 : sig.strassWrap ?? 1
   if (sig.braided && M.has('strass')) wrapRows = 2
+  const wrapStyle = sig.wrapStyle ?? 'strass'
+  if (wrapStyle === 'contas') wrapRows = M.has('micangas') ? (style === 'minimalista' ? 1 : sig.strassWrap ?? 2) : 0
   const wrapRanges: [number, number][] = []
   if (wrapRows) {
     const strapHasStuff = placed.some((p) => p.side !== 0)
@@ -298,5 +315,5 @@ export function buildLayout(model: SandalModel, config: SandalConfig): Layout {
       ? { kind: sig.chain, color: stone }
       : undefined
 
-  return { placed, wrapRows, wrapRanges, braided: !!sig.braided, chain }
+  return { placed, wrapRows, wrapStyle, wrapRanges, braided: !!sig.braided, chain }
 }

@@ -28,6 +28,13 @@ export type OrnamentKind =
   | 'coracao-perolas'
   | 'corrente-coracao'
   | 'corrente-pontos'
+  | 'corrente-sereia'
+  | 'espiga'
+  | 'laco'
+  | 'nautilo'
+  | 'estrela-esmalte'
+  | 'concha-esmalte'
+  | 'conta-cristal'
 
 export interface ColorOption {
   id: string
@@ -85,6 +92,8 @@ export interface ModelSignature {
   chain?: OrnamentKind
   /** tiras revestidas com fileira(s) de strass enrolado */
   strassWrap?: 0 | 1 | 2 | 3
+  /** revestimento da tira: fileiras de strass (padrão) ou contas de cristal facetadas */
+  wrapStyle?: 'strass' | 'contas'
   /** tira trançada em X (fita cruzada) */
   braided?: boolean
   /** paleta de miçangas (placas étnicas) */

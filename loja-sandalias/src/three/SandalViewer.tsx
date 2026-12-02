@@ -4,7 +4,7 @@ import { Component, Suspense, forwardRef, useEffect, useImperativeHandle, useMem
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import type { SandalConfig } from '../types'
+import type { SandalConfig, SandalModel } from '../types'
 import { Sandal } from './Sandal'
 
 export type CameraView = 'livre' | 'superior' | 'lateral' | 'frente' | 'detalhe' | 'foto'
@@ -50,10 +50,12 @@ interface Props {
   autoRotate?: boolean
   initialView?: Exclude<CameraView, 'livre'>
   className?: string
+  /** modelo ainda não salvo (pré-visualização no painel) */
+  model?: SandalModel
 }
 
 export const SandalViewer = forwardRef<ViewerHandle, Props>(function SandalViewer(
-  { config, pair = false, fallbackImage, interactive = true, autoRotate = false, initialView = 'frente', className = '' },
+  { config, pair = false, fallbackImage, interactive = true, autoRotate = false, initialView = 'frente', className = '', model },
   ref,
 ) {
   const [supported] = useState(webglAvailable)
@@ -83,7 +85,7 @@ export const SandalViewer = forwardRef<ViewerHandle, Props>(function SandalViewe
           style={{ touchAction: interactive ? 'none' : 'auto' }}
         >
           <Suspense fallback={null}>
-            <Scene config={config} pair={pair} interactive={interactive} autoRotate={autoRotate} initialView={initialView} bridge={bridge} />
+            <Scene config={config} model={model} pair={pair} interactive={interactive} autoRotate={autoRotate} initialView={initialView} bridge={bridge} />
           </Suspense>
         </Canvas>
       </ErrorBoundary>
@@ -98,8 +100,10 @@ function Scene({
   autoRotate,
   initialView,
   bridge,
+  model,
 }: {
   config: SandalConfig
+  model?: SandalModel
   pair: boolean
   interactive: boolean
   autoRotate: boolean
@@ -194,14 +198,14 @@ function Scene({
         {pair ? (
           <>
             <group position={[0.95, 0, 0.1]} rotation={[0, -0.1, 0]}>
-              <Sandal config={config} />
+              <Sandal config={config} model={model} />
             </group>
             <group position={[-0.95, 0, -0.05]} rotation={[0, 0.1, 0]} scale={[-1, 1, 1]}>
-              <Sandal config={config} />
+              <Sandal config={config} model={model} />
             </group>
           </>
         ) : (
-          <Sandal config={config} />
+          <Sandal config={config} model={model} />
         )}
       </group>
 
