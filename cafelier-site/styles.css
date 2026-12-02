@@ -1,5 +1,6 @@
 /* Cafelier — palette drawn straight from the logo */
 :root {
+  color-scheme: light;
   --pires: #C42A1E;        /* saucer red */
   --pires-deep: #9E1F15;
   --mostarda: #ECC35C;     /* cup */
