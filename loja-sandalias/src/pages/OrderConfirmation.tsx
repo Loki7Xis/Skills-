@@ -6,7 +6,8 @@ import QRCode from 'qrcode'
 import { isRemote, orderPayment, pixOrder, startPayment, type PaymentInfo, type PixCharge } from '../lib/remote'
 import type { OrderStatus } from '../types'
 import { ConfigSummary, itemImage, itemTitle, ReadySummary } from '../components/ConfigSummary'
-import { brand, operation, whatsappLink } from '../config/brand'
+import { brand, operation, pix as pixConfig, whatsappLink } from '../config/brand'
+import { pixPayload } from '../lib/pix'
 import { ordersRepo, statusLabel, useOrders } from '../lib/orders'
 import { money } from '../lib/pricing'
 
@@ -43,6 +44,7 @@ export default function OrderConfirmation() {
         </p>
       </div>
 
+      {!isRemote && order.payment.method === 'pix' && <DemoPixPanel number={order.number} total={order.total} />}
       {isRemote && <PaymentPanel orderId={order.id} number={order.number} method={order.payment.method} installments={order.payment.installments} />}
 
       <div className="animate-fade-up delay-4 mx-auto mt-14 grid max-w-4xl gap-px overflow-hidden border border-sand bg-sand sm:grid-cols-3">
@@ -196,6 +198,24 @@ function PaymentPanel({ orderId, number, method, installments }: { orderId: stri
         )}
       </div>
       {showPix && <PixBox pix={pix} number={number} />}
+    </div>
+  )
+}
+
+/** Sem banco (demonstração/teste): o Pix é gerado aqui mesmo, com a chave real da loja. */
+function DemoPixPanel({ number, total }: { number: number; total: number }) {
+  const txid = `AF${number}`
+  const charge: PixCharge = { payload: pixPayload({ ...pixConfig, amount: total, txid }), total, txid, key: pixConfig.key, name: pixConfig.name }
+  return (
+    <div className="animate-fade-up delay-3 mx-auto mt-10 max-w-2xl border border-gold/50 bg-cream/60 p-5">
+      <p className="font-serif text-[22px] text-ink">Pague com Pix</p>
+      <p className="mt-1 text-[13.5px] leading-relaxed text-mocha">
+        Use o QR Code ou o código copia e cola abaixo. Depois de pagar, mande o comprovante no WhatsApp.
+      </p>
+      <p className="mt-2 border-l-2 border-gold pl-3 text-[12.5px] leading-relaxed text-ink">
+        Página de teste: o pedido não vai para o painel real, mas este Pix é de verdade e o valor cai na conta da loja.
+      </p>
+      <PixBox pix={charge} number={number} />
     </div>
   )
 }

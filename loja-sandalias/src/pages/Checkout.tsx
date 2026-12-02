@@ -232,7 +232,7 @@ export default function Checkout() {
                 <div className="flex items-center gap-5">
                   <FakeQr />
                   <p className="text-[13px] leading-relaxed text-mocha">
-                    Após finalizar, o QR Code Pix seria gerado pelo gateway de pagamento. <strong className="font-normal text-ink">Nesta demonstração nenhum pagamento é cobrado.</strong>
+                    Após finalizar, aparecem o QR Code e o Pix copia e cola com o valor do pedido. <strong className="font-normal text-ink">O Pix é real: o valor cai na conta da loja.</strong>
                   </p>
                 </div>
               ) : (
@@ -292,7 +292,7 @@ export default function Checkout() {
               )}
             </button>
             {submitError && <p role="alert" className="mt-3 border-l-2 border-red-700/60 bg-red-50 px-3 py-2 text-[12.5px] text-red-800">{submitError}</p>}
-            <p className="mt-3 text-center text-[12px] text-taupe">{!isRemote ? 'Pagamento simulado, ambiente de demonstração' : method === 'pix' ? 'Pix direto para a conta do ateliê' : 'Cartão pelo ambiente seguro do Mercado Pago'}</p>
+            <p className="mt-3 text-center text-[12px] text-taupe">{!isRemote ? (method === 'pix' ? 'Pix real, direto para a conta da loja' : 'Cartão simulado, ambiente de demonstração') : method === 'pix' ? 'Pix direto para a conta do ateliê' : 'Cartão pelo ambiente seguro do Mercado Pago'}</p>
           </div>
           {items.some((i) => i.type === 'personalizada') && (
             <div className="mt-5">

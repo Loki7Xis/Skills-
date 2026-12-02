@@ -2,7 +2,7 @@
 // Entrada: { orderId }
 // Saída:   { payload, total, txid, key, name } — o valor é recalculado aqui, nunca vem do navegador.
 import { pix as pixDefault } from '../../src/config/brand'
-import { pixPayload } from './pix'
+import { pixPayload } from '../../src/lib/pix'
 import { cors, db, json, type OrderRow, reprice } from './shared'
 
 declare const Deno: { serve(h: (req: Request) => Response | Promise<Response>): void; env: { get(k: string): string | undefined } }

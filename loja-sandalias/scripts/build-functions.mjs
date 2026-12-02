@@ -23,7 +23,7 @@ if (bad) throw new Error(`Preço do servidor diverge da loja em ${bad} casos`)
 console.log(`✓ preços conferidos: ${checks.length} combinações e ${ship.length} fretes iguais aos da loja`)
 
 // Pix: confere o gerador com o exemplo oficial do manual do BR Code (Banco Central)
-await build({ entryPoints: [`${src}/pix.ts`], outfile: `${tmp}/pix.mjs`, bundle: true, format: 'esm', platform: 'node', logLevel: 'error' })
+await build({ entryPoints: [`${root}src/lib/pix.ts`], outfile: `${tmp}/pix.mjs`, bundle: true, format: 'esm', platform: 'node', logLevel: 'error' })
 const pix = await import(`${tmp}/pix.mjs?${Date.now()}`)
 const bcb = '00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D'
 if (pix.crc16(bcb.slice(0, -4)) !== bcb.slice(-4)) throw new Error('CRC do Pix diverge do exemplo do Banco Central')
