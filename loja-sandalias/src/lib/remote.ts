@@ -141,6 +141,32 @@ export async function startPayment(orderId: string, method: 'pix' | 'cartao', in
   return { error: 'falhou', detail: body?.detail ?? body?.error ?? error?.message }
 }
 
+// ——— Pix direto na conta da loja (Edge Function pix-pedido) ———
+export interface PixCharge {
+  payload: string
+  total: number
+  txid: string
+  key: string
+  name: string
+}
+export type PixResult = PixCharge | { error: 'nao_configurado' | 'ja_pago' | 'falhou' }
+
+/** Pede ao servidor o Pix copia e cola do pedido (valor recalculado lá). */
+export async function pixOrder(orderId: string): Promise<PixResult> {
+  if (!supabase) return { error: 'nao_configurado' }
+  const { data, error } = await supabase.functions.invoke('pix-pedido', { body: { orderId } })
+  if (data?.payload) return data as PixCharge
+  let body: { error?: string } | null = null
+  try {
+    body = await (error as { context?: Response } | null)?.context?.json()
+  } catch {
+    /* sem corpo */
+  }
+  if (body?.error === 'pix_nao_configurado') return { error: 'nao_configurado' }
+  if (body?.error === 'pedido já pago') return { error: 'ja_pago' }
+  return { error: 'falhou' }
+}
+
 export interface PaymentInfo {
   status: string
   payment_status: string | null

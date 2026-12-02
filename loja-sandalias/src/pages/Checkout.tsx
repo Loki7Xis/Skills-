@@ -4,7 +4,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { itemImage, itemTitle } from '../components/ConfigSummary'
 import { DemoBadge, ProductionNote } from '../components/ui'
 import { ordersRepo } from '../lib/orders'
-import { isRemote, startPayment } from '../lib/remote'
+import { isRemote, pixOrder, startPayment } from '../lib/remote'
 import { cartSubtotal, money, shippingFor } from '../lib/pricing'
 import { cart, useCart } from '../store/cart'
 import type { Address, Customer } from '../types'
@@ -88,7 +88,15 @@ export default function Checkout() {
       .then(async (order) => {
         cart.clear()
         if (isRemote) {
-          // pedido registrado → pagamento no Mercado Pago (valor recalculado no servidor)
+          // Pix: direto na conta da loja, o QR Code aparece na página do pedido
+          if (method === 'pix') {
+            const p = await pixOrder(order.id)
+            if (!('error' in p) || p.error !== 'nao_configurado') {
+              navigate(`/pedido/${order.id}`, { replace: true })
+              return
+            }
+          }
+          // cartão (ou Pix sem chave cadastrada) → Mercado Pago, valor recalculado no servidor
           const r = await startPayment(order.id, method, method === 'cartao' ? installments : 1)
           if ('url' in r) {
             window.location.href = r.url
@@ -183,7 +191,7 @@ export default function Checkout() {
             <legend className="font-serif text-[26px] text-ink">3. Pagamento</legend>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               {[
-                { id: 'pix' as const, icon: QrCode, t: 'Pix', d: 'Aprovação imediata' },
+                { id: 'pix' as const, icon: QrCode, t: 'Pix', d: 'Direto para o ateliê' },
                 { id: 'cartao' as const, icon: CreditCard, t: 'Cartão de crédito', d: 'Em até 3x sem juros' },
               ].map((p) => (
                 <button
@@ -216,7 +224,7 @@ export default function Checkout() {
                 <p className="flex items-start gap-2 text-[13px] leading-relaxed text-mocha">
                   <Lock className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.4} />
                   {method === 'pix'
-                    ? 'Ao finalizar, você vai para o Mercado Pago e paga com Pix pelo QR Code ou pelo código copia e cola. A confirmação é automática.'
+                    ? 'Ao finalizar, aparecem o QR Code e o Pix copia e cola com o valor do pedido. O pagamento vai direto para a conta do ateliê, e a confirmação chega em seguida.'
                     : 'Ao finalizar, você vai para o Mercado Pago e digita os dados do cartão no ambiente seguro deles. A loja não vê nem guarda os dados do cartão.'}
                 </p>
                 </>
@@ -284,7 +292,7 @@ export default function Checkout() {
               )}
             </button>
             {submitError && <p role="alert" className="mt-3 border-l-2 border-red-700/60 bg-red-50 px-3 py-2 text-[12.5px] text-red-800">{submitError}</p>}
-            <p className="mt-3 text-center text-[12px] text-taupe">{isRemote ? 'Pagamento seguro pelo Mercado Pago' : 'Pagamento simulado, ambiente de demonstração'}</p>
+            <p className="mt-3 text-center text-[12px] text-taupe">{!isRemote ? 'Pagamento simulado, ambiente de demonstração' : method === 'pix' ? 'Pix direto para a conta do ateliê' : 'Cartão pelo ambiente seguro do Mercado Pago'}</p>
           </div>
           {items.some((i) => i.type === 'personalizada') && (
             <div className="mt-5">

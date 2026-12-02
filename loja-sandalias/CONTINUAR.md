@@ -78,6 +78,7 @@ O `public/config.js` do repositório fica vazio de propósito, assim `npm run de
 **Pagamentos (Mercado Pago, Checkout Pro)**
 - Edge Functions já publicadas no projeto real:
   - **`criar-pagamento`** (verify_jwt ligado): recalcula o preço no servidor e cria a preferência no Mercado Pago, com Pix ou cartão até 3x.
+  - **`pix-pedido`** (verify_jwt ligado): Pix direto na chave da loja (Nubank). Recalcula o preço, grava o total no pedido e devolve o BR Code com identificador `AF<número>`. Precisa dos secrets `PIX_KEY`, `PIX_NAME` e `PIX_CITY`; a equipe confirma o Pix no painel. O cartão continua no Mercado Pago.
   - **`webhook-mercadopago`** (verify_jwt desligado): consulta o pagamento na API do Mercado Pago e só então marca o pedido como `pago`. Pagamento com valor menor fica `valor_divergente`.
 - O código-fonte das funções está em `supabase/functions-src/`. O deploy é a versão gerada em `supabase/functions/*/index.js`, publicada com o conector do Supabase (`deploy_edge_function`, entrypoint `index.js`).
 - **Pendente:** o secret `MP_ACCESS_TOKEN` ainda **não foi configurado**. Sem ele, a função responde `pagamento_nao_configurado` e a cliente vê "vamos te chamar no WhatsApp". O passo a passo está em `supabase/PAGAMENTOS.md`. O token é secreto: o usuário coloca direto no Supabase, nunca no chat.

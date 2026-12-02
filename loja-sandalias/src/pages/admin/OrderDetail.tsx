@@ -151,7 +151,7 @@ export default function OrderDetail() {
               ? `Cartão${o.payment.installments ? ` em ${o.payment.installments}x` : ''}`
               : 'Pix'}
           </p>
-          {!o.payment.demo && <PaymentStatus p={o.payment} />}
+          {!o.payment.demo && <PaymentStatus p={o.payment} status={o.status} total={o.total} />}
           <div className="mt-2 space-y-0.5 text-mocha">
             <div className="flex justify-between"><span>Subtotal</span><span>{money(o.subtotal)}</span></div>
             <div className="flex justify-between"><span>Frete</span><span>{o.shipping ? money(o.shipping) : 'Grátis'}</span></div>
@@ -190,7 +190,23 @@ const PAY_LABEL: Record<string, [string, string]> = {
   refunded: ['Pagamento devolvido', 'bg-cream text-mocha'],
   valor_divergente: ['Valor pago diferente do pedido: confira', 'bg-red-50 text-red-800'],
 }
-function PaymentStatus({ p }: { p: Order['payment'] }) {
+function PaymentStatus({ p, status, total }: { p: Order['payment']; status: Order['status']; total: number }) {
+  if (p.provider === 'pix-direto') {
+    const ok = status !== 'recebido'
+    return (
+      <div className="mt-2 space-y-1">
+        <span className={`inline-block rounded-full px-2.5 py-1 text-[11.5px] ${ok ? 'bg-green-50 text-green-800' : 'bg-amber-50 text-amber-800'}`}>
+          {ok ? 'Pix confirmado pela equipe' : 'Pix direto: confira no app do banco'}
+        </span>
+        {!ok && (
+          <p className="text-[12px] leading-relaxed text-taupe">
+            Procure um Pix de <strong className="font-normal text-ink">{money(total)}</strong>
+            {p.txid ? <> com identificador <strong className="font-normal text-ink">{p.txid}</strong></> : null}. Recebeu? Toque em “Pagamento confirmado” acima.
+          </p>
+        )}
+      </div>
+    )
+  }
   const [label, cls] = PAY_LABEL[p.status ?? ''] ?? ['Pagamento não iniciado', 'bg-cream text-mocha']
   return (
     <div className="mt-2 space-y-1">

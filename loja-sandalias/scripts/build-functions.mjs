@@ -22,7 +22,14 @@ for (const s of ship) if (ps.shippingFor(s.v, s.cep) !== s.s) bad++
 if (bad) throw new Error(`Preço do servidor diverge da loja em ${bad} casos`)
 console.log(`✓ preços conferidos: ${checks.length} combinações e ${ship.length} fretes iguais aos da loja`)
 
-for (const name of ['criar-pagamento', 'webhook-mercadopago']) {
+// Pix: confere o gerador com o exemplo oficial do manual do BR Code (Banco Central)
+await build({ entryPoints: [`${src}/pix.ts`], outfile: `${tmp}/pix.mjs`, bundle: true, format: 'esm', platform: 'node', logLevel: 'error' })
+const pix = await import(`${tmp}/pix.mjs?${Date.now()}`)
+const bcb = '00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D'
+if (pix.crc16(bcb.slice(0, -4)) !== bcb.slice(-4)) throw new Error('CRC do Pix diverge do exemplo do Banco Central')
+console.log('✓ Pix conferido com o exemplo do Banco Central')
+
+for (const name of ['criar-pagamento', 'webhook-mercadopago', 'pix-pedido']) {
   mkdirSync(`${root}supabase/functions/${name}`, { recursive: true })
   await build({
     entryPoints: [`${src}/${name}.ts`],

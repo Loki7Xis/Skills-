@@ -215,7 +215,10 @@ export interface Order {
     installments?: number
     /** true = simulação (modo demonstração) */
     demo: boolean
-    provider?: 'mercadopago'
+    /** mercadopago = Checkout Pro; pix-direto = Pix na chave da loja, conferido pela equipe */
+    provider?: 'mercadopago' | 'pix-direto'
+    /** identificador do Pix direto (aparece no extrato do banco) */
+    txid?: string
     /** status no Mercado Pago: pending, approved, rejected, cancelled, in_process… */
     status?: string
     paymentId?: string
