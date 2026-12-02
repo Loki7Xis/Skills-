@@ -21,5 +21,5 @@ for (const m of BASE_MODELS)
       const cfg = { ...m.defaults, modelId: m.id, style, position, materials: m.materials }
       checks.push({ cfg, price: priceOf(cfg) })
     }
-const ship = ['', '01310-100', '40000-000', '90000-000'].flatMap((cep) => [0, 50, 298.99, 299, 400].map((v) => ({ v, cep, s: shippingFor(v, cep) })))
+const ship = ['', '01310-100', '40000-000', '90000-000'].flatMap((cep) => [0, 0.01, 0.99, 1, 50, 298.99, 299, 400].map((v) => ({ v, cep, s: shippingFor(v, cep) })))
 console.log(JSON.stringify({ data, checks, ship }))

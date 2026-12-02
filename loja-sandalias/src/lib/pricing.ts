@@ -41,7 +41,8 @@ export const cartSubtotal = (items: CartItem[]) => round(items.reduce((a, i) => 
 
 /** Frete DEMONSTRATIVO por região do CEP. Substituir por cálculo real (Correios/Melhor Envio). */
 export function shippingFor(subtotal: number, cep?: string) {
-  if (subtotal === 0) return 0
+  // pedidos de teste de centavos (menos de R$ 1) não pagam frete
+  if (subtotal < 1) return 0
   if (subtotal >= operation.freeShippingFrom) return 0
   const d = cep?.replace(/\D/g, '')[0]
   if (!d) return 19.9
