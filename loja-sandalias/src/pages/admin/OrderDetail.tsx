@@ -1,6 +1,7 @@
-import { ArrowLeft, Check, ChevronRight, MessageCircle, Printer } from 'lucide-react'
+import { ArrowLeft, Check, ChevronRight, MessageCircle, Printer, Trash2 } from 'lucide-react'
 import { lazy, Suspense } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { configRows, itemImage, itemTitle, ReadySummary } from '../../components/ConfigSummary'
 import { getModel } from '../../data/models'
 import { STATUS_FLOW, ordersRepo, statusLabel, useOrders } from '../../lib/orders'
@@ -44,6 +45,7 @@ export default function OrderDetail() {
         <div className="no-print flex gap-2">
           <button onClick={() => window.print()} className="btn-ghost px-4 py-2.5"><Printer className="h-4 w-4" strokeWidth={1.4} /> Imprimir</button>
           <a href={wa} target="_blank" rel="noreferrer" className="btn-ghost px-4 py-2.5"><MessageCircle className="h-4 w-4" strokeWidth={1.4} /> Cliente</a>
+          <DeleteOrder id={o.id} number={o.number} />
         </div>
       </div>
 
@@ -152,5 +154,23 @@ export default function OrderDetail() {
         </section>
       </div>
     </div>
+  )
+}
+
+function DeleteOrder({ id, number }: { id: string; number: number }) {
+  const [armed, setArmed] = useState(false)
+  const navigate = useNavigate()
+  return (
+    <button
+      onClick={() => {
+        if (!armed) return setArmed(true)
+        ordersRepo.remove(id)
+        navigate('/admin/pedidos', { replace: true })
+      }}
+      onBlur={() => setArmed(false)}
+      className={`btn px-4 py-2.5 ${armed ? 'bg-red-800 text-white' : 'border border-espresso/25 text-espresso hover:border-red-800 hover:text-red-800'}`}
+    >
+      <Trash2 className="h-4 w-4" strokeWidth={1.4} /> {armed ? `Excluir pedido #${number}` : 'Excluir'}
+    </button>
   )
 }

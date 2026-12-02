@@ -1,9 +1,10 @@
-import { Instagram, Menu, MessageCircle, ShoppingBag, X } from 'lucide-react'
+import { Instagram, MessageCircle, ShoppingBag, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { brand, operation } from '../config/brand'
 import { money } from '../lib/pricing'
 import { cart, useCart } from '../store/cart'
+import { useCatalog } from '../lib/catalog'
 import type { CartItem } from '../types'
 import { itemImage, itemTitle } from './ConfigSummary'
 import { BrandSeal, Logo } from './ui'
@@ -17,6 +18,7 @@ const NAV = [
 ]
 
 export function StoreLayout() {
+  useCatalog()
   const { pathname } = useLocation()
   useEffect(() => {
     window.scrollTo({ top: 0 })
@@ -40,7 +42,7 @@ function Header() {
   const [scrolled, setScrolled] = useState(false)
   const [bump, setBump] = useState(0)
   const { pathname } = useLocation()
-  const transparent = pathname === '/' && !scrolled && !open
+  const transparent = pathname === '/' && !scrolled
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 40)
@@ -55,26 +57,30 @@ function Header() {
 
   return (
     <>
-      <div className="bg-espresso py-2 text-center text-[11px] uppercase tracking-[0.2em] text-ivory/85">
-        Produção artesanal em até {operation.productionDays} dias<span className="hidden sm:inline"> · Frete grátis acima de {money(operation.freeShippingFrom)}</span>
+      <div className="bg-espresso py-2 text-center text-[11px] tracking-[0.08em] text-ivory/80">
+        Produção artesanal em até {operation.productionDays} dias<span className="hidden sm:inline">, frete grátis acima de {money(operation.freeShippingFrom)}</span>
       </div>
       <header
-        className={`sticky top-0 z-40 transition-all duration-500 ${transparent ? 'bg-transparent' : 'border-b border-sand/70 bg-ivory/90 backdrop-blur-md'}`}
+        className={`sticky top-0 transition-[background-color,box-shadow,border-color,color] duration-500 ${
+          open
+            ? 'z-[60] border-b border-transparent bg-transparent text-ivory'
+            : transparent
+              ? 'z-40 border-b border-transparent bg-transparent'
+              : 'z-40 border-b border-sand/70 bg-ivory/90 shadow-[0_8px_30px_-20px_rgba(30,27,24,0.35)] backdrop-blur-md'
+        }`}
       >
-        <div className="container-lux flex h-[72px] items-center justify-between gap-4">
-          <button className="-ml-2 p-2 lg:hidden" onClick={() => setOpen((o) => !o)} aria-label="Menu">
-            {open ? <X className="h-5 w-5" strokeWidth={1.4} /> : <Menu className="h-5 w-5" strokeWidth={1.4} />}
-          </button>
-          <Link to="/" className="lg:mr-10" aria-label="Início">
-            <Logo />
+        <div className={`container-lux flex items-center justify-between gap-4 transition-[height] duration-500 ${scrolled ? 'h-[60px]' : 'h-[76px]'}`}>
+          <MenuButton open={open} onClick={() => setOpen((o) => !o)} />
+          <Link to="/" className={`origin-left transition-transform duration-500 lg:mr-10 ${scrolled ? 'scale-[0.9]' : ''}`} aria-label="Início">
+            <Logo light={open} />
           </Link>
-          <nav className="hidden flex-1 items-center gap-8 lg:flex">
+          <nav className="hidden flex-1 items-center gap-8 lg:flex" aria-label="Principal">
             {NAV.map((n) => (
               <NavLink
                 key={n.to}
                 to={n.to}
                 className={({ isActive }) =>
-                  `relative py-2 text-[12px] uppercase tracking-[0.18em] transition after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:bg-gold after:transition-transform after:duration-500 ${
+                  `relative py-2 text-[13px] tracking-[0.04em] transition after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:bg-gold after:transition-transform after:duration-500 ${
                     isActive ? 'text-ink after:scale-x-100' : 'text-mocha after:scale-x-0 hover:text-ink hover:after:scale-x-100'
                   }`
                 }
@@ -84,38 +90,81 @@ function Header() {
             ))}
           </nav>
           <div className="flex items-center gap-1">
-            <Link to="/admin" className="hidden rounded-full px-3 py-2 text-[11px] uppercase tracking-[0.16em] text-mocha hover:text-ink md:block">
+            <Link to="/admin" className="hidden rounded-full px-3 py-2 text-[12.5px] text-mocha hover:text-ink md:block">
               Painel
             </Link>
-            <Link to="/carrinho" className="relative p-2" aria-label={`Sacola com ${count} itens`}>
+            <Link to="/carrinho" className={`relative grid h-11 w-11 place-items-center rounded-full transition ${open ? "hover:bg-white/10" : "hover:bg-cream"}`} aria-label={`Sacola com ${count} itens`}>
               <ShoppingBag className="h-5 w-5" strokeWidth={1.4} />
               {count > 0 && (
-                <span key={bump} className="animate-bump absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gold px-1 text-[10px] font-normal text-white">
+                <span key={bump} className="animate-bump absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gold px-1 text-[10px] font-normal text-white">
                   {count}
                 </span>
               )}
             </Link>
           </div>
         </div>
-        {open && (
-          <nav className="animate-fade-in border-t border-sand bg-ivory lg:hidden">
-            <div className="container-lux flex flex-col py-4">
-              {NAV.map((n) => (
-                <NavLink key={n.to} to={n.to} className="border-b border-sand/60 py-4 font-serif text-2xl text-ink">
-                  {n.label}
-                </NavLink>
-              ))}
-              <NavLink to="/carrinho" className="border-b border-sand/60 py-4 font-serif text-2xl text-ink">
-                Sacola ({count})
-              </NavLink>
-              <NavLink to="/admin" className="py-4 text-[12px] uppercase tracking-[0.18em] text-mocha">
-                Painel da proprietária (demo)
-              </NavLink>
-            </div>
-          </nav>
-        )}
       </header>
+      <MobileMenu open={open} onClose={() => setOpen(false)} count={count} />
     </>
+  )
+}
+
+/** Três barrinhas que se transformam em X. */
+function MenuButton({ open, onClick }: { open: boolean; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+      aria-expanded={open}
+      aria-controls="menu-mobile"
+      className={`group relative -ml-2 grid h-11 w-11 place-items-center rounded-full transition-colors lg:hidden ${open ? 'text-ivory hover:bg-white/10' : 'text-ink hover:bg-cream'}`}
+    >
+      <span className="relative block h-[14px] w-[22px]">
+        <span className={`burger-line top-0 ${open ? 'translate-y-[6px] rotate-45' : 'group-hover:w-[16px]'}`} />
+        <span className={`burger-line top-[6px] ${open ? 'scale-x-0 opacity-0' : ''}`} />
+        <span className={`burger-line top-[12px] ${open ? '-translate-y-[6px] -rotate-45' : 'w-[14px] group-hover:w-[22px]'}`} />
+      </span>
+    </button>
+  )
+}
+
+function MobileMenu({ open, onClose, count }: { open: boolean; onClose: () => void; count: number }) {
+  useEffect(() => {
+    if (!open) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prev
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open, onClose])
+  const links = [...NAV, { to: '/carrinho', label: count ? `Sacola (${count})` : 'Sacola' }]
+  return (
+    <div id="menu-mobile" aria-hidden={!open} className={`mobile-menu fixed inset-0 z-50 lg:hidden ${open ? 'is-open' : ''}`}>
+      <div className="mobile-menu-bg absolute inset-0 bg-espresso" onClick={onClose} />
+      <nav className="relative flex h-full flex-col px-6 pb-10 pt-28" aria-label="Menu">
+        <ul className="space-y-1">
+          {links.map((n, i) => (
+            <li key={n.to} className="mobile-menu-item" style={{ transitionDelay: open ? `${120 + i * 55}ms` : '0ms' }}>
+              <NavLink
+                to={n.to}
+                tabIndex={open ? 0 : -1}
+                className={({ isActive }) => `flex items-baseline gap-4 py-2.5 font-serif text-[38px] leading-tight transition-colors ${isActive ? 'text-gold-soft' : 'text-ivory hover:text-gold-soft'}`}
+              >
+                {n.label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+        <div className="mobile-menu-item mt-auto border-t border-white/10 pt-6 text-[13px] text-ivory/60" style={{ transitionDelay: open ? '520ms' : '0ms' }}>
+          <Link to="/admin" tabIndex={open ? 0 : -1} className="block py-2 text-ivory/80 hover:text-ivory">Painel da proprietária</Link>
+          <p className="mt-2">{brand.instagram}</p>
+          <p className="mt-1">Produção em até {operation.productionDays} dias</p>
+        </div>
+      </nav>
+    </div>
   )
 }
 

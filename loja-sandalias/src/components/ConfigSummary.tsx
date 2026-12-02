@@ -1,4 +1,4 @@
-import { readyProducts } from '../data/catalog'
+import { getReady } from '../data/catalog'
 import { getModel } from '../data/models'
 import { baseColors, decorationStyles, findColor, materials, positions, stoneColors, strapColors } from '../data/options'
 import type { CartItem, SandalConfig } from '../types'
@@ -37,16 +37,16 @@ export function ConfigSummary({ config, dense = false }: { config: SandalConfig;
 
 export function itemTitle(item: CartItem) {
   if (item.type === 'personalizada') return getModel(item.config.modelId)?.name ?? 'Sandália personalizada'
-  return readyProducts.find((p) => p.id === item.productId)?.name ?? 'Sandália'
+  return getReady(item.productId)?.name ?? 'Sandália'
 }
 
 export function itemImage(item: CartItem) {
   if (item.type === 'personalizada') return item.snapshot ?? getModel(item.config.modelId)?.images[0]
-  return readyProducts.find((p) => p.id === item.productId)?.image
+  return getReady(item.productId)?.image
 }
 
 export function ReadySummary({ item }: { item: Extract<CartItem, { type: 'pronta-entrega' }> }) {
-  const p = readyProducts.find((x) => x.id === item.productId)
+  const p = getReady(item.productId)
   if (!p) return null
   return (
     <dl className="grid gap-y-1.5 text-[12.5px]">

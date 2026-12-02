@@ -1,4 +1,5 @@
-import { ExternalLink, KanbanSquare, LayoutDashboard, ListOrdered, LogOut, Settings2 } from 'lucide-react'
+import { ExternalLink, KanbanSquare, LayoutDashboard, ListOrdered, LogOut, Package } from 'lucide-react'
+import { useCatalog } from '../../lib/catalog'
 import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { BrandSeal, DemoBadge, Logo } from '../../components/ui'
@@ -18,10 +19,11 @@ const NAV = [
   { to: '/admin', label: 'Visão geral', icon: LayoutDashboard, end: true },
   { to: '/admin/pedidos', label: 'Pedidos', icon: ListOrdered },
   { to: '/admin/producao', label: 'Produção', icon: KanbanSquare },
-  { to: '/admin/catalogo', label: 'Catálogo', icon: Settings2 },
+  { to: '/admin/produtos', label: 'Produtos', icon: Package },
 ]
 
 export default function AdminLayout() {
+  useCatalog()
   const [logged, setLogged] = useState(isLogged)
   if (!logged) return <Login onLogin={() => setLogged(true)} />
   const logout = () => {

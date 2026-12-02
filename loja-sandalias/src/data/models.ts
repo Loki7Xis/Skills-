@@ -12,7 +12,8 @@ const ALL_STONES = ['cristal', 'rosa', 'fucsia', 'verde-agua', 'esmeralda', 'azu
 const V_POSITIONS: SandalModel['positions'] = ['frente', 'centro', 'laterais', 'tira-inteira']
 const ALL_STYLES: SandalModel['styles'] = ['assinatura', 'minimalista', 'delicada', 'brilhante', 'floral', 'classica']
 
-export const models: SandalModel[] = [
+/** Modelos de fábrica (fotos do ateliê). A lista viva `models` é montada por lib/catalog.ts. */
+export const BASE_MODELS: SandalModel[] = [
   {
     id: 'jardim-encantado',
     name: 'Jardim Encantado',
@@ -353,7 +354,11 @@ export const models: SandalModel[] = [
   },
 ]
 
-export const getModel = (id: string) => models.find((m) => m.id === id)
+/** Lista viva: modelos de fábrica editados/removidos + modelos criados no painel (ver lib/catalog.ts). */
+export const models: SandalModel[] = [...BASE_MODELS]
+/** Modelos removidos continuam resolvíveis para pedidos antigos. */
+export const archivedModels: SandalModel[] = []
+export const getModel = (id: string) => models.find((m) => m.id === id) ?? archivedModels.find((m) => m.id === id) ?? BASE_MODELS.find((m) => m.id === id)
 
 export const collections: Record<SandalModel['collection'], string> = {
   floral: 'Floral',

@@ -1,5 +1,5 @@
 import { ArrowRight, Gem, Hand, Package, Palette, Rotate3d } from 'lucide-react'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { ModelCard } from '../components/ProductCard'
 import { BrandSeal, Reveal, SectionTitle } from '../components/ui'
@@ -13,6 +13,7 @@ import { isModelOn, useSettings } from '../lib/settings'
 const SandalViewer = lazy(() => import('../three/SandalViewer').then((m) => ({ default: m.SandalViewer })))
 
 export default function Home() {
+  useParallax()
   const settings = useSettings()
   const featured = ['jardim-encantado', 'coracao-perolas', 'marinheira', 'etnica-coral', 'flor-noir', 'borboleta-azul']
     .map((id) => getModel(id)!)
@@ -58,10 +59,10 @@ export default function Home() {
           </div>
           <div className="relative mx-auto w-full max-w-[440px] lg:max-w-[520px]">
             <div className="animate-fade-in relative aspect-[4/5] overflow-hidden rounded-t-[999px] bg-cream shadow-lift">
-              <img src="img/modelos/concha-perola.jpg" alt="Sandália bordada com conchas e pérolas" className="animate-slow-zoom h-full w-full object-cover" />
+              <img data-parallax="0.12" src="img/modelos/concha-perola.jpg" alt="Sandália bordada com conchas e pérolas" className="animate-slow-zoom h-[112%] w-full object-cover will-change-transform" />
             </div>
             <div className="animate-fade-up delay-3 absolute -bottom-8 -left-4 w-[42%] overflow-hidden border-[6px] border-ivory shadow-lift sm:-left-12">
-              <img src="img/modelos/coracao-perolas.jpg" alt="" className="aspect-square w-full object-cover" />
+              <img data-parallax="-0.08" src="img/modelos/coracao-perolas.jpg" alt="" className="aspect-square w-full scale-110 object-cover will-change-transform" />
             </div>
             <div className="animate-fade-up delay-4 absolute -right-3 top-6 sm:-right-8">
               <BrandSeal size={112} className="ring-4 ring-ivory" />
@@ -239,4 +240,26 @@ export default function Home() {
 
     </>
   )
+}
+
+/** Parallax suave nas fotos do topo (desligado com "reduzir movimento"). */
+function useParallax() {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const els = Array.from(document.querySelectorAll<HTMLElement>('[data-parallax]'))
+    let raf = 0
+    const tick = () => {
+      raf = 0
+      const y = Math.min(window.scrollY, 900)
+      for (const el of els) el.style.translate = `0 ${(-y * Number(el.dataset.parallax)).toFixed(1)}px`
+    }
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(tick)
+    }
+    window.addEventListener('scroll', on, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', on)
+      cancelAnimationFrame(raf)
+    }
+  }, [])
 }

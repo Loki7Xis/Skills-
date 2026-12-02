@@ -53,6 +53,9 @@ export const ordersRepo = {
       prev.map((o) => (o.id === id ? { ...o, status, history: [...o.history, { status, at: new Date().toISOString() }] } : o)),
     )
   },
+  remove(id: string) {
+    store.set((prev) => prev.filter((o) => o.id !== id))
+  },
   resetDemo() {
     store.set(seedOrders())
   },

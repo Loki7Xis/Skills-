@@ -1,6 +1,6 @@
 import { getModel } from '../../data/models'
 import { materials } from '../../data/options'
-import { readyProducts } from '../../data/catalog'
+import { getReady } from '../../data/catalog'
 import type { CartItem, Order, OrderStatus } from '../../types'
 
 export const STATUS_STYLE: Record<OrderStatus, string> = {
@@ -22,7 +22,7 @@ export function itemLine(it: CartItem) {
     const mats = it.config.materials.map((id) => materials.find((x) => x.id === id)?.name).join(', ')
     return `${m?.name ?? ''} — nº ${it.config.size} — ${mats || 'sem aplicações'}${it.qty > 1 ? ` (${it.qty} pares)` : ''}`
   }
-  const p = readyProducts.find((x) => x.id === it.productId)
+  const p = getReady(it.productId)
   return `${p?.name ?? ''} — nº ${it.size} — pronta-entrega${it.qty > 1 ? ` (${it.qty})` : ''}`
 }
 

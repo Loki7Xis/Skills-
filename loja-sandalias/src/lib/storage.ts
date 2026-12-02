@@ -40,8 +40,9 @@ export function createStore<T>(key: string, initial: () => T) {
     get: () => state,
     set: (next: T | ((prev: T) => T)) => {
       state = typeof next === 'function' ? (next as (p: T) => T)(state) : next
-      writeJSON(key, state)
+      const ok = writeJSON(key, state)
       emit()
+      return ok
     },
     subscribe: (l: () => void) => {
       listeners.add(l)

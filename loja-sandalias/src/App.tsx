@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { createHashRouter, RouterProvider } from 'react-router-dom'
+import { createHashRouter, Navigate, RouterProvider } from 'react-router-dom'
 import { StoreLayout } from './components/Layout'
 import Cart from './pages/Cart'
 import Catalog from './pages/Catalog'
@@ -15,7 +15,7 @@ const Dashboard = lazy(() => import('./pages/admin/Dashboard'))
 const Orders = lazy(() => import('./pages/admin/Orders'))
 const OrderDetail = lazy(() => import('./pages/admin/OrderDetail'))
 const Production = lazy(() => import('./pages/admin/Production'))
-const CatalogSettings = lazy(() => import('./pages/admin/CatalogSettings'))
+const Products = lazy(() => import('./pages/admin/Products'))
 
 const wrap = (el: React.ReactNode) => <Suspense fallback={<div className="min-h-screen bg-ivory" />}>{el}</Suspense>
 
@@ -45,7 +45,8 @@ const router = createHashRouter([
       { path: 'pedidos', element: wrap(<Orders />) },
       { path: 'pedidos/:id', element: wrap(<OrderDetail />) },
       { path: 'producao', element: wrap(<Production />) },
-      { path: 'catalogo', element: wrap(<CatalogSettings />) },
+      { path: 'produtos', element: wrap(<Products />) },
+      { path: 'catalogo', element: <Navigate to="/admin/produtos" replace /> },
     ],
   },
 ], { future: { v7_relativeSplatPath: true, v7_fetcherPersist: true, v7_normalizeFormMethod: true, v7_partialHydration: true, v7_skipActionErrorRevalidation: true } })

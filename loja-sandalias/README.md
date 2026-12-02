@@ -21,7 +21,7 @@ As rotas usam hash (`/#/admin`), então o `dist/` funciona em qualquer hospedage
 2. **Personalizador** (`/#/personalizar/<modelo>`): gire/aproxime a sandália, troque a vista (3/4, superior, lateral, detalhe), veja o par ou a foto original. Etapas: numeração → cor da base → cor das tiras → materiais + tom das pedras → decoração → posição → revisão. O preço é recalculado a cada escolha.
 3. **Sacola** → **Checkout** (Pix ou cartão simulados; nenhum dado de cartão é pedido) → **Confirmação** com número do pedido e prazo de produção.
 4. **Painel** (`/#/admin`, login já preenchido): visão geral, lista de pedidos, **ficha de produção** com o 3D exato da cliente (imprimível), mudança de status e **quadro Kanban** (arrastar ou usar as setas).
-5. **Catálogo do painel**: desligue um material ou pause um modelo e veja a loja se atualizar.
+5. **Produtos** (no painel): adicione, edite ou remova modelos sob encomenda e peças de pronta-entrega (com foto e estoque por numeração), pause modelos e desligue materiais. A loja atualiza na hora.
 
 *Restaurar exemplos* (no painel) recria os pedidos de exemplo.
 

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ConfigSummary, itemImage, itemTitle, ReadySummary } from '../components/ConfigSummary'
 import { ProductionNote } from '../components/ui'
 import { operation } from '../config/brand'
-import { readyProducts } from '../data/catalog'
+import { getReady } from '../data/catalog'
 import { cartSubtotal, money, shippingFor } from '../lib/pricing'
 import { cart, useCart } from '../store/cart'
 
@@ -36,7 +36,7 @@ export default function Cart() {
         <ul className="divide-y divide-sand border-y border-sand">
           {items.map((item) => {
             const maxStock =
-              item.type === 'pronta-entrega' ? readyProducts.find((p) => p.id === item.productId)?.stock.find((s) => s.size === item.size)?.qty ?? 1 : 10
+              item.type === 'pronta-entrega' ? getReady(item.productId)?.stock.find((s) => s.size === item.size)?.qty ?? 1 : 10
             return (
               <li key={item.id} className="animate-fade-in grid grid-cols-[96px_1fr] gap-5 py-6 sm:grid-cols-[150px_1fr]">
                 <div className="aspect-square overflow-hidden bg-cream">

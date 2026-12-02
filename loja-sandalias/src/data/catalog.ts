@@ -1,7 +1,7 @@
 import type { ReadyProduct, SandalConfig } from '../types'
 
 // Peças já confeccionadas (pronta-entrega). Estoque por numeração.
-export const readyProducts: ReadyProduct[] = [
+export const BASE_READY: ReadyProduct[] = [
   { id: 'pe-noite-36', name: 'Noite de Gala', modelId: 'noite-de-gala', image: 'img/modelos/noite-gala.jpg', description: 'Drusas ônix em moldura dourada, pingente de coração.', color: 'Preto', decoration: 'Pedrarias + strass', price: 109.9, stock: [{ size: 35, qty: 1 }, { size: 36, qty: 2 }] },
   { id: 'pe-gota-39', name: 'Gota de Cristal', modelId: 'gota-cristal', image: 'img/modelos/gota-cristal.jpg', description: 'Gotas lapidadas e corrente de pontos de luz.', color: 'Rosa chá', decoration: 'Cristais + strass', price: 89.9, stock: [{ size: 37, qty: 1 }, { size: 39, qty: 1 }] },
   { id: 'pe-girassol-35', name: 'Girassol', modelId: 'girassol', image: 'img/modelos/girassol.jpg', description: 'Broche girassol âmbar e três fileiras de strass.', color: 'Rosa chá', decoration: 'Aplique + strass', price: 99.9, stock: [{ size: 35, qty: 1 }, { size: 36, qty: 1 }] },
@@ -9,6 +9,10 @@ export const readyProducts: ReadyProduct[] = [
   { id: 'pe-coracao-39', name: 'Coração de Pérolas', modelId: 'coracao-perolas', image: 'img/modelos/coracao-perolas.jpg', description: 'Coração tecido em pérolas, flor champagne.', color: 'Nude rosé', decoration: 'Pérolas', price: 79.9, stock: [{ size: 39, qty: 1 }] },
   { id: 'pe-borboleta-37', name: 'Borboleta Dourada', modelId: 'borboleta-dourada', image: 'img/modelos/borboleta-dourada.jpg', description: 'Fita trançada branca e broche de borboleta.', color: 'Off-white', decoration: 'Aplique + strass', price: 94.9, stock: [{ size: 37, qty: 0 }, { size: 38, qty: 1 }] },
 ]
+
+/** Lista viva de pronta-entrega (editável pelo painel, ver lib/catalog.ts). */
+export const readyProducts: ReadyProduct[] = [...BASE_READY]
+export const archivedReady: ReadyProduct[] = []
 
 export interface Inspiration {
   id: string
@@ -44,3 +48,6 @@ export const comingSoon = [
   { title: 'Coleção Noivas', text: 'Pérolas, cristais e cetim para o grande dia — e para as madrinhas.', tag: 'Coleção' },
   { title: 'Bolsas bordadas', text: 'Clutches com o mesmo bordado artesanal das sandálias.', tag: 'Acessórios' },
 ]
+
+/** Resolve também peças removidas (pedidos antigos). */
+export const getReady = (id: string) => readyProducts.find((p) => p.id === id) ?? archivedReady.find((p) => p.id === id) ?? BASE_READY.find((p) => p.id === id)
