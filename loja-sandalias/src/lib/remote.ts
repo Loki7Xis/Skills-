@@ -167,6 +167,17 @@ export async function pixOrder(orderId: string): Promise<PixResult> {
   return { error: 'falhou' }
 }
 
+/** O cartão (Mercado Pago) está configurado no servidor? */
+export async function cardAvailable(): Promise<boolean> {
+  if (!supabase) return true
+  try {
+    const { data } = await supabase.functions.invoke('criar-pagamento', { body: { probe: true } })
+    return !!data?.card
+  } catch {
+    return false
+  }
+}
+
 export interface PaymentInfo {
   status: string
   payment_status: string | null

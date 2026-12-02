@@ -103,7 +103,7 @@ export default function OrderConfirmation() {
           <a href={wa} target="_blank" rel="noreferrer" className="btn-ghost">
             <MessageCircle className="h-4 w-4" strokeWidth={1.4} /> Falar com o ateliê
           </a>
-          <Link to={`/admin/pedidos/${order.id}`} className="btn-ghost">Ver no painel (demo)</Link>
+          {!isRemote && <Link to={`/admin/pedidos/${order.id}`} className="btn-ghost">Ver no painel (demo)</Link>}
         </div>
       </div>
     </section>

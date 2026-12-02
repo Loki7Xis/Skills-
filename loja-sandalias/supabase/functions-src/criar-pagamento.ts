@@ -8,9 +8,11 @@ declare const Deno: { serve(h: (req: Request) => Response | Promise<Response>): 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return json({ error: 'método não permitido' }, 405)
-  if (!env.mpToken) return json({ error: 'pagamento_nao_configurado' }, 503)
   try {
-    const { orderId, method, installments, returnUrl } = (await req.json()) as { orderId: string; method: 'pix' | 'cartao'; installments?: number; returnUrl: string }
+    const { orderId, method, installments, returnUrl, probe } = (await req.json()) as { orderId: string; method: 'pix' | 'cartao'; installments?: number; returnUrl: string; probe?: boolean }
+    // o checkout pergunta antes se o cartão está ativo (sem expor nada do token)
+    if (probe) return json({ card: !!env.mpToken })
+    if (!env.mpToken) return json({ error: 'pagamento_nao_configurado' }, 503)
     if (!orderId || !/^ped_[a-z0-9]+$/.test(orderId)) return json({ error: 'pedido inválido' }, 400)
     const rows = (await db(`orders?id=eq.${orderId}&select=*`)) as OrderRow[]
     const order = rows[0]

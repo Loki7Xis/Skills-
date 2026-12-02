@@ -2,6 +2,7 @@ import { Instagram, MessageCircle, ShoppingBag, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { brand, operation, whatsappLink } from '../config/brand'
+import { isRemote } from '../lib/remote'
 import { money } from '../lib/pricing'
 import { cart, useCart } from '../store/cart'
 import { useCatalog } from '../lib/catalog'
@@ -232,14 +233,13 @@ function Footer() {
                 <Instagram className="h-4 w-4" strokeWidth={1.4} /> {brand.instagram}
               </a>
             </li>
-            <li>{brand.email}</li>
           </ul>
         </div>
       </div>
       <div className="border-t border-white/10">
         <div className="container-lux flex flex-col gap-2 py-6 text-[11px] uppercase tracking-[0.16em] text-ivory/40 sm:flex-row sm:justify-between">
           <span>© {new Date().getFullYear()} {brand.name}</span>
-          <span>{operation.demoNotice}</span>
+          {!isRemote && <span>{operation.demoNotice}</span>}
         </div>
       </div>
     </footer>

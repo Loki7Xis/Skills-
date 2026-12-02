@@ -1,10 +1,10 @@
 import { CreditCard, Loader2, Lock, QrCode, ShieldCheck } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { itemImage, itemTitle } from '../components/ConfigSummary'
 import { DemoBadge, ProductionNote } from '../components/ui'
 import { ordersRepo } from '../lib/orders'
-import { isRemote, pixOrder, startPayment } from '../lib/remote'
+import { cardAvailable, isRemote, pixOrder, startPayment } from '../lib/remote'
 import { cartSubtotal, money, shippingFor } from '../lib/pricing'
 import { cart, useCart } from '../store/cart'
 import type { Address, Customer } from '../types'
@@ -34,6 +34,11 @@ export default function Checkout() {
   const [cepLoading, setCepLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
+  // no site real, o cartão só aparece quando o Mercado Pago está ativo
+  const [card, setCard] = useState(!isRemote)
+  useEffect(() => {
+    if (isRemote) cardAvailable().then(setCard)
+  }, [])
 
   if (!items.length && !submitting) return <Navigate to="/carrinho" replace />
 
@@ -189,11 +194,11 @@ export default function Checkout() {
 
           <fieldset>
             <legend className="font-serif text-[26px] text-ink">3. Pagamento</legend>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <div className={`mt-6 grid gap-3 ${card ? 'sm:grid-cols-2' : ''}`}>
               {[
                 { id: 'pix' as const, icon: QrCode, t: 'Pix', d: 'Direto para o ateliê' },
                 { id: 'cartao' as const, icon: CreditCard, t: 'Cartão de crédito', d: 'Em até 3x sem juros' },
-              ].map((p) => (
+              ].filter((p) => card || p.id === 'pix').map((p) => (
                 <button
                   type="button"
                   key={p.id}
