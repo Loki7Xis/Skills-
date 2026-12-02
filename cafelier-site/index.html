@@ -29,32 +29,31 @@
 </header>
 
 <main>
-  <!-- HERO: scroll-scrubbed frame sequence inside a colonial arch -->
-  <section class="hero" id="inicio" aria-label="Apresentação">
+  <!-- HERO: full-bleed scroll-scrubbed frame sequence (real cup → logo) -->
+  <section class="hero is-dark" id="inicio" aria-label="Apresentação">
     <div class="hero__stage">
-      <div class="hero__copy">
-        <div class="beat is-on" data-beat="0">
-          <h1>Café sem pressa na Rua do Carmo.</h1>
-          <p>Cafeteria, cozinha e bar num sobrado do Santo Antônio Além do Carmo, em Salvador.</p>
-        </div>
-        <div class="beat" data-beat="1" aria-hidden="true">
-          <h2>A xícara chega fumegando.</h2>
-          <p>Expresso tirado na hora, cappuccino com canela, café com licor e chantilly. Dezesseis jeitos de tomar café, quentes e gelados.</p>
-        </div>
-        <div class="beat" data-beat="2" aria-hidden="true">
-          <h2>Em frente ao Convento do Carmo.</h2>
-          <p>De quarta a segunda, do meio-dia às oito da noite.</p>
-          <div class="hero__actions">
-            <a class="btn btn--red" href="#cardapio">Ver o cardápio</a>
-            <a class="btn btn--line" href="#visite">Como chegar</a>
+      <canvas id="seq" role="img" aria-label="Uma xícara de café fumegando numa mesa de madeira se transforma no logo da Cafelier"></canvas>
+      <div class="hero__inner">
+        <div class="hero__copy">
+          <div class="beat is-on" data-beat="0">
+            <h1>Café sem pressa na Rua do Carmo.</h1>
+            <p>Cafeteria, cozinha e bar num sobrado do Santo Antônio Além do Carmo, em Salvador.</p>
+          </div>
+          <div class="beat" data-beat="1" aria-hidden="true">
+            <h2>A xícara chega fumegando.</h2>
+            <p>Expresso tirado na hora, cappuccino com canela, café com licor e chantilly. Dezesseis jeitos de tomar café, quentes e gelados.</p>
+          </div>
+          <div class="beat" data-beat="2" aria-hidden="true">
+            <h2>Em frente ao Convento do Carmo.</h2>
+            <p>De quarta a segunda, do meio-dia às oito da noite.</p>
+            <div class="hero__actions">
+              <a class="btn btn--red" href="#cardapio">Ver o cardápio</a>
+              <a class="btn btn--line" href="#visite">Como chegar</a>
+            </div>
           </div>
         </div>
       </div>
-
-      <figure class="arch" aria-label="Animação: o logo da Cafelier vira uma xícara de café de verdade e volta a ser logo">
-        <canvas id="seq"></canvas>
-        <div class="arch__loader" id="loader"><i></i></div>
-      </figure>
+      <div class="hero__loader" id="loader"><i></i></div>
       <div class="scrollcue" aria-hidden="true"><span></span>Role para servir</div>
     </div>
   </section>

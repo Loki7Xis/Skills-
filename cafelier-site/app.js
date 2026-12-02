@@ -45,48 +45,130 @@
 
   /* ---------------- header ---------------- */
   const top = $('#top');
-  const onScrollHeader = () => top.classList.toggle('is-solid', window.scrollY > 12);
+  const onScrollHeader = () => {
+    const heroEl = document.querySelector('.hero');
+    const overHero = heroEl && heroEl.getBoundingClientRect().bottom > 80;
+    const isDark = !!(heroEl && heroEl.classList.contains('is-dark'));
+    top.classList.toggle('is-solid', !overHero || (window.scrollY > 12 && !isDark));
+    document.body.classList.toggle('on-dark', !!(overHero && isDark));
+  };
 
   /* ---------------- hero frame sequence ---------------- */
-  const FRAMES = 30;
+  // 29 frames: 0–13 the real cup steaming, 14–18 it morphs, 19–28 the logo on white.
+  const FRAMES = 29;
+  const DARK_UNTIL = 16;          // frames before this sit on the dark café photo
+  const RATIO = 720 / 1280;
   const hero = $('.hero');
   const canvas = $('#seq');
   const ctx = canvas.getContext('2d', { alpha: false });
+  const work = document.createElement('canvas');
+  const wctx = work.getContext('2d');
+  const copyEl = $('.hero__copy');
   const loader = $('#loader');
   const beats = $$('.beat');
   const imgs = new Array(FRAMES);
+  const blurs = new Array(FRAMES);
   let loaded = 0;
-  let cur = 0, target = 0, lastDrawn = -1, lastT = 0, running = false, beatIdx = 0;
+  let cur = 0, target = 0, lastDrawn = -1, lastT = 0, running = false, beatIdx = 0, dark = true;
+  let W = 0, H = 0, box = null, maskH = null, maskV = null;
 
-  const sizeCanvas = () => {
+  const mobile = () => window.innerWidth < 760;
+
+  // where the sharp frame sits, in device pixels
+  function layout() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const r = canvas.getBoundingClientRect();
-    canvas.width = Math.round(r.width * dpr);
-    canvas.height = Math.round(r.height * dpr);
+    W = Math.round(r.width * dpr); H = Math.round(r.height * dpr);
+    canvas.width = W; canvas.height = H;
+    let w, h, x;
+    if (!mobile()) {
+      h = H; w = h * RATIO;
+      x = Math.min(W * 0.69 - w / 2, W - w);
+    } else {
+      const copyTop = (copyEl.getBoundingClientRect().top - r.top) * dpr;
+      h = Math.max(H * 0.56, copyTop + 70 * dpr);
+      w = h * RATIO;
+      if (w < W) { w = W; h = w / RATIO; }           // never narrower than the phone
+      x = (W - w) / 2;
+    }
+    // on phones lift the frame a little: its top is only steam, its bottom meets the copy
+    const y = mobile() ? -h * 0.07 : 0;
+    box = { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
+    work.width = box.w; work.height = box.h;
+    // soft edges so the sharp frame melts into its own blurred copy
+    maskH = null;
+    if (box.w < W) {
+      const f = 0.26;
+      maskH = wctx.createLinearGradient(0, 0, box.w, 0);
+      maskH.addColorStop(0, 'rgba(0,0,0,0)');
+      maskH.addColorStop(f, '#000');
+      maskH.addColorStop(1 - f, '#000');
+      maskH.addColorStop(1, box.x + box.w >= W - 1 ? '#000' : 'rgba(0,0,0,0)');
+    }
+    maskV = null;
+    if (box.y + box.h < H) {
+      maskV = wctx.createLinearGradient(0, 0, 0, box.h);
+      maskV.addColorStop(0, '#000');
+      maskV.addColorStop(0.78, '#000');
+      maskV.addColorStop(1, 'rgba(0,0,0,0)');
+    }
     lastDrawn = -1;
     draw(cur, true);
+  }
+
+  const makeBlur = (img) => {
+    const c = document.createElement('canvas');
+    c.width = 90; c.height = 160;
+    const x = c.getContext('2d');
+    x.filter = 'blur(5px)';
+    x.drawImage(img, -10, -10, 110, 180);
+    return c;
   };
 
-  const drawImg = (img) => {
-    const cw = canvas.width, ch = canvas.height;
-    const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
-    const w = img.naturalWidth * s, h = img.naturalHeight * s;
-    ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+  const cover = (src, a) => {
+    const sw = src.width, sh = src.height;
+    const s = Math.max(W / sw, H / sh) * 1.04;
+    ctx.globalAlpha = a;
+    ctx.drawImage(src, (W - sw * s) / 2, (H - sh * s) / 2, sw * s, sh * s);
+  };
+
+  const ready = (i) => !!(imgs[i] && imgs[i].naturalWidth && blurs[i]);
+
+  const scrim = (d) => {
+    const g = mobile() ? ctx.createLinearGradient(0, H, 0, H * 0.42) : ctx.createLinearGradient(0, 0, W * 0.6, 0);
+    g.addColorStop(0, 'rgba(24,12,5,' + (0.66 * d) + ')');
+    g.addColorStop(1, 'rgba(24,12,5,0)');
+    ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   };
 
   function draw(f, force) {
-    if (!force && Math.abs(f - lastDrawn) < 0.002) return;
-    const a = Math.floor(f), b = Math.min(a + 1, FRAMES - 1), t = f - a;
-    const ia = imgs[a], ib = imgs[b];
-    if (!ia || !ia.complete || !ia.naturalWidth) return;
+    if (!box || (!force && Math.abs(f - lastDrawn) < 0.002)) return;
+    const a = Math.floor(f), b = Math.min(a + 1, FRAMES - 1);
+    if (!ready(a)) return;
+    const t = ready(b) ? f - a : 0;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    // 1. ambient: the same frame, blurred, filling the screen
+    cover(blurs[a], 1);
+    if (t > 0.001) cover(blurs[b], t);
+    // once the logo takes over, the ambient becomes the logo's own white page
+    const light = Math.min(1, Math.max(0, (f - (DARK_UNTIL - 2)) / 2.5));
+    if (light > 0) { ctx.globalAlpha = light; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); }
+    // 2. the sharp frame, cross-dissolved with the next one, edges feathered
+    wctx.globalCompositeOperation = 'source-over';
+    wctx.globalAlpha = 1;
+    wctx.imageSmoothingQuality = 'high';
+    wctx.drawImage(imgs[a], 0, 0, box.w, box.h);
+    if (t > 0.001) { wctx.globalAlpha = t; wctx.drawImage(imgs[b], 0, 0, box.w, box.h); wctx.globalAlpha = 1; }
+    wctx.globalCompositeOperation = 'destination-in';
+    if (maskH) { wctx.fillStyle = maskH; wctx.fillRect(0, 0, box.w, box.h); }
+    if (maskV) { wctx.fillStyle = maskV; wctx.fillRect(0, 0, box.w, box.h); }
+    wctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
-    drawImg(ia);
-    // cross-dissolve into the next frame: 30 frames read as continuous motion
-    if (t > 0.001 && ib && ib.complete && ib.naturalWidth) {
-      ctx.globalAlpha = t;
-      drawImg(ib);
-      ctx.globalAlpha = 1;
-    }
+    ctx.drawImage(work, box.x, box.y);
+    // 3. keep the copy legible while we're on the dark photo
+    const d = Math.min(1, Math.max(0, (DARK_UNTIL + 0.5 - f) / 2));
+    if (d > 0) scrim(d);
     lastDrawn = f;
   }
 
@@ -97,13 +179,18 @@
   };
 
   const setBeat = (f) => {
-    // frame 1 = logo, 2–18 = the real cup steaming, 19+ = it turns back into the logo
-    const i = f < 1.2 ? 0 : f < 18.5 ? 1 : 2;
+    const i = f < 4.5 ? 0 : f < DARK_UNTIL - 0.5 ? 1 : 2;
+    const dk = f < DARK_UNTIL;
+    if (dk !== dark) {
+      dark = dk;
+      hero.classList.toggle('is-dark', dk);
+      onScrollHeader();
+    }
     if (i === beatIdx) return;
     beatIdx = i;
-    beats.forEach((b, k) => {
-      b.classList.toggle('is-on', k === i);
-      b.setAttribute('aria-hidden', k === i ? 'false' : 'true');
+    beats.forEach((el, k) => {
+      el.classList.toggle('is-on', k === i);
+      el.setAttribute('aria-hidden', k === i ? 'false' : 'true');
     });
   };
 
@@ -111,7 +198,7 @@
     const dt = Math.min(64, now - (lastT || now)) / 1000;
     lastT = now;
     if (reduce) cur = target;
-    else cur += (target - cur) * (1 - Math.exp(-dt * 9));
+    else cur += (target - cur) * (1 - Math.exp(-dt * 8));
     if (Math.abs(target - cur) < 0.001) cur = target;
     draw(cur);
     setBeat(cur);
@@ -123,26 +210,34 @@
   const onScrollHero = () => {
     const p = heroProgress();
     hero.classList.toggle('is-scrolled', p > 0.02);
-    // hold the first and last frame briefly at each end
-    const q = Math.min(1, Math.max(0, (p - 0.03) / 0.9));
+    // hold the cup a moment at the start and the logo at the end
+    const q = Math.min(1, Math.max(0, (p - 0.05) / 0.85));
     target = q * (FRAMES - 1);
     kick();
   };
 
-  // load first frame eagerly, the rest in order
   const load = (i) => new Promise((res) => {
     const im = new Image();
     im.decoding = 'async';
-    im.src = `assets/frames/f${String(i + 1).padStart(2, '0')}.webp`;
     imgs[i] = im;
-    const done = () => { loaded++; loader.firstElementChild.style.width = (loaded / FRAMES) * 100 + '%'; res(); };
-    (im.decode ? im.decode() : Promise.resolve()).then(done, done);
+    let fired = false;
+    const done = () => {
+      if (fired) return;
+      fired = true;
+      if (im.naturalWidth) blurs[i] = makeBlur(im);
+      loaded++;
+      loader.firstElementChild.style.width = (loaded / FRAMES) * 100 + '%';
+      res();
+    };
+    im.addEventListener('load', done, { once: true });
+    im.addEventListener('error', done, { once: true });
+    im.src = 'assets/frames/f' + String(i + 1).padStart(2, '0') + '.webp';
   });
   load(0).then(() => {
-    sizeCanvas();
+    layout();
     const rest = [];
     for (let i = 1; i < FRAMES; i++) rest.push(load(i));
-    Promise.all(rest).then(() => { loader.classList.add('done'); lastDrawn = -1; draw(cur, true); });
+    Promise.all(rest).then(() => { loader.classList.add('done'); draw(cur, true); });
   });
 
   /* ---------------- menu data ---------------- */
@@ -322,7 +417,7 @@
   let rt = 0;
   window.addEventListener('resize', () => {
     clearTimeout(rt);
-    rt = setTimeout(() => { sizeCanvas(); movePill(true); onScroll(); }, 120);
+    rt = setTimeout(() => { layout(); movePill(true); onScroll(); }, 120);
   });
   document.fonts && document.fonts.ready.then(() => movePill(true));
   onScroll();
