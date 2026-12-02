@@ -66,6 +66,15 @@ No modo banco:
 - a proprietária entra com e-mail e senha (Supabase Auth mais a tabela `admins`);
 - catálogo e ajustes ficam em `store_state`, e as fotos no bucket `produtos`.
 
+### Projeto em produção
+
+O banco já está criado: projeto Supabase `ande-firme` (região São Paulo). O arquivo [`supabase/config.producao.js`](supabase/config.producao.js) traz a URL e a chave pública. Para publicar o site conectado:
+
+```bash
+npm run build
+cp supabase/config.producao.js dist/config.js   # o public/config.js do repositório fica vazio (modo demonstração)
+```
+
 ## Próximos passos para produção
 
 - **Pagamento:** gateway (Mercado Pago / Stripe / Pagar.me) no checkout. Hoje o pagamento é simulado.
