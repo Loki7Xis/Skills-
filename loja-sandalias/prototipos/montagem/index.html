@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}</style>
+<title>Montagem Ande Firme</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed: a jewellery atelier's fitting table
+   IDEA the sandal laid on the atelier's ivory table while the client picks stones and colours
+   PICTURE the live photo montage of the pair, large, redrawn on every choice
+   COLOUR ivory ground, espresso ink, the brand's gold for selection; night is espresso with ivory ink
+   TYPE Cormorant Garamond (brand display) + Jost (brand text)
+   LAYOUT laptop: picture left 58%, choices right; phone: picture first and sticky, choices below */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#171412);--panel:light-dark(#f3ece2,#211d1a);--ink:light-dark(#1a1816,#f3ece2);--mute:light-dark(#6b5f55,#b9ad9f);--line:light-dark(#e2d6c6,#3a332d);--gold:light-dark(#9a7330,#dcc48e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font:600 clamp(32px,4.4vw,48px)/1.05 "Cormorant Garamond",Georgia,serif;letter-spacing:-.02em;margin:0}
+.lead{margin:8px 0 0;color:var(--mute);max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:24px;align-items:start}
+.stage{position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:clamp(10px,2vw,24px)}
+.stage canvas{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:900/940}
+.loading[hidden]{display:none}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
+.summary{margin:14px 2px 0;font:500 21px/1.3 "Cormorant Garamond",Georgia,serif}
+.note{margin:6px 2px 0;font-size:13px;color:var(--mute)}
+fieldset{border:0;margin:0;padding:18px 0 20px;box-shadow:inset 0 1px var(--line)}
+fieldset:first-child{box-shadow:none;padding-top:0}
+legend{float:left;width:100%;font:600 22px/1.1 "Cormorant Garamond",Georgia,serif;padding:0;margin-bottom:12px}
+.sw,.seg,.orn{clear:both}
+legend small{font:400 14px Jost,sans-serif;color:var(--mute);margin-left:8px}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);cursor:pointer;padding:0;position:relative;background:var(--c)}
+.sw button.metal{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 70%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 70%,#000) 100%)}
+.sw button[aria-pressed=true]{outline:2px solid var(--gold);outline-offset:3px}
+.sw button:focus-visible,.seg button:focus-visible,.orn button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{font:400 15px Jost,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+.seg.sub{margin-top:10px}
+.seg.sub button{font-size:14px;padding:8px 14px;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hint{clear:both;margin:0 0 10px;font-size:13px;color:var(--mute)}
+.seg button:disabled{opacity:.38;cursor:not-allowed}
+.orn{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.orn button{background:transparent;border:1px solid var(--line);border-radius:4px;padding:8px 4px 6px;cursor:pointer;color:var(--ink);font:400 13px/1.2 Jost,sans-serif;display:grid;justify-items:center;gap:4px;min-height:96px}
+.orn button img{width:56px;height:56px;object-fit:contain}
+.orn button .none{width:56px;height:56px;display:grid;place-items:center;color:var(--mute);font-size:28px}
+.orn button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.orn button:hover,.seg button:hover{border-color:var(--gold)}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.stage{top:0;z-index:2;padding:8px}.stage canvas{max-height:46svh;width:auto;margin:0 auto}.summary{font-size:18px}.orn{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:400px){.orn{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:761px) and (max-width:1100px){.orn{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <h1>Monte a sua sandália</h1>
+  <p class="lead">Escolha a cor da base, das tiras e o enfeite. A sandália é montada na hora a partir de fotos.</p>
+  <div class="grid">
+    <div class="stage" id="stage">
+      <canvas id="cv" width="900" height="940" aria-label="Prévia da sandália montada"></canvas>
+      <div class="loading" id="loading">Carregando as peças…</div>
+      <p class="summary" id="summary"></p>
+    </div>
+    <div>
+      <fieldset><legend>Cor da base <small id="lb-base"></small></legend><div class="sw" id="sw-base"></div></fieldset>
+      <fieldset><legend>Cor das tiras <small id="lb-tira"></small></legend><div class="sw" id="sw-tira"></div></fieldset>
+      <fieldset><legend>Estampa da sola</legend><div class="seg" data-k="sola">
+        <button type="button" id="sola-lisa" data-v="lisa">Lisa</button>
+        <button type="button" id="sola-estrelas" data-v="estrelas">Brilho e estrelas</button>
+      </div></fieldset>
+      <fieldset><legend>Acabamento das tiras</legend><div class="seg" data-k="acab">
+        <button type="button" id="acab-liso" data-v="liso">Lisa</button>
+        <button type="button" id="acab-cetim" data-v="cetim">Cordão de cetim</button>
+        <button type="button" id="acab-strass" data-v="strass">Cetim com strass</button>
+      </div></fieldset>
+      <fieldset><legend>Pedras nas tiras</legend><div class="seg" id="seg-rev" data-k="rev">
+        <button type="button" id="rev-liso" data-v="liso">Lisa</button>
+        <button type="button" id="rev-cristais" data-v="cristais">Cristais redondos</button>
+        <button type="button" id="rev-gota-cristal" data-v="gota-cristal">Gotas de cristal</button>
+        <button type="button" id="rev-gota-rosa" data-v="gota-rosa">Gotas rosa</button>
+        <button type="button" id="rev-pedras" data-v="pedras">Pedras vermelhas e azuis</button>
+        <button type="button" id="rev-gotas-mix" data-v="gotas-mix">Gotas rosa e cristal</button>
+        <button type="button" id="rev-espiga-rosa" data-v="espiga-rosa">Espiga de folhas rosa</button>
+        <button type="button" id="rev-espiga-branca" data-v="espiga-branca">Espiga opalina branca</button>
+        <button type="button" id="rev-perolas" data-v="perolas">Pérolas engastadas</button>
+        <button type="button" id="rev-cacho" data-v="cacho">Cacho de pérolas rosa</button>
+        <button type="button" id="rev-opalinas" data-v="opalinas">Contas opalinas e douradas</button>
+      </div>
+      <div class="seg sub" data-k="mix">
+        <button type="button" id="mix-nao" data-v="nao">Só as pedras</button>
+        <button type="button" id="mix-sim" data-v="sim">Intercalar com cristais pequenos</button>
+      </div>
+      <div class="seg sub" data-k="lado">
+        <button type="button" id="lado-duas" data-v="duas">Nas duas tiras</button>
+        <button type="button" id="lado-uma" data-v="uma">Só na tira de fora</button>
+      </div>
+      <div class="seg sub" data-k="grad">
+        <button type="button" id="grad-nao" data-v="nao">Tamanho igual</button>
+        <button type="button" id="grad-sim" data-v="sim">Degradê, maiores na ponta</button>
+      </div>
+      <div class="seg sub" data-k="ponta">
+        <button type="button" id="ponta-nao" data-v="nao">Sem destaque</button>
+        <button type="button" id="ponta-sim" data-v="sim">Pedra de destaque na ponta</button>
+      </div></fieldset>
+      <fieldset><legend>Corrente</legend><div class="seg" data-k="cor">
+        <button type="button" id="cor-nenhuma" data-v="nenhuma">Sem corrente</button>
+        <button type="button" id="cor-coracao" data-v="coracao">Coração de strass</button>
+        <button type="button" id="cor-sereia" data-v="sereia">Cauda de sereia</button>
+        <button type="button" id="cor-gotinhas" data-v="gotinhas">Gotinhas</button>
+      </div></fieldset>
+      <fieldset><legend>Enfeites <small id="lb-orn"></small></legend><p class="hint">Toque para pôr ou tirar. Até 4 na lateral, mais um no centro (coração ou placa).</p><div class="orn" id="orn"></div></fieldset>
+    </div>
+  </div>
+  <p class="note">Protótipo: a base é uma foto de catálogo usada só para teste; os enfeites e pedras foram recortados das fotos de estúdio dos modelos da Ande Firme.</p>
+</div>
+
+<script>
+{
+const BASES=[['Branca',[244,241,236]],['Nude',[222,192,168]],['Rosa chá',[206,152,142]],['Lilás',[184,160,196]],['Azul-bebê',[170,196,220]],['Verde-oliva',[112,118,82]],['Vermelha',[168,38,44]],['Azul-marinho',[34,48,84]],['Preta',[38,36,38]]];
+const TIRAS=[['Branca',[250,248,245]],['Nude',[214,182,156]],['Rosé',[190,118,118]],['Preta',[40,38,40]],['Azul-marinho',[34,48,84]],['Dourada',[212,168,82],1],['Prata',[200,204,212],1],['Rosé gold',[206,142,122],1]];
+const ORNS=[['nenhum','Tirar todos'],['girassol','Girassol','lado',4.4],['borboleta','Borboletas douradas','lado',3.6],['borboleta-azul','Borboleta azul','lado',4.0],['flor-rosa','Flor rosa','lado',3.4],['flor-perolas','Flor de pérolas','lado',4.2],['trevo-perolas','Trevo de pérolas','lado',2.6],['ancora','Âncora','lado',2.9],['leme','Leme','lado',2.8],['tartaruga','Tartaruga','lado',2.4],['concha','Concha','lado',2.6],['coracao','Coração de pérolas','centro',1.3],['etnica-coral','Placa colorida','placa',0.8],['etnica-terra','Placa terra','placa',0.8]];
+// revestimento: peças, largura (× largura da tira), giro ('acaso' ou 'tira')
+const REVS={'cristais':{nm:'cristais redondos',imgs:['cristal'],w:1.2,rot:'acaso'},'gota-cristal':{nm:'gotas de cristal',imgs:['p-gota-cristal'],w:1.05,rot:'tira'},'gota-rosa':{nm:'gotas rosa',imgs:['p-gota-rosa'],w:1.05,rot:'tira'},'pedras':{nm:'pedras vermelhas e azuis',imgs:['p-pedra-vermelha','p-pedra-azul'],w:1.15,rot:'acaso'},
+  'gotas-mix':{nm:'gotas rosa e cristal',imgs:['p-gota-rosa','p-gota-cristal'],w:1.05,rot:'tira'},
+  'espiga-rosa':{nm:'espiga de folhas rosa',pat:'espiga',leaf:'leafP',gem:'p-gota-rosa'},
+  'espiga-branca':{nm:'espiga opalina branca',pat:'espiga',leaf:'leafW',gem:'p-gota-cristal'},
+  'perolas':{nm:'pérolas engastadas',pat:'perolas'},
+  'cacho':{nm:'cacho de pérolas rosa',pat:'cacho'},
+  'opalinas':{nm:'contas opalinas e douradas',pat:'opalinas'}};
+const SP={};
+const st={base:2,tira:2,sola:'lisa',acab:'strass',rev:'cristais',mix:'nao',lado:'duas',grad:'nao',ponta:'nao',cor:'nenhuma',orns:['girassol']};
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');window.__ctx=ctx;
+let D,W,H,L,MA,AL,layer,stars,rib,strapMask,imgs={},arcs={},FULL={},farcs={};
+
+const load=src=>new Promise((ok,err)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=err;i.src=src});
+
+// along: posição no corpo da tira; full=true usa a tira inteira, do pino até a ponta do V
+function along(key,t,full){
+  t=Math.max(0,Math.min(1,t));
+  const a=full?FULL[key]:D.arms[key],d=full?farcs[key]:arcs[key],target=t*d[d.length-1];
+  let i=0;while(i<d.length-2&&d[i+1]<target)i++;
+  const [x0,y0]=a[i],[x1,y1]=a[i+1],f=(target-d[i])/Math.max(1e-6,d[i+1]-d[i]);
+  return {x:x0+(x1-x0)*f,y:y0+(y1-y0)*f,ang:Math.atan2(y1-y0,x1-x0)*180/Math.PI};
+}
+
+function tint(){
+  const out=ctx.createImageData(W,H),o=out.data,cs=BASES[st.base][1].map(v=>v/255),t=TIRAS[st.tira],ct=t[1].map(v=>v/255),metal=!!t[2];
+  for(let y=0,i=0;y<H;y++){const gy=y/H;for(let x=0;x<W;x++,i++){
+    const a=AL[i];if(!a)continue;const l=L[i],m=MA[i],j=i*4;
+    let s=Math.min(l/D.refSole,1.3),k=Math.min(l/D.refStrap,1.3),band=0;
+    if(metal)band=0.75+0.5*Math.sin(gy*Math.PI*6+x/W*3)**2;
+    for(let c=0;c<3;c++){
+      const vs=s<=1?cs[c]*s:cs[c]+(1-cs[c])*(s-1)*2.2;
+      let vt;
+      if(metal){vt=ct[c]*Math.min(Math.max(k**1.6*band,0),1.4)+(1-ct[c])*Math.max(k-0.97,0)*6}
+      else vt=k<=1?ct[c]*k:ct[c]+(1-ct[c])*(k-1)*2.2;
+      o[j+c]=Math.max(0,Math.min(255,(vs*(1-m)+vt*m)*255));
+    }
+    o[j+3]=a;
+  }}
+  layer.getContext('2d').putImageData(out,0,0);
+}
+
+function piece(img,cx,cy,w,deg,flip,sh,g){
+  const h=img.height*w/img.width,ctx=g||window.__ctx;
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(deg*Math.PI/180);ctx.scale(flip?-1:1,1);
+  ctx.shadowColor=`rgba(25,12,5,${sh})`;ctx.shadowBlur=Math.max(3,w/14);ctx.shadowOffsetX=w*0.04;ctx.shadowOffsetY=w*0.07;
+  ctx.drawImage(img,-w/2,-h/2,w,h);ctx.restore();
+}
+
+const mixc=(c,k,to)=>c.map((v,i)=>Math.round(v+((to?to[i]:255)-v)*k));
+const rgb=c=>`rgb(${c.join(',')})`;
+// cordão de cetim enrolado (e fileiras de strass) desenhado ao longo de cada tira
+function ribs(key,strass,ctx){
+  const SW=D.SW,t=TIRAS[st.tira],c=t[1],metal=!!t[2],total=farcs[key][farcs[key].length-1],sp=SW*0.1,n=Math.floor(total/sp),hw=SW*0.5;
+  const dark=rgb(mixc(c,metal?.55:.42,[0,0,0])),mid=rgb(c),hi=rgb(mixc(c,metal?.6:.38));
+  for(let j=0;j<=n;j++){
+    const p=along(key,j*sp/total,true),a=(p.ang+90+12)*Math.PI/180,dx=Math.cos(a)*hw,dy=Math.sin(a)*hw;
+    if(strass&&j%2===0){
+      for(let q=-1.5;q<=1.5;q++){const f=q/2.1;piece(imgs.cristal,p.x+dx*f,p.y+dy*f,SW*0.27,(j*53+q*31)%360,false,.18,ctx)}
+      continue;
+    }
+    const g=ctx.createLinearGradient(p.x-dx,p.y-dy,p.x+dx,p.y+dy);
+    g.addColorStop(0,dark);g.addColorStop(.3,hi);g.addColorStop(.55,mid);g.addColorStop(1,dark);
+    ctx.strokeStyle=g;ctx.lineWidth=sp*0.9;ctx.lineCap='butt';
+    ctx.beginPath();ctx.moveTo(p.x-dx,p.y-dy);ctx.lineTo(p.x+dx,p.y+dy);ctx.stroke();
+  }
+}
+function heart(cx,cy,size){
+  ctx.save();ctx.strokeStyle='#b8913f';ctx.lineWidth=1.6;ctx.beginPath();
+  const pts=[];for(let i=0;i<=40;i++){const t=i/40*Math.PI*2,x=16*Math.sin(t)**3,y=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));pts.push([cx+x*size/32,cy+y*size/32])}
+  pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();ctx.restore();
+  pts.filter((_,i)=>i%2===0&&i<40).forEach(([x,y],i)=>piece(imgs.cristal,x,y,size*0.2,i*47%360,false,.2));
+}
+function tail(cx,cy,size){
+  ctx.save();ctx.translate(cx,cy);const s=size/40;ctx.scale(s,s);
+  const g=ctx.createLinearGradient(-20,0,20,40);g.addColorStop(0,'#f3dca0');g.addColorStop(.5,'#c9a04a');g.addColorStop(1,'#8a6a2a');
+  ctx.fillStyle=g;ctx.shadowColor='rgba(25,12,5,.3)';ctx.shadowBlur=4;ctx.shadowOffsetY=2;
+  ctx.beginPath();ctx.moveTo(-3,0);ctx.quadraticCurveTo(-5,16,-2,24);ctx.quadraticCurveTo(-14,30,-22,44);ctx.quadraticCurveTo(-8,40,0,32);ctx.quadraticCurveTo(8,40,22,44);ctx.quadraticCurveTo(14,30,2,24);ctx.quadraticCurveTo(5,16,3,0);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(120,90,30,.6)';ctx.lineWidth=1;for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(0,8+i*4,3,0.2,Math.PI-0.2);ctx.stroke()}
+  ctx.restore();
+}
+function chain(s){
+  const A=along(s+'-esq',0.24),B=along(s+'-dir',0.24),mx=(A.x+B.x)/2,my=(A.y+B.y)/2,sag=Math.hypot(B.x-A.x,B.y-A.y)*0.42;
+  const P=t=>{const u=1-t,cx=mx,cy=my+sag*2;return{x:u*u*A.x+2*u*t*cx+t*t*B.x,y:u*u*A.y+2*u*t*cy+t*t*B.y}};
+  ctx.save();ctx.shadowColor='rgba(25,12,5,.35)';ctx.shadowBlur=3;ctx.shadowOffsetY=2;
+  ctx.strokeStyle='#b8913f';ctx.lineWidth=3.2;ctx.setLineDash([3.6,1.4]);ctx.beginPath();
+  for(let i=0;i<=40;i++){const q=P(i/40);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)}ctx.stroke();
+  ctx.strokeStyle='#f1dca3';ctx.lineWidth=1;ctx.setLineDash([1.4,3.2]);ctx.stroke();ctx.restore();
+  const low=P(0.5),SW=D.SW;
+  if(st.cor==='coracao')heart(low.x,low.y+SW*0.7,SW*1.3);
+  if(st.cor==='sereia')tail(low.x,low.y,SW*1.25);
+  if(st.cor==='gotinhas')[0.18,0.34,0.5,0.66,0.82].forEach(t=>{const q=P(t);piece(imgs['p-gota-cristal'],q.x,q.y+SW*0.3,SW*0.46,0,false,.25)});
+}
+
+// pedras desenhadas: pérolas, contas e folhas opalinas
+function sprite(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return c}
+const ball=(c0,base,shade)=>sprite(128,128,(g,w)=>{const r=w/2-4,gr=g.createRadialGradient(w*.38,w*.33,2,w/2,w/2,r);gr.addColorStop(0,c0);gr.addColorStop(.25,base);gr.addColorStop(.78,base);gr.addColorStop(1,shade);g.fillStyle=gr;g.beginPath();g.arc(w/2,w/2,r,0,7);g.fill();g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.ellipse(w*.62,w*.72,r*.26,r*.11,-.6,0,7);g.fill()});
+const leafSp=(c0,base,edge)=>sprite(64,128,g=>{g.beginPath();g.moveTo(32,5);g.quadraticCurveTo(66,64,32,123);g.quadraticCurveTo(-2,64,32,5);g.closePath();
+  const gr=g.createRadialGradient(28,52,2,32,64,60);gr.addColorStop(0,c0);gr.addColorStop(.45,base);gr.addColorStop(1,edge);g.fillStyle=gr;g.fill();
+  g.lineWidth=5;g.strokeStyle='#c39a48';g.stroke();g.lineWidth=1.5;g.strokeStyle='#f3dca0';g.stroke();
+  g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.ellipse(25,48,5,20,.15,0,7);g.fill()});
+function makeSprites(){
+  SP.pearlW=ball('#ffffff','#f3ede4','#c9bcab');SP.pearlP=ball('#fff6f7','#f2cbd2','#c98f9b');SP.bead=ball('#fff3c4','#dcb35a','#7d5a1e');
+  SP.opal=ball('#fffef9','#f2e8d4','#cdb894');SP.leafP=leafSp('#fff8f9','#f1c3cc','#d595a3');SP.leafW=leafSp('#ffffff','#f1ece4','#cbbfae');
+  SP.framed=sprite(160,160,(g,w)=>{for(let i=0;i<16;i++){const a=i/16*Math.PI*2;g.drawImage(SP.bead,w/2+Math.cos(a)*62-11,w/2+Math.sin(a)*62-11,22,22)}g.drawImage(SP.pearlW,w/2-52,w/2-52,104,104)});
+}
+const PAT={
+  espiga(key,R,skip,gsz){const SW=D.SW,total=farcs[key][farcs[key].length-1],step=SW*0.56;
+    for(let d=SW*0.35;d<total-SW*0.15;d+=step){const t=d/total,p=along(key,t,true);if(skip(key,t,p))continue;const g=gsz(t),a=(p.ang+90)*Math.PI/180;
+      for(const sg of[-1,1])piece(SP[R.leaf],p.x+Math.cos(a)*SW*.3*sg*g,p.y+Math.sin(a)*SW*.3*sg*g,SW*.56*g,p.ang-90+sg*36,false,.25)}},
+  perolas(key,R,skip,gsz){const SW=D.SW,total=farcs[key][farcs[key].length-1],step=SW*1.45;
+    for(let d=SW*.6,j=0;d<total;d+=step,j++){const t=d/total,p=along(key,t,true);if(skip(key,t,p))continue;const g=gsz(t);
+      piece(SP.framed,p.x,p.y,SW*1.2*g,0,false,.3);
+      if(d+step*.5<total){const q=along(key,(d+step*.5)/total,true),a=(q.ang+90)*Math.PI/180;
+        [[-.22,-.12,'pearlP',.36],[.22,-.12,'pearlP',.36],[0,.2,'pearlP',.36],[-.4,.15,'bead',.2],[.4,.15,'bead',.2]].forEach(([u,v,k,w])=>piece(SP[k],q.x+Math.cos(a)*SW*u+Math.cos(a-Math.PI/2)*SW*v,q.y+Math.sin(a)*SW*u+Math.sin(a-Math.PI/2)*SW*v,SW*w*g,0,false,.22))}}},
+  cacho(key,R,skip,gsz){const SW=D.SW,total=farcs[key][farcs[key].length-1];let seed=key.charCodeAt(0)*31+key.length;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+    for(let d=SW*.22;d<total;d+=SW*.16){const t=d/total,p=along(key,t,true);if(skip(key,t,p))continue;const g=gsz(t),a=(p.ang+90)*Math.PI/180;
+      for(let k=0;k<3;k++){const u=(rnd()-.5)*1.05,sz=SW*(.3+rnd()*.24)*g,sp=rnd()<.08?'bead':rnd()<.72?'pearlP':'pearlW';piece(SP[sp],p.x+Math.cos(a)*SW*u,p.y+Math.sin(a)*SW*u,sp==='bead'?sz*.6:sz,0,false,.22)}}},
+  opalinas(key,R,skip,gsz){const SW=D.SW,total=farcs[key][farcs[key].length-1],step=SW*1.02;
+    for(let d=SW*.5;d<total;d+=step){const t=d/total,p=along(key,t,true);if(skip(key,t,p))continue;const g=gsz(t);piece(SP.opal,p.x,p.y,SW*.82*g,0,false,.28);
+      if(d+step*.5<total){const q=along(key,(d+step*.5)/total,true),a=(q.ang+90)*Math.PI/180;for(const sg of[-1,1])piece(SP.bead,q.x+Math.cos(a)*SW*.13*sg,q.y+Math.sin(a)*SW*.13*sg,SW*.24*g,0,false,.2)}}}
+};
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.save();ctx.shadowColor='rgba(60,40,30,.25)';ctx.shadowBlur=24;ctx.shadowOffsetX=7;ctx.shadowOffsetY=12;ctx.drawImage(layer,0,0);ctx.restore();
+  if(st.sola==='estrelas')ctx.drawImage(stars,0,0);
+  if(st.acab!=='liso'){const g=rib.getContext('2d');g.clearRect(0,0,W,H);for(const key of Object.keys(D.arms))ribs(key,st.acab==='strass',g);
+    g.globalCompositeOperation='destination-in';g.drawImage(strapMask,0,0);g.globalCompositeOperation='source-over';ctx.drawImage(rib,0,0)}
+  if(st.cor!=='nenhuma'){chain(0);chain(1)}
+  const SW=D.SW,sel=st.orns.map(v=>ORNS.find(x=>x[0]===v)).filter(Boolean);
+  const lat=sel.filter(o=>o[2]==='lado'),meio=sel.find(o=>o[2]==='centro'||o[2]==='placa');
+  // 1) onde cada enfeite fica (e a área que ele cobre, para as pedras não ficarem por baixo/por cima)
+  const zones=[],todo=[];
+  // posição de cada enfeite lateral: [tira (f = de fora, d = de dentro), ponto da tira]
+  const SLOTS=[[['f',.44]],[['f',.3],['f',.62]],[['f',.3],['d',.44],['f',.64]],[['f',.26],['d',.34],['f',.6],['d',.62]]],SC=[1,.82,.74,.68];
+  if(lat.length){
+    const n=lat.length,sc=SC[n-1]*(meio?.9:1);
+    lat.forEach((o,i)=>{const [arm,t0]=SLOTS[n-1][i],t=meio?.14+t0*.62:t0;
+      for(const key of arm==='f'?['0-esq','1-dir']:['0-dir','1-esq']){
+      const p=along(key,t),esq=key.endsWith('esq'),w=SW*o[3]*sc,x=p.x+(esq?1:-1)*D.offset*sc;
+      todo.push(()=>piece(imgs[o[0]],x,p.y,w,(p.ang-90)*0.5,!esq,.35));zones.push({x,y:p.y,r:w*0.42})}});
+  }
+  if(meio){
+    [0,1].forEach(s=>{
+      const tc=meio[2]==='placa'?0.68:0.74,l=along(s+'-esq',tc),r=along(s+'-dir',tc),cx=(l.x+r.x)/2,cy=(l.y+r.y)/2,span=Math.abs(along(s+'-esq',.45).x-along(s+'-dir',.45).x),img=imgs[meio[0]];
+      let w,h;
+      if(meio[2]==='placa'){h=(along(s+'-esq',1).y-along(s+'-esq',0.08).y)*1.02;w=h*img.width/img.height;zones.push({x0:cx-w*.45,x1:cx+w*.45,y0:cy-h*.48,y1:cy+h*.5})}
+      else{w=span*meio[3];h=w*img.height/img.width;zones.push({x:cx,y:cy,r:w*0.46})}
+      todo.unshift(()=>piece(img,cx,cy,w,0,s===1,.35));
+    });
+  }
+  const skip=(_k,_t,p)=>zones.some(z=>z.r?Math.hypot(p.x-z.x,p.y-z.y)<z.r:p.x>z.x0&&p.x<z.x1&&p.y>z.y0&&p.y<z.y1);
+  // 2) pedras ao longo da tira inteira
+  const R=REVS[st.rev],gsz=t=>st.grad==='sim'?0.72+0.5*t:1;
+  const keys=Object.keys(D.arms).filter(k=>!(st.lado==='uma'&&(k==='0-dir'||k==='1-esq')));
+  if(R&&R.pat){for(const key of keys)PAT[R.pat](key,R,skip,gsz)}
+  else if(R){
+    const size=SW*R.w,im0=imgs[R.imgs[0]],len=R.rot==='tira'?size*im0.height/im0.width:size,mix=st.mix==='sim',step=len*0.92+(mix?SW*0.62:0);
+    for(const key of keys){
+      const total=farcs[key][farcs[key].length-1],n=Math.floor((total-SW*.4)/step),off=SW*.4+(total-SW*.4-n*step)/2;
+      for(let j=0;j<=n;j++){
+        const t=(off+j*step)/total,p=along(key,t,true);
+        if(!skip(0,0,p))piece(imgs[R.imgs[j%R.imgs.length]],p.x,p.y,size*gsz(t),R.rot==='tira'?p.ang-90:j*37%360,false,.3);
+        if(mix&&j<n){const q=along(key,(off+(j+0.5)*step)/total,true),a=(q.ang+90)*Math.PI/180,d=SW*0.2;
+          if(!skip(0,0,q))[[-1,-0.35],[1,-0.35],[0,0.5]].forEach(([u,v],k)=>piece(imgs.cristal,q.x+Math.cos(a)*d*u+Math.cos(a-Math.PI/2)*d*v,q.y+Math.sin(a)*d*u+Math.sin(a-Math.PI/2)*d*v,SW*0.42,(j*29+k*70)%360,false,.25))}
+      }
+    }
+  }
+  // 3) pedra de destaque na ponta do V (só quando não há coração ou placa ali)
+  if(st.ponta==='sim'&&R&&!meio){
+    const gem=imgs[R.gem||(st.rev==='gota-rosa'||st.rev==='gotas-mix'?'p-gota-rosa':'p-gota-cristal')];
+    [0,1].forEach(s=>{const a=along(s+'-esq',1),b=along(s+'-dir',1);piece(gem,(a.x+b.x)/2,(a.y+b.y)/2-SW*.15,SW*1.6,0,false,.35)});
+  }
+  // 4) enfeites por cima de tudo (o do centro primeiro, os laterais depois)
+  todo.forEach(f=>f());
+  document.querySelectorAll('[data-k=mix] button').forEach(b=>b.disabled=!R||!!R.pat);
+  document.querySelectorAll('[data-k=grad] button,[data-k=lado] button').forEach(b=>b.disabled=!R);
+  document.querySelectorAll('[data-k=ponta] button').forEach(b=>b.disabled=!R||!!meio);
+  document.getElementById('lb-orn').textContent=sel.length?sel.length+(sel.length>1?' escolhidos':' escolhido'):'nenhum';
+  const b=BASES[st.base][0],t=TIRAS[st.tira][0];
+  document.getElementById('lb-base').textContent=b;document.getElementById('lb-tira').textContent=t;
+  const ac={liso:'',cetim:' em cordão de cetim',strass:' em cetim com strass'}[st.acab],cr={nenhuma:'',coracao:', corrente com coração',sereia:', corrente com cauda de sereia',gotinhas:', corrente com gotinhas'}[st.cor];
+  document.getElementById('summary').textContent=`Base ${b.toLowerCase()}${st.sola==='estrelas'?' com estrelas':''}, tiras ${t.toLowerCase()}${ac}${R?', '+R.nm+(st.mix==='sim'&&!R.pat?' e cristais pequenos':'')+(st.grad==='sim'?' em degradê':'')+(st.ponta==='sim'&&!meio?' com pedra de destaque':'')+(st.lado==='uma'?' só na tira de fora':''):''}${sel.length?', '+sel.map(o=>o[1].toLowerCase()).join(', ').replace(/, ([^,]*)$/,' e $1'):''}${cr}.`;
+}
+
+function swatches(id,list,keyName){
+  const el=document.getElementById(id);
+  list.forEach(([nm,c,metal],i)=>{const b=document.createElement('button');b.type='button';b.id=`${id}-${i}`;b.style.setProperty('--c',`rgb(${c})`);if(metal)b.className='metal';b.title=nm;b.setAttribute('aria-label',nm);
+    b.onclick=()=>{st[keyName]=i;sync();if(layer){tint();draw()}};el.appendChild(b)});
+}
+function sync(){
+  document.querySelectorAll('#sw-base button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.base));
+  document.querySelectorAll('#sw-tira button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.tira));
+  document.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[g.dataset.k])));
+  document.querySelectorAll('#orn button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='nenhum'?st.orns.length===0:st.orns.includes(b.dataset.v)));
+}
+
+// pôr ou tirar um enfeite: até 4 laterais; coração e placas ocupam o mesmo lugar (só um deles)
+function toggleOrn(v){
+  if(v==='nenhum'){st.orns=[];return}
+  if(st.orns.includes(v)){st.orns=st.orns.filter(x=>x!==v);return}
+  const kind=ORNS.find(x=>x[0]===v)[2],kindOf=x=>ORNS.find(o=>o[0]===x)[2];
+  if(kind!=='lado')st.orns=st.orns.filter(x=>kindOf(x)==='lado');
+  else{const l=st.orns.filter(x=>kindOf(x)==='lado');if(l.length>=4)st.orns=st.orns.filter(x=>x!==l[0])}
+  st.orns.push(v);
+}
+async function start(){
+  swatches('sw-base',BASES,'base');swatches('sw-tira',TIRAS,'tira');
+  document.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{st[g.dataset.k]=b.dataset.v;sync();if(layer)draw()}));
+  const on=document.getElementById('orn');
+  ORNS.forEach(([v,nm])=>{const b=document.createElement('button');b.type='button';b.id='orn-'+v;b.dataset.v=v;
+    if(v==='nenhum'){const s=document.createElement('span');s.className='none';s.textContent='—';b.appendChild(s)}
+    else{const im=document.createElement('img');im.src='p-'+v+'.png';im.alt='';b.appendChild(im)}
+    b.appendChild(document.createTextNode(nm));b.onclick=()=>{toggleOrn(v);sync();if(layer)draw()};on.appendChild(b)});
+  sync();
+  try{
+    D=await (await fetch('dados.json')).json();W=D.W;H=D.H;
+    const names=['base','tiras','cristal','p-gota-cristal','p-gota-rosa','p-pedra-vermelha','p-pedra-azul',...ORNS.slice(1).map(o=>'p-'+o[0])];
+    const got=await Promise.all(names.map(n=>load(n+'.png')));names.forEach((n,i)=>imgs[n.replace(/^p-(?!gota|pedra)/,'')]=got[i]);
+    const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+    g.drawImage(imgs.base,0,0,W,H);const bd=g.getImageData(0,0,W,H).data;
+    g.clearRect(0,0,W,H);g.drawImage(imgs.tiras,0,0,W,H);const md=g.getImageData(0,0,W,H).data;
+    L=new Float32Array(W*H);MA=new Float32Array(W*H);AL=new Uint8ClampedArray(W*H);
+    for(let i=0;i<W*H;i++){L[i]=(bd[i*4]+bd[i*4+1]+bd[i*4+2])/765;AL[i]=bd[i*4+3];MA[i]=md[i*4]/255}
+    const arc=a=>{const d=[0];for(let i=1;i<a.length;i++)d.push(d[i-1]+Math.hypot(a[i][0]-a[i-1][0],a[i][1]-a[i-1][1]));return d};
+    for(const k of Object.keys(D.arms)){const a=D.arms[k],[px,py]=D.posts[k],[x2,y2]=a[0],pre=[];
+      for(let i=0;i<12;i++){const u=i/12,v=1-u;pre.push([v*v*px+2*v*u*x2+u*u*x2,v*v*py+2*v*u*py+u*u*y2])}
+      FULL[k]=[...pre,...a];arcs[k]=arc(a)}
+    // as duas tiras de cada sandália terminam juntas na ponta do V
+    for(const s of[0,1]){const e=D.arms[s+'-esq'],d=D.arms[s+'-dir'],a=e[e.length-1],b=d[d.length-1],tip=[(a[0]+b[0])/2,(a[1]+b[1])/2+D.SW*0.3];
+      for(const k of[s+'-esq',s+'-dir']){const last=FULL[k][FULL[k].length-1];for(let i=1;i<=4;i++)FULL[k].push([last[0]+(tip[0]-last[0])*i/4,last[1]+(tip[1]-last[1])*i/4])}}
+    for(const k of Object.keys(FULL))farcs[k]=arc(FULL[k]);
+    makeSprites();
+    rib=document.createElement('canvas');rib.width=W;rib.height=H;
+    strapMask=document.createElement('canvas');strapMask.width=W;strapMask.height=H;
+    {const g=strapMask.getContext('2d'),id=g.createImageData(W,H);for(let i=0;i<W*H;i++)id.data[i*4+3]=Math.min(255,MA[i]*AL[i]*1.15);g.putImageData(id,0,0)}
+    layer=document.createElement('canvas');layer.width=W;layer.height=H;
+    // estrelinhas e brilho, só na sola (fora das tiras)
+    stars=document.createElement('canvas');stars.width=W;stars.height=H;const sc=stars.getContext('2d');
+    let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+    for(let i=0;i<900;i++){const x=rnd()*W,y=rnd()*H,r=rnd()<0.08?6+rnd()*9:0.8+rnd()*1.8;sc.fillStyle=`rgba(255,253,245,${0.45+rnd()*0.5})`;
+      if(r>4){sc.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,q=k%2?r*0.18:r;sc.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}sc.closePath();sc.fill()}else{sc.beginPath();sc.arc(x,y,r,0,7);sc.fill()}}
+    const sm=sc.createImageData(W,H);for(let i=0;i<W*H;i++){sm.data[i*4+3]=AL[i]*(1-MA[i])>200?255:0}
+    const mk=document.createElement('canvas');mk.width=W;mk.height=H;mk.getContext('2d').putImageData(sm,0,0);
+    sc.globalCompositeOperation='destination-in';sc.drawImage(mk,0,0);
+    tint();draw();document.getElementById('loading').hidden=true;
+  }catch(e){document.getElementById('loading').textContent='Não foi possível carregar as peças. Recarregue a página.'}
+}
+start();
+}
+</script>
+
+</body>
+</html>
