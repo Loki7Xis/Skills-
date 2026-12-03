@@ -25,7 +25,7 @@ h1{font:600 clamp(32px,4.4vw,48px)/1.05 "Cormorant Garamond",Georgia,serif;lette
 .lead{margin:8px 0 0;color:var(--mute);max-width:60ch}
 .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:24px;align-items:start}
 .stage{position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:clamp(10px,2vw,24px)}
-.stage canvas{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:900/940}
+.stage canvas{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:900/940;margin:0 auto}
 .loading[hidden]{display:none}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
 .summary{margin:14px 2px 0;font:500 21px/1.3 "Cormorant Garamond",Georgia,serif}
@@ -71,6 +71,10 @@ legend small{font:400 14px Jost,sans-serif;color:var(--mute);margin-left:8px}
       <p class="summary" id="summary"></p>
     </div>
     <div>
+      <fieldset><legend>Modelo</legend><div class="seg" data-k="modelo">
+        <button type="button" id="modelo-chinelo" data-v="chinelo">Chinelo</button>
+        <button type="button" id="modelo-sandalia" data-v="sandalia">Sandália com tira no calcanhar</button>
+      </div></fieldset>
       <fieldset><legend>Cor da base <small id="lb-base"></small></legend><div class="sw" id="sw-base"></div></fieldset>
       <fieldset><legend>Cor das tiras <small id="lb-tira"></small></legend><div class="sw" id="sw-tira"></div></fieldset>
       <fieldset><legend>Estampa da sola</legend><div class="seg" data-k="sola">
@@ -137,7 +141,9 @@ const REVS={'cristais':{nm:'cristais redondos',imgs:['cristal'],w:1.2,rot:'acaso
   'cacho':{nm:'cacho de pérolas rosa',pat:'cacho'},
   'opalinas':{nm:'contas opalinas e douradas',pat:'opalinas'}};
 const SP={};
-const st={base:2,tira:2,sola:'lisa',acab:'strass',rev:'cristais',mix:'nao',lado:'duas',grad:'nao',ponta:'nao',cor:'nenhuma',orns:['girassol']};
+// unidades: U = enfeites (iguais nas duas bases); SU = pedras (acompanham a tira, mas nunca miúdas demais)
+const U=52.8,SU=()=>Math.max(D.SW,U*0.78);
+const st={base:2,tira:2,sola:'lisa',acab:'strass',rev:'cristais',mix:'nao',lado:'duas',grad:'nao',ponta:'nao',cor:'nenhuma',orns:['girassol'],modelo:'chinelo'};
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');window.__ctx=ctx;
 let D,W,H,L,MA,AL,layer,stars,rib,strapMask,imgs={},arcs={},FULL={},farcs={};
 
@@ -216,7 +222,7 @@ function chain(s){
   ctx.strokeStyle='#b8913f';ctx.lineWidth=3.2;ctx.setLineDash([3.6,1.4]);ctx.beginPath();
   for(let i=0;i<=40;i++){const q=P(i/40);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)}ctx.stroke();
   ctx.strokeStyle='#f1dca3';ctx.lineWidth=1;ctx.setLineDash([1.4,3.2]);ctx.stroke();ctx.restore();
-  const low=P(0.5),SW=D.SW;
+  const low=P(0.5),SW=U;
   if(st.cor==='coracao')heart(low.x,low.y+SW*0.7,SW*1.3);
   if(st.cor==='sereia')tail(low.x,low.y,SW*1.25);
   if(st.cor==='gotinhas')[0.18,0.34,0.5,0.66,0.82].forEach(t=>{const q=P(t);piece(imgs['p-gota-cristal'],q.x,q.y+SW*0.3,SW*0.46,0,false,.25)});
@@ -235,18 +241,18 @@ function makeSprites(){
   SP.framed=sprite(160,160,(g,w)=>{for(let i=0;i<16;i++){const a=i/16*Math.PI*2;g.drawImage(SP.bead,w/2+Math.cos(a)*62-11,w/2+Math.sin(a)*62-11,22,22)}g.drawImage(SP.pearlW,w/2-52,w/2-52,104,104)});
 }
 const PAT={
-  espiga(key,R,skip,gsz){const SW=D.SW,total=farcs[key][farcs[key].length-1],step=SW*0.56;
+  espiga(key,R,skip,gsz){const SW=SU(),total=farcs[key][farcs[key].length-1],step=SW*0.56;
     for(let d=SW*0.35;d<total-SW*0.15;d+=step){const t=d/total,p=along(key,t,true);if(skip(key,t,p))continue;const g=gsz(t),a=(p.ang+90)*Math.PI/180;
       for(const sg of[-1,1])piece(SP[R.leaf],p.x+Math.cos(a)*SW*.3*sg*g,p.y+Math.sin(a)*SW*.3*sg*g,SW*.56*g,p.ang-90+sg*36,false,.25)}},
-  perolas(key,R,skip,gsz){const SW=D.SW,total=farcs[key][farcs[key].length-1],step=SW*1.45;
+  perolas(key,R,skip,gsz){const SW=SU(),total=farcs[key][farcs[key].length-1],step=SW*1.45;
     for(let d=SW*.6,j=0;d<total;d+=step,j++){const t=d/total,p=along(key,t,true);if(skip(key,t,p))continue;const g=gsz(t);
       piece(SP.framed,p.x,p.y,SW*1.2*g,0,false,.3);
       if(d+step*.5<total){const q=along(key,(d+step*.5)/total,true),a=(q.ang+90)*Math.PI/180;
         [[-.22,-.12,'pearlP',.36],[.22,-.12,'pearlP',.36],[0,.2,'pearlP',.36],[-.4,.15,'bead',.2],[.4,.15,'bead',.2]].forEach(([u,v,k,w])=>piece(SP[k],q.x+Math.cos(a)*SW*u+Math.cos(a-Math.PI/2)*SW*v,q.y+Math.sin(a)*SW*u+Math.sin(a-Math.PI/2)*SW*v,SW*w*g,0,false,.22))}}},
-  cacho(key,R,skip,gsz){const SW=D.SW,total=farcs[key][farcs[key].length-1];let seed=key.charCodeAt(0)*31+key.length;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  cacho(key,R,skip,gsz){const SW=SU(),total=farcs[key][farcs[key].length-1];let seed=key.charCodeAt(0)*31+key.length;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
     for(let d=SW*.22;d<total;d+=SW*.16){const t=d/total,p=along(key,t,true);if(skip(key,t,p))continue;const g=gsz(t),a=(p.ang+90)*Math.PI/180;
       for(let k=0;k<3;k++){const u=(rnd()-.5)*1.05,sz=SW*(.3+rnd()*.24)*g,sp=rnd()<.08?'bead':rnd()<.72?'pearlP':'pearlW';piece(SP[sp],p.x+Math.cos(a)*SW*u,p.y+Math.sin(a)*SW*u,sp==='bead'?sz*.6:sz,0,false,.22)}}},
-  opalinas(key,R,skip,gsz){const SW=D.SW,total=farcs[key][farcs[key].length-1],step=SW*1.02;
+  opalinas(key,R,skip,gsz){const SW=SU(),total=farcs[key][farcs[key].length-1],step=SW*1.02;
     for(let d=SW*.5;d<total;d+=step){const t=d/total,p=along(key,t,true);if(skip(key,t,p))continue;const g=gsz(t);piece(SP.opal,p.x,p.y,SW*.82*g,0,false,.28);
       if(d+step*.5<total){const q=along(key,(d+step*.5)/total,true),a=(q.ang+90)*Math.PI/180;for(const sg of[-1,1])piece(SP.bead,q.x+Math.cos(a)*SW*.13*sg,q.y+Math.sin(a)*SW*.13*sg,SW*.24*g,0,false,.2)}}}
 };
@@ -258,7 +264,7 @@ function draw(){
   if(st.acab!=='liso'){const g=rib.getContext('2d');g.clearRect(0,0,W,H);for(const key of Object.keys(D.arms))ribs(key,st.acab==='strass',g);
     g.globalCompositeOperation='destination-in';g.drawImage(strapMask,0,0);g.globalCompositeOperation='source-over';ctx.drawImage(rib,0,0)}
   if(st.cor!=='nenhuma'){chain(0);chain(1)}
-  const SW=D.SW,sel=st.orns.map(v=>ORNS.find(x=>x[0]===v)).filter(Boolean);
+  const SW=SU(),sel=st.orns.map(v=>ORNS.find(x=>x[0]===v)).filter(Boolean);
   const lat=sel.filter(o=>o[2]==='lado'),meio=sel.find(o=>o[2]==='centro'||o[2]==='placa');
   // 1) onde cada enfeite fica (e a área que ele cobre, para as pedras não ficarem por baixo/por cima)
   const zones=[],todo=[];
@@ -268,7 +274,7 @@ function draw(){
     const n=lat.length,sc=SC[n-1]*(meio?.9:1);
     lat.forEach((o,i)=>{const [arm,t0]=SLOTS[n-1][i],t=meio?.14+t0*.62:t0;
       for(const key of arm==='f'?['0-esq','1-dir']:['0-dir','1-esq']){
-      const p=along(key,t),esq=key.endsWith('esq'),w=SW*o[3]*sc,x=p.x+(esq?1:-1)*D.offset*sc;
+      const p=along(key,t),esq=key.endsWith('esq'),w=U*o[3]*sc,x=p.x+(esq?1:-1)*D.SW*0.58*sc;
       todo.push(()=>piece(imgs[o[0]],x,p.y,w,(p.ang-90)*0.5,!esq,.35));zones.push({x,y:p.y,r:w*0.42})}});
   }
   if(meio){
@@ -311,7 +317,7 @@ function draw(){
   const b=BASES[st.base][0],t=TIRAS[st.tira][0];
   document.getElementById('lb-base').textContent=b;document.getElementById('lb-tira').textContent=t;
   const ac={liso:'',cetim:' em cordão de cetim',strass:' em cetim com strass'}[st.acab],cr={nenhuma:'',coracao:', corrente com coração',sereia:', corrente com cauda de sereia',gotinhas:', corrente com gotinhas'}[st.cor];
-  document.getElementById('summary').textContent=`Base ${b.toLowerCase()}${st.sola==='estrelas'?' com estrelas':''}, tiras ${t.toLowerCase()}${ac}${R?', '+R.nm+(st.mix==='sim'&&!R.pat?' e cristais pequenos':'')+(st.grad==='sim'?' em degradê':'')+(st.ponta==='sim'&&!meio?' com pedra de destaque':'')+(st.lado==='uma'?' só na tira de fora':''):''}${sel.length?', '+sel.map(o=>o[1].toLowerCase()).join(', ').replace(/, ([^,]*)$/,' e $1'):''}${cr}.`;
+  document.getElementById('summary').textContent=`${st.modelo==='sandalia'?'Sandália':'Chinelo'}, base ${b.toLowerCase()}${st.sola==='estrelas'?' com estrelas':''}, tiras ${t.toLowerCase()}${ac}${R?', '+R.nm+(st.mix==='sim'&&!R.pat?' e cristais pequenos':'')+(st.grad==='sim'?' em degradê':'')+(st.ponta==='sim'&&!meio?' com pedra de destaque':'')+(st.lado==='uma'?' só na tira de fora':''):''}${sel.length?', '+sel.map(o=>o[1].toLowerCase()).join(', ').replace(/, ([^,]*)$/,' e $1'):''}${cr}.`;
 }
 
 function swatches(id,list,keyName){
@@ -335,9 +341,44 @@ function toggleOrn(v){
   else{const l=st.orns.filter(x=>kindOf(x)==='lado');if(l.length>=4)st.orns=st.orns.filter(x=>x!==l[0])}
   st.orns.push(v);
 }
+// cada modelo de base: foto, máscara das tiras e dados (eixo das tiras, pinos, largura)
+const MODELOS={chinelo:['base','tiras','dados'],sandalia:['base-sandalia','tiras-sandalia','dados-sandalia']};
+const getJSON=n=>fetch(n+'.json').then(r=>r.json());
+const CACHE={};
+async function prep(id){
+  if(CACHE[id])return CACHE[id];
+  const [fb,ft,fd]=MODELOS[id],D=await getJSON(fd),W=D.W,H=D.H,[bi,ti]=await Promise.all([load(fb+'.png'),load(ft+'.png')]);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.drawImage(bi,0,0,W,H);const bd=g.getImageData(0,0,W,H).data;g.clearRect(0,0,W,H);g.drawImage(ti,0,0,W,H);const md=g.getImageData(0,0,W,H).data;
+  const L=new Float32Array(W*H),MA=new Float32Array(W*H),AL=new Uint8ClampedArray(W*H);
+  for(let i=0;i<W*H;i++){L[i]=(bd[i*4]+bd[i*4+1]+bd[i*4+2])/765;AL[i]=bd[i*4+3];MA[i]=md[i*4]/255}
+  const arc=a=>{const d=[0];for(let i=1;i<a.length;i++)d.push(d[i-1]+Math.hypot(a[i][0]-a[i-1][0],a[i][1]-a[i-1][1]));return d};
+  const FULL={},arcs={},farcs={};
+  for(const k of Object.keys(D.arms)){const a=D.arms[k],[px,py]=D.posts[k],[x2,y2]=a[0],pre=[];
+    for(let i=0;i<12;i++){const u=i/12,v=1-u;pre.push([v*v*px+2*v*u*x2+u*u*x2,v*v*py+2*v*u*py+u*u*y2])}
+    FULL[k]=[...pre,...a];arcs[k]=arc(a)}
+  // as duas tiras de cada sandália terminam juntas na ponta do V
+  for(const s of[0,1]){const e=D.arms[s+'-esq'],d=D.arms[s+'-dir'],a=e[e.length-1],b=d[d.length-1],tip=[(a[0]+b[0])/2,(a[1]+b[1])/2+D.SW*0.3];
+    for(const k of[s+'-esq',s+'-dir']){const last=FULL[k][FULL[k].length-1];for(let i=1;i<=4;i++)FULL[k].push([last[0]+(tip[0]-last[0])*i/4,last[1]+(tip[1]-last[1])*i/4])}}
+  for(const k of Object.keys(FULL))farcs[k]=arc(FULL[k]);
+  const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+  const rib=mk(W,H),strapMask=mk(W,H),layer=mk(W,H),stars=mk(W,H);
+  {const g=strapMask.getContext('2d'),id=g.createImageData(W,H);for(let i=0;i<W*H;i++)id.data[i*4+3]=Math.min(255,MA[i]*AL[i]*1.15);g.putImageData(id,0,0)}
+  // estrelinhas e brilho, só na sola (fora das tiras)
+  const sc=stars.getContext('2d');let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  for(let i=0;i<Math.round(900*H/940);i++){const x=rnd()*W,y=rnd()*H,r=rnd()<0.08?6+rnd()*9:0.8+rnd()*1.8;sc.fillStyle=`rgba(255,253,245,${0.45+rnd()*0.5})`;
+    if(r>4){sc.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,q=k%2?r*0.18:r;sc.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}sc.closePath();sc.fill()}else{sc.beginPath();sc.arc(x,y,r,0,7);sc.fill()}}
+  const sm=sc.createImageData(W,H);for(let i=0;i<W*H;i++){sm.data[i*4+3]=AL[i]*(1-MA[i])>200?255:0}
+  const mm=mk(W,H);mm.getContext('2d').putImageData(sm,0,0);sc.globalCompositeOperation='destination-in';sc.drawImage(mm,0,0);
+  return CACHE[id]={D,W,H,L,MA,AL,FULL,arcs,farcs,layer,stars,rib,strapMask};
+}
+async function useModel(id){
+  ({D,W,H,L,MA,AL,FULL,arcs,farcs,layer,stars,rib,strapMask}=await prep(id));
+  cv.width=W;cv.height=H;cv.style.aspectRatio=W+'/'+H;tint();draw();
+}
 async function start(){
   swatches('sw-base',BASES,'base');swatches('sw-tira',TIRAS,'tira');
-  document.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{st[g.dataset.k]=b.dataset.v;sync();if(layer)draw()}));
+  document.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{st[g.dataset.k]=b.dataset.v;sync();if(!layer)return;if(g.dataset.k==='modelo')useModel(b.dataset.v);else draw()}));
   const on=document.getElementById('orn');
   ORNS.forEach(([v,nm])=>{const b=document.createElement('button');b.type='button';b.id='orn-'+v;b.dataset.v=v;
     if(v==='nenhum'){const s=document.createElement('span');s.className='none';s.textContent='—';b.appendChild(s)}
@@ -345,36 +386,11 @@ async function start(){
     b.appendChild(document.createTextNode(nm));b.onclick=()=>{toggleOrn(v);sync();if(layer)draw()};on.appendChild(b)});
   sync();
   try{
-    D=await (await fetch('dados.json')).json();W=D.W;H=D.H;
-    const names=['base','tiras','cristal','p-gota-cristal','p-gota-rosa','p-pedra-vermelha','p-pedra-azul',...ORNS.slice(1).map(o=>'p-'+o[0])];
+    const names=['cristal','p-gota-cristal','p-gota-rosa','p-pedra-vermelha','p-pedra-azul',...ORNS.slice(1).map(o=>'p-'+o[0])];
     const got=await Promise.all(names.map(n=>load(n+'.png')));names.forEach((n,i)=>imgs[n.replace(/^p-(?!gota|pedra)/,'')]=got[i]);
-    const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
-    g.drawImage(imgs.base,0,0,W,H);const bd=g.getImageData(0,0,W,H).data;
-    g.clearRect(0,0,W,H);g.drawImage(imgs.tiras,0,0,W,H);const md=g.getImageData(0,0,W,H).data;
-    L=new Float32Array(W*H);MA=new Float32Array(W*H);AL=new Uint8ClampedArray(W*H);
-    for(let i=0;i<W*H;i++){L[i]=(bd[i*4]+bd[i*4+1]+bd[i*4+2])/765;AL[i]=bd[i*4+3];MA[i]=md[i*4]/255}
-    const arc=a=>{const d=[0];for(let i=1;i<a.length;i++)d.push(d[i-1]+Math.hypot(a[i][0]-a[i-1][0],a[i][1]-a[i-1][1]));return d};
-    for(const k of Object.keys(D.arms)){const a=D.arms[k],[px,py]=D.posts[k],[x2,y2]=a[0],pre=[];
-      for(let i=0;i<12;i++){const u=i/12,v=1-u;pre.push([v*v*px+2*v*u*x2+u*u*x2,v*v*py+2*v*u*py+u*u*y2])}
-      FULL[k]=[...pre,...a];arcs[k]=arc(a)}
-    // as duas tiras de cada sandália terminam juntas na ponta do V
-    for(const s of[0,1]){const e=D.arms[s+'-esq'],d=D.arms[s+'-dir'],a=e[e.length-1],b=d[d.length-1],tip=[(a[0]+b[0])/2,(a[1]+b[1])/2+D.SW*0.3];
-      for(const k of[s+'-esq',s+'-dir']){const last=FULL[k][FULL[k].length-1];for(let i=1;i<=4;i++)FULL[k].push([last[0]+(tip[0]-last[0])*i/4,last[1]+(tip[1]-last[1])*i/4])}}
-    for(const k of Object.keys(FULL))farcs[k]=arc(FULL[k]);
     makeSprites();
-    rib=document.createElement('canvas');rib.width=W;rib.height=H;
-    strapMask=document.createElement('canvas');strapMask.width=W;strapMask.height=H;
-    {const g=strapMask.getContext('2d'),id=g.createImageData(W,H);for(let i=0;i<W*H;i++)id.data[i*4+3]=Math.min(255,MA[i]*AL[i]*1.15);g.putImageData(id,0,0)}
-    layer=document.createElement('canvas');layer.width=W;layer.height=H;
-    // estrelinhas e brilho, só na sola (fora das tiras)
-    stars=document.createElement('canvas');stars.width=W;stars.height=H;const sc=stars.getContext('2d');
-    let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-    for(let i=0;i<900;i++){const x=rnd()*W,y=rnd()*H,r=rnd()<0.08?6+rnd()*9:0.8+rnd()*1.8;sc.fillStyle=`rgba(255,253,245,${0.45+rnd()*0.5})`;
-      if(r>4){sc.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,q=k%2?r*0.18:r;sc.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}sc.closePath();sc.fill()}else{sc.beginPath();sc.arc(x,y,r,0,7);sc.fill()}}
-    const sm=sc.createImageData(W,H);for(let i=0;i<W*H;i++){sm.data[i*4+3]=AL[i]*(1-MA[i])>200?255:0}
-    const mk=document.createElement('canvas');mk.width=W;mk.height=H;mk.getContext('2d').putImageData(sm,0,0);
-    sc.globalCompositeOperation='destination-in';sc.drawImage(mk,0,0);
-    tint();draw();document.getElementById('loading').hidden=true;
+    await useModel(st.modelo);
+    document.getElementById('loading').hidden=true;
   }catch(e){document.getElementById('loading').textContent='Não foi possível carregar as peças. Recarregue a página.'}
 }
 start();
