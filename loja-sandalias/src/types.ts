@@ -140,7 +140,25 @@ export interface SandalModel {
   defaults: Omit<SandalConfig, 'modelId'>
 }
 
+/** Escolhas da montagem com fotos (personalizador). As cores ficam em baseColor/strapColor. */
+export interface MontageChoice {
+  formato: 'chinelo' | 'sandalia'
+  sola: 'lisa' | 'estrelas'
+  acab: 'liso' | 'cetim' | 'strass'
+  /** id em montage/options STONES */
+  pedras: string
+  mix: boolean
+  lado: 'duas' | 'uma'
+  grad: boolean
+  ponta: boolean
+  corrente: 'nenhuma' | 'coracao' | 'sereia' | 'gotinhas'
+  /** ids em montage/options ORNAMENTS (até 4 laterais + 1 central) */
+  enfeites: string[]
+}
+
 export interface SandalConfig {
+  /** composição feita na montagem com fotos (pedidos antigos não têm) */
+  montage?: MontageChoice
   modelId: string
   size: number | null
   baseColor: string

@@ -2,9 +2,33 @@ import { getReady } from '../data/catalog'
 import { getModel } from '../data/models'
 import { baseColors, decorationStyles, findColor, materials, positions, stoneColors, strapColors } from '../data/options'
 import type { CartItem, SandalConfig } from '../types'
+import { CHAINS, FINISHES, getOrnament, getStone } from '../montage/options'
 
 export function configRows(config: SandalConfig) {
   const model = getModel(config.modelId)
+  const m = config.montage
+  if (m) {
+    const stone = getStone(m.pedras)
+    return [
+      { label: 'Modelo', value: model?.name ?? config.modelId },
+      { label: 'Numeração', value: config.size ? String(config.size) : '—' },
+      { label: 'Formato', value: m.formato === 'sandalia' ? 'Sandália com tira no calcanhar' : 'Chinelo' },
+      { label: 'Cor da base', value: findColor(baseColors, config.baseColor).name + (m.sola === 'estrelas' ? ', sola com estrelas' : ''), hex: findColor(baseColors, config.baseColor).hex },
+      { label: 'Tiras', value: `${findColor(strapColors, config.strapColor).name}, ${FINISHES.find((f) => f.id === m.acab)?.name.toLowerCase()}`, hex: findColor(strapColors, config.strapColor).hex },
+      {
+        label: 'Pedras',
+        value:
+          stone.id === 'liso'
+            ? 'Sem pedras'
+            : [stone.name, m.mix && !stone.pattern ? 'com trios de cristais' : '', m.grad ? 'em degradê' : '', m.lado === 'uma' ? 'só na tira de fora' : '', m.ponta ? 'destaque na ponta' : '']
+                .filter(Boolean)
+                .join(', '),
+      },
+      { label: 'Enfeites', value: m.enfeites.map((e) => getOrnament(e)?.name).join(', ') || 'Nenhum' },
+      { label: 'Corrente', value: CHAINS.find((c) => c.id === m.corrente)?.name ?? '—' },
+      ...(config.notes ? [{ label: 'Observações', value: config.notes }] : []),
+    ] as { label: string; value: string; hex?: string }[]
+  }
   return [
     { label: 'Modelo', value: model?.name ?? config.modelId },
     { label: 'Numeração', value: config.size ? String(config.size) : '—' },

@@ -1,28 +1,27 @@
 import { useCatalog } from '../lib/catalog'
-import { Check, ChevronLeft, ChevronRight, Eye, ImageIcon, Minus, Plus, RotateCcw, ShoppingBag, Sparkles } from 'lucide-react'
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Check, ChevronLeft, ChevronRight, Dices, Eye, ImageIcon, Minus, Plus, RotateCcw, ShoppingBag, Undo2, ZoomIn, ZoomOut } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ProductionNote, Swatch } from '../components/ui'
 import { operation } from '../config/brand'
 import { inspirations } from '../data/catalog'
 import { collections, getModel, models } from '../data/models'
-import { baseColors, decorationStyles, findColor, materials, positions, stoneColors, strapColors } from '../data/options'
+import { baseColors, findColor, materials, strapColors } from '../data/options'
 import { money, priceBreakdown, priceOf } from '../lib/pricing'
 import { isMaterialOn, isModelOn, useSettings } from '../lib/settings'
+import { MontageView, type MontageHandle } from '../montage/MontageView'
+import { ornamentImage, preload } from '../montage/engine'
+import { CHAINS, FINISHES, getOrnament, MAX_SIDE, METALLIC, montageMaterials, montagePosition, montageText, ORNAMENTS, presetFor, SHAPES, STONES, toggleOrnament } from '../montage/options'
 import { cart } from '../store/cart'
-import type { CameraView, ViewerHandle } from '../three/SandalViewer'
-import type { MaterialId, SandalConfig, SandalModel } from '../types'
-
-const SandalViewer = lazy(() => import('../three/SandalViewer').then((m) => ({ default: m.SandalViewer })))
+import type { MontageChoice, SandalConfig, SandalModel } from '../types'
 
 const STEPS = [
   { id: 'modelo', label: 'Modelo' },
   { id: 'numeracao', label: 'Numeração' },
-  { id: 'base', label: 'Cor da base' },
-  { id: 'tiras', label: 'Cor das tiras' },
-  { id: 'materiais', label: 'Materiais' },
-  { id: 'decoracao', label: 'Decoração' },
-  { id: 'posicao', label: 'Posição' },
+  { id: 'base', label: 'Base' },
+  { id: 'tiras', label: 'Tiras' },
+  { id: 'pedras', label: 'Pedras' },
+  { id: 'enfeites', label: 'Enfeites' },
   { id: 'revisao', label: 'Revisão' },
 ] as const
 type StepId = (typeof STEPS)[number]['id']
@@ -62,41 +61,100 @@ function ChooseModel() {
   )
 }
 
+/** Aplica a montagem à configuração: os materiais (e o preço) saem das escolhas. */
+function withMontage(c: SandalConfig, m: MontageChoice): SandalConfig {
+  return { ...c, montage: m, materials: montageMaterials(m), style: 'assinatura', position: montagePosition(m) }
+}
+
 function Editor({ model }: { model: SandalModel }) {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const settings = useSettings()
   const insp = inspirations.find((i) => i.id === params.get('insp'))
-  const initial = useMemo<SandalConfig>(() => ({ modelId: model.id, ...model.defaults, ...(insp?.preset ?? {}) }), [model, insp])
+  const initial = useMemo<SandalConfig>(
+    () => withMontage({ modelId: model.id, ...model.defaults, ...(insp?.preset ?? {}) }, presetFor(model.id)),
+    [model, insp],
+  )
   const [config, setConfig] = useState<SandalConfig>(initial)
+  const [history, setHistory] = useState<SandalConfig[]>([])
   const [step, setStep] = useState<StepId>('numeracao')
   const [qty, setQty] = useState(1)
-  const [pair, setPair] = useState(false)
+  const [zoom, setZoom] = useState(false)
   const [showPhoto, setShowPhoto] = useState(false)
   const [error, setError] = useState('')
-  const [view, setView] = useState<CameraView>('frente')
-  const viewer = useRef<ViewerHandle>(null)
+  const [notice, setNotice] = useState('')
+  const viewer = useRef<MontageHandle>(null)
   const panelTop = useRef<HTMLDivElement>(null)
   const chips = useRef<HTMLDivElement>(null)
+  const m = config.montage ?? presetFor(model.id)
 
-  // mantém a etapa ativa visível na barra de etapas
+  useEffect(() => preload(), [])
   useEffect(() => {
     const el = chips.current?.querySelector<HTMLElement>('[data-active="true"]')
     const box = chips.current
     if (el && box) box.scrollTo({ left: el.offsetLeft - box.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' })
   }, [step])
 
-  // remove materiais que a proprietária desativou
+  // materiais que a proprietária desligou somem das opções (e da composição atual)
+  const on = (mat: string) => isMaterialOn(settings, mat as never)
+  const stones = STONES.filter((s) => s.materials.every(on))
+  const ornaments = ORNAMENTS.filter((o) => on(o.material))
   useEffect(() => {
-    setConfig((c) => ({ ...c, materials: c.materials.filter((m) => isMaterialOn(settings, m)) }))
+    setConfig((c) => {
+      const cur = c.montage ?? presetFor(model.id)
+      const pedras = STONES.find((s) => s.id === cur.pedras)?.materials.every(on) ? cur.pedras : 'liso'
+      const enfeites = cur.enfeites.filter((e) => on(getOrnament(e)?.material ?? ''))
+      if (pedras === cur.pedras && enfeites.length === cur.enfeites.length) return c
+      return withMontage(c, { ...cur, pedras, enfeites })
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings])
 
-  const set = <K extends keyof SandalConfig>(k: K, v: SandalConfig[K]) => {
+  const commit = (next: SandalConfig) => {
     setError('')
-    setConfig((c) => ({ ...c, [k]: v }))
+    setHistory((h) => [...h.slice(-29), config])
+    setConfig(next)
   }
-  const toggleMaterial = (id: MaterialId) =>
-    setConfig((c) => ({ ...c, materials: c.materials.includes(id) ? c.materials.filter((m) => m !== id) : [...c.materials, id] }))
+  const set = <K extends keyof SandalConfig>(k: K, v: SandalConfig[K]) => commit({ ...config, [k]: v })
+  const setM = (patch: Partial<MontageChoice>) => commit(withMontage(config, { ...m, ...patch }))
+  const undo = () => {
+    const prev = history[history.length - 1]
+    if (!prev) return
+    setHistory((h) => h.slice(0, -1))
+    setConfig(prev)
+  }
+  const surprise = () => {
+    const pick = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)]
+    const side = ornaments.filter((o) => o.place === 'lado')
+    const n = pick([0, 1, 1, 2])
+    let enf: string[] = []
+    for (let i = 0; i < n; i++) enf = toggleOrnament(enf, pick(side).id)
+    if (Math.random() < 0.2) enf = toggleOrnament(enf, pick(ornaments.filter((o) => o.place !== 'lado')).id)
+    const strap = pick(strapColors)
+    commit(
+      withMontage(
+        { ...config, baseColor: pick(baseColors).id, strapColor: strap.id },
+        {
+          ...m,
+          acab: pick(['cetim', 'strass', 'cetim'] as const),
+          pedras: pick(stones).id,
+          mix: Math.random() < 0.4,
+          grad: Math.random() < 0.25,
+          ponta: Math.random() < 0.35,
+          lado: Math.random() < 0.2 ? 'uma' : 'duas',
+          sola: Math.random() < 0.15 ? 'estrelas' : 'lisa',
+          corrente: pick(['nenhuma', 'nenhuma', 'coracao', 'sereia', 'gotinhas'] as const),
+          enfeites: enf,
+        },
+      ),
+    )
+    setNotice('Combinação sorteada. Toque em “Desfazer” para voltar.')
+  }
+  useEffect(() => {
+    if (!notice) return
+    const t = window.setTimeout(() => setNotice(''), 3500)
+    return () => window.clearTimeout(t)
+  }, [notice])
 
   const idx = STEPS.findIndex((s) => s.id === step)
   const unit = priceOf(config)
@@ -122,22 +180,17 @@ function Editor({ model }: { model: SandalModel }) {
       go('numeracao')
       return
     }
-    const snapshot = viewer.current?.snapshot(360) ?? undefined
+    const snapshot = viewer.current?.snapshot(420) ?? undefined
     cart.add({ type: 'personalizada', config: { ...config }, unitPrice: unit, qty, snapshot })
-  }
-
-  const changeView = (v: CameraView) => {
-    setView(v)
-    viewer.current?.setView(v)
   }
 
   return (
     <div className="lg:grid lg:h-[calc(100vh-106px)] lg:grid-cols-[minmax(0,1fr)_460px] lg:overflow-hidden">
       {/* VISUALIZAÇÃO */}
-      <div className="viewer-bg sticky top-[72px] z-20 h-[42vh] min-h-[280px] border-b border-sand lg:relative lg:top-0 lg:h-full lg:border-b-0 lg:border-r">
-        <Suspense fallback={<ViewerLoading />}>
-          <SandalViewer ref={viewer} config={config} pair={pair} className="h-full w-full" fallbackImage={model.images[0]} />
-        </Suspense>
+      <div className="viewer-bg sticky top-[60px] z-20 h-[44svh] min-h-[280px] overflow-hidden border-b border-sand lg:relative lg:top-0 lg:h-full lg:border-b-0 lg:border-r">
+        <div className={`absolute inset-0 transition-transform duration-500 ease-out ${zoom ? 'scale-[1.9]' : ''}`} style={{ transformOrigin: '50% 56%' }}>
+          <MontageView ref={viewer} config={config} className="h-full w-full px-3 pb-14 pt-12 sm:px-8 sm:pb-16 sm:pt-16" />
+        </div>
 
         {showPhoto && (
           <div className="animate-fade-in absolute inset-0 z-10 grid place-items-center bg-ivory/95 p-6" onClick={() => setShowPhoto(false)}>
@@ -146,44 +199,38 @@ function Editor({ model }: { model: SandalModel }) {
           </div>
         )}
 
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3 sm:p-5">
-          <div className="pointer-events-auto hidden sm:block">
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3 sm:p-5">
+          <div className="pointer-events-auto hidden min-w-0 sm:block">
             <p className="eyebrow">{collections[model.collection]}</p>
             <p className="font-serif text-[28px] leading-tight text-ink">{model.name}</p>
           </div>
           <div className="pointer-events-auto ml-auto flex gap-1.5">
+            <ToolButton onClick={undo} disabled={!history.length} label="Desfazer">
+              <Undo2 className="h-4 w-4" strokeWidth={1.4} />
+            </ToolButton>
+            <ToolButton onClick={surprise} label="Surpreenda-me">
+              <Dices className="h-4 w-4" strokeWidth={1.4} />
+            </ToolButton>
+            <ToolButton onClick={() => setZoom((z) => !z)} active={zoom} label={zoom ? 'Ver o par' : 'Ver de perto'}>
+              {zoom ? <ZoomOut className="h-4 w-4" strokeWidth={1.4} /> : <ZoomIn className="h-4 w-4" strokeWidth={1.4} />}
+            </ToolButton>
             <ToolButton onClick={() => setShowPhoto((s) => !s)} active={showPhoto} label="Foto original">
               <ImageIcon className="h-4 w-4" strokeWidth={1.4} />
             </ToolButton>
-            <ToolButton onClick={() => setPair((p) => !p)} active={pair} label={pair ? 'Ver unidade' : 'Ver o par'}>
-              <span className="text-[11px] font-normal">{pair ? '1' : '2'}</span>
-            </ToolButton>
-            <ToolButton onClick={() => changeView('frente')} label="Resetar câmera">
-              <RotateCcw className="h-4 w-4" strokeWidth={1.4} />
-            </ToolButton>
           </div>
         </div>
-
-        <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 p-3 sm:p-5">
-          <div className="flex gap-1 rounded-full border border-sand bg-ivory/90 p-1 shadow-soft backdrop-blur">
-            {(['frente', 'superior', 'lateral', 'detalhe'] as const).map((v) => (
-              <button
-                key={v}
-                onClick={() => changeView(v)}
-                className={`rounded-full px-3 py-1.5 text-[10.5px] uppercase tracking-[0.14em] transition sm:px-4 ${view === v ? 'bg-espresso text-ivory' : 'text-mocha hover:text-ink'}`}
-              >
-                {v === 'frente' ? '3/4' : v}
-              </button>
-            ))}
-          </div>
-        </div>
-        <p className="pointer-events-none absolute left-1/2 top-3 hidden -translate-x-1/2 text-[10px] uppercase tracking-[0.2em] text-taupe lg:block">
-          Arraste para girar · role para aproximar
+        {notice && (
+          <p role="status" className="animate-fade-in absolute inset-x-3 bottom-3 z-10 mx-auto max-w-sm rounded-full bg-espresso/90 px-4 py-2 text-center text-[12px] text-ivory">
+            {notice}
+          </p>
+        )}
+        <p className="pointer-events-none absolute inset-x-0 bottom-3 hidden text-center text-[10px] uppercase tracking-[0.2em] text-taupe lg:block">
+          Prévia montada com fotos das peças do ateliê
         </p>
       </div>
 
       {/* PAINEL */}
-      <div ref={panelTop} className="flex scroll-mt-[calc(42vh+72px)] flex-col bg-ivory lg:h-full lg:overflow-y-auto">
+      <div ref={panelTop} className="flex scroll-mt-[calc(44svh+60px)] flex-col bg-ivory lg:h-full lg:overflow-y-auto">
         <div className="border-b border-sand px-4 pb-4 pt-5 sm:px-8">
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -218,38 +265,113 @@ function Editor({ model }: { model: SandalModel }) {
           {step === 'modelo' && <StepModel model={model} />}
           {step === 'numeracao' && <StepSize model={model} value={config.size} onChange={(v) => set('size', v)} />}
           {step === 'base' && (
-            <StepColors
-              intro="A cor da sola de borracha. As aplicações não mudam de cor."
-              options={baseColors.filter((c) => model.baseColors.includes(c.id))}
-              value={config.baseColor}
-              onChange={(v) => set('baseColor', v)}
-            />
+            <div className="space-y-9">
+              <Group title="Formato">
+                <Choices options={SHAPES} value={m.formato} onChange={(v) => setM({ formato: v })} />
+              </Group>
+              <Group title="Cor da base" note={findColor(baseColors, config.baseColor).name}>
+                <StepColors options={baseColors} value={config.baseColor} onChange={(v) => set('baseColor', v)} />
+              </Group>
+              <Group title="Estampa da sola">
+                <Choices
+                  options={[
+                    { id: 'lisa', name: 'Lisa', hint: 'Só a cor' },
+                    { id: 'estrelas', name: 'Brilho e estrelas', hint: 'Como a Coração de Pérolas' },
+                  ]}
+                  value={m.sola}
+                  onChange={(v) => setM({ sola: v as MontageChoice['sola'] })}
+                />
+              </Group>
+            </div>
           )}
           {step === 'tiras' && (
-            <StepColors
-              intro="A tira é revestida à mão com cordão de cetim enrolado."
-              options={strapColors.filter((c) => model.strapColors.includes(c.id))}
-              value={config.strapColor}
-              onChange={(v) => set('strapColor', v)}
-            />
+            <div className="space-y-9">
+              <Group title="Cor das tiras" note={findColor(strapColors, config.strapColor).name + (METALLIC.has(config.strapColor) ? ' · metalizada' : '')}>
+                <StepColors options={strapColors} value={config.strapColor} onChange={(v) => set('strapColor', v)} />
+              </Group>
+              <Group title="Acabamento">
+                <Choices options={FINISHES} value={m.acab} onChange={(v) => setM({ acab: v })} />
+              </Group>
+            </div>
           )}
-          {step === 'materiais' && (
-            <StepMaterials model={model} config={config} toggle={toggleMaterial} setStone={(v) => set('stoneColor', v)} available={(id) => isMaterialOn(settings, id)} />
+          {step === 'pedras' && (
+            <div className="space-y-9">
+              <Group title="Pedras nas tiras">
+                <div className="grid gap-2">
+                  {stones.map((s) => (
+                    <OptionRow key={s.id} active={m.pedras === s.id} onClick={() => setM({ pedras: s.id })} title={s.name} text={s.hint} price={0} />
+                  ))}
+                </div>
+              </Group>
+              {m.pedras !== 'liso' && (
+                <Group title="Ajustes">
+                  <div className="grid gap-2">
+                    <Toggle label="Nas duas tiras" off="Só na tira de fora" value={m.lado === 'duas'} onChange={(v) => setM({ lado: v ? 'duas' : 'uma' })} />
+                    {!STONES.find((s) => s.id === m.pedras)?.pattern && (
+                      <Toggle label="Intercalar com trios de cristais pequenos" value={m.mix} onChange={(v) => setM({ mix: v })} />
+                    )}
+                    <Toggle label="Degradê: menores no dedo, maiores na ponta" value={m.grad} onChange={(v) => setM({ grad: v })} />
+                    <Toggle
+                      label="Pedra de destaque na ponta do V"
+                      value={m.ponta}
+                      disabled={m.enfeites.some((e) => getOrnament(e)?.place !== 'lado')}
+                      hint="Indisponível com coração ou placa no centro"
+                      onChange={(v) => setM({ ponta: v })}
+                    />
+                  </div>
+                </Group>
+              )}
+            </div>
           )}
-          {step === 'decoracao' && <StepStyle model={model} value={config.style} onChange={(v) => set('style', v)} />}
-          {step === 'posicao' && <StepPosition model={model} value={config.position} onChange={(v) => set('position', v)} />}
-          {step === 'revisao' && (
-            <StepReview config={config} model={model} qty={qty} setQty={setQty} setNotes={(v) => set('notes', v)} onEdit={go} />
+          {step === 'enfeites' && (
+            <div className="space-y-9">
+              <Group title="Enfeites" note={m.enfeites.length ? `${m.enfeites.length} escolhido${m.enfeites.length > 1 ? 's' : ''}` : 'nenhum'}>
+                <p className="-mt-1 mb-4 text-[13px] text-mocha">
+                  Toque para pôr ou tirar. Até {MAX_SIDE} na lateral, mais um no centro (coração ou placa). Eles se arrumam sozinhos na sandália.
+                </p>
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                  {ornaments.map((o) => {
+                    const active = m.enfeites.includes(o.id)
+                    return (
+                      <button
+                        key={o.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setM({ enfeites: toggleOrnament(m.enfeites, o.id) })}
+                        className={`relative flex flex-col items-center gap-1.5 border px-1.5 pb-2 pt-2.5 text-center text-[11.5px] leading-tight transition ${
+                          active ? 'border-espresso bg-white' : 'border-sand hover:border-taupe'
+                        }`}
+                      >
+                        {active && (
+                          <span className="absolute right-1 top-1 grid h-4 w-4 place-items-center rounded-full bg-espresso text-ivory">
+                            <Check className="h-2.5 w-2.5" />
+                          </span>
+                        )}
+                        <img src={ornamentImage(o.id)} alt="" loading="lazy" className="h-14 w-14 object-contain" />
+                        <span className="text-ink">{o.name}</span>
+                        {o.place !== 'lado' && <span className="text-[10px] uppercase tracking-[0.12em] text-taupe">centro</span>}
+                      </button>
+                    )
+                  })}
+                </div>
+                {m.enfeites.length > 0 && (
+                  <button type="button" onClick={() => setM({ enfeites: [] })} className="mt-3 text-[11px] uppercase tracking-[0.14em] text-mocha underline-offset-4 hover:text-ink hover:underline">
+                    Tirar todos os enfeites
+                  </button>
+                )}
+              </Group>
+              <Group title="Corrente entre as tiras">
+                <Choices options={CHAINS} value={m.corrente} onChange={(v) => setM({ corrente: v })} />
+              </Group>
+            </div>
           )}
+          {step === 'revisao' && <StepReview config={config} model={model} qty={qty} setQty={setQty} setNotes={(v) => set('notes', v)} onEdit={go} />}
 
           {error && <p className="mt-5 border-l-2 border-red-700/60 bg-red-50 px-3 py-2 text-[13px] text-red-800">{error}</p>}
 
           <div className="mt-8 flex items-center justify-between gap-3 border-t border-sand pt-5">
             <button
-              onClick={() => {
-                setConfig({ modelId: model.id, ...model.defaults, size: config.size })
-                setError('')
-              }}
+              onClick={() => commit(withMontage({ modelId: model.id, ...model.defaults, size: config.size }, presetFor(model.id)))}
               className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-mocha hover:text-ink"
             >
               <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.4} /> Composição original
@@ -290,26 +412,70 @@ function ProductionNoteMini() {
   return <span className="hidden text-[11px] text-mocha sm:inline">Até {operation.productionDays} dias de produção</span>
 }
 
-function ViewerLoading() {
+function ToolButton({ children, onClick, active, disabled, label }: { children: React.ReactNode; onClick: () => void; active?: boolean; disabled?: boolean; label: string }) {
   return (
-    <div className="grid h-full w-full place-items-center">
-      <div className="flex flex-col items-center gap-3 text-mocha">
-        <Sparkles className="h-6 w-6 animate-pulse text-gold" strokeWidth={1.2} />
-        <span className="text-[11px] uppercase tracking-[0.2em]">Preparando sua sandália…</span>
-      </div>
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      title={label}
+      aria-label={label}
+      className={`grid h-10 w-10 place-items-center rounded-full border shadow-soft backdrop-blur transition disabled:cursor-not-allowed disabled:opacity-35 ${
+        active ? 'border-espresso bg-espresso text-ivory' : 'border-sand bg-ivory/90 text-espresso hover:border-espresso'
+      }`}
+    >
+      {children}
+    </button>
+  )
+}
+
+function Group({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <p className="mb-4 flex items-baseline gap-2">
+        <span className="font-serif text-[21px] text-ink">{title}</span>
+        {note && <span className="text-[12.5px] text-mocha">{note}</span>}
+      </p>
+      {children}
+    </section>
+  )
+}
+
+function Choices<T extends string>({ options, value, onChange }: { options: readonly { id: T; name: string; hint?: string }[]; value: T; onChange: (v: T) => void }) {
+  return (
+    <div className={`grid gap-2 ${options.length === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'}`}>
+      {options.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          aria-pressed={value === o.id}
+          onClick={() => onChange(o.id)}
+          className={`border px-3 py-3 text-left transition ${value === o.id ? 'border-espresso bg-white' : 'border-sand hover:border-taupe'}`}
+        >
+          <span className="block font-serif text-[17px] leading-tight text-ink">{o.name}</span>
+          {o.hint && <span className="mt-0.5 block text-[11.5px] leading-snug text-mocha">{o.hint}</span>}
+        </button>
+      ))}
     </div>
   )
 }
 
-function ToolButton({ children, onClick, active, label }: { children: React.ReactNode; onClick: () => void; active?: boolean; label: string }) {
+function Toggle({ label, off, value, onChange, disabled, hint }: { label: string; off?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean; hint?: string }) {
   return (
     <button
-      onClick={onClick}
-      title={label}
-      aria-label={label}
-      className={`grid h-9 w-9 place-items-center rounded-full border shadow-soft backdrop-blur transition ${active ? 'border-espresso bg-espresso text-ivory' : 'border-sand bg-ivory/90 text-espresso hover:border-espresso'}`}
+      type="button"
+      role="switch"
+      aria-checked={value && !disabled}
+      disabled={disabled}
+      onClick={() => onChange(!value)}
+      className="flex items-center gap-3 border border-sand px-4 py-3 text-left transition hover:border-taupe disabled:cursor-not-allowed disabled:opacity-50"
     >
-      {children}
+      <span className={`relative h-5 w-9 shrink-0 rounded-full transition ${value && !disabled ? 'bg-espresso' : 'bg-linen'}`}>
+        <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-[left] ${value && !disabled ? 'left-[18px]' : 'left-0.5'}`} />
+      </span>
+      <span className="flex-1 text-[13.5px] text-ink">
+        {value || !off ? label : off}
+        {disabled && hint && <span className="mt-0.5 block text-[11.5px] text-mocha">{hint}</span>}
+      </span>
     </button>
   )
 }
@@ -371,129 +537,15 @@ function StepSize({ model, value, onChange }: { model: SandalModel; value: numbe
   )
 }
 
-function StepColors({ intro, options, value, onChange }: { intro: string; options: { id: string; name: string; hex: string }[]; value: string; onChange: (v: string) => void }) {
+function StepColors({ options, value, onChange }: { options: { id: string; name: string; hex: string }[]; value: string; onChange: (v: string) => void }) {
   return (
     <div>
-      <p className="text-[14px] text-mocha">{intro}</p>
-      <div className="mt-7 grid grid-cols-4 gap-x-2 gap-y-6 sm:grid-cols-5">
+      <div className="grid grid-cols-4 gap-x-2 gap-y-6 sm:grid-cols-5">
         {options.map((c) => (
           <Swatch key={c.id} hex={c.hex} label={c.name} active={value === c.id} onClick={() => onChange(c.id)} />
         ))}
       </div>
     </div>
-  )
-}
-
-function StepMaterials({
-  model,
-  config,
-  toggle,
-  setStone,
-  available,
-}: {
-  model: SandalModel
-  config: SandalConfig
-  toggle: (id: MaterialId) => void
-  setStone: (v: string) => void
-  available: (id: MaterialId) => boolean
-}) {
-  const opts = materials.filter((m) => model.materials.includes(m.id))
-  return (
-    <div>
-      <p className="text-[14px] text-mocha">Combine os materiais. Selecione um ou mais — a sandália atualiza na hora.</p>
-      <div className="mt-6 grid gap-3">
-        {opts.map((m) => {
-          const on = config.materials.includes(m.id)
-          const ok = available(m.id)
-          return (
-            <button
-              key={m.id}
-              disabled={!ok}
-              onClick={() => toggle(m.id)}
-              aria-pressed={on}
-              className={`flex items-center gap-4 border p-2.5 pr-4 text-left transition ${on ? 'border-espresso bg-white' : 'border-sand hover:border-taupe'} disabled:opacity-40`}
-            >
-              <img src={m.image} alt="" className="h-16 w-16 shrink-0 object-cover" />
-              <div className="flex-1">
-                <p className="font-serif text-[19px] leading-tight text-ink">{m.name}</p>
-                <p className="mt-0.5 text-[12px] leading-snug text-mocha">{ok ? m.description : 'Indisponível no momento'}</p>
-              </div>
-              <div className="flex flex-col items-end gap-2">
-                <span className="text-[12px] text-ink">+{money(m.price)}</span>
-                <span className={`grid h-5 w-5 place-items-center rounded-full border ${on ? 'border-espresso bg-espresso text-ivory' : 'border-linen'}`}>
-                  {on && <Check className="h-3 w-3" />}
-                </span>
-              </div>
-            </button>
-          )
-        })}
-      </div>
-      <p className="eyebrow mt-9">Tom das pedras e cristais</p>
-      <div className="mt-5 grid grid-cols-5 gap-x-2 gap-y-5">
-        {stoneColors
-          .filter((c) => model.stoneColors.includes(c.id))
-          .map((c) => (
-            <Swatch key={c.id} hex={c.hex} label={c.name} active={config.stoneColor === c.id} onClick={() => setStone(c.id)} />
-          ))}
-      </div>
-    </div>
-  )
-}
-
-function StepStyle({ model, value, onChange }: { model: SandalModel; value: SandalConfig['style']; onChange: (v: SandalConfig['style']) => void }) {
-  return (
-    <div>
-      <p className="text-[14px] text-mocha">Como os materiais serão compostos sobre a tira.</p>
-      <div className="mt-6 grid gap-2.5">
-        {decorationStyles
-          .filter((s) => model.styles.includes(s.id))
-          .map((s) => (
-            <OptionRow key={s.id} active={value === s.id} onClick={() => onChange(s.id)} title={s.name} text={s.description} price={s.price} />
-          ))}
-      </div>
-    </div>
-  )
-}
-
-function StepPosition({ model, value, onChange }: { model: SandalModel; value: SandalConfig['position']; onChange: (v: SandalConfig['position']) => void }) {
-  return (
-    <div>
-      <p className="text-[14px] text-mocha">Onde as aplicações ficam. Gire a sandália para conferir.</p>
-      <div className="mt-6 grid grid-cols-2 gap-2.5">
-        {positions
-          .filter((p) => model.positions.includes(p.id))
-          .map((p) => (
-            <button
-              key={p.id}
-              onClick={() => onChange(p.id)}
-              className={`border p-4 text-left transition ${value === p.id ? 'border-espresso bg-white' : 'border-sand hover:border-taupe'}`}
-            >
-              <PositionGlyph id={p.id} active={value === p.id} />
-              <p className="mt-3 font-serif text-[18px] leading-tight text-ink">{p.name}</p>
-              <p className="mt-1 text-[12px] text-mocha">{p.description}</p>
-              {p.price > 0 && <p className="mt-2 text-[12px] text-ink">+{money(p.price)}</p>}
-            </button>
-          ))}
-      </div>
-    </div>
-  )
-}
-
-function PositionGlyph({ id, active }: { id: string; active: boolean }) {
-  const c = active ? '#3B2E26' : '#A89580'
-  const hl = '#B8955A'
-  const seg: Record<string, string> = {
-    frente: 'M30 10 L24 20 M30 10 L36 20',
-    centro: 'M24 20 L16 34 M36 20 L44 34',
-    laterais: 'M16 34 L12 44 M44 34 L48 44',
-    'tira-inteira': 'M30 10 L12 44 M30 10 L48 44',
-    placa: 'M24 14 h12 v14 h-12 z',
-  }
-  return (
-    <svg viewBox="0 0 60 52" className="h-10 w-12">
-      <path d="M30 10 L12 44 M30 10 L48 44" stroke={c} strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.35" />
-      <path d={seg[id]} stroke={hl} strokeWidth="4" fill="none" strokeLinecap="round" />
-    </svg>
   )
 }
 
@@ -527,19 +579,16 @@ function StepReview({
   setNotes: (v: string) => void
   onEdit: (s: StepId) => void
 }) {
+  const m = config.montage ?? presetFor(model.id)
+  const stone = STONES.find((s) => s.id === m.pedras)
   const rows: { label: string; value: string; hex?: string; step: StepId }[] = [
     { label: 'Modelo', value: model.name, step: 'modelo' },
     { label: 'Numeração', value: config.size ? String(config.size) : 'Escolher', step: 'numeracao' },
-    { label: 'Cor da base', value: findColor(baseColors, config.baseColor).name, hex: findColor(baseColors, config.baseColor).hex, step: 'base' },
-    { label: 'Cor das tiras', value: findColor(strapColors, config.strapColor).name, hex: findColor(strapColors, config.strapColor).hex, step: 'tiras' },
-    {
-      label: 'Materiais',
-      value: config.materials.map((id) => materials.find((m) => m.id === id)?.name).join(', ') || 'Nenhum',
-      step: 'materiais',
-    },
-    { label: 'Pedras', value: findColor(stoneColors, config.stoneColor).name, hex: findColor(stoneColors, config.stoneColor).hex, step: 'materiais' },
-    { label: 'Decoração', value: decorationStyles.find((s) => s.id === config.style)?.name ?? '', step: 'decoracao' },
-    { label: 'Posição', value: positions.find((p) => p.id === config.position)?.name ?? '', step: 'posicao' },
+    { label: 'Base', value: `${SHAPES.find((s) => s.id === m.formato)?.name} ${findColor(baseColors, config.baseColor).name.toLowerCase()}${m.sola === 'estrelas' ? ', com estrelas' : ''}`, hex: findColor(baseColors, config.baseColor).hex, step: 'base' },
+    { label: 'Tiras', value: `${findColor(strapColors, config.strapColor).name}, ${FINISHES.find((f) => f.id === m.acab)?.name.toLowerCase()}`, hex: findColor(strapColors, config.strapColor).hex, step: 'tiras' },
+    { label: 'Pedras', value: stone?.id === 'liso' ? 'Sem pedras' : `${stone?.name}${m.lado === 'uma' ? ' (tira de fora)' : ''}`, step: 'pedras' },
+    { label: 'Enfeites', value: m.enfeites.map((e) => getOrnament(e)?.name).join(', ') || 'Nenhum', step: 'enfeites' },
+    { label: 'Corrente', value: CHAINS.find((c) => c.id === m.corrente)?.name ?? '', step: 'enfeites' },
   ]
   const lines = priceBreakdown(config)
   return (
@@ -547,9 +596,9 @@ function StepReview({
       <ul className="divide-y divide-sand border-y border-sand">
         {rows.map((r) => (
           <li key={r.label} className="flex items-center gap-3 py-3 text-[13.5px]">
-            <span className="w-28 shrink-0 text-mocha">{r.label}</span>
-            <span className="flex flex-1 items-center gap-2 text-ink">
-              {r.hex && <span className="h-3.5 w-3.5 rounded-full ring-1 ring-black/10" style={{ background: r.hex }} />}
+            <span className="w-24 shrink-0 text-mocha">{r.label}</span>
+            <span className="flex min-w-0 flex-1 items-center gap-2 text-ink">
+              {r.hex && <span className="h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-black/10" style={{ background: r.hex }} />}
               {r.value}
             </span>
             <button onClick={() => onEdit(r.step)} className="text-[10.5px] uppercase tracking-[0.14em] text-mocha underline-offset-4 hover:text-ink hover:underline">
@@ -558,6 +607,7 @@ function StepReview({
           </li>
         ))}
       </ul>
+      <p className="mt-4 text-[12.5px] leading-relaxed text-mocha">{montageText(m)}.</p>
 
       <label className="label mt-7" htmlFor="notes">Observações para o ateliê (opcional)</label>
       <textarea
@@ -597,7 +647,9 @@ function StepReview({
           <span className="text-ink">Por par</span>
           <span className="font-normal text-ink">{money(priceOf(config))}</span>
         </div>
-        <p className="mt-2 text-[11px] text-taupe">Valores demonstrativos — ajustáveis pela proprietária.</p>
+        <p className="mt-2 text-[11px] text-taupe">
+          Materiais usados: {config.materials.map((id) => materials.find((x) => x.id === id)?.name.toLowerCase()).join(', ') || 'nenhum'}.
+        </p>
       </div>
       <div className="mt-6">
         <ProductionNote />

@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { configRows, itemImage, itemTitle, ReadySummary } from '../../components/ConfigSummary'
 import { getModel } from '../../data/models'
+import { MontageView } from '../../montage/MontageView'
 import { STATUS_FLOW, ordersRepo, statusLabel, useOrders } from '../../lib/orders'
 import { money } from '../../lib/pricing'
 import { fmtDate } from '../OrderConfirmation'
@@ -89,7 +90,11 @@ export default function OrderDetail() {
               {it.type === 'personalizada' ? (
                 <Suspense fallback={null}>
                   <div className="absolute inset-0">
-                    <SandalViewer config={it.config} pair className="h-full w-full" fallbackImage={getModel(it.config.modelId)?.images[0]} />
+                    {it.config.montage ? (
+                      <MontageView config={it.config} className="h-full w-full p-3" />
+                    ) : (
+                      <SandalViewer config={it.config} pair className="h-full w-full" fallbackImage={getModel(it.config.modelId)?.images[0]} />
+                    )}
                   </div>
                 </Suspense>
               ) : null}
