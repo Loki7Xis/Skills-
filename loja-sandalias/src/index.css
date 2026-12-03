@@ -166,3 +166,16 @@ video.no-controls::-webkit-media-controls, video.no-controls::-webkit-media-cont
   .reveal { transition-duration: 0.6s; transition-delay: 0ms !important; }
   .reveal img { transition: clip-path 0.75s cubic-bezier(0.7, 0, 0.2, 1), transform 1s cubic-bezier(0.2, 0.7, 0.2, 1); }
 }
+
+/* Hero escuro (preto e dourado) */
+.hero-escuro { background: radial-gradient(ellipse at 78% 40%, #3a2a17 0%, #120d09 45%, #0a0806 100%); }
+.hero-escuro-foto { -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.35) 22%, #000 48%), linear-gradient(180deg, #000 70%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.35) 22%, #000 48%), linear-gradient(180deg, #000 70%, transparent 100%); mask-composite: intersect; }
+@media (max-width: 639px) {
+  .hero-escuro-foto { filter: brightness(.42) saturate(.9); object-position: 78% center; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 55%), linear-gradient(180deg, #000 60%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0%, #000 55%), linear-gradient(180deg, #000 60%, transparent 100%); }
+}
+.texto-ouro { background: linear-gradient(180deg, #f6e3ad 0%, #d9b46a 48%, #a9802f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+.btn-ouro { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; min-height: 56px; border-radius: 999px; padding: 0 28px; background: linear-gradient(180deg, #edd291 0%, #c9a04e 55%, #a9802f 100%); color: #1a1410; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 18px; letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 10px 30px -12px rgba(201,160,78,.6), inset 0 1px 0 rgba(255,255,255,.45); transition: filter .2s, transform .2s; }
+.btn-ouro:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.btn-ouro-linha { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; min-height: 50px; border-radius: 999px; padding: 0 24px; border: 1px solid rgba(220,196,142,.55); color: #f3ece2; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; transition: border-color .2s, background .2s; }
+.btn-ouro-linha:hover { border-color: #dcc48e; background: rgba(220,196,142,.08); }
+.btn-ouro:focus-visible, .btn-ouro-linha:focus-visible { outline: 2px solid #dcc48e; outline-offset: 3px; }

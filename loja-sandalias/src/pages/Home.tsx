@@ -1,5 +1,5 @@
 import { useCatalog } from '../lib/catalog'
-import { ArrowRight, Gem, Hand, Package, Palette, Rotate3d } from 'lucide-react'
+import { ArrowRight, Gem, Hand, Package, Palette, PencilLine, Rotate3d, ShieldCheck, Truck } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ModelCard } from '../components/ProductCard'
@@ -88,6 +88,116 @@ function HeroVideo() {
   )
 }
 
+/** Hero claro (versão anterior): texto à esquerda, arco com o vídeo dourado que termina no selo. */
+function HeroClaro() {
+  return (
+  <section className="relative -mt-[72px] overflow-hidden bg-gradient-to-b from-cream via-ivory to-ivory pt-[72px]">
+    <div className="container-lux grid items-center gap-12 pb-16 pt-10 lg:min-h-[calc(100vh-110px)] lg:grid-cols-[1.05fr_1fr] lg:gap-20 lg:pb-24">
+      <div>
+        <p className="eyebrow animate-fade-up">{brand.name} · sandálias bordadas à mão</p>
+        <h1 className="animate-fade-up delay-1 mt-6 text-[46px] leading-[1.02] sm:text-[64px] lg:text-[80px]">
+          Seu estilo.
+          <br />
+          Sua sandália.
+          <br />
+          <em className="text-gold-deep">Sua criação.</em>
+        </h1>
+        <p className="animate-fade-up delay-2 mt-8 max-w-md text-[16px] leading-relaxed text-mocha">
+          Escolha seu modelo, personalize cada detalhe e transforme uma sandália em uma peça única — bordada à mão, só para você.
+        </p>
+        <div className="animate-fade-up delay-3 mt-10 flex flex-wrap gap-3">
+          <Link to="/personalizar" className="btn-primary">
+            Personalizar agora <ArrowRight className="h-4 w-4" strokeWidth={1.4} />
+          </Link>
+          <Link to="/modelos" className="btn-ghost">
+            Conhecer modelos
+          </Link>
+        </div>
+        <div className="animate-fade-up delay-4 mt-14 grid max-w-md grid-cols-3 gap-6 border-t border-sand pt-8">
+          {[
+            [String(models.length), 'modelos autorais'],
+            ['8', 'tipos de material'],
+            [`${operation.productionDays} dias`, 'de produção'],
+          ].map(([n, l]) => (
+            <div key={l}>
+              <p className="font-serif text-[30px] leading-none text-ink">{n}</p>
+              <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-mocha">{l}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="relative mx-auto w-full max-w-[440px] lg:max-w-[520px]">
+        <div className="animate-fade-in relative aspect-[4/5] overflow-hidden rounded-t-[999px] bg-[#0c0a08] shadow-lift">
+          <HeroVideo />
+        </div>
+        <div className="animate-fade-up delay-3 absolute -bottom-8 left-2 w-[34%] overflow-hidden border-[6px] border-ivory shadow-lift sm:-bottom-10 sm:-left-16">
+          <img data-parallax="-0.05" data-parallax-max="6" src="img/modelos/concha-perola.jpg" alt="Sandália bordada com conchas e pérolas" className="aspect-square w-full scale-110 object-cover will-change-transform" />
+        </div>
+      </div>
+    </div>
+  </section>
+  )
+}
+
+/** Hero escuro: fundo preto, título dourado, foto de editorial à direita e selos de confiança. */
+function HeroEscuro() {
+  return (
+    <section className="hero-escuro relative -mt-[76px] overflow-hidden pt-[76px] text-ivory">
+      {/* foto: à direita no computador; no celular, atrás do texto, esmaecida à esquerda */}
+      <img
+        src="img/hero/essencia.jpg"
+        alt="Pés com sandália clara sobre pedestal de mármore, com lírio ao fundo"
+        className="hero-escuro-foto animate-fade-in pointer-events-none absolute right-0 top-0 h-full w-[88%] object-cover object-[62%_center] sm:w-[70%] lg:w-[56%] lg:object-[45%_center]"
+      />
+      <div className="container-lux relative grid min-h-[calc(100svh-34px)] content-center py-12 lg:py-20">
+        <div className="max-w-[560px]">
+          <img src={brand.logo} alt={`${brand.name} — logo`} width={150} height={150} className="animate-fade-up h-[108px] w-[108px] rounded-full sm:h-[150px] sm:w-[150px]" />
+          <h1 className="animate-fade-up delay-1 mt-8 font-serif text-[50px] leading-[0.98] tracking-[-0.01em] sm:text-[72px] lg:text-[84px]">
+            <span className="texto-ouro">Sua essência.</span>
+            <br />
+            <em className="texto-ouro">Seu caminho.</em>
+          </h1>
+          <div className="animate-fade-up delay-2 mt-7 flex max-w-[460px] items-center gap-4 text-gold-soft" aria-hidden>
+            <span className="h-px flex-1 bg-gradient-to-r from-transparent via-gold/70 to-gold/70" />
+            <span className="text-[14px]">✦</span>
+            <span className="h-px flex-1 bg-gradient-to-l from-transparent via-gold/70 to-gold/70" />
+          </div>
+          <p className="animate-fade-up delay-2 mt-7 max-w-[440px] font-serif text-[19px] leading-[1.45] text-ivory/85 sm:text-[21px]">
+            Sandálias feitas para acompanhar sua personalidade, com beleza, cuidado e exclusividade em cada detalhe.
+          </p>
+          <div className="animate-fade-up delay-3 mt-10 grid max-w-[400px] gap-3">
+            <Link to="/modelos" className="btn-ouro">
+              Conheça a coleção <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
+            </Link>
+            <Link to="/personalizar" className="btn-ouro-linha">
+              <PencilLine className="h-4 w-4" strokeWidth={1.4} /> Personalize sua sandália
+            </Link>
+          </div>
+          <ul className="animate-fade-up delay-4 mt-12 grid max-w-[440px] grid-cols-3 divide-x divide-gold/30 text-center">
+            {[
+              [Gem, 'Qualidade', 'premium'],
+              [ShieldCheck, 'Compra', 'segura'],
+              [Truck, 'Entrega para', 'todo o Brasil'],
+            ].map(([Icon, a, b]) => {
+              const I = Icon as typeof Gem
+              return (
+                <li key={a as string} className="flex flex-col items-center gap-2 px-2">
+                  <I className="h-7 w-7 text-gold-soft" strokeWidth={1.1} />
+                  <span className="font-serif text-[15px] leading-tight text-ivory/85">
+                    {a as string}
+                    <br />
+                    {b as string}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export default function Home() {
   useCatalog() // redesenha quando o catálogo chega do banco
   useParallax()
@@ -99,51 +209,7 @@ export default function Home() {
   return (
     <>
       {/* HERO */}
-      <section className="relative -mt-[72px] overflow-hidden bg-gradient-to-b from-cream via-ivory to-ivory pt-[72px]">
-        <div className="container-lux grid items-center gap-12 pb-16 pt-10 lg:min-h-[calc(100vh-110px)] lg:grid-cols-[1.05fr_1fr] lg:gap-20 lg:pb-24">
-          <div>
-            <p className="eyebrow animate-fade-up">{brand.name} · sandálias bordadas à mão</p>
-            <h1 className="animate-fade-up delay-1 mt-6 text-[46px] leading-[1.02] sm:text-[64px] lg:text-[80px]">
-              Seu estilo.
-              <br />
-              Sua sandália.
-              <br />
-              <em className="text-gold-deep">Sua criação.</em>
-            </h1>
-            <p className="animate-fade-up delay-2 mt-8 max-w-md text-[16px] leading-relaxed text-mocha">
-              Escolha seu modelo, personalize cada detalhe e transforme uma sandália em uma peça única — bordada à mão, só para você.
-            </p>
-            <div className="animate-fade-up delay-3 mt-10 flex flex-wrap gap-3">
-              <Link to="/personalizar" className="btn-primary">
-                Personalizar agora <ArrowRight className="h-4 w-4" strokeWidth={1.4} />
-              </Link>
-              <Link to="/modelos" className="btn-ghost">
-                Conhecer modelos
-              </Link>
-            </div>
-            <div className="animate-fade-up delay-4 mt-14 grid max-w-md grid-cols-3 gap-6 border-t border-sand pt-8">
-              {[
-                [String(models.length), 'modelos autorais'],
-                ['8', 'tipos de material'],
-                [`${operation.productionDays} dias`, 'de produção'],
-              ].map(([n, l]) => (
-                <div key={l}>
-                  <p className="font-serif text-[30px] leading-none text-ink">{n}</p>
-                  <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-mocha">{l}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="relative mx-auto w-full max-w-[440px] lg:max-w-[520px]">
-            <div className="animate-fade-in relative aspect-[4/5] overflow-hidden rounded-t-[999px] bg-[#0c0a08] shadow-lift">
-              <HeroVideo />
-            </div>
-            <div className="animate-fade-up delay-3 absolute -bottom-8 left-2 w-[34%] overflow-hidden border-[6px] border-ivory shadow-lift sm:-bottom-10 sm:-left-16">
-              <img data-parallax="-0.05" data-parallax-max="6" src="img/modelos/concha-perola.jpg" alt="Sandália bordada com conchas e pérolas" className="aspect-square w-full scale-110 object-cover will-change-transform" />
-            </div>
-          </div>
-        </div>
-      </section>
+      {brand.heroStyle === 'escuro' ? <HeroEscuro /> : <HeroClaro />}
 
       {/* MATERIAIS — faixa */}
       <div className="overflow-hidden border-y border-sand bg-cream/70 py-5" aria-hidden>

@@ -11,6 +11,8 @@ export const brand = {
   whatsappDisplay: '(75) 99800-5872',
   email: 'contato@andefirme.com.br',
   city: 'Feito à mão no Brasil',
+  /** estilo do topo da página inicial: 'escuro' (preto e dourado, com foto) ou 'claro' (arco com vídeo) */
+  heroStyle: 'escuro' as 'escuro' | 'claro',
 }
 
 /** Pix direto (sem taxa). Não é segredo: aparece para a cliente na hora de pagar.

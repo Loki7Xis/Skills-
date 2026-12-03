@@ -47,6 +47,8 @@ function Header() {
   const [bump, setBump] = useState(0)
   const { pathname } = useLocation()
   const transparent = pathname === '/' && !scrolled
+  // sobre o hero escuro da página inicial, o cabeçalho usa texto claro
+  const dark = open || (transparent && brand.heroStyle === 'escuro')
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 40)
@@ -69,14 +71,14 @@ function Header() {
           open
             ? 'z-[60] border-b border-transparent bg-transparent text-ivory'
             : transparent
-              ? 'z-40 border-b border-transparent bg-transparent'
+              ? `z-40 border-b border-transparent bg-transparent ${dark ? 'text-ivory' : ''}`
               : 'z-40 border-b border-sand/70 bg-ivory/90 shadow-[0_8px_30px_-20px_rgba(30,27,24,0.35)] backdrop-blur-md'
         }`}
       >
         <div className={`container-lux flex items-center justify-between gap-4 transition-[height] duration-500 ${scrolled ? 'h-[60px]' : 'h-[76px]'}`}>
-          <MenuButton open={open} onClick={() => setOpen((o) => !o)} />
+          <MenuButton open={open} dark={dark} onClick={() => setOpen((o) => !o)} />
           <Link to="/" className={`origin-left transition-transform duration-500 lg:mr-10 ${scrolled ? 'scale-[0.9]' : ''}`} aria-label="Início">
-            <Logo light={open} />
+            <Logo light={dark} />
           </Link>
           <nav className="hidden flex-1 items-center gap-8 lg:flex" aria-label="Principal">
             {NAV.map((n) => (
@@ -85,7 +87,9 @@ function Header() {
                 to={n.to}
                 className={({ isActive }) =>
                   `relative py-2 text-[13px] tracking-[0.04em] transition after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:bg-gold after:transition-transform after:duration-500 ${
-                    isActive ? 'text-ink after:scale-x-100' : 'text-mocha after:scale-x-0 hover:text-ink hover:after:scale-x-100'
+                    dark
+                      ? isActive ? 'text-ivory after:scale-x-100' : 'text-ivory/75 after:scale-x-0 hover:text-ivory hover:after:scale-x-100'
+                      : isActive ? 'text-ink after:scale-x-100' : 'text-mocha after:scale-x-0 hover:text-ink hover:after:scale-x-100'
                   }`
                 }
               >
@@ -94,10 +98,10 @@ function Header() {
             ))}
           </nav>
           <div className="flex items-center gap-1">
-            <Link to="/admin" className="hidden rounded-full px-3 py-2 text-[12.5px] text-mocha hover:text-ink md:block">
+            <Link to="/admin" className={`hidden rounded-full px-3 py-2 text-[12.5px] md:block ${dark ? 'text-ivory/70 hover:text-ivory' : 'text-mocha hover:text-ink'}`}>
               Painel
             </Link>
-            <Link to="/carrinho" className={`relative grid h-11 w-11 place-items-center rounded-full transition ${open ? "hover:bg-white/10" : "hover:bg-cream"}`} aria-label={`Sacola com ${count} itens`}>
+            <Link to="/carrinho" className={`relative grid h-11 w-11 place-items-center rounded-full transition ${dark ? "hover:bg-white/10" : "hover:bg-cream"}`} aria-label={`Sacola com ${count} itens`}>
               <ShoppingBag className="h-5 w-5" strokeWidth={1.4} />
               {count > 0 && (
                 <span key={bump} className="animate-bump absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gold px-1 text-[10px] font-normal text-white">
@@ -114,14 +118,14 @@ function Header() {
 }
 
 /** Três barrinhas que se transformam em X. */
-function MenuButton({ open, onClick }: { open: boolean; onClick: () => void }) {
+function MenuButton({ open, dark, onClick }: { open: boolean; dark: boolean; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
       aria-label={open ? 'Fechar menu' : 'Abrir menu'}
       aria-expanded={open}
       aria-controls="menu-mobile"
-      className={`group relative -ml-2 grid h-11 w-11 place-items-center rounded-full transition-colors lg:hidden ${open ? 'text-ivory hover:bg-white/10' : 'text-ink hover:bg-cream'}`}
+      className={`group relative -ml-2 grid h-11 w-11 place-items-center rounded-full transition-colors lg:hidden ${dark ? 'text-ivory hover:bg-white/10' : 'text-ink hover:bg-cream'}`}
     >
       <span className="relative block h-[14px] w-[22px]">
         <span className={`burger-line top-0 ${open ? 'translate-y-[6px] rotate-45' : 'group-hover:w-[16px]'}`} />
