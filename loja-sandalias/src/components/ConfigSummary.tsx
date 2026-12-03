@@ -20,7 +20,7 @@ export function configRows(config: SandalConfig) {
         value:
           stone.id === 'liso'
             ? 'Sem pedras'
-            : [stone.name, m.mix && !stone.pattern ? 'com trios de cristais' : '', m.grad ? 'em degradê' : '', m.lado === 'uma' ? 'só na tira de fora' : '', m.ponta ? 'destaque na ponta' : '']
+            : [stone.name + (stone.tint ? ` ${findColor(stoneColors, config.stoneColor).name.toLowerCase()}` : ''), m.mix && !stone.pattern ? 'com trios de cristais' : '', m.grad ? 'em degradê' : '', m.lado === 'uma' ? 'só na tira de fora' : '', m.ponta ? 'destaque na ponta' : '']
                 .filter(Boolean)
                 .join(', '),
       },

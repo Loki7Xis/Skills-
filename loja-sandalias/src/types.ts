@@ -156,6 +156,11 @@ export interface MontageChoice {
   corrente: 'nenhuma' | 'coracao' | 'sereia' | 'gotinhas'
   /** ids em montage/options ORNAMENTS (até 4 laterais + 1 central) */
   enfeites: string[]
+  /**
+   * posição exata de enfeites (composição da foto do ateliê): para cada enfeite, onde ele vai em cada sandália.
+   * 'f' = tira de fora, 'd' = tira de dentro, 'v' = ponta do V; t = 0 (dedo) … 1 (ponta do V).
+   */
+  layout?: Record<string, ['f' | 'd' | 'v', number][]>
 }
 
 export interface SandalConfig {

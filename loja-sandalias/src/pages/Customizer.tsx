@@ -6,7 +6,7 @@ import { ProductionNote, Swatch } from '../components/ui'
 import { operation } from '../config/brand'
 import { inspirations } from '../data/catalog'
 import { collections, getModel, models } from '../data/models'
-import { baseColors, findColor, materials, strapColors } from '../data/options'
+import { baseColors, findColor, materials, stoneColors, strapColors } from '../data/options'
 import { money, priceBreakdown, priceOf } from '../lib/pricing'
 import { isMaterialOn, isModelOn, useSettings } from '../lib/settings'
 import { MontageView, type MontageHandle } from '../montage/MontageView'
@@ -298,6 +298,11 @@ function Editor({ model }: { model: SandalModel }) {
                   ))}
                 </div>
               </Group>
+              {STONES.find((s) => s.id === m.pedras)?.tint && (
+                <Group title="Cor das pedras" note={findColor(stoneColors, config.stoneColor).name}>
+                  <StepColors options={stoneColors} value={config.stoneColor} onChange={(v) => set('stoneColor', v)} />
+                </Group>
+              )}
               {m.pedras !== 'liso' && (
                 <Group title="Ajustes">
                   <div className="grid gap-2">
@@ -581,7 +586,12 @@ function StepReview({
     { label: 'Numeração', value: config.size ? String(config.size) : 'Escolher', step: 'numeracao' },
     { label: 'Base', value: `${SHAPES.find((s) => s.id === m.formato)?.name} ${findColor(baseColors, config.baseColor).name.toLowerCase()}${m.sola === 'estrelas' ? ', com estrelas' : ''}`, hex: findColor(baseColors, config.baseColor).hex, step: 'base' },
     { label: 'Tiras', value: `${findColor(strapColors, config.strapColor).name}, ${FINISHES.find((f) => f.id === m.acab)?.name.toLowerCase()}`, hex: findColor(strapColors, config.strapColor).hex, step: 'tiras' },
-    { label: 'Pedras', value: stone?.id === 'liso' ? 'Sem pedras' : `${stone?.name}${m.lado === 'uma' ? ' (tira de fora)' : ''}`, step: 'pedras' },
+    {
+      label: 'Pedras',
+      value: stone?.id === 'liso' ? 'Sem pedras' : `${stone?.name}${stone?.tint ? ` ${findColor(stoneColors, config.stoneColor).name.toLowerCase()}` : ''}${m.lado === 'uma' ? ' (tira de fora)' : ''}`,
+      hex: stone?.tint ? findColor(stoneColors, config.stoneColor).hex : undefined,
+      step: 'pedras',
+    },
     { label: 'Enfeites', value: m.enfeites.map((e) => getOrnament(e)?.name).join(', ') || 'Nenhum', step: 'enfeites' },
     { label: 'Corrente', value: CHAINS.find((c) => c.id === m.corrente)?.name ?? '', step: 'enfeites' },
   ]

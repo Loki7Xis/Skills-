@@ -131,6 +131,7 @@ function sprites() {
     opal: ball('#fffef9', '#f2e8d4', '#cdb894'),
     leafP: leaf('#fff8f9', '#f1c3cc', '#d595a3'),
     leafW: leaf('#ffffff', '#f1ece4', '#cbbfae'),
+    leafG: leaf('#bff0c8', '#2f9a52', '#13552c'),
   }
   s.framed = sprite(160, 160, (g, w) => {
     for (let i = 0; i < 16; i++) {
@@ -140,6 +141,50 @@ function sprites() {
     g.drawImage(s.pearlW, w / 2 - 52, w / 2 - 52, 104, 104)
   })
   return (SP = s)
+}
+
+/** florzinha de cristal (5 pétalas) na cor das pedras, com miolo dourado */
+const flowers = new Map<string, HTMLCanvasElement>()
+function flowerSprite(hex: string) {
+  let c = flowers.get(hex)
+  if (c) return c
+  c = canvas(128, 128)
+  const g = c.getContext('2d')!,
+    [r, gg, b] = hexRgb(hex),
+    lite = `rgb(${Math.min(255, r + 90)},${Math.min(255, gg + 90)},${Math.min(255, b + 90)})`,
+    deep = `rgb(${r * 0.55},${gg * 0.55},${b * 0.55})`
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 - Math.PI / 2
+    g.save()
+    g.translate(64 + Math.cos(a) * 26, 64 + Math.sin(a) * 26)
+    g.rotate(a + Math.PI / 2)
+    const gr = g.createRadialGradient(-6, -8, 2, 0, 0, 30)
+    gr.addColorStop(0, '#ffffff')
+    gr.addColorStop(0.25, lite)
+    gr.addColorStop(0.7, hex)
+    gr.addColorStop(1, deep)
+    g.fillStyle = gr
+    g.beginPath()
+    g.ellipse(0, 0, 21, 28, 0, 0, 7)
+    g.fill()
+    g.strokeStyle = 'rgba(255,255,255,.55)'
+    g.lineWidth = 1.5
+    g.beginPath()
+    g.moveTo(0, -20)
+    g.lineTo(0, 16)
+    g.stroke()
+    g.restore()
+  }
+  const gr = g.createRadialGradient(58, 58, 2, 64, 64, 16)
+  gr.addColorStop(0, '#fff3c4')
+  gr.addColorStop(0.6, '#d8ac4c')
+  gr.addColorStop(1, '#8a6424')
+  g.fillStyle = gr
+  g.beginPath()
+  g.arc(64, 64, 15, 0, 7)
+  g.fill()
+  flowers.set(hex, c)
+  return c
 }
 
 // unidade dos enfeites (igual nas duas bases), em px da imagem de 900 de largura
@@ -334,6 +379,59 @@ export interface Colors {
   base: string
   tira: string
   metal: boolean
+  /** cor das pedras (cristais, gotas lapidadas, flores do jardim e cacho); '' ou cristal = transparente */
+  pedra?: string
+}
+
+// pedras recoloridas, guardadas por peça + cor
+const tinted = new Map<string, HTMLCanvasElement>()
+function tintPiece(img: Img | undefined, hex: string, key: string) {
+  if (!img) return img
+  const k = key + hex
+  let c = tinted.get(k)
+  if (!c) {
+    c = canvas(img.width, img.height)
+    const g = c.getContext('2d', { willReadFrequently: true })!
+    g.drawImage(img, 0, 0)
+    const d = g.getImageData(0, 0, c.width, c.height),
+      px = d.data,
+      [r, gg, b] = hexRgb(hex)
+    const dark = (r + gg + b) / 3 < 60
+    // nos cristais redondos (rivoli) só o miolo muda de cor; a moldura cravejada continua brilhante
+    const core = key === 'cristal',
+      W2 = c.width,
+      H2 = c.height
+    for (let i = 0; i < px.length; i += 4) {
+      if (!px[i + 3]) continue
+      let mixk = 1
+      if (core) {
+        const q = i / 4,
+          dx = (q % W2) / W2 - 0.5,
+          dy = Math.floor(q / W2) / H2 - 0.5,
+          d = Math.hypot(dx, dy) * 2
+        mixk = Math.max(0, Math.min(1, (0.66 - d) / 0.1))
+        if (!mixk) continue
+      }
+      const o0 = px[i],
+        o1 = px[i + 1],
+        o2 = px[i + 2]
+      const l = (px[i] + px[i + 1] + px[i + 2]) / 765
+      // facetas: a cor segue o brilho da foto; reflexos fortes continuam brancos
+      const k2 = dark ? 0.35 + l * 0.9 : 0.25 + l * 1.05,
+        hi = Math.max(0, (l - (dark ? 0.9 : 0.82)) * (dark ? 4 : 3.2))
+      px[i] = Math.min(255, r * k2 + (255 - r * k2) * hi)
+      px[i + 1] = Math.min(255, gg * k2 + (255 - gg * k2) * hi)
+      px[i + 2] = Math.min(255, b * k2 + (255 - b * k2) * hi)
+      if (mixk < 1) {
+        px[i] = o0 + (px[i] - o0) * mixk
+        px[i + 1] = o1 + (px[i + 1] - o1) * mixk
+        px[i + 2] = o2 + (px[i + 2] - o2) * mixk
+      }
+    }
+    g.putImageData(d, 0, 0)
+    tinted.set(k, c)
+  }
+  return c
 }
 
 /** Desenha a composição no canvas (que deve ter o tamanho da base). */
@@ -364,6 +462,9 @@ export function render(cv: HTMLCanvasElement, m: MontageChoice, col: Colors, pre
     g.restore()
   }
   const along = B.along.bind(B)
+  const stone = col.pedra && col.pedra.toUpperCase() !== '#F4F6F8' ? col.pedra : ''
+  const tintable = new Set(['cristal', 'p-gota-cristal'])
+  const gemOf = (n: string, R2: StoneOption) => (stone && R2.tint && tintable.has(n) ? tintPiece(imgs[n], stone, n) : imgs[n])
   const arms = Object.keys(D.arms)
   const SU = Math.max(D.SW, U * 0.78)
 
@@ -434,20 +535,43 @@ export function render(cv: HTMLCanvasElement, m: MontageChoice, col: Colors, pre
     [['f', 0.26], ['d', 0.34], ['f', 0.6], ['d', 0.62]],
   ]
   const SC = [1, 0.82, 0.74, 0.68]
-  if (lat.length) {
-    const n = Math.min(lat.length, 4),
-      sc = SC[n - 1] * (meio ? 0.9 : 1)
-    lat.slice(0, 4).forEach((o, i) => {
-      const [arm, t0] = SLOTS[n - 1][i],
-        t = meio ? 0.14 + t0 * 0.62 : t0
-      for (const key of arm === 'f' ? ['0-esq', '1-dir'] : ['0-dir', '1-esq']) {
-        const p = along(key, t),
-          esq = key.endsWith('esq'),
-          w = U * o.size * sc,
-          x = p.x + (esq ? 1 : -1) * D.SW * 0.58 * sc
-        todo.push(() => piece(imgs['p-' + o.id], x, p.y, w, (p.ang - 90) * 0.5, !esq, 0.35))
-        zones.push({ x, y: p.y, r: w * 0.42 })
+  const lay = m.layout ?? {}
+  const fixed = lat.filter((o) => lay[o.id]?.length),
+    auto = lat.filter((o) => !lay[o.id]?.length).slice(0, 4)
+  const sideOf = (arm: 'f' | 'd', s: number) => (arm === 'f' ? (s === 0 ? '0-esq' : '1-dir') : s === 0 ? '0-dir' : '1-esq')
+  const place = (o: (typeof lat)[number], arm: 'f' | 'd' | 'v', t: number, sc: number) => {
+    for (const s of [0, 1]) {
+      if (arm === 'v') {
+        // na ponta do V, sobre o encontro das tiras
+        const a = along(s + '-esq', 1),
+          b = along(s + '-dir', 1),
+          w = U * o.size * 0.92 * sc,
+          x = (a.x + b.x) / 2,
+          y = (a.y + b.y) / 2 - D.SW * 0.25
+        todo.push(() => piece(imgs['p-' + o.id], x, y, w, 0, s === 1, 0.35))
+        zones.push({ x, y, r: w * 0.45 })
+        continue
       }
+      const key = sideOf(arm, s),
+        p = along(key, t),
+        esq = key.endsWith('esq'),
+        w = U * o.size * sc,
+        x = p.x + (esq ? 1 : -1) * D.SW * 0.58 * sc
+      todo.push(() => piece(imgs['p-' + o.id], x, p.y, w, (p.ang - 90) * 0.5, !esq, 0.35))
+      zones.push({ x, y: p.y, r: w * 0.42 })
+    }
+  }
+  const nSide = fixed.reduce((t, o) => t + lay[o.id].filter((q) => q[0] !== 'v').length, 0) + auto.length
+  const scAll = SC[Math.max(0, Math.min(4, nSide) - 1)] * (meio ? 0.9 : 1)
+  for (const o of fixed) for (const [arm, t] of lay[o.id]) place(o, arm, meio && arm !== 'v' ? 0.14 + t * 0.62 : t, arm === 'v' ? 1 : scAll)
+  if (auto.length) {
+    // os enfeites sem posição definida ocupam os lugares livres
+    const n = Math.min(4, auto.length + fixed.length)
+    const used = fixed.flatMap((o) => lay[o.id].filter((q) => q[0] !== 'v'))
+    const free = SLOTS[n - 1].filter(([arm, t]) => !used.some(([a2, t2]) => a2 === arm && Math.abs(t2 - t) < 0.12))
+    auto.forEach((o, i) => {
+      const [arm, t0] = free[i] ?? SLOTS[Math.min(4, auto.length) - 1][i]
+      place(o, arm, meio ? 0.14 + t0 * 0.62 : t0, scAll)
     })
   }
   if (meio) {
@@ -517,6 +641,19 @@ export function render(cv: HTMLCanvasElement, m: MontageChoice, col: Colors, pre
               )
           }
         })
+      if (R.pattern === 'cacho' && stone && !sp['pearlS' + stone]) sp['pearlS' + stone] = tintPiece(sp.pearlW, stone, 'pearlW') as HTMLCanvasElement
+      if (stone) sp.pearlS = sp['pearlS' + stone] ?? sp.pearlW
+      if (R.pattern === 'jardim') {
+        const fl = flowerSprite(stone || '#E7457A')
+        each(SW * 0.42, SW * 0.62, (p, t, d) => {
+          const g = gsz(t),
+            a = ((p.ang + 90) * Math.PI) / 180,
+            j = Math.round(d / (SW * 0.62))
+          // folhas verdes saindo dos lados, flor por cima
+          for (const sg of [-1, 1]) piece(sp.leafG, p.x + Math.cos(a) * SW * 0.34 * sg * g, p.y + Math.sin(a) * SW * 0.34 * sg * g, SW * 0.36 * g, p.ang - 90 + sg * (60 + (j % 2) * 18), false, 0.2)
+          piece(fl, p.x, p.y, SW * (j % 3 === 1 ? 0.62 : 0.78) * g, (j * 41) % 360, false, 0.3)
+        })
+      }
       if (R.pattern === 'cacho') {
         let seed = key.charCodeAt(0) * 31 + key.length
         const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
@@ -528,7 +665,7 @@ export function render(cv: HTMLCanvasElement, m: MontageChoice, col: Colors, pre
           for (let k = 0; k < 3; k++) {
             const u = (rnd() - 0.5) * 1.05,
               sz = SW * (0.3 + rnd() * 0.24) * g,
-              kind = rnd() < 0.08 ? 'bead' : rnd() < 0.72 ? 'pearlP' : 'pearlW',
+              kind = rnd() < 0.08 ? 'bead' : stone ? 'pearlS' : rnd() < 0.72 ? 'pearlP' : 'pearlW',
               q = { x: p.x + Math.cos(a) * SW * u, y: p.y + Math.sin(a) * SW * u }
             if (!covered(q)) piece(sp[kind], q.x, q.y, kind === 'bead' ? sz * 0.6 : sz, 0, false, 0.22)
           }
@@ -549,7 +686,7 @@ export function render(cv: HTMLCanvasElement, m: MontageChoice, col: Colors, pre
     const SW = SU,
       size = SW * (R.w ?? 1),
       im0 = imgs[R.imgs[0]],
-      len = R.rot === 'tira' && im0 ? (size * im0.height) / im0.width : size,
+      len = R.rot === 'tira' && im0 ? (size * im0.height) / im0.width : size * 0.98,
       mix = m.mix,
       step = len * 0.92 + (mix ? SW * 0.62 : 0)
     for (const key of keys) {
@@ -559,7 +696,7 @@ export function render(cv: HTMLCanvasElement, m: MontageChoice, col: Colors, pre
       for (let j = 0; j <= n; j++) {
         const t = (off + j * step) / T,
           p = along(key, t, true)
-        if (!covered(p)) piece(imgs[R.imgs[j % R.imgs.length]], p.x, p.y, size * gsz(t), R.rot === 'tira' ? p.ang - 90 : (j * 37) % 360, false, 0.3)
+        if (!covered(p)) piece(gemOf(R.imgs[j % R.imgs.length], R), p.x, p.y, size * gsz(t), R.rot === 'tira' ? p.ang - 90 : (j * 37) % 360, false, 0.3)
         if (mix && j < n) {
           const q = along(key, (off + (j + 0.5) * step) / T, true),
             a = ((q.ang + 90) * Math.PI) / 180,
@@ -573,8 +710,9 @@ export function render(cv: HTMLCanvasElement, m: MontageChoice, col: Colors, pre
   }
 
   // 3) pedra de destaque na ponta do V (só sem coração/placa ali)
-  if (m.ponta && R.id !== 'liso' && !meio) {
-    const gem = imgs[R.gem ?? (m.pedras === 'gota-rosa' || m.pedras === 'gotas-mix' ? 'p-gota-rosa' : 'p-gota-cristal')]
+  if (m.ponta && R.id !== 'liso' && !meio && !Object.values(m.layout ?? {}).some((l, i) => l.some((q) => q[0] === 'v') && m.enfeites.includes(Object.keys(m.layout ?? {})[i]))) {
+    const gn = R.gem ?? (m.pedras === 'gota-rosa' || m.pedras === 'gotas-mix' ? 'p-gota-rosa' : 'p-gota-cristal')
+    const gem = stone && (R.tint || R.pattern === 'opalinas') && gn === 'p-gota-cristal' ? tintPiece(imgs[gn], stone, gn) : imgs[gn]
     for (const s of [0, 1]) {
       const a = along(s + '-esq', 1),
         b = along(s + '-dir', 1)

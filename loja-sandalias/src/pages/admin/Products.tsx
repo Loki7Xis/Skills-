@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { BASE_MODELS, collections, models } from '../../data/models'
 import { readyProducts } from '../../data/catalog'
-import { baseColors, materials, SIZES, strapColors } from '../../data/options'
+import { baseColors, materials, SIZES, stoneColors, strapColors } from '../../data/options'
 import { MontageView } from '../../montage/MontageView'
 import { ornamentImage } from '../../montage/engine'
 import { applyMontage, CHAINS as MCHAINS, FINISHES, MAX_SIDE, ORNAMENTS, presetFor, SHAPES, STONES, toggleOrnament } from '../../montage/options'
@@ -537,9 +537,10 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
             ))}
           </select>
         </Field>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           <ColorSelect id="m-cb" label="Cor da base" options={baseColors} value={look.defaults.baseColor} onChange={(v) => setDef({ baseColor: v })} />
           <ColorSelect id="m-cs" label="Cor da tira" options={strapColors} value={look.defaults.strapColor} onChange={(v) => setDef({ strapColor: v })} />
+          <ColorSelect id="m-cp" label="Cor das pedras" options={stoneColors} value={look.defaults.stoneColor} onChange={(v) => setDef({ stoneColor: v })} />
         </div>
         <div>
           <span className="label">Materiais que a cliente pode escolher</span>

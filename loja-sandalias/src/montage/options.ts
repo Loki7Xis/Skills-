@@ -36,7 +36,9 @@ export interface StoneOption {
   hint: string
   /** peças recortadas (fotos) ou padrão desenhado */
   imgs?: string[]
-  pattern?: 'espiga' | 'perolas' | 'cacho' | 'opalinas'
+  pattern?: 'espiga' | 'perolas' | 'cacho' | 'opalinas' | 'jardim'
+  /** as pedras levam a cor escolhida em “Cor das pedras” */
+  tint?: boolean
   leaf?: 'leafP' | 'leafW'
   gem?: string
   w?: number
@@ -46,15 +48,16 @@ export interface StoneOption {
 
 export const STONES: StoneOption[] = [
   { id: 'liso', name: 'Sem pedras', hint: 'Só o acabamento da tira', materials: [] },
-  { id: 'cristais', name: 'Cristais redondos', hint: 'Rivolis com moldura cravejada', imgs: ['cristal'], w: 1.2, rot: 'acaso', materials: ['pedrarias'] },
-  { id: 'gota-cristal', name: 'Gotas de cristal', hint: 'Como a Brilho Prata', imgs: ['p-gota-cristal'], w: 1.05, rot: 'tira', materials: ['cristais'] },
+  { id: 'cristais', name: 'Cristais redondos', hint: 'Rivolis com moldura cravejada', imgs: ['cristal'], w: 1.2, rot: 'acaso', tint: true, materials: ['pedrarias'] },
+  { id: 'gota-cristal', name: 'Gotas lapidadas', hint: 'Como a Brilho Prata', imgs: ['p-gota-cristal'], w: 1.05, rot: 'tira', tint: true, materials: ['cristais'] },
+  { id: 'jardim', name: 'Jardim de flores', hint: 'Florzinhas com folhas verdes, como a Jardim Encantado', pattern: 'jardim', tint: true, materials: ['flores', 'cristais'] },
   { id: 'gota-rosa', name: 'Gotas rosa', hint: 'Como a Flor de Cerejeira', imgs: ['p-gota-rosa'], w: 1.05, rot: 'tira', materials: ['cristais'] },
   { id: 'gotas-mix', name: 'Gotas rosa e cristal', hint: 'Alternadas', imgs: ['p-gota-rosa', 'p-gota-cristal'], w: 1.05, rot: 'tira', materials: ['cristais'] },
   { id: 'pedras', name: 'Pedras vermelhas e azuis', hint: 'Como a Marinheira', imgs: ['p-pedra-vermelha', 'p-pedra-azul'], w: 1.15, rot: 'acaso', materials: ['pedrarias'] },
   { id: 'espiga-rosa', name: 'Espiga de folhas rosa', hint: 'Como a Sereia Rosé', pattern: 'espiga', leaf: 'leafP', gem: 'p-gota-rosa', materials: ['cristais'] },
   { id: 'espiga-branca', name: 'Espiga opalina branca', hint: 'Folhas leitosas', pattern: 'espiga', leaf: 'leafW', gem: 'p-gota-cristal', materials: ['cristais'] },
   { id: 'perolas', name: 'Pérolas engastadas', hint: 'Com moldura de bolinhas douradas', pattern: 'perolas', materials: ['perolas'] },
-  { id: 'cacho', name: 'Cacho de pérolas rosa', hint: 'Tira coberta de pérolas', pattern: 'cacho', materials: ['perolas'] },
+  { id: 'cacho', name: 'Cacho de pérolas', hint: 'Tira coberta de pérolas ou contas', pattern: 'cacho', tint: true, materials: ['perolas'] },
   { id: 'opalinas', name: 'Contas opalinas', hint: 'Com pares de bolinhas douradas', pattern: 'opalinas', materials: ['perolas'] },
 ]
 export const getStone = (id: string) => STONES.find((s) => s.id === id) ?? STONES[0]
@@ -95,24 +98,24 @@ export const EMPTY: MontageChoice = {
 
 /** Ponto de partida de cada modelo do catálogo (a composição da foto do ateliê). */
 const PRESETS: Record<string, Partial<MontageChoice>> = {
-  'jardim-encantado': { pedras: 'cristais', mix: true, acab: 'strass', enfeites: ['flor-rosa'] },
-  'rivoli-rose': { pedras: 'cristais', mix: true, acab: 'cetim', corrente: 'coracao' },
-  'borboleta-dourada': { pedras: 'cristais', acab: 'strass', lado: 'uma', enfeites: ['borboleta'] },
+  'jardim-encantado': { pedras: 'jardim', acab: 'strass' },
+  'rivoli-rose': { pedras: 'cristais', mix: true, acab: 'strass', corrente: 'coracao' },
+  'borboleta-dourada': { pedras: 'liso', acab: 'strass', enfeites: ['borboleta'], layout: { borboleta: [['d', 0.6]] } },
   'coracao-perolas': { pedras: 'liso', acab: 'cetim', sola: 'estrelas', enfeites: ['coracao'] },
-  marinheira: { pedras: 'pedras', acab: 'cetim', enfeites: ['ancora', 'leme'] },
-  girassol: { pedras: 'liso', acab: 'strass', enfeites: ['girassol'] },
-  'gota-cristal': { pedras: 'gota-cristal', acab: 'cetim', ponta: true, corrente: 'gotinhas' },
-  'noite-de-gala': { pedras: 'gota-cristal', mix: true, acab: 'cetim', corrente: 'coracao' },
-  'flor-de-cerejeira': { pedras: 'gota-rosa', mix: true, acab: 'strass', enfeites: ['flor-rosa'] },
-  'borboleta-azul': { pedras: 'gota-cristal', acab: 'cetim', enfeites: ['borboleta-azul'] },
-  'riviera-do-mar': { pedras: 'opalinas', acab: 'cetim', enfeites: ['tartaruga', 'concha'] },
-  'flor-noir': { pedras: 'cristais', acab: 'cetim', enfeites: ['trevo-perolas'] },
-  'concha-perola': { pedras: 'opalinas', acab: 'cetim', enfeites: ['concha'] },
+  marinheira: { pedras: 'pedras', acab: 'cetim', enfeites: ['ancora', 'leme'], layout: { ancora: [['f', 0.3], ['d', 0.3]], leme: [['v', 1]] } },
+  girassol: { pedras: 'liso', acab: 'strass', enfeites: ['girassol'], layout: { girassol: [['f', 0.66]] } },
+  'gota-cristal': { pedras: 'gota-cristal', mix: true, acab: 'cetim', corrente: 'gotinhas' },
+  'noite-de-gala': { pedras: 'cristais', mix: true, acab: 'cetim', corrente: 'coracao' },
+  'flor-de-cerejeira': { pedras: 'gota-rosa', mix: true, acab: 'strass', enfeites: ['flor-rosa'], layout: { 'flor-rosa': [['f', 0.6]] } },
+  'borboleta-azul': { pedras: 'gota-cristal', mix: true, acab: 'cetim', enfeites: ['borboleta-azul'], layout: { 'borboleta-azul': [['f', 0.32]] } },
+  'riviera-do-mar': { pedras: 'opalinas', acab: 'cetim', ponta: true, enfeites: ['tartaruga'], layout: { tartaruga: [['f', 0.45], ['d', 0.45]] } },
+  'flor-noir': { pedras: 'cristais', mix: true, acab: 'cetim' },
+  'concha-perola': { pedras: 'espiga-branca', acab: 'cetim', ponta: true, enfeites: ['concha'], layout: { concha: [['f', 0.56], ['d', 0.56]] } },
   'sereia-rose': { pedras: 'espiga-rosa', acab: 'cetim', ponta: true, corrente: 'sereia' },
-  'brilho-prata': { pedras: 'gota-cristal', acab: 'cetim', ponta: true, corrente: 'gotinhas' },
-  'borboleta-noturna': { pedras: 'cristais', acab: 'strass', enfeites: ['borboleta'] },
-  'laco-noir': { pedras: 'perolas', acab: 'cetim', enfeites: ['trevo-perolas'] },
-  'mare-branca': { pedras: 'espiga-branca', acab: 'cetim', ponta: true, enfeites: ['concha'] },
+  'brilho-prata': { pedras: 'gota-cristal', mix: true, acab: 'cetim', ponta: true, corrente: 'gotinhas' },
+  'borboleta-noturna': { pedras: 'gota-cristal', acab: 'strass', sola: 'estrelas', enfeites: ['borboleta'], layout: { borboleta: [['f', 0.3], ['d', 0.3]] } },
+  'laco-noir': { pedras: 'cacho', acab: 'cetim' },
+  'mare-branca': { pedras: 'espiga-branca', acab: 'cetim', ponta: true, enfeites: ['concha'], layout: { concha: [['f', 0.5]] } },
   'etnica-coral': { formato: 'sandalia', pedras: 'liso', acab: 'cetim', enfeites: ['etnica-coral'] },
   'etnica-terra': { formato: 'sandalia', pedras: 'liso', acab: 'cetim', enfeites: ['etnica-terra'] },
 }

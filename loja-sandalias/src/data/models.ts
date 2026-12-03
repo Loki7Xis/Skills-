@@ -130,7 +130,7 @@ export const BASE_MODELS: SandalModel[] = [
     styles: ALL_STYLES,
     positions: V_POSITIONS,
     signature: { centerpiece: 'leme', pattern: ['rivoli', 'rivoli', 'rivoli', 'ancora', 'rivoli', 'rivoli'], accentStone: 'safira', alternateStones: true, pieceScale: 0.62 },
-    defaults: { size: null, baseColor: 'off-white', strapColor: 'cetim-champagne', stoneColor: 'rubi', materials: ['apliques', 'pedrarias'], style: 'assinatura', position: 'tira-inteira' },
+    defaults: { size: null, baseColor: 'off-white', strapColor: 'cetim-ouro', stoneColor: 'rubi', materials: ['apliques', 'pedrarias'], style: 'assinatura', position: 'tira-inteira' },
   },
   {
     id: 'girassol',
@@ -372,7 +372,7 @@ export const BASE_MODELS: SandalModel[] = [
     styles: ALL_STYLES,
     positions: V_POSITIONS,
     signature: { applique: 'borboleta', centerpiece: 'gota', pattern: ['gota', 'strass'], strassWrap: 1, pieceScale: 0.8, centerStone: 'cristal' },
-    defaults: { size: null, baseColor: 'grafite', strapColor: 'cetim-preto', stoneColor: 'azul-celeste', materials: ['apliques', 'cristais', 'strass'], style: 'assinatura', position: 'tira-inteira' },
+    defaults: { size: null, baseColor: 'grafite', strapColor: 'cetim-preto', stoneColor: 'cristal', materials: ['apliques', 'cristais', 'strass'], style: 'assinatura', position: 'tira-inteira' },
   },
   {
     id: 'laco-noir',
@@ -394,7 +394,7 @@ export const BASE_MODELS: SandalModel[] = [
     styles: ['assinatura', 'minimalista', 'brilhante'],
     positions: ['centro', 'laterais', 'tira-inteira'],
     signature: { applique: 'laco', pattern: [], wrapStyle: 'contas', strassWrap: 2 },
-    defaults: { size: null, baseColor: 'grafite', strapColor: 'cetim-preto', stoneColor: 'azul-celeste', materials: ['micangas', 'apliques'], style: 'assinatura', position: 'centro' },
+    defaults: { size: null, baseColor: 'grafite', strapColor: 'cetim-preto', stoneColor: 'onix', materials: ['micangas', 'apliques'], style: 'assinatura', position: 'centro' },
   },
   {
     id: 'mare-branca',

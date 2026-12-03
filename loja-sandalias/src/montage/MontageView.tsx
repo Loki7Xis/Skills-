@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
-import { baseColors, findColor, strapColors } from '../data/options'
+import { baseColors, findColor, stoneColors, strapColors } from '../data/options'
 import type { SandalConfig } from '../types'
 import { prepare, render, sizeOf } from './engine'
 import { METALLIC, presetFor } from './options'
@@ -18,7 +18,7 @@ export const MontageView = forwardRef<MontageHandle, { config: SandalConfig; cla
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
   const m = config.montage ?? presetFor(config.modelId)
-  const key = JSON.stringify([m, config.baseColor, config.strapColor])
+  const key = JSON.stringify([m, config.baseColor, config.strapColor, config.stoneColor])
   const { w, h } = sizeOf(m.formato)
 
   useEffect(() => {
@@ -26,7 +26,7 @@ export const MontageView = forwardRef<MontageHandle, { config: SandalConfig; cla
     prepare(m)
       .then((prep) => {
         if (off || !cv.current) return
-        render(cv.current, m, { base: findColor(baseColors, config.baseColor).hex, tira: findColor(strapColors, config.strapColor).hex, metal: METALLIC.has(config.strapColor) }, prep)
+        render(cv.current, m, { base: findColor(baseColors, config.baseColor).hex, tira: findColor(strapColors, config.strapColor).hex, metal: METALLIC.has(config.strapColor), pedra: config.stoneColor === 'cristal' ? '' : findColor(stoneColors, config.stoneColor).hex }, prep)
         setReady(true)
         setFailed(false)
         onReady?.()
