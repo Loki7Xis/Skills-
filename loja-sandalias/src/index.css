@@ -157,3 +157,6 @@
 .intro-skip:hover, .intro-skip:focus-visible { border-color: #dcc48e; background: rgba(12, 10, 8, 0.7); outline: none; }
 /* enquanto a abertura roda, as animações do hero esperam para começar quando ela sair */
 html.intro-on .animate-fade-up, html.intro-on .animate-fade-in, html.intro-on .animate-slow-zoom { animation-play-state: paused; }
+
+/* vídeos decorativos: nunca mostrar o botão de play nativo (iPhone com vídeo bloqueado) */
+video.no-controls::-webkit-media-controls, video.no-controls::-webkit-media-controls-start-playback-button, .intro-video::-webkit-media-controls, .intro-video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }

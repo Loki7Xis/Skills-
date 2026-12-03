@@ -1,9 +1,10 @@
 import { useCatalog } from '../lib/catalog'
 import { ArrowRight, Gem, Hand, Package, Palette, Rotate3d } from 'lucide-react'
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ModelCard } from '../components/ProductCard'
-import { BrandSeal, Reveal, SectionTitle } from '../components/ui'
+import { Reveal, SectionTitle } from '../components/ui'
+import { afterIntro } from '../components/Intro'
 import { brand, operation } from '../config/brand'
 import { comingSoon, inspirations, readyProducts } from '../data/catalog'
 import { getModel, models } from '../data/models'
@@ -13,32 +14,77 @@ import { isModelOn, useSettings } from '../lib/settings'
 
 const SandalViewer = lazy(() => import('../three/SandalViewer').then((m) => ({ default: m.SandalViewer })))
 
-/** Flores e rosas douradas em movimento dentro do arco do hero (parado para quem pede menos movimento). */
+const HERO_KEY = 'andefirme:hero-visto'
+
+/**
+ * Arco do hero: na primeira vez da visita, as flores douradas rolam até formar o selo A|F;
+ * depois fica só o selo. Nunca mostra botão de play: o vídeo só aparece quando está tocando,
+ * e se o aparelho bloquear (ex.: iPhone em modo de pouca bateria) fica a imagem do selo.
+ */
 function HeroVideo() {
+  const [mode, setMode] = useState<'video' | 'logo'>(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 'logo'
+    try {
+      if (sessionStorage.getItem(HERO_KEY)) return 'logo'
+    } catch {
+      /* sem armazenamento: toca */
+    }
+    return 'video'
+  })
+  const [playing, setPlaying] = useState(false)
   const ref = useRef<HTMLVideoElement>(null)
+
   useEffect(() => {
+    if (mode !== 'video') return
     const v = ref.current
     if (!v) return
-    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)')
-    const apply = () => (calm?.matches ? v.pause() : v.play().catch(() => {}))
-    apply()
-    calm?.addEventListener?.('change', apply)
-    return () => calm?.removeEventListener?.('change', apply)
-  }, [])
+    let off = false
+    let wait = 0
+    const start = () => {
+      v.play().catch(() => !off && setMode('logo'))
+      // conexão lenta: não deixa o arco parado esperando
+      wait = window.setTimeout(() => !off && v.currentTime < 0.1 && setMode('logo'), 5000)
+    }
+    // espera a abertura do site terminar (começa na hora se ela não vai aparecer)
+    const stop = afterIntro(start)
+    return () => {
+      off = true
+      stop()
+      window.clearTimeout(wait)
+    }
+  }, [mode])
+
+  const end = () => {
+    try {
+      sessionStorage.setItem(HERO_KEY, '1')
+    } catch {
+      /* ok */
+    }
+    setMode('logo')
+  }
+
   return (
-    <video
-      ref={ref}
-      data-parallax="0.12"
-      src="video/hero.mp4"
-      poster="video/hero-poster.jpg"
-      muted
-      loop
-      playsInline
-      autoPlay
-      preload="metadata"
-      aria-label="Flores e rosas douradas em movimento"
-      className="animate-slow-zoom h-[112%] w-full object-cover will-change-transform"
-    />
+    <div data-parallax="0.08" className="animate-slow-zoom relative h-[106%] w-full bg-[#0c0a08] will-change-transform">
+      <img src="video/hero-logo.jpg" alt="Selo Ande Firme" className="absolute inset-0 h-full w-full object-contain object-top" />
+      {mode === 'video' && (
+        <>
+          <img src="video/hero-poster.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full object-contain object-top" />
+          <video
+            ref={ref}
+            src="video/hero.mp4"
+            muted
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            aria-hidden
+            onPlaying={() => setPlaying(true)}
+            onEnded={end}
+            onError={() => setMode('logo')}
+            className={`no-controls absolute inset-0 h-full w-full object-contain object-top transition-opacity duration-500 ${playing ? 'opacity-100' : 'opacity-0'}`}
+          />
+        </>
+      )}
+    </div>
   )
 }
 
@@ -92,11 +138,8 @@ export default function Home() {
             <div className="animate-fade-in relative aspect-[4/5] overflow-hidden rounded-t-[999px] bg-cream shadow-lift">
               <HeroVideo />
             </div>
-            <div className="animate-fade-up delay-3 absolute -bottom-8 -left-4 w-[42%] overflow-hidden border-[6px] border-ivory shadow-lift sm:-left-12">
+            <div className="animate-fade-up delay-3 absolute -bottom-10 -left-4 w-[34%] overflow-hidden border-[6px] border-ivory shadow-lift sm:-left-16">
               <img data-parallax="-0.08" src="img/modelos/concha-perola.jpg" alt="Sandália bordada com conchas e pérolas" className="aspect-square w-full scale-110 object-cover will-change-transform" />
-            </div>
-            <div className="animate-fade-up delay-4 absolute -right-3 top-6 sm:-right-8">
-              <BrandSeal size={112} className="ring-4 ring-ivory" />
             </div>
           </div>
         </div>

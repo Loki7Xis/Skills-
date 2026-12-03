@@ -16,8 +16,23 @@ function shouldShow() {
   return true
 }
 
+// decidido uma vez, ao carregar a página: outras partes (o hero) esperam a abertura terminar
+let pending = shouldShow()
+/** A abertura ainda vai rodar ou está rodando? */
+export const introPending = () => pending
+/** Chama `fn` quando a abertura terminar (na hora, se ela não vai rodar). */
+export function afterIntro(fn: () => void) {
+  if (!pending) {
+    fn()
+    return () => {}
+  }
+  const h = () => fn()
+  window.addEventListener('andefirme:intro-fim', h, { once: true })
+  return () => window.removeEventListener('andefirme:intro-fim', h)
+}
+
 export function Intro() {
-  const [show] = useState(shouldShow)
+  const [show] = useState(() => pending)
   const [leaving, setLeaving] = useState(false)
   const [gone, setGone] = useState(!show)
   const video = useRef<HTMLVideoElement>(null)
@@ -26,6 +41,8 @@ export function Intro() {
   const finish = useCallback(() => {
     if (done.current) return
     done.current = true
+    pending = false
+    window.dispatchEvent(new Event('andefirme:intro-fim'))
     setLeaving(true)
     try {
       sessionStorage.setItem(KEY, '1')
@@ -64,6 +81,7 @@ export function Intro() {
         ref={video}
         className="intro-video"
         src="video/intro.mp4"
+        disablePictureInPicture
         muted
         playsInline
         autoPlay
