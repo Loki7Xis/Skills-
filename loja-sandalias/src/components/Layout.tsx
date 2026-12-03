@@ -8,6 +8,7 @@ import { cart, useCart } from '../store/cart'
 import { useCatalog } from '../lib/catalog'
 import type { CartItem } from '../types'
 import { itemImage, itemTitle } from './ConfigSummary'
+import { Intro } from './Intro'
 import { BrandSeal, Logo } from './ui'
 
 const NAV = [
@@ -33,6 +34,7 @@ export function StoreLayout() {
       <Footer />
       <WhatsAppButton />
       <AddedToBag />
+      <Intro />
     </div>
   )
 }

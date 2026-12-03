@@ -15,7 +15,7 @@ const js = files.filter((f) => f.endsWith('.js'))
 const css = files.filter((f) => f.endsWith('.css'))
 if (js.length !== 1) throw new Error(`Esperado 1 arquivo JS, encontrado ${js.length}`)
 
-const mime = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' }
+const mime = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4' }
 const dataUri = (rel) => {
   const p = join(root, 'public', rel)
   if (!existsSync(p)) throw new Error(`Imagem não encontrada: ${rel}`)
@@ -25,11 +25,11 @@ const dataUri = (rel) => {
 // cada imagem é embutida UMA vez num mapa global; o código passa a referenciá-la pelo mapa
 let code = readFileSync(join(assets, js[0]), 'utf8')
 const seen = new Set()
-code = code.replace(/(["'`])(img\/[a-z0-9\-/]+\.(?:jpg|jpeg|png|webp))\1/g, (_, _q, path) => {
+code = code.replace(/(["'`])((?:img|video)\/[a-z0-9\-/]+\.(?:jpg|jpeg|png|webp|mp4))\1/g, (_, _q, path) => {
   seen.add(path)
   return `window.__IMG[${JSON.stringify(path)}]`
 })
-const leftover = code.replace(/window\.__IMG\["[^"]+"\]/g, "").match(/img\/[a-z0-9\-/]+\.(?:jpg|jpeg|png|webp)/g)
+const leftover = code.replace(/window\.__IMG\["[^"]+"\]/g, "").match(/(?:img|video)\/[a-z0-9\-/]+\.(?:jpg|jpeg|png|webp|mp4)/g)
 if (leftover) throw new Error(`Caminhos de imagem não convertidos: ${[...new Set(leftover)].join(', ')}`)
 const imgMap = `window.__IMG=${JSON.stringify(Object.fromEntries([...seen].map((p) => [p, dataUri(p)])))};`
 code = code.replace(/<\/script/gi, '<\\/script')

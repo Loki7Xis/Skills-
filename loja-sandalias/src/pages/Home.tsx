@@ -1,6 +1,6 @@
 import { useCatalog } from '../lib/catalog'
 import { ArrowRight, Gem, Hand, Package, Palette, Rotate3d } from 'lucide-react'
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ModelCard } from '../components/ProductCard'
 import { BrandSeal, Reveal, SectionTitle } from '../components/ui'
@@ -12,6 +12,35 @@ import { money } from '../lib/pricing'
 import { isModelOn, useSettings } from '../lib/settings'
 
 const SandalViewer = lazy(() => import('../three/SandalViewer').then((m) => ({ default: m.SandalViewer })))
+
+/** Flores e rosas douradas em movimento dentro do arco do hero (parado para quem pede menos movimento). */
+function HeroVideo() {
+  const ref = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const v = ref.current
+    if (!v) return
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    const apply = () => (calm?.matches ? v.pause() : v.play().catch(() => {}))
+    apply()
+    calm?.addEventListener?.('change', apply)
+    return () => calm?.removeEventListener?.('change', apply)
+  }, [])
+  return (
+    <video
+      ref={ref}
+      data-parallax="0.12"
+      src="video/hero.mp4"
+      poster="video/hero-poster.jpg"
+      muted
+      loop
+      playsInline
+      autoPlay
+      preload="metadata"
+      aria-label="Flores e rosas douradas em movimento"
+      className="animate-slow-zoom h-[112%] w-full object-cover will-change-transform"
+    />
+  )
+}
 
 export default function Home() {
   useCatalog() // redesenha quando o catálogo chega do banco
@@ -61,10 +90,10 @@ export default function Home() {
           </div>
           <div className="relative mx-auto w-full max-w-[440px] lg:max-w-[520px]">
             <div className="animate-fade-in relative aspect-[4/5] overflow-hidden rounded-t-[999px] bg-cream shadow-lift">
-              <img data-parallax="0.12" src="img/modelos/concha-perola.jpg" alt="Sandália bordada com conchas e pérolas" className="animate-slow-zoom h-[112%] w-full object-cover will-change-transform" />
+              <HeroVideo />
             </div>
             <div className="animate-fade-up delay-3 absolute -bottom-8 -left-4 w-[42%] overflow-hidden border-[6px] border-ivory shadow-lift sm:-left-12">
-              <img data-parallax="-0.08" src="img/modelos/coracao-perolas.jpg" alt="" className="aspect-square w-full scale-110 object-cover will-change-transform" />
+              <img data-parallax="-0.08" src="img/modelos/concha-perola.jpg" alt="Sandália bordada com conchas e pérolas" className="aspect-square w-full scale-110 object-cover will-change-transform" />
             </div>
             <div className="animate-fade-up delay-4 absolute -right-3 top-6 sm:-right-8">
               <BrandSeal size={112} className="ring-4 ring-ivory" />
