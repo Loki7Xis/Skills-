@@ -145,10 +145,12 @@ function HeroEscuro() {
     <section className="hero-escuro relative -mt-[76px] overflow-hidden pt-[76px] text-ivory">
       {/* foto: à direita no computador; no celular, atrás do texto, esmaecida à esquerda */}
       <img
-        src="img/hero/essencia.jpg"
-        alt="Pés com sandália clara sobre pedestal de mármore, com lírio ao fundo"
-        className="hero-escuro-foto animate-fade-in pointer-events-none absolute right-0 top-0 h-full w-[88%] object-cover object-[62%_center] sm:w-[70%] lg:w-[56%] lg:object-[45%_center]"
+        src="img/hero/jardim.jpg"
+        alt="Chinelos brancos bordados com pérolas sobre o musgo de um jardim florido ao pôr do sol, com a etiqueta Ande Firme"
+        className="hero-escuro-foto animate-fade-in pointer-events-none absolute right-0 top-0 h-full w-[88%] object-cover object-[50%_62%] sm:w-[70%] lg:w-[56%] lg:object-[50%_58%]"
       />
+      {/* sombra no alto: o cabeçalho continua legível sobre fotos claras */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-black/70 to-transparent" />
       <div className="container-lux relative grid min-h-[calc(100svh-34px)] content-center py-12 lg:py-20">
         <div className="max-w-[560px]">
           <img src={brand.logo} alt={`${brand.name} — logo`} width={150} height={150} className="animate-fade-up h-[108px] w-[108px] rounded-full sm:h-[150px] sm:w-[150px]" />
