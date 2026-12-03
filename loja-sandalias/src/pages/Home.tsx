@@ -64,7 +64,7 @@ function HeroVideo() {
   }
 
   return (
-    <div data-parallax="0.08" className="animate-slow-zoom relative h-[106%] w-full bg-[#0c0a08] will-change-transform">
+    <div data-parallax="0.06" data-parallax-max="18" className="animate-slow-zoom relative -top-[3%] h-[106%] w-full bg-[#0c0a08] will-change-transform">
       <img src="video/hero-logo.jpg" alt="Selo Ande Firme" className="absolute inset-0 h-full w-full object-contain object-top" />
       {mode === 'video' && (
         <>
@@ -135,11 +135,11 @@ export default function Home() {
             </div>
           </div>
           <div className="relative mx-auto w-full max-w-[440px] lg:max-w-[520px]">
-            <div className="animate-fade-in relative aspect-[4/5] overflow-hidden rounded-t-[999px] bg-cream shadow-lift">
+            <div className="animate-fade-in relative aspect-[4/5] overflow-hidden rounded-t-[999px] bg-[#0c0a08] shadow-lift">
               <HeroVideo />
             </div>
-            <div className="animate-fade-up delay-3 absolute -bottom-10 -left-4 w-[34%] overflow-hidden border-[6px] border-ivory shadow-lift sm:-left-16">
-              <img data-parallax="-0.08" src="img/modelos/concha-perola.jpg" alt="Sandália bordada com conchas e pérolas" className="aspect-square w-full scale-110 object-cover will-change-transform" />
+            <div className="animate-fade-up delay-3 absolute -bottom-8 left-2 w-[34%] overflow-hidden border-[6px] border-ivory shadow-lift sm:-bottom-10 sm:-left-16">
+              <img data-parallax="-0.05" data-parallax-max="6" src="img/modelos/concha-perola.jpg" alt="Sandália bordada com conchas e pérolas" className="aspect-square w-full scale-110 object-cover will-change-transform" />
             </div>
           </div>
         </div>
@@ -317,22 +317,40 @@ export default function Home() {
 }
 
 /** Parallax suave nas fotos do topo (desligado com "reduzir movimento"). */
+/**
+ * Parallax suave, só em telas grandes: cada foto se move conforme a posição DELA na tela
+ * (não o quanto a página rolou) e nunca mais que a folga da moldura (data-parallax-max, em px).
+ */
 function useParallax() {
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const els = Array.from(document.querySelectorAll<HTMLElement>('[data-parallax]'))
+    const big = window.matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)')
     let raf = 0
     const tick = () => {
       raf = 0
-      const y = Math.min(window.scrollY, 900)
-      for (const el of els) el.style.translate = `0 ${(-y * Number(el.dataset.parallax)).toFixed(1)}px`
+      for (const el of els) {
+        if (!big.matches) {
+          el.style.translate = ''
+          continue
+        }
+        const box = (el.parentElement ?? el).getBoundingClientRect()
+        const d = box.top + box.height / 2 - window.innerHeight / 2
+        const max = Number(el.dataset.parallaxMax ?? 12)
+        const y = Math.max(-max, Math.min(max, -d * Number(el.dataset.parallax)))
+        el.style.translate = `0 ${y.toFixed(1)}px`
+      }
     }
     const on = () => {
       if (!raf) raf = requestAnimationFrame(tick)
     }
+    tick()
     window.addEventListener('scroll', on, { passive: true })
+    window.addEventListener('resize', on)
+    big.addEventListener?.('change', on)
     return () => {
       window.removeEventListener('scroll', on)
+      window.removeEventListener('resize', on)
+      big.removeEventListener?.('change', on)
       cancelAnimationFrame(raf)
     }
   }, [])
