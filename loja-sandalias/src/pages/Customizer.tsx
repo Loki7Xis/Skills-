@@ -11,7 +11,7 @@ import { money, priceBreakdown, priceOf } from '../lib/pricing'
 import { isMaterialOn, isModelOn, useSettings } from '../lib/settings'
 import { MontageView, type MontageHandle } from '../montage/MontageView'
 import { ornamentImage, preload } from '../montage/engine'
-import { CHAINS, FINISHES, getOrnament, MAX_SIDE, METALLIC, montageMaterials, montagePosition, montageText, ORNAMENTS, presetFor, SHAPES, STONES, toggleOrnament } from '../montage/options'
+import { applyMontage, CHAINS, FINISHES, getOrnament, MAX_SIDE, METALLIC, montageText, ORNAMENTS, presetFor, SHAPES, STONES, toggleOrnament } from '../montage/options'
 import { cart } from '../store/cart'
 import type { MontageChoice, SandalConfig, SandalModel } from '../types'
 
@@ -61,18 +61,13 @@ function ChooseModel() {
   )
 }
 
-/** Aplica a montagem à configuração: os materiais (e o preço) saem das escolhas. */
-function withMontage(c: SandalConfig, m: MontageChoice): SandalConfig {
-  return { ...c, montage: m, materials: montageMaterials(m), style: 'assinatura', position: montagePosition(m) }
-}
-
 function Editor({ model }: { model: SandalModel }) {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const settings = useSettings()
   const insp = inspirations.find((i) => i.id === params.get('insp'))
   const initial = useMemo<SandalConfig>(
-    () => withMontage({ modelId: model.id, ...model.defaults, ...(insp?.preset ?? {}) }, presetFor(model.id)),
+    () => applyMontage({ modelId: model.id, ...model.defaults, ...(insp?.preset ?? {}) }, presetFor(model.id)),
     [model, insp],
   )
   const [config, setConfig] = useState<SandalConfig>(initial)
@@ -105,7 +100,7 @@ function Editor({ model }: { model: SandalModel }) {
       const pedras = STONES.find((s) => s.id === cur.pedras)?.materials.every(on) ? cur.pedras : 'liso'
       const enfeites = cur.enfeites.filter((e) => on(getOrnament(e)?.material ?? ''))
       if (pedras === cur.pedras && enfeites.length === cur.enfeites.length) return c
-      return withMontage(c, { ...cur, pedras, enfeites })
+      return applyMontage(c, { ...cur, pedras, enfeites })
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings])
@@ -116,7 +111,7 @@ function Editor({ model }: { model: SandalModel }) {
     setConfig(next)
   }
   const set = <K extends keyof SandalConfig>(k: K, v: SandalConfig[K]) => commit({ ...config, [k]: v })
-  const setM = (patch: Partial<MontageChoice>) => commit(withMontage(config, { ...m, ...patch }))
+  const setM = (patch: Partial<MontageChoice>) => commit(applyMontage(config, { ...m, ...patch }))
   const undo = () => {
     const prev = history[history.length - 1]
     if (!prev) return
@@ -132,7 +127,7 @@ function Editor({ model }: { model: SandalModel }) {
     if (Math.random() < 0.2) enf = toggleOrnament(enf, pick(ornaments.filter((o) => o.place !== 'lado')).id)
     const strap = pick(strapColors)
     commit(
-      withMontage(
+      applyMontage(
         { ...config, baseColor: pick(baseColors).id, strapColor: strap.id },
         {
           ...m,
@@ -371,7 +366,7 @@ function Editor({ model }: { model: SandalModel }) {
 
           <div className="mt-8 flex items-center justify-between gap-3 border-t border-sand pt-5">
             <button
-              onClick={() => commit(withMontage({ modelId: model.id, ...model.defaults, size: config.size }, presetFor(model.id)))}
+              onClick={() => commit(applyMontage({ modelId: model.id, ...model.defaults, size: config.size }, presetFor(model.id)))}
               className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-mocha hover:text-ink"
             >
               <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.4} /> Composição original

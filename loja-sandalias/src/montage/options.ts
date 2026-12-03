@@ -1,5 +1,6 @@
 // Opções da montagem com fotos (personalizador). Nomes, posições e tamanhos de cada peça.
-import type { MaterialId, MontageChoice, PositionId } from '../types'
+import { getModel } from '../data/models'
+import type { MaterialId, MontageChoice, PositionId, SandalConfig } from '../types'
 
 export type OrnamentPlace = 'lado' | 'centro' | 'placa'
 export interface OrnamentOption {
@@ -115,7 +116,16 @@ const PRESETS: Record<string, Partial<MontageChoice>> = {
   'etnica-coral': { formato: 'sandalia', pedras: 'liso', acab: 'cetim', enfeites: ['etnica-coral'] },
   'etnica-terra': { formato: 'sandalia', pedras: 'liso', acab: 'cetim', enfeites: ['etnica-terra'] },
 }
-export const presetFor = (modelId: string): MontageChoice => ({ ...EMPTY, ...(PRESETS[modelId] ?? {}), enfeites: [...(PRESETS[modelId]?.enfeites ?? [])] })
+/** Composição inicial: a que a proprietária salvou no painel, ou a da foto do ateliê. */
+export function presetFor(modelId: string): MontageChoice {
+  const saved = getModel(modelId)?.montage
+  const p = saved ?? PRESETS[modelId] ?? {}
+  return { ...EMPTY, ...p, enfeites: [...(p.enfeites ?? [])] }
+}
+/** Aplica a montagem à configuração: os materiais (e o preço) saem das escolhas. */
+export function applyMontage(c: SandalConfig, m: MontageChoice): SandalConfig {
+  return { ...c, montage: m, materials: montageMaterials(m), style: 'assinatura', position: montagePosition(m) }
+}
 
 /** Materiais que a montagem usa — é o que define o preço (mesma regra do servidor). */
 export function montageMaterials(m: MontageChoice): MaterialId[] {

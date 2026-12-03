@@ -420,97 +420,6 @@ export function render(cv: HTMLCanvasElement, m: MontageChoice, col: Colors, pre
     ctx.drawImage(B.rib, 0, 0)
   }
 
-  // corrente com pingente entre as tiras
-  if (m.corrente !== 'nenhuma') {
-    for (const s of [0, 1]) {
-      const A = along(s + '-esq', 0.24),
-        Bp = along(s + '-dir', 0.24),
-        mx = (A.x + Bp.x) / 2,
-        my = (A.y + Bp.y) / 2,
-        sag = Math.hypot(Bp.x - A.x, Bp.y - A.y) * 0.42
-      const P = (t: number) => {
-        const u = 1 - t,
-          cy = my + sag * 2
-        return { x: u * u * A.x + 2 * u * t * mx + t * t * Bp.x, y: u * u * A.y + 2 * u * t * cy + t * t * Bp.y }
-      }
-      ctx.save()
-      ctx.shadowColor = 'rgba(25,12,5,.35)'
-      ctx.shadowBlur = 3
-      ctx.shadowOffsetY = 2
-      ctx.strokeStyle = '#b8913f'
-      ctx.lineWidth = 3.2
-      ctx.setLineDash([3.6, 1.4])
-      ctx.beginPath()
-      for (let i = 0; i <= 40; i++) {
-        const q = P(i / 40)
-        if (i) ctx.lineTo(q.x, q.y)
-        else ctx.moveTo(q.x, q.y)
-      }
-      ctx.stroke()
-      ctx.strokeStyle = '#f1dca3'
-      ctx.lineWidth = 1
-      ctx.setLineDash([1.4, 3.2])
-      ctx.stroke()
-      ctx.restore()
-      const low = P(0.5)
-      if (m.corrente === 'coracao') {
-        const cx = low.x,
-          cy = low.y + U * 0.7,
-          size = U * 1.3,
-          pts: Pt[] = []
-        for (let i = 0; i <= 40; i++) {
-          const t = (i / 40) * Math.PI * 2
-          pts.push([cx + (16 * Math.sin(t) ** 3 * size) / 32, cy - ((13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * size) / 32])
-        }
-        ctx.save()
-        ctx.strokeStyle = '#b8913f'
-        ctx.lineWidth = 1.6
-        ctx.beginPath()
-        pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
-        ctx.stroke()
-        ctx.restore()
-        pts.filter((_, i) => i % 2 === 0 && i < 40).forEach(([x, y], i) => piece(imgs.cristal, x, y, size * 0.2, (i * 47) % 360, false, 0.2))
-      }
-      if (m.corrente === 'sereia') {
-        ctx.save()
-        ctx.translate(low.x, low.y)
-        const k = (U * 1.25) / 40
-        ctx.scale(k, k)
-        const gr = ctx.createLinearGradient(-20, 0, 20, 40)
-        gr.addColorStop(0, '#f3dca0')
-        gr.addColorStop(0.5, '#c9a04a')
-        gr.addColorStop(1, '#8a6a2a')
-        ctx.fillStyle = gr
-        ctx.shadowColor = 'rgba(25,12,5,.3)'
-        ctx.shadowBlur = 4
-        ctx.shadowOffsetY = 2
-        ctx.beginPath()
-        ctx.moveTo(-3, 0)
-        ctx.quadraticCurveTo(-5, 16, -2, 24)
-        ctx.quadraticCurveTo(-14, 30, -22, 44)
-        ctx.quadraticCurveTo(-8, 40, 0, 32)
-        ctx.quadraticCurveTo(8, 40, 22, 44)
-        ctx.quadraticCurveTo(14, 30, 2, 24)
-        ctx.quadraticCurveTo(5, 16, 3, 0)
-        ctx.closePath()
-        ctx.fill()
-        ctx.strokeStyle = 'rgba(120,90,30,.6)'
-        ctx.lineWidth = 1
-        for (let i = 0; i < 5; i++) {
-          ctx.beginPath()
-          ctx.arc(0, 8 + i * 4, 3, 0.2, Math.PI - 0.2)
-          ctx.stroke()
-        }
-        ctx.restore()
-      }
-      if (m.corrente === 'gotinhas')
-        [0.18, 0.34, 0.5, 0.66, 0.82].forEach((t) => {
-          const q = P(t)
-          piece(imgs['p-gota-cristal'], q.x, q.y + U * 0.3, U * 0.46, 0, false, 0.25)
-        })
-    }
-  }
-
   // 1) onde cada enfeite fica e a área que ele cobre (as pedras desviam)
   const sel = m.enfeites.map(getOrnament).filter((o): o is NonNullable<typeof o> => !!o)
   const lat = sel.filter((o) => o.place === 'lado'),
@@ -672,6 +581,97 @@ export function render(cv: HTMLCanvasElement, m: MontageChoice, col: Colors, pre
       piece(gem, (a.x + b.x) / 2, (a.y + b.y) / 2 - SU * 0.15, SU * 1.6, 0, false, 0.35)
     }
   }
+  // corrente com pingente entre as tiras (por cima das pedras, por baixo dos enfeites)
+  if (m.corrente !== 'nenhuma') {
+    for (const s of [0, 1]) {
+      const A = along(s + '-esq', 0.24),
+        Bp = along(s + '-dir', 0.24),
+        mx = (A.x + Bp.x) / 2,
+        my = (A.y + Bp.y) / 2,
+        sag = Math.hypot(Bp.x - A.x, Bp.y - A.y) * 0.3
+      const P = (t: number) => {
+        const u = 1 - t,
+          cy = my + sag * 2
+        return { x: u * u * A.x + 2 * u * t * mx + t * t * Bp.x, y: u * u * A.y + 2 * u * t * cy + t * t * Bp.y }
+      }
+      ctx.save()
+      ctx.shadowColor = 'rgba(25,12,5,.35)'
+      ctx.shadowBlur = 3
+      ctx.shadowOffsetY = 2
+      ctx.strokeStyle = '#b8913f'
+      ctx.lineWidth = 3.2
+      ctx.setLineDash([3.6, 1.4])
+      ctx.beginPath()
+      for (let i = 0; i <= 40; i++) {
+        const q = P(i / 40)
+        if (i) ctx.lineTo(q.x, q.y)
+        else ctx.moveTo(q.x, q.y)
+      }
+      ctx.stroke()
+      ctx.strokeStyle = '#f1dca3'
+      ctx.lineWidth = 1
+      ctx.setLineDash([1.4, 3.2])
+      ctx.stroke()
+      ctx.restore()
+      const low = P(0.5)
+      if (m.corrente === 'coracao') {
+        const cx = low.x,
+          cy = low.y + U * 0.7,
+          size = U * 1.3,
+          pts: Pt[] = []
+        for (let i = 0; i <= 40; i++) {
+          const t = (i / 40) * Math.PI * 2
+          pts.push([cx + (16 * Math.sin(t) ** 3 * size) / 32, cy - ((13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * size) / 32])
+        }
+        ctx.save()
+        ctx.strokeStyle = '#b8913f'
+        ctx.lineWidth = 1.6
+        ctx.beginPath()
+        pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
+        ctx.stroke()
+        ctx.restore()
+        pts.filter((_, i) => i % 2 === 0 && i < 40).forEach(([x, y], i) => piece(imgs.cristal, x, y, size * 0.2, (i * 47) % 360, false, 0.2))
+      }
+      if (m.corrente === 'sereia') {
+        ctx.save()
+        ctx.translate(low.x, low.y)
+        const k = (U * 1.25) / 40
+        ctx.scale(k, k)
+        const gr = ctx.createLinearGradient(-20, 0, 20, 40)
+        gr.addColorStop(0, '#f3dca0')
+        gr.addColorStop(0.5, '#c9a04a')
+        gr.addColorStop(1, '#8a6a2a')
+        ctx.fillStyle = gr
+        ctx.shadowColor = 'rgba(25,12,5,.3)'
+        ctx.shadowBlur = 4
+        ctx.shadowOffsetY = 2
+        ctx.beginPath()
+        ctx.moveTo(-3, 0)
+        ctx.quadraticCurveTo(-5, 16, -2, 24)
+        ctx.quadraticCurveTo(-14, 30, -22, 44)
+        ctx.quadraticCurveTo(-8, 40, 0, 32)
+        ctx.quadraticCurveTo(8, 40, 22, 44)
+        ctx.quadraticCurveTo(14, 30, 2, 24)
+        ctx.quadraticCurveTo(5, 16, 3, 0)
+        ctx.closePath()
+        ctx.fill()
+        ctx.strokeStyle = 'rgba(120,90,30,.6)'
+        ctx.lineWidth = 1
+        for (let i = 0; i < 5; i++) {
+          ctx.beginPath()
+          ctx.arc(0, 8 + i * 4, 3, 0.2, Math.PI - 0.2)
+          ctx.stroke()
+        }
+        ctx.restore()
+      }
+      if (m.corrente === 'gotinhas')
+        [0.18, 0.34, 0.5, 0.66, 0.82].forEach((t) => {
+          const q = P(t)
+          piece(imgs['p-gota-cristal'], q.x, q.y + U * 0.3, U * 0.46, 0, false, 0.25)
+        })
+    }
+  }
+
   // 4) enfeites por cima de tudo
   todo.forEach((f) => f())
 }

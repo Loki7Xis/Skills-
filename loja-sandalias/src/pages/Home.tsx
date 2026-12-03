@@ -1,10 +1,11 @@
 import { useCatalog } from '../lib/catalog'
-import { ArrowRight, Gem, Hand, Package, Palette, PencilLine, Rotate3d, ShieldCheck, Truck } from 'lucide-react'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { ArrowRight, Gem, Hand, Package, Palette, PencilLine, ShieldCheck, Sparkles, Truck } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ModelCard } from '../components/ProductCard'
 import { Reveal, SectionTitle } from '../components/ui'
 import { afterIntro } from '../components/Intro'
+import { MontageView } from '../montage/MontageView'
 import { brand, operation } from '../config/brand'
 import { comingSoon, inspirations, readyProducts } from '../data/catalog'
 import { getModel, models } from '../data/models'
@@ -12,7 +13,6 @@ import { materials } from '../data/options'
 import { money } from '../lib/pricing'
 import { isModelOn, useSettings } from '../lib/settings'
 
-const SandalViewer = lazy(() => import('../three/SandalViewer').then((m) => ({ default: m.SandalViewer })))
 
 const HERO_KEY = 'andefirme:hero-visto'
 
@@ -200,6 +200,59 @@ function HeroEscuro() {
   )
 }
 
+const VITRINE = ['rivoli-rose', 'marinheira', 'sereia-rose', 'girassol', 'etnica-coral', 'coracao-perolas', 'flor-de-cerejeira']
+
+/** Vitrine da montagem: passa sozinha pelos modelos (pausa fora da tela, ao passar o mouse e para quem pede menos movimento). */
+function MontageShowcase() {
+  const list = VITRINE.map((id) => getModel(id)).filter((m): m is NonNullable<typeof m> => !!m)
+  const [i, setI] = useState(0)
+  const [hold, setHold] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  const [seen, setSeen] = useState(false)
+  useEffect(() => {
+    const el = box.current
+    if (!el || !('IntersectionObserver' in window)) return setSeen(true)
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { rootMargin: '120px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  useEffect(() => {
+    if (!seen || hold || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const t = window.setInterval(() => setI((k) => (k + 1) % list.length), 3400)
+    return () => window.clearInterval(t)
+  }, [seen, hold, list.length])
+  const m = list[i]
+  if (!m) return null
+  return (
+    <div ref={box} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
+      <Link to={`/personalizar/${m.id}`} className="viewer-bg relative block aspect-[4/3.6] w-full overflow-hidden border border-sand" aria-label={`Personalizar ${m.name}`}>
+        {seen && <MontageView config={{ modelId: m.id, ...m.defaults }} className="absolute inset-0 h-full w-full p-4 pb-12" />}
+        <span className="pointer-events-none absolute bottom-4 left-4 text-[10px] uppercase tracking-[0.2em] text-mocha">
+          {m.name} · montada com fotos
+        </span>
+      </Link>
+      <div className="mt-4 flex justify-center gap-2" role="tablist" aria-label="Modelos da vitrine">
+        {list.map((x, k) => (
+          <button
+            key={x.id}
+            type="button"
+            role="tab"
+            aria-selected={k === i}
+            aria-label={x.name}
+            onClick={() => {
+              setI(k)
+              setHold(true)
+            }}
+            className="grid h-6 w-6 place-items-center"
+          >
+            <span className={`block h-1.5 rounded-full transition-all ${k === i ? 'w-5 bg-espresso' : 'w-1.5 bg-linen'}`} />
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export default function Home() {
   useCatalog() // redesenha quando o catálogo chega do banco
   useParallax()
@@ -277,23 +330,18 @@ export default function Home() {
               Gire, aproxime e observe cada pérola e cristal. A cada escolha, a peça se transforma na sua frente — e o pedido chega ao ateliê com todos os detalhes.
             </p>
             <ul className="mt-8 space-y-3 text-[14px] text-espresso">
-              {['Arraste para girar · pinça para aproximar', 'Cores, materiais e posições em tempo real', 'Preço atualizado a cada detalhe'].map((t) => (
+              {['Montada com fotos das peças do ateliê', 'Cores, pedras e enfeites em tempo real', 'Preço atualizado a cada detalhe'].map((t) => (
                 <li key={t} className="flex items-center gap-3">
                   <span className="h-px w-6 bg-gold" /> {t}
                 </li>
               ))}
             </ul>
             <Link to={`/personalizar/${demo.id}`} className="btn-primary mt-10">
-              <Rotate3d className="h-4 w-4" strokeWidth={1.4} /> Abrir o personalizador
+              <Sparkles className="h-4 w-4" strokeWidth={1.4} /> Abrir o personalizador
             </Link>
           </Reveal>
           <Reveal delay={150}>
-            <div className="viewer-bg relative aspect-[4/3.2] w-full overflow-hidden border border-sand">
-              <Suspense fallback={<div className="h-full w-full animate-pulse bg-cream" />}>
-                <SandalViewer config={{ modelId: demo.id, ...demo.defaults }} pair autoRotate className="h-full w-full" fallbackImage={demo.images[0]} />
-              </Suspense>
-              <span className="pointer-events-none absolute bottom-4 left-4 text-[10px] uppercase tracking-[0.2em] text-mocha">Rivoli Rosé · modelo 3D interativo</span>
-            </div>
+            <MontageShowcase />
           </Reveal>
         </div>
       </section>

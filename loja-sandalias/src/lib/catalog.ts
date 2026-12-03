@@ -8,7 +8,7 @@ import { createStore, uid } from './storage'
 // Catálogo editável pelo painel. Guarda apenas as diferenças em relação aos
 // modelos de fábrica; na versão final vira tabelas `models` e `ready_products`.
 
-export type ModelEdit = Partial<Pick<SandalModel, 'name' | 'tagline' | 'description' | 'basePrice' | 'sizes' | 'images' | 'collection' | 'signature' | 'defaults' | 'geometry' | 'materials'>>
+export type ModelEdit = Partial<Pick<SandalModel, 'name' | 'tagline' | 'description' | 'basePrice' | 'sizes' | 'images' | 'collection' | 'signature' | 'defaults' | 'geometry' | 'materials' | 'montage'>>
 
 interface CatalogState {
   edits: Record<string, ModelEdit>

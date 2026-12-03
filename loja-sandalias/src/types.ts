@@ -138,6 +138,8 @@ export interface SandalModel {
   positions: PositionId[]
   signature: ModelSignature
   defaults: Omit<SandalConfig, 'modelId'>
+  /** composição da montagem com fotos (ponto de partida no personalizador) */
+  montage?: MontageChoice
 }
 
 /** Escolhas da montagem com fotos (personalizador). As cores ficam em baseColor/strapColor. */

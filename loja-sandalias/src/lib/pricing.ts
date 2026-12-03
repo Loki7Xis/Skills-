@@ -2,6 +2,7 @@ import { operation } from '../config/brand'
 import { getModel } from '../data/models'
 import { decorationStyles, materials, positions } from '../data/options'
 import type { CartItem, SandalConfig } from '../types'
+import { applyMontage, presetFor } from '../montage/options'
 
 // Toda regra de preço vive aqui — os valores vêm dos arquivos de dados.
 
@@ -32,7 +33,7 @@ export const priceOf = (config: SandalConfig) =>
 export function startingPrice(modelId: string) {
   const model = getModel(modelId)
   if (!model) return 0
-  return priceOf({ modelId, ...model.defaults })
+  return priceOf(applyMontage({ modelId, ...model.defaults }, presetFor(modelId)))
 }
 
 export const round = (n: number) => Math.round(n * 100) / 100
