@@ -11,9 +11,12 @@ export interface Cabedal {
   /** 'tiras' cobre as duas tiras em V; 'centro' é uma peça frontal, sobre o encontro das tiras */
   tipo: 'tiras' | 'centro'
   materials: MaterialId[]
+  /** valor do cabedal (somado à base do modelo; substitui pedras, enfeites e posição) */
+  price: number
 }
 
-export const CABEDAIS: Cabedal[] = [
+/** Cabedais de fábrica (a proprietária pode editar, criar e remover pelo painel). */
+export const BASE_CABEDAIS: Cabedal[] = [
   {
     id: 'borboleta-opalina',
     name: 'Borboleta Opalina',
@@ -21,6 +24,7 @@ export const CABEDAIS: Cabedal[] = [
     img: 'img/cabedais/borboleta-opalina.jpg',
     tipo: 'tiras',
     materials: ['cristais', 'apliques'],
+    price: 40,
   },
   {
     id: 'rose-imperial',
@@ -29,6 +33,7 @@ export const CABEDAIS: Cabedal[] = [
     img: 'img/cabedais/rose-imperial.jpg',
     tipo: 'tiras',
     materials: ['pedrarias', 'strass'],
+    price: 45,
   },
   {
     id: 'fundo-do-mar',
@@ -37,6 +42,7 @@ export const CABEDAIS: Cabedal[] = [
     img: 'img/cabedais/fundo-do-mar.jpg',
     tipo: 'tiras',
     materials: ['conchas', 'cristais'],
+    price: 36,
   },
   {
     id: 'lotus-rubi',
@@ -45,6 +51,7 @@ export const CABEDAIS: Cabedal[] = [
     img: 'img/cabedais/lotus-rubi.jpg',
     tipo: 'tiras',
     materials: ['cristais', 'apliques'],
+    price: 40,
   },
   {
     id: 'perolas-classicas',
@@ -53,6 +60,7 @@ export const CABEDAIS: Cabedal[] = [
     img: 'img/cabedais/perolas-classicas.jpg',
     tipo: 'tiras',
     materials: ['perolas', 'strass'],
+    price: 35,
   },
   {
     id: 'coracao-marfim',
@@ -61,6 +69,7 @@ export const CABEDAIS: Cabedal[] = [
     img: 'img/cabedais/coracao-marfim.jpg',
     tipo: 'tiras',
     materials: ['cristais', 'apliques'],
+    price: 40,
   },
   {
     id: 'jardim-colorido',
@@ -69,6 +78,7 @@ export const CABEDAIS: Cabedal[] = [
     img: 'img/cabedais/jardim-colorido.jpg',
     tipo: 'tiras',
     materials: ['flores', 'cristais'],
+    price: 34,
   },
   {
     id: 'tulipa-azul',
@@ -77,6 +87,7 @@ export const CABEDAIS: Cabedal[] = [
     img: 'img/cabedais/tulipa-azul.jpg',
     tipo: 'tiras',
     materials: ['cristais', 'apliques'],
+    price: 40,
   },
   {
     id: 'trevo-noir',
@@ -85,6 +96,7 @@ export const CABEDAIS: Cabedal[] = [
     img: 'img/cabedais/trevo-noir.jpg',
     tipo: 'tiras',
     materials: ['cristais', 'apliques'],
+    price: 40,
   },
   {
     id: 'elos-dourados',
@@ -93,6 +105,7 @@ export const CABEDAIS: Cabedal[] = [
     img: 'img/cabedais/elos-dourados.jpg',
     tipo: 'tiras',
     materials: ['pedrarias', 'strass'],
+    price: 45,
   },
   {
     id: 'lotus-marfim',
@@ -101,6 +114,7 @@ export const CABEDAIS: Cabedal[] = [
     img: 'img/cabedais/lotus-marfim.jpg',
     tipo: 'tiras',
     materials: ['cristais', 'apliques'],
+    price: 40,
   },
   {
     id: 'gotas-furta-cor',
@@ -109,6 +123,7 @@ export const CABEDAIS: Cabedal[] = [
     img: 'img/cabedais/gotas-furta-cor.jpg',
     tipo: 'tiras',
     materials: ['cristais'],
+    price: 22,
   },
   {
     id: 'rosa-furta-cor',
@@ -117,6 +132,7 @@ export const CABEDAIS: Cabedal[] = [
     img: 'img/cabedais/rosa-furta-cor.jpg',
     tipo: 'centro',
     materials: ['apliques', 'cristais'],
+    price: 30,
   },
   {
     id: 'rosa-esmeralda',
@@ -125,6 +141,7 @@ export const CABEDAIS: Cabedal[] = [
     img: 'img/cabedais/rosa-esmeralda.jpg',
     tipo: 'centro',
     materials: ['apliques', 'cristais'],
+    price: 30,
   },
   {
     id: 'lotus-ambar',
@@ -133,6 +150,7 @@ export const CABEDAIS: Cabedal[] = [
     img: 'img/cabedais/lotus-ambar.jpg',
     tipo: 'centro',
     materials: ['apliques', 'cristais'],
+    price: 30,
   },
   {
     id: 'concha-noir',
@@ -141,7 +159,13 @@ export const CABEDAIS: Cabedal[] = [
     img: 'img/cabedais/concha-noir.jpg',
     tipo: 'centro',
     materials: ['conchas', 'perolas'],
+    price: 24,
   },
 ]
 
-export const getCabedal = (id?: string) => (id ? CABEDAIS.find((c) => c.id === id) : undefined)
+/** Lista viva: atualizada por lib/catalog com o que a proprietária salvou no painel. */
+export const CABEDAIS: Cabedal[] = [...BASE_CABEDAIS]
+/** Cabedais removidos: pedidos antigos ainda mostram o nome e a foto. */
+export const archivedCabedais: Cabedal[] = []
+
+export const getCabedal = (id?: string) => (id ? CABEDAIS.find((c) => c.id === id) ?? archivedCabedais.find((c) => c.id === id) : undefined)

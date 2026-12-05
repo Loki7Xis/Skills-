@@ -1,11 +1,12 @@
-import { ExternalLink, KanbanSquare, LayoutDashboard, ListOrdered, LogOut, Package } from 'lucide-react'
+import { Bell, BellOff, ExternalLink, KanbanSquare, LayoutDashboard, ListOrdered, LogOut, Package, X } from 'lucide-react'
 import { useCatalog } from '../../lib/catalog'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { ordersRepo, watchOrders } from '../../lib/orders'
 import { currentAdmin, isRemote, signIn, signOut, syncStore } from '../../lib/remote'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { BrandSeal, DemoBadge, Logo } from '../../components/ui'
 import { brand } from '../../config/brand'
+import { money } from '../../lib/pricing'
 
 // Sem banco configurado: login simulado (demonstração). Com banco: Supabase Auth
 // + tabela `admins` (ver supabase/schema.sql).
@@ -33,6 +34,13 @@ export default function AdminLayout() {
     if (isRemote) currentAdmin().then(setLogged)
   }, [])
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const [fresh, setFresh] = useState<{ id: string; number: number; name: string; total: number }[]>([])
+  // título da aba com a contagem de pedidos novos ainda não vistos
+  useEffect(() => {
+    const base = document.title.replace(/^\(\d+\) /, '')
+    document.title = fresh.length ? `(${fresh.length}) ${base}` : base
+  }, [fresh.length])
   useEffect(() => {
     if (!isRemote || !logged) return
     // tempo real + reserva: ao voltar para a aba e a cada minuto
@@ -42,7 +50,21 @@ export default function AdminLayout() {
         .then(() => setLoadError(''))
         .catch((e: Error) => setLoadError(`Não foi possível carregar os pedidos: ${e.message}`))
     load()
-    const stop = watchOrders()
+    const stop = watchOrders((o) => {
+      setFresh((f) => [o, ...f.filter((x) => x.id !== o.id)])
+      chime()
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          const n = new Notification(`Pedido novo nº ${o.number}`, { body: `${o.name} · ${money(o.total)}`, icon: 'favicon.png', tag: o.id })
+          n.onclick = () => {
+            window.focus()
+            navigate(`/admin/pedidos/${o.id}`)
+          }
+        } catch {
+          /* alguns celulares só avisam pelo app instalado */
+        }
+      }
+    })
     const onFocus = () => document.visibilityState === 'visible' && load()
     document.addEventListener('visibilitychange', onFocus)
     const t = window.setInterval(load, 60000)
@@ -89,6 +111,7 @@ export default function AdminLayout() {
           ))}
         </nav>
         <div className="mt-auto space-y-1 p-3">
+          <NotifyToggle />
           <Link to="/" className="flex items-center gap-3 rounded-md px-3 py-2.5 text-[13px] text-mocha hover:bg-cream">
             <ExternalLink className="h-4 w-4" strokeWidth={1.4} /> Ver loja
           </Link>
@@ -103,7 +126,10 @@ export default function AdminLayout() {
           <div className="flex h-16 items-center justify-between px-4">
             <Link to="/"><Logo compact /></Link>
             {!isRemote && <DemoBadge />}
-            <button onClick={logout} aria-label="Sair" className="p-2 text-mocha"><LogOut className="h-4 w-4" /></button>
+            <div className="flex items-center">
+              <NotifyToggle compact />
+              <button onClick={logout} aria-label="Sair" className="p-2 text-mocha"><LogOut className="h-4 w-4" /></button>
+            </div>
           </div>
           <nav className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-3">
             {NAV.map((n) => (
@@ -119,12 +145,85 @@ export default function AdminLayout() {
           </nav>
         </header>
         <main className="px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
+          {fresh.length > 0 && (
+            <div role="alert" className="animate-slide-up mb-6 flex items-center gap-3 border border-gold/50 bg-gold/10 px-4 py-3 text-[13.5px] text-ink">
+              <Bell className="h-4 w-4 shrink-0 text-gold-deep" strokeWidth={1.6} />
+              <span className="flex-1">
+                {fresh.length === 1 ? 'Pedido novo: ' : `${fresh.length} pedidos novos: `}
+                {fresh.map((o, k) => (
+                  <span key={o.id}>
+                    {k > 0 && ', '}
+                    <Link to={`/admin/pedidos/${o.id}`} onClick={() => setFresh((f) => f.filter((x) => x.id !== o.id))} className="underline decoration-gold underline-offset-4">
+                      nº {o.number} ({o.name.split(' ')[0]}, {money(o.total)})
+                    </Link>
+                  </span>
+                ))}
+              </span>
+              <button onClick={() => setFresh([])} aria-label="Dispensar aviso" className="grid h-8 w-8 place-items-center rounded-full text-mocha hover:bg-cream">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )}
           {loadError && <p role="alert" className="mb-6 border-l-2 border-red-700/60 bg-red-50 px-4 py-3 text-[13px] text-red-800">{loadError}</p>}
           <Outlet />
         </main>
         <SyncBadge />
       </div>
     </div>
+  )
+}
+
+/** Sininho curto (sem arquivo de som), tocado quando chega pedido novo. */
+function chime() {
+  try {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+    const ctx = new Ctx()
+    ;[880, 1320].forEach((f, i) => {
+      const o = ctx.createOscillator()
+      const g = ctx.createGain()
+      o.frequency.value = f
+      o.type = 'sine'
+      const t = ctx.currentTime + i * 0.18
+      g.gain.setValueAtTime(0.0001, t)
+      g.gain.exponentialRampToValueAtTime(0.25, t + 0.02)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6)
+      o.connect(g).connect(ctx.destination)
+      o.start(t)
+      o.stop(t + 0.65)
+    })
+    window.setTimeout(() => ctx.close(), 1500)
+  } catch {
+    /* navegador sem som */
+  }
+}
+
+/** Liga os avisos do navegador neste aparelho (pedido novo aparece mesmo com o painel em outra aba). */
+function NotifyToggle({ compact }: { compact?: boolean }) {
+  const supported = typeof window !== 'undefined' && 'Notification' in window
+  const [perm, setPerm] = useState(supported ? Notification.permission : 'denied')
+  if (!isRemote || !supported) return null
+  if (compact)
+    return perm === 'default' ? (
+      <button onClick={() => Notification.requestPermission().then(setPerm)} aria-label="Avisar pedido novo neste aparelho" className="p-2 text-espresso">
+        <Bell className="h-4 w-4" />
+      </button>
+    ) : null
+  if (perm === 'granted')
+    return (
+      <p className="flex items-center gap-3 px-3 py-2.5 text-[12.5px] text-mocha">
+        <Bell className="h-4 w-4 text-gold-deep" strokeWidth={1.4} /> Avisos ligados neste aparelho
+      </p>
+    )
+  return (
+    <button
+      onClick={() => Notification.requestPermission().then(setPerm)}
+      disabled={perm === 'denied'}
+      title={perm === 'denied' ? 'O navegador bloqueou os avisos. Libere nas configurações do site.' : undefined}
+      className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-[13px] text-espresso hover:bg-cream disabled:text-taupe"
+    >
+      {perm === 'denied' ? <BellOff className="h-4 w-4" strokeWidth={1.4} /> : <Bell className="h-4 w-4" strokeWidth={1.4} />}
+      {perm === 'denied' ? 'Avisos bloqueados no navegador' : 'Avisar pedido novo neste aparelho'}
+    </button>
   )
 }
 

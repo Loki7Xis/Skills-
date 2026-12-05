@@ -17,7 +17,7 @@ writeFileSync(`${src}/data.generated.json`, JSON.stringify(data))
 await build({ entryPoints: [`${src}/pricing-server.ts`], outfile: `${tmp}/ps.mjs`, bundle: true, format: 'esm', platform: 'node', logLevel: 'error' })
 const ps = await import(`${tmp}/ps.mjs?${Date.now()}`)
 let bad = 0
-for (const c of checks) if (ps.priceOf(c.cfg, ps.BASE.models) !== c.price) bad++
+for (const c of checks) if (ps.priceOf(c.cfg, ps.BASE.models, ps.BASE.cabedais) !== c.price) bad++
 for (const s of ship) if (ps.shippingFor(s.v, s.cep) !== s.s) bad++
 if (bad) throw new Error(`Preço do servidor diverge da loja em ${bad} casos`)
 console.log(`✓ preços conferidos: ${checks.length} combinações e ${ship.length} fretes iguais aos da loja`)
@@ -29,7 +29,7 @@ const bcb = '00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-42665544000
 if (pix.crc16(bcb.slice(0, -4)) !== bcb.slice(-4)) throw new Error('CRC do Pix diverge do exemplo do Banco Central')
 console.log('✓ Pix conferido com o exemplo do Banco Central')
 
-for (const name of ['criar-pagamento', 'webhook-mercadopago', 'pix-pedido']) {
+for (const name of ['criar-pagamento', 'webhook-mercadopago', 'pix-pedido', 'aviso-pedido']) {
   mkdirSync(`${root}supabase/functions/${name}`, { recursive: true })
   await build({
     entryPoints: [`${src}/${name}.ts`],

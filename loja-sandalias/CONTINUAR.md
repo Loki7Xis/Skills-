@@ -69,6 +69,13 @@ npm run build && cp supabase/config.producao.js dist/config.js && (cd dist && zi
 - **Painel → Editar modelo**: foto do modelo ao lado e escolhas com foto, incluindo o cabedal.
 - **Ficha de produção**: com cabedal, mostra a foto do cabedal e a do modelo.
 
+### Painel: cabedais, fotos das opções, estoque e avisos (05/12/2026)
+- **Cabedais pelo painel** (Produtos → Cabedais): criar, editar (foto, nome, descrição, onde vai, valor, materiais) e remover. Ficam em `store_state.catalog.cabedais` (null = lista de fábrica `BASE_CABEDAIS`) e `cabedaisTrash`.
+  - **Preço:** cada cabedal tem `price`, somado à base do modelo; com cabedal, materiais e posição são ignorados (`priceBreakdown` e `pricing-server.ts`). O servidor lê os cabedais editados do `store_state`.
+- **Fotos das opções** (Produtos → Fotos das opções): a Franci troca a foto de formato, sola, acabamento, pedras, enfeites e corrente. Ficam em `store_state.catalog.photos`; `optImg()` e `optionPhoto()` escolhem a foto dela ou a original.
+- **Estoque da pronta-entrega:** o gatilho `orders_stock_on_paid` baixa o estoque (no `store_state.catalog.ready`) uma única vez quando o pedido sai de "recebido" (`orders.stock_applied`). `ready_sold()` agora conta só reservas sem pagamento dos últimos 2 dias.
+- **Aviso de pedido novo:** no painel (sininho, faixa, título da aba e aviso do navegador) e por e-mail pela função `aviso-pedido` (`orders.notified_at`, RPC `admin_emails` só para o servidor). O e-mail só liga com o secret `RESEND_API_KEY`: passo a passo em `supabase/AVISOS.md`.
+
 ### Motor da montagem de fotos (base das fotos das opções)
 - **Código**: `src/montage/`.
   - `engine.ts`: motor em canvas. Pinta a foto da base mantendo a textura e posiciona acabamento, pedras, corrente e enfeites pelo eixo medido de cada tira.
@@ -135,9 +142,9 @@ npm run build && cp supabase/config.producao.js dist/config.js && (cd dist && zi
 5. **Fotos de base próprias:** as bases da montagem, chinelo e sandália, são **fotos de catálogo da Havaianas**, com a marca visível. Trocar por fotos da Franci, sem enfeite, de cima e com fundo branco, e regerar com `tools/montagem/`. Também falta um chinelo de **bico quadrado**.
 6. **Peças que faltam na biblioteca:** flores esmaltadas pretas (Flor Noir), laço de contas (Laço Noir), estrela-do-mar (Riviera do Mar e Maré Branca), mais a sola azul-clara da Maré Branca. Precisam de fotos de perto, de cada peça sozinha.
 7. **"Esqueci a senha"** no login do painel.
-8. **Aviso de pedido novo** para a Franci, por e-mail ou WhatsApp.
+8. **Aviso de pedido novo por e-mail:** pronto, falta a Franci criar a conta no Resend e cadastrar o secret `RESEND_API_KEY` (`supabase/AVISOS.md`).
 9. **Frete real**, pelos Correios ou Melhor Envio, no lugar da tabela fixa (`shippingFor`).
-10. **Baixa de estoque** da pronta-entrega no servidor quando o pagamento é aprovado.
+10. ~~Baixa de estoque~~ feita (gatilho no banco).
 11. **Ideia já oferecida:** trocar as fotos dos modelos do catálogo pelas fotos de estúdio que o usuário mandou, que são melhores que as do Instagram.
 
 ## Cuidados

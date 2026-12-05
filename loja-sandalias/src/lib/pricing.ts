@@ -3,6 +3,7 @@ import { getModel } from '../data/models'
 import { decorationStyles, materials, positions } from '../data/options'
 import type { CartItem, SandalConfig } from '../types'
 import { applyMontage, presetFor } from '../montage/options'
+import { getCabedal } from '../montage/cabedais'
 
 // Toda regra de preço vive aqui — os valores vêm dos arquivos de dados.
 
@@ -15,6 +16,12 @@ export function priceBreakdown(config: SandalConfig): PriceLine[] {
   const model = getModel(config.modelId)
   if (!model) return []
   const lines: PriceLine[] = [{ label: `Base ${model.name}`, value: model.basePrice }]
+  // cabedal pronto: o valor dele substitui pedras, enfeites e posição (mesma regra do servidor)
+  const cab = getCabedal(config.montage?.cabedal)
+  if (cab) {
+    lines.push({ label: `Cabedal ${cab.name}`, value: cab.price })
+    return lines
+  }
   for (const id of config.materials) {
     const mat = materials.find((m) => m.id === id)
     if (mat && mat.price) lines.push({ label: mat.name, value: mat.price })

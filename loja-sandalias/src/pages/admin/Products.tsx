@@ -4,18 +4,18 @@ import { Link } from 'react-router-dom'
 import { BASE_MODELS, collections, models } from '../../data/models'
 import { readyProducts } from '../../data/catalog'
 import { baseColors, materials, SIZES, stoneColors, strapColors } from '../../data/options'
-import { OPT_IMG, PhotoChoices } from '../../components/PhotoChoices'
-import { CABEDAIS, getCabedal } from '../../montage/cabedais'
+import { OPT_IMG, optImg, PhotoChoices } from '../../components/PhotoChoices'
+import { BASE_CABEDAIS, CABEDAIS, getCabedal, type Cabedal } from '../../montage/cabedais'
 import { ornamentImage } from '../../montage/engine'
 import { applyMontage, CHAINS as MCHAINS, FINISHES, MAX_SIDE, ORNAMENTS, presetFor, SHAPES, STONES, toggleOrnament } from '../../montage/options'
-import { catalogRepo, readPhoto, uploadPhoto, useCatalog } from '../../lib/catalog'
+import { catalogRepo, optionPhoto, readPhoto, uploadPhoto, useCatalog } from '../../lib/catalog'
 import { money, startingPrice } from '../../lib/pricing'
 import { isMaterialOn, isModelOn, settingsRepo, useSettings } from '../../lib/settings'
 import type { MontageChoice, ReadyProduct, SandalModel } from '../../types'
 
 import { AdminTitle } from './shared'
 
-type Tab = 'modelos' | 'pronta' | 'materiais'
+type Tab = 'modelos' | 'cabedais' | 'pronta' | 'materiais' | 'fotos'
 
 export default function Products() {
   useCatalog()
@@ -23,13 +23,14 @@ export default function Products() {
   const [tab, setTab] = useState<Tab>('modelos')
   const [editModel, setEditModel] = useState<SandalModel | 'novo' | null>(null)
   const [editReady, setEditReady] = useState<ReadyProduct | 'novo' | null>(null)
+  const [editCab, setEditCab] = useState<Cabedal | 'novo' | null>(null)
   const [toast, setToast] = useState('')
   const flash = (t: string) => {
     setToast(t)
     window.setTimeout(() => setToast(''), 2600)
   }
 
-  const counts = { modelos: models.length, pronta: readyProducts.length, materiais: materials.filter((m) => isMaterialOn(settings, m.id)).length }
+  const counts = { modelos: models.length, cabedais: CABEDAIS.length, pronta: readyProducts.length, materiais: materials.filter((m) => isMaterialOn(settings, m.id)).length, fotos: PHOTO_GROUPS.reduce((a, g) => a + g.items.length, 0) }
 
   return (
     <div className="animate-fade-in">
@@ -37,6 +38,11 @@ export default function Products() {
         {tab === 'modelos' && (
           <button onClick={() => setEditModel('novo')} className="btn-primary px-5 py-2.5">
             <Plus className="h-4 w-4" /> Novo modelo
+          </button>
+        )}
+        {tab === 'cabedais' && (
+          <button onClick={() => setEditCab('novo')} className="btn-primary px-5 py-2.5">
+            <Plus className="h-4 w-4" /> Novo cabedal
           </button>
         )}
         {tab === 'pronta' && (
@@ -50,8 +56,10 @@ export default function Products() {
         {(
           [
             ['modelos', 'Sob encomenda'],
+            ['cabedais', 'Cabedais'],
             ['pronta', 'Pronta-entrega'],
             ['materiais', 'Materiais'],
+            ['fotos', 'Fotos das opções'],
           ] as [Tab, string][]
         ).map(([id, label]) => (
           <button
@@ -70,8 +78,11 @@ export default function Products() {
       {tab === 'modelos' && <ModelList onEdit={setEditModel} flash={flash} />}
       {tab === 'pronta' && <ReadyList onEdit={setEditReady} flash={flash} />}
       {tab === 'materiais' && <MaterialList />}
+      {tab === 'cabedais' && <CabedalList onEdit={setEditCab} flash={flash} />}
+      {tab === 'fotos' && <OptionPhotos flash={flash} />}
 
       {editModel && <ModelEditor model={editModel} onClose={() => setEditModel(null)} flash={flash} />}
+      {editCab && <CabedalEditor cabedal={editCab} onClose={() => setEditCab(null)} flash={flash} />}
       {editReady && <ReadyEditor product={editReady} onClose={() => setEditReady(null)} flash={flash} />}
 
       {toast && (
@@ -254,7 +265,7 @@ function Drawer({ title, onClose, children, footer, aside }: { title: string; on
   )
 }
 
-function PhotoField({ value, onChange, setError }: { value: string; onChange: (v: string) => void; setError: (e: string) => void }) {
+function PhotoField({ value, onChange, setError, hint = 'Foto de cima, com a sandália inteira, fica melhor.' }: { value: string; onChange: (v: string) => void; setError: (e: string) => void; hint?: string }) {
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [drag, setDrag] = useState(false)
@@ -291,7 +302,7 @@ function PhotoField({ value, onChange, setError }: { value: string; onChange: (v
         {value ? <img src={value} alt="" className="h-28 w-20 shrink-0 object-cover" /> : <span className="grid h-28 w-20 shrink-0 place-items-center bg-cream text-taupe"><ImagePlus className="h-6 w-6" strokeWidth={1.2} /></span>}
         <span className="text-[13px] leading-relaxed text-mocha">
           {busy ? 'Preparando a foto…' : value ? 'Toque para trocar a foto, ou arraste outra aqui.' : 'Toque para escolher uma foto, ou arraste aqui.'}
-          <span className="mt-1 block text-[11.5px] text-taupe">Foto de cima, com a sandália inteira, fica melhor.</span>
+          <span className="mt-1 block text-[11.5px] text-taupe">{hint}</span>
         </span>
       </button>
       <input ref={input} type="file" accept="image/*" className="sr-only" onChange={(e) => take(e.target.files?.[0])} />
@@ -476,7 +487,7 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
         )}
         <div>
           <span className="label">Formato</span>
-          <div className="mt-2"><PhotoChoices compact options={SHAPES.map((o) => ({ ...o, img: OPT_IMG['formato-' + o.id] }))} value={mt.formato} onChange={(v) => setMt({ formato: v })} /></div>
+          <div className="mt-2"><PhotoChoices compact options={SHAPES.map((o) => ({ ...o, img: optImg('formato-' + o.id) }))} value={mt.formato} onChange={(v) => setMt({ formato: v })} /></div>
         </div>
         <div>
           <span className="label">Estampa da sola</span>
@@ -484,8 +495,8 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
             <PhotoChoices
               compact
               options={[
-                { id: 'lisa' as const, name: 'Lisa', img: OPT_IMG['sola-lisa'] },
-                { id: 'estrelas' as const, name: 'Brilho e estrelas', img: OPT_IMG['sola-estrelas'] },
+                { id: 'lisa' as const, name: 'Lisa', img: optImg('sola-lisa') },
+                { id: 'estrelas' as const, name: 'Brilho e estrelas', img: optImg('sola-estrelas') },
               ]}
               value={mt.sola}
               onChange={(v) => setMt({ sola: v })}
@@ -494,7 +505,7 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
         </div>
         <div>
           <span className="label">Acabamento das tiras</span>
-          <div className="mt-2"><PhotoChoices compact options={FINISHES.map((o) => ({ ...o, img: OPT_IMG['acab-' + o.id] }))} value={mt.acab} onChange={(v) => setMt({ acab: v })} /></div>
+          <div className="mt-2"><PhotoChoices compact options={FINISHES.map((o) => ({ ...o, img: optImg('acab-' + o.id) }))} value={mt.acab} onChange={(v) => setMt({ acab: v })} /></div>
         </div>
         <div>
           <span className="label">Cabedal pronto</span>
@@ -512,7 +523,7 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
         {!cab && (
           <div>
             <span className="label">Pedras nas tiras</span>
-            <div className="mt-2"><PhotoChoices compact options={STONES.map((o) => ({ ...o, img: OPT_IMG['pedras-' + o.id] }))} value={mt.pedras} onChange={(v) => setMt({ pedras: v })} /></div>
+            <div className="mt-2"><PhotoChoices compact options={STONES.map((o) => ({ ...o, img: optImg('pedras-' + o.id) }))} value={mt.pedras} onChange={(v) => setMt({ pedras: v })} /></div>
           </div>
         )}
         {!cab && mt.pedras !== 'liso' && (
@@ -554,7 +565,7 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
         </div>
         <div>
           <span className="label">Corrente entre as tiras</span>
-          <div className="mt-2"><PhotoChoices compact options={MCHAINS.map((o) => ({ ...o, img: OPT_IMG['corrente-' + o.id] }))} value={mt.corrente} onChange={(v) => setMt({ corrente: v })} /></div>
+          <div className="mt-2"><PhotoChoices compact options={MCHAINS.map((o) => ({ ...o, img: optImg('corrente-' + o.id) }))} value={mt.corrente} onChange={(v) => setMt({ corrente: v })} /></div>
         </div>
           </>
         )}
@@ -714,5 +725,224 @@ function ReadyEditor({ product, onClose, flash }: { product: ReadyProduct | 'nov
       </div>
       {error && <p role="alert" className="border-l-2 border-red-700/60 bg-red-50 px-3 py-2 text-[13px] text-red-800">{error}</p>}
     </Drawer>
+  )
+}
+
+// ——— cabedais ———
+
+function CabedalList({ onEdit, flash }: { onEdit: (c: Cabedal) => void; flash: (t: string) => void }) {
+  const removedBase = BASE_CABEDAIS.filter((b) => !CABEDAIS.some((c) => c.id === b.id)).length
+  return (
+    <section className="border border-sand bg-white">
+      <p className="border-b border-sand px-5 py-3 text-[12.5px] text-mocha">
+        Peças inteiras que a cliente escolhe na etapa “Cabedal” do personalizador. O valor do cabedal é somado à base do modelo.
+      </p>
+      {!CABEDAIS.length && <p className="px-5 py-12 text-center text-[14px] text-mocha">Nenhum cabedal. Cadastre o primeiro em “Novo cabedal”.</p>}
+      <ul className="divide-y divide-sand">
+        {CABEDAIS.map((c) => (
+          <li key={c.id} className="flex items-center gap-4 px-4 py-3 sm:px-5">
+            <img src={c.img} alt="" className="h-16 w-12 shrink-0 bg-cream object-cover" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[14.5px] text-ink">{c.name}</p>
+              <p className="truncate text-[12px] text-mocha">
+                {c.tipo === 'centro' ? 'Peça frontal' : 'Duas tiras'}, +{money(c.price)}, {c.hint}
+              </p>
+            </div>
+            <button onClick={() => onEdit(c)} aria-label={`Editar ${c.name}`} className="grid h-9 w-9 place-items-center rounded-full text-mocha hover:bg-cream hover:text-ink">
+              <Pencil className="h-4 w-4" strokeWidth={1.5} />
+            </button>
+            <ConfirmRemove
+              label={c.name}
+              onConfirm={() => {
+                catalogRepo.removeCabedal(c.id)
+                flash(`${c.name} removido dos cabedais`)
+              }}
+            />
+          </li>
+        ))}
+      </ul>
+      {removedBase > 0 && (
+        <button
+          onClick={() => {
+            catalogRepo.restoreCabedais()
+            flash('Cabedais originais restaurados')
+          }}
+          className="flex w-full items-center justify-center gap-2 border-t border-sand py-3 text-[12.5px] text-mocha hover:bg-cream hover:text-ink"
+        >
+          <RotateCcw className="h-3.5 w-3.5" /> Restaurar {removedBase} {removedBase === 1 ? 'cabedal original removido' : 'cabedais originais removidos'}
+        </button>
+      )}
+    </section>
+  )
+}
+
+function CabedalEditor({ cabedal, onClose, flash }: { cabedal: Cabedal | 'novo'; onClose: () => void; flash: (t: string) => void }) {
+  const isNew = cabedal === 'novo'
+  const c = isNew ? null : cabedal
+  const [f, setF] = useState({
+    name: c?.name ?? '',
+    hint: c?.hint ?? '',
+    tipo: c?.tipo ?? ('tiras' as Cabedal['tipo']),
+    price: c ? String(c.price).replace('.', ',') : '',
+    image: c?.img ?? '',
+    materials: c?.materials ?? ([] as Cabedal['materials']),
+  })
+  const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+  const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }))
+
+  const save = async () => {
+    const price = Number(f.price.replace(/\./g, '').replace(',', '.'))
+    if (!f.name.trim()) return setError('Dê um nome ao cabedal.')
+    if (!(price >= 0) || f.price.trim() === '') return setError('Informe o valor do cabedal, por exemplo 40,00.')
+    if (!f.image) return setError('Adicione uma foto do cabedal.')
+    let photo = f.image
+    try {
+      setSaving(true)
+      photo = await uploadPhoto(f.image)
+    } catch {
+      setSaving(false)
+      return setError('Não foi possível enviar a foto. Verifique a internet e tente de novo.')
+    }
+    setSaving(false)
+    const ok = catalogRepo.saveCabedal({
+      id: c?.id ?? catalogRepo.newCabedalId(f.name.trim()),
+      name: f.name.trim(),
+      hint: f.hint.trim() || (f.tipo === 'centro' ? 'Peça frontal' : 'Para as duas tiras'),
+      img: photo,
+      tipo: f.tipo,
+      materials: f.materials,
+      price,
+    })
+    if (!ok) return setError('O navegador ficou sem espaço para salvar. Use uma foto menor.')
+    flash(isNew ? `${f.name.trim()} adicionado aos cabedais` : 'Alterações salvas')
+    onClose()
+  }
+
+  return (
+    <Drawer
+      title={isNew ? 'Novo cabedal' : 'Editar cabedal'}
+      onClose={onClose}
+      footer={
+        <>
+          <button onClick={onClose} className="btn-ghost flex-1 px-4">Cancelar</button>
+          <button onClick={save} disabled={saving} className="btn-primary flex-1 px-4">{saving ? 'Enviando foto…' : isNew ? 'Adicionar cabedal' : 'Salvar alterações'}</button>
+        </>
+      }
+    >
+      <PhotoField value={f.image} onChange={(v) => set('image', v)} setError={setError} hint="Foto da peça inteira, bem iluminada, como as que já estão na loja." />
+      <Field id="c-name" label="Nome">
+        <input id="c-name" className="field" value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="Ex.: Lótus Rubi" />
+      </Field>
+      <Field id="c-hint" label="Descrição curta">
+        <input id="c-hint" className="field" value={f.hint} onChange={(e) => set('hint', e.target.value)} placeholder="Ex.: Gotas rubi e flor de lótus pink" />
+      </Field>
+      <div className="grid grid-cols-2 gap-5">
+        <Field id="c-tipo" label="Onde vai">
+          <select id="c-tipo" className="field" value={f.tipo} onChange={(e) => set('tipo', e.target.value as Cabedal['tipo'])}>
+            <option value="tiras">Nas duas tiras</option>
+            <option value="centro">Peça frontal</option>
+          </select>
+        </Field>
+        <Field id="c-price" label="Valor do cabedal (R$)" hint="Somado à base do modelo.">
+          <input id="c-price" inputMode="decimal" className="field" value={f.price} onChange={(e) => set('price', e.target.value)} placeholder="40,00" />
+        </Field>
+      </div>
+      <div>
+        <span className="label">Materiais da peça</span>
+        <p className="mt-1 text-[11.5px] text-taupe">Se um material for desligado na aba Materiais, o cabedal some da loja até ele voltar.</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {materials.map((m) => {
+            const on = f.materials.includes(m.id)
+            return (
+              <button
+                key={m.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => set('materials', on ? f.materials.filter((x) => x !== m.id) : [...f.materials, m.id])}
+                className={`rounded-full border px-3 py-1.5 text-[12.5px] transition ${on ? 'border-espresso bg-espresso text-ivory' : 'border-linen text-mocha hover:border-espresso'}`}
+              >
+                {m.name}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      {error && <p className="border-l-2 border-red-700/60 bg-red-50 px-3 py-2 text-[13px] text-red-800">{error}</p>}
+    </Drawer>
+  )
+}
+
+// ——— fotos das opções do personalizador ———
+
+const PHOTO_GROUPS: { title: string; items: { key: string; name: string; fallback?: string }[] }[] = [
+  { title: 'Formato', items: SHAPES.map((o) => ({ key: 'formato-' + o.id, name: o.name })) },
+  { title: 'Estampa da sola', items: [{ key: 'sola-lisa', name: 'Lisa' }, { key: 'sola-estrelas', name: 'Brilho e estrelas' }] },
+  { title: 'Acabamento das tiras', items: FINISHES.map((o) => ({ key: 'acab-' + o.id, name: o.name })) },
+  { title: 'Pedras', items: STONES.map((o) => ({ key: 'pedras-' + o.id, name: o.name })) },
+  { title: 'Enfeites', items: ORNAMENTS.map((o) => ({ key: 'enfeite-' + o.id, name: o.name, fallback: ornamentImage(o.id) })) },
+  { title: 'Corrente', items: MCHAINS.map((o) => ({ key: 'corrente-' + o.id, name: o.name })) },
+]
+
+function OptionPhotos({ flash }: { flash: (t: string) => void }) {
+  return (
+    <section className="space-y-8">
+      <p className="border border-sand bg-white px-5 py-3 text-[12.5px] leading-relaxed text-mocha">
+        Troque a foto de cada opção do personalizador por uma foto sua: a peça de verdade, de perto e com fundo claro. Fotos quadradas ficam melhores. A troca aparece na loja na hora.
+      </p>
+      {PHOTO_GROUPS.map((g) => (
+        <div key={g.title}>
+          <h3 className="mb-3 text-[22px]">{g.title}</h3>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+            {g.items.map((it) => (
+              <OptionPhotoCard key={it.key} item={it} flash={flash} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </section>
+  )
+}
+
+function OptionPhotoCard({ item, flash }: { item: { key: string; name: string; fallback?: string }; flash: (t: string) => void }) {
+  const input = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
+  const original = item.fallback ?? OPT_IMG[item.key]
+  const current = optionPhoto(item.key, original)
+  const custom = current !== original
+  const take = async (file?: File) => {
+    if (!file) return
+    setBusy(true)
+    try {
+      const url = await uploadPhoto(await readPhoto(file, 700))
+      catalogRepo.setPhoto(item.key, url)
+      flash(`Foto de “${item.name}” trocada`)
+    } catch (e) {
+      flash((e as Error).message || 'Não foi possível enviar a foto.')
+    } finally {
+      setBusy(false)
+      if (input.current) input.current.value = ''
+    }
+  }
+  return (
+    <div className="border border-sand bg-white">
+      <button type="button" onClick={() => input.current?.click()} className="group relative block aspect-square w-full overflow-hidden bg-cream" aria-label={`Trocar a foto de ${item.name}`}>
+        {current && <img src={current} alt="" loading="lazy" className="h-full w-full object-cover" />}
+        <span className="absolute inset-0 grid place-items-center bg-espresso/0 text-[12px] text-ivory opacity-0 transition group-hover:bg-espresso/45 group-hover:opacity-100">
+          <span className="inline-flex items-center gap-1.5"><ImagePlus className="h-4 w-4" strokeWidth={1.4} /> Trocar foto</span>
+        </span>
+        {busy && <span className="absolute inset-0 grid place-items-center bg-ivory/80 text-[12px] text-mocha">Enviando…</span>}
+        {custom && !busy && <span className="absolute left-1.5 top-1.5 rounded-full bg-gold/90 px-2 py-0.5 text-[10px] text-ivory">sua foto</span>}
+      </button>
+      <div className="flex items-center justify-between gap-1 px-2 py-1.5">
+        <span className="truncate text-[12px] text-ink">{item.name}</span>
+        {custom && (
+          <button type="button" onClick={() => { catalogRepo.setPhoto(item.key, null); flash(`“${item.name}” voltou à foto original`) }} className="shrink-0 text-[10.5px] text-mocha underline-offset-2 hover:text-ink hover:underline">
+            Original
+          </button>
+        )}
+      </div>
+      <input ref={input} type="file" accept="image/*" className="sr-only" onChange={(e) => take(e.target.files?.[0])} />
+    </div>
   )
 }

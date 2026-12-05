@@ -165,3 +165,83 @@ as $$
   from public.orders o where o.id = p_id
 $$;
 grant execute on function public.order_payment(text) to anon, authenticated;
+
+-- ============================================================================
+-- Estoque da pronta-entrega e aviso de pedido novo (05/12/2026)
+-- ============================================================================
+alter table public.orders add column if not exists stock_applied boolean not null default false;
+alter table public.orders add column if not exists notified_at timestamptz;
+
+-- Tira do estoque (catálogo em store_state) as peças prontas de um pedido.
+create or replace function public.apply_ready_stock(p_items jsonb)
+returns void
+language plpgsql security definer set search_path = public
+as $$
+declare
+  v jsonb;
+  rdy jsonb;
+  it jsonb;
+  i int;
+  j int;
+begin
+  select value into v from public.store_state where key = 'catalog' for update;
+  if v is null or jsonb_typeof(v -> 'ready') <> 'array' then return; end if;
+  rdy := v -> 'ready';
+  for it in select * from jsonb_array_elements(coalesce(p_items, '[]'::jsonb)) loop
+    continue when it ->> 'type' <> 'pronta-entrega';
+    for i in 0 .. jsonb_array_length(rdy) - 1 loop
+      continue when rdy -> i ->> 'id' <> it ->> 'productId' or jsonb_typeof(rdy -> i -> 'stock') <> 'array';
+      for j in 0 .. jsonb_array_length(rdy -> i -> 'stock') - 1 loop
+        if (rdy -> i -> 'stock' -> j ->> 'size')::int = (it ->> 'size')::int then
+          rdy := jsonb_set(rdy, array[i::text, 'stock', j::text, 'qty'],
+            to_jsonb(greatest(0, coalesce((rdy -> i -> 'stock' -> j ->> 'qty')::int, 0) - coalesce((it ->> 'qty')::int, 1))));
+        end if;
+      end loop;
+    end loop;
+  end loop;
+  update public.store_state set value = jsonb_set(v, '{ready}', rdy), updated_at = now() where key = 'catalog';
+end;
+$$;
+revoke execute on function public.apply_ready_stock(jsonb) from public, anon, authenticated;
+
+-- Quando o pagamento é confirmado (o pedido sai de "recebido"), o estoque baixa uma única vez.
+create or replace function public.orders_stock_on_paid()
+returns trigger
+language plpgsql security definer set search_path = public
+as $$
+begin
+  if new.status <> 'recebido' and not old.stock_applied then
+    perform public.apply_ready_stock(new.items);
+    new.stock_applied := true;
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function public.orders_stock_on_paid() from public, anon, authenticated;
+drop trigger if exists orders_stock_on_paid on public.orders;
+create trigger orders_stock_on_paid before update of status on public.orders
+for each row execute function public.orders_stock_on_paid();
+
+-- Peças prontas reservadas: pedidos ainda sem pagamento dos últimos 2 dias.
+-- (as pagas já saíram do estoque pelo gatilho acima)
+create or replace function public.ready_sold()
+returns table (product_id text, size integer, qty integer)
+language sql stable security definer set search_path = public
+as $$
+  select i ->> 'productId', (i ->> 'size')::int, sum((i ->> 'qty')::int)::int
+  from public.orders o, jsonb_array_elements(o.items) as i
+  where i ->> 'type' = 'pronta-entrega'
+    and o.status = 'recebido'
+    and not o.stock_applied
+    and o.created_at > now() - interval '2 days'
+  group by 1, 2
+$$;
+grant execute on function public.ready_sold() to anon, authenticated;
+
+-- E-mails das administradoras, só para o servidor (aviso de pedido novo).
+create or replace function public.admin_emails()
+returns table (email text)
+language sql stable security definer set search_path = public, auth
+as $$ select u.email::text from public.admins a join auth.users u on u.id = a.user_id $$;
+revoke execute on function public.admin_emails() from public, anon, authenticated;
+grant execute on function public.admin_emails() to service_role;

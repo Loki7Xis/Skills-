@@ -225,7 +225,8 @@ function CabedalShowcase({ modelId }: { modelId: string }) {
     const s = strip.current
     if (el && s && seen) s.scrollTo({ left: el.offsetLeft - s.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' })
   }, [i, seen])
-  const c = list[i]
+  const c = list[i % Math.max(1, list.length)]
+  if (!c) return null
   return (
     <div ref={box} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
       <Link to={`/personalizar/${modelId}?cabedal=${c.id}`} className="relative block aspect-square w-full overflow-hidden border border-sand bg-cream" aria-label={`Personalizar com o cabedal ${c.name}`}>

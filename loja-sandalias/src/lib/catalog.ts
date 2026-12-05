@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { archivedReady, BASE_READY, readyProducts } from '../data/catalog'
 import { archivedModels, BASE_MODELS, models } from '../data/models'
+import { archivedCabedais, BASE_CABEDAIS, CABEDAIS, type Cabedal } from '../montage/cabedais'
 import type { ReadyProduct, SandalModel } from '../types'
 import { isRemote, loadState, saveState, uploadPhoto, watchState } from './remote'
 import { createStore, uid } from './storage'
@@ -18,6 +19,11 @@ interface CatalogState {
   /** null = lista de fábrica */
   ready: ReadyProduct[] | null
   readyTrash: ReadyProduct[]
+  /** null = lista de fábrica */
+  cabedais?: Cabedal[] | null
+  cabedaisTrash?: Cabedal[]
+  /** fotos das opções do personalizador trocadas pela proprietária (chave de OPT_IMG ou 'enfeite-<id>' → URL) */
+  photos?: Record<string, string>
 }
 
 const store = createStore<CatalogState>('catalog', () => ({ edits: {}, removed: [], custom: [], trash: [], ready: null, readyTrash: [] }))
@@ -33,6 +39,8 @@ function apply() {
   archivedModels.splice(0, archivedModels.length, ...s.trash, ...BASE_MODELS.filter((m) => s.removed.includes(m.id)))
   readyProducts.splice(0, readyProducts.length, ...(s.ready ?? BASE_READY))
   archivedReady.splice(0, archivedReady.length, ...s.readyTrash)
+  CABEDAIS.splice(0, CABEDAIS.length, ...(s.cabedais ?? BASE_CABEDAIS))
+  archivedCabedais.splice(0, archivedCabedais.length, ...(s.cabedaisTrash ?? []))
 }
 apply()
 store.subscribe(apply)
@@ -98,7 +106,46 @@ export const catalogRepo = {
     })
   },
   newReadyId: () => uid('pe-'),
+  /** Cria ou atualiza um cabedal. */
+  saveCabedal(c: Cabedal): boolean {
+    return commit((s) => {
+      const list = s.cabedais ?? BASE_CABEDAIS
+      const exists = list.some((x) => x.id === c.id)
+      return { ...s, cabedais: exists ? list.map((x) => (x.id === c.id ? c : x)) : [...list, c] }
+    })
+  },
+  removeCabedal(id: string) {
+    commit((s) => {
+      const list = s.cabedais ?? BASE_CABEDAIS
+      const c = list.find((x) => x.id === id)
+      return { ...s, cabedais: list.filter((x) => x.id !== id), cabedaisTrash: c ? [...(s.cabedaisTrash ?? []).filter((x) => x.id !== id), c] : s.cabedaisTrash }
+    })
+  },
+  /** Traz de volta os cabedais de fábrica que foram removidos. */
+  restoreCabedais() {
+    commit((s) => {
+      const list = s.cabedais ?? BASE_CABEDAIS
+      const missing = BASE_CABEDAIS.filter((b) => !list.some((x) => x.id === b.id))
+      return { ...s, cabedais: [...list, ...missing], cabedaisTrash: (s.cabedaisTrash ?? []).filter((x) => !missing.some((m) => m.id === x.id)) }
+    })
+  },
+  newCabedalId: (name: string) => {
+    const id = slug(name)
+    return CABEDAIS.some((c) => c.id === id) || archivedCabedais.some((c) => c.id === id) ? `${id}-${uid().slice(0, 4)}` : id
+  },
+  /** Troca a foto de uma opção do personalizador (null volta à foto original). */
+  setPhoto(key: string, url: string | null) {
+    return commit((s) => {
+      const photos = { ...(s.photos ?? {}) }
+      if (url) photos[key] = url
+      else delete photos[key]
+      return { ...s, photos }
+    })
+  },
 }
+
+/** Foto de uma opção: a que a proprietária enviou ou a original. */
+export const optionPhoto = (key: string, fallback?: string) => store.get().photos?.[key] ?? fallback
 
 /** Re-renderiza quem lê o catálogo quando ele muda. */
 export const useCatalog = () => useSyncExternalStore(store.subscribe, store.get, store.get)

@@ -4,9 +4,11 @@ import DATA from './data.generated.json'
 
 export interface ModelLite { id: string; name: string; basePrice: number }
 export interface ReadyLite { id: string; name: string; price: number }
+export interface CabedalLite { id: string; name: string; price: number }
 export const BASE = DATA as {
   models: ModelLite[]
   ready: ReadyLite[]
+  cabedais: CabedalLite[]
   materials: Record<string, number>
   styles: Record<string, number>
   positions: Record<string, number>
@@ -14,10 +16,16 @@ export const BASE = DATA as {
 }
 export const round = (n: number) => Math.round(n * 100) / 100
 
-export function priceOf(cfg: { modelId: string; materials: string[]; style: string; position: string }, models: ModelLite[]) {
+export function priceOf(cfg: { modelId: string; materials: string[]; style: string; position: string; montage?: { cabedal?: string } }, models: ModelLite[], cabedais: CabedalLite[] = BASE.cabedais) {
   const m = models.find((x) => x.id === cfg.modelId)
   if (!m) throw new Error(`Modelo inexistente: ${cfg.modelId}`)
   let v = m.basePrice
+  // cabedal pronto: o valor dele substitui pedras, enfeites e posição
+  if (cfg.montage?.cabedal) {
+    const c = cabedais.find((x) => x.id === cfg.montage!.cabedal)
+    if (!c) throw new Error(`Cabedal indisponível: ${cfg.montage.cabedal}`)
+    return Math.max(0, round(v + c.price))
+  }
   for (const id of cfg.materials ?? []) v += BASE.materials[id] ?? 0
   v += BASE.styles[cfg.style] ?? 0
   v += BASE.positions[cfg.position] ?? 0

@@ -141,6 +141,14 @@ export async function startPayment(orderId: string, method: 'pix' | 'cartao', in
   return { error: 'falhou', detail: body?.detail ?? body?.error ?? error?.message }
 }
 
+// ——— aviso de pedido novo (Edge Function aviso-pedido) ———
+/** Pede ao servidor para avisar a loja por e-mail (uma vez por pedido; sem e-mail configurado, não faz nada). */
+export function notifyNewOrder(orderId: string) {
+  if (!supabase) return
+  const panelUrl = `${location.origin}${location.pathname}#/admin/pedidos/${orderId}`
+  supabase.functions.invoke('aviso-pedido', { body: { orderId, panelUrl } }).catch(() => {})
+}
+
 // ——— Pix direto na conta da loja (Edge Function pix-pedido) ———
 export interface PixCharge {
   payload: string

@@ -3,7 +3,7 @@ import { operation } from '../config/brand'
 import { getModel } from '../data/models'
 import type { CartItem, Order, OrderStatus } from '../types'
 import { cartSubtotal, priceOf, shippingFor } from './pricing'
-import { isRemote, supabase, track } from './remote'
+import { isRemote, notifyNewOrder, supabase, track } from './remote'
 import { createStore, uid } from './storage'
 
 export const STATUS_FLOW: { id: OrderStatus; label: string; short: string }[] = [
@@ -58,6 +58,7 @@ export const ordersRepo = {
       if (!row) throw new Error('Pedido não confirmado pelo banco')
       Object.assign(order, { id: row.id, number: row.number, createdAt: row.created_at })
       refreshSold()
+      notifyNewOrder(row.id)
     }
     store.set((prev) => [order, ...prev])
     return order
@@ -121,12 +122,15 @@ const fromRow = (r: OrderRow): Order => ({
 })
 
 /** Painel: recebe pedidos novos e mudanças em tempo real. */
-export function watchOrders() {
+export function watchOrders(onNew?: (o: { id: string; number: number; name: string; total: number }) => void) {
   if (!supabase) return () => {}
   const ch = supabase
     .channel('orders')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (p) => {
       ordersRepo.refresh().catch(() => {})
+      refreshSold()
+      const r = p.new as { id?: string; number?: number; customer?: { name?: string }; total?: number } | null
+      if (p.eventType === 'INSERT' && r?.id) onNew?.({ id: r.id, number: r.number ?? 0, name: r.customer?.name ?? 'Cliente', total: Number(r.total) || 0 })
     })
     .subscribe()
   return () => {

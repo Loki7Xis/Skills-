@@ -1,8 +1,8 @@
-import { useCatalog } from '../lib/catalog'
+import { optionPhoto, useCatalog } from '../lib/catalog'
 import { Check, ChevronLeft, ChevronRight, Dices, Eye, Minus, Plus, RotateCcw, ShoppingBag, Undo2, X, ZoomIn, ZoomOut } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { OPT_IMG, PhotoChoices } from '../components/PhotoChoices'
+import { optImg, PhotoChoices } from '../components/PhotoChoices'
 import { ProductionNote, Swatch } from '../components/ui'
 import { operation } from '../config/brand'
 import { inspirations } from '../data/catalog'
@@ -31,9 +31,11 @@ type StepId = (typeof STEPS)[number]['id']
 export default function Customizer() {
   useCatalog() // redesenha quando o catálogo chega do banco
   const { modelId } = useParams()
+  const [params] = useSearchParams()
   const model = modelId ? getModel(modelId) : undefined
   if (!model) return <ChooseModel />
-  return <Editor key={model.id} model={model} />
+  // recomeça quando muda o modelo ou o cabedal pedido no link (vitrine da página inicial)
+  return <Editor key={`${model.id}:${params.get('cabedal') ?? ''}`} model={model} />
 }
 
 function ChooseModel() {
@@ -265,7 +267,7 @@ function Editor({ model }: { model: SandalModel }) {
           {step === 'base' && (
             <div className="space-y-9">
               <Group title="Formato">
-                <PhotoChoices options={SHAPES.map((o) => ({ ...o, img: OPT_IMG['formato-' + o.id] }))} value={m.formato} onChange={(v) => setM({ formato: v })} />
+                <PhotoChoices options={SHAPES.map((o) => ({ ...o, img: optImg('formato-' + o.id) }))} value={m.formato} onChange={(v) => setM({ formato: v })} />
               </Group>
               <Group title="Cor da base" note={findColor(baseColors, config.baseColor).name}>
                 <StepColors options={baseColors} value={config.baseColor} onChange={(v) => set('baseColor', v)} />
@@ -273,8 +275,8 @@ function Editor({ model }: { model: SandalModel }) {
               <Group title="Estampa da sola">
                 <PhotoChoices
                   options={[
-                    { id: 'lisa', name: 'Lisa', hint: 'Só a cor', img: OPT_IMG['sola-lisa'] },
-                    { id: 'estrelas', name: 'Brilho e estrelas', hint: 'Como a Coração de Pérolas', img: OPT_IMG['sola-estrelas'] },
+                    { id: 'lisa', name: 'Lisa', hint: 'Só a cor', img: optImg('sola-lisa') },
+                    { id: 'estrelas', name: 'Brilho e estrelas', hint: 'Como a Coração de Pérolas', img: optImg('sola-estrelas') },
                   ]}
                   value={m.sola}
                   onChange={(v) => setM({ sola: v as MontageChoice['sola'] })}
@@ -288,7 +290,7 @@ function Editor({ model }: { model: SandalModel }) {
                 <StepColors options={strapColors} value={config.strapColor} onChange={(v) => set('strapColor', v)} />
               </Group>
               <Group title="Acabamento">
-                <PhotoChoices options={FINISHES.map((o) => ({ ...o, img: OPT_IMG['acab-' + o.id] }))} value={m.acab} onChange={(v) => setM({ acab: v })} />
+                <PhotoChoices options={FINISHES.map((o) => ({ ...o, img: optImg('acab-' + o.id) }))} value={m.acab} onChange={(v) => setM({ acab: v })} />
               </Group>
             </div>
           )}
@@ -327,7 +329,7 @@ function Editor({ model }: { model: SandalModel }) {
           {step === 'pedras' && (
             <div className="space-y-9">
               <Group title="Pedras nas tiras">
-                <PhotoChoices options={stones.map((o) => ({ ...o, img: OPT_IMG['pedras-' + o.id] }))} value={m.pedras} onChange={(v) => setM({ pedras: v })} />
+                <PhotoChoices options={stones.map((o) => ({ ...o, img: optImg('pedras-' + o.id) }))} value={m.pedras} onChange={(v) => setM({ pedras: v })} />
               </Group>
               {STONES.find((s) => s.id === m.pedras)?.tint && (
                 <Group title="Cor das pedras" note={findColor(stoneColors, config.stoneColor).name}>
@@ -378,7 +380,7 @@ function Editor({ model }: { model: SandalModel }) {
                             <Check className="h-2.5 w-2.5" />
                           </span>
                         )}
-                        <img src={ornamentImage(o.id)} alt="" loading="lazy" className="h-14 w-14 object-contain" />
+                        <img src={optionPhoto('enfeite-' + o.id, ornamentImage(o.id))} alt="" loading="lazy" className="h-14 w-14 object-contain" />
                         <span className="text-ink">{o.name}</span>
                         {o.place !== 'lado' && <span className="text-[10px] uppercase tracking-[0.12em] text-taupe">centro</span>}
                       </button>
@@ -392,7 +394,7 @@ function Editor({ model }: { model: SandalModel }) {
                 )}
               </Group>
               <Group title="Corrente entre as tiras">
-                <PhotoChoices options={CHAINS.map((o) => ({ ...o, img: OPT_IMG['corrente-' + o.id] }))} value={m.corrente} onChange={(v) => setM({ corrente: v })} />
+                <PhotoChoices options={CHAINS.map((o) => ({ ...o, img: optImg('corrente-' + o.id) }))} value={m.corrente} onChange={(v) => setM({ corrente: v })} />
               </Group>
             </div>
           )}

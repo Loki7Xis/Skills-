@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react'
+import { optionPhoto } from '../lib/catalog'
 
 // foto de cada opção, feitas com as peças do ateliê (tools/montagem/opcoes); caminhos por extenso para o HTML único
 export const OPT_IMG: Record<string, string> = {
@@ -26,6 +27,9 @@ export const OPT_IMG: Record<string, string> = {
   'corrente-sereia': 'img/opcoes/corrente-sereia.jpg',
   'corrente-gotinhas': 'img/opcoes/corrente-gotinhas.jpg',
 }
+
+/** Foto de uma opção: a enviada pela proprietária no painel ou a original. */
+export const optImg = (key: string) => optionPhoto(key, OPT_IMG[key])
 
 /** Opções com foto: cada cartão mostra como a escolha fica. */
 export function PhotoChoices<T extends string>({ options, value, onChange, tall, compact }: { options: readonly { id: T; name: string; hint?: string; img?: string }[]; value: T | ''; onChange: (v: T) => void; tall?: boolean; compact?: boolean }) {
