@@ -2,6 +2,7 @@ import { useCatalog } from '../lib/catalog'
 import { Check, ChevronLeft, ChevronRight, Dices, Eye, Minus, Plus, RotateCcw, ShoppingBag, Undo2, X, ZoomIn, ZoomOut } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { OPT_IMG, PhotoChoices } from '../components/PhotoChoices'
 import { ProductionNote, Swatch } from '../components/ui'
 import { operation } from '../config/brand'
 import { inspirations } from '../data/catalog'
@@ -67,9 +68,10 @@ function Editor({ model }: { model: SandalModel }) {
   const navigate = useNavigate()
   const settings = useSettings()
   const insp = inspirations.find((i) => i.id === params.get('insp'))
+  const startCab = getCabedal(params.get('cabedal') ?? undefined)?.id
   const initial = useMemo<SandalConfig>(
-    () => applyMontage({ modelId: model.id, ...model.defaults, ...(insp?.preset ?? {}) }, presetFor(model.id)),
-    [model, insp],
+    () => applyMontage({ modelId: model.id, ...model.defaults, ...(insp?.preset ?? {}) }, { ...presetFor(model.id), ...(startCab ? { cabedal: startCab } : {}) }),
+    [model, insp, startCab],
   )
   const [config, setConfig] = useState<SandalConfig>(initial)
   const [history, setHistory] = useState<SandalConfig[]>([])
@@ -468,67 +470,6 @@ function Group({ title, note, children }: { title: string; note?: string; childr
     </section>
   )
 }
-
-// foto de cada opção, feitas com as peças do ateliê (tools/montagem/opcoes); caminhos por extenso para o HTML único
-const OPT_IMG: Record<string, string> = {
-  'formato-chinelo': 'img/opcoes/formato-chinelo.jpg',
-  'formato-sandalia': 'img/opcoes/formato-sandalia.jpg',
-  'sola-lisa': 'img/opcoes/sola-lisa.jpg',
-  'sola-estrelas': 'img/opcoes/sola-estrelas.jpg',
-  'acab-liso': 'img/opcoes/acab-liso.jpg',
-  'acab-cetim': 'img/opcoes/acab-cetim.jpg',
-  'acab-strass': 'img/opcoes/acab-strass.jpg',
-  'pedras-liso': 'img/opcoes/pedras-liso.jpg',
-  'pedras-cristais': 'img/opcoes/pedras-cristais.jpg',
-  'pedras-gota-cristal': 'img/opcoes/pedras-gota-cristal.jpg',
-  'pedras-jardim': 'img/opcoes/pedras-jardim.jpg',
-  'pedras-gota-rosa': 'img/opcoes/pedras-gota-rosa.jpg',
-  'pedras-gotas-mix': 'img/opcoes/pedras-gotas-mix.jpg',
-  'pedras-pedras': 'img/opcoes/pedras-pedras.jpg',
-  'pedras-espiga-rosa': 'img/opcoes/pedras-espiga-rosa.jpg',
-  'pedras-espiga-branca': 'img/opcoes/pedras-espiga-branca.jpg',
-  'pedras-perolas': 'img/opcoes/pedras-perolas.jpg',
-  'pedras-cacho': 'img/opcoes/pedras-cacho.jpg',
-  'pedras-opalinas': 'img/opcoes/pedras-opalinas.jpg',
-  'corrente-nenhuma': 'img/opcoes/corrente-nenhuma.jpg',
-  'corrente-coracao': 'img/opcoes/corrente-coracao.jpg',
-  'corrente-sereia': 'img/opcoes/corrente-sereia.jpg',
-  'corrente-gotinhas': 'img/opcoes/corrente-gotinhas.jpg',
-}
-
-/** Opções com foto: cada cartão mostra como a escolha fica. */
-function PhotoChoices<T extends string>({ options, value, onChange, tall }: { options: readonly { id: T; name: string; hint?: string; img?: string }[]; value: T | ''; onChange: (v: T) => void; tall?: boolean }) {
-  return (
-    <div className={`grid gap-2.5 ${options.length === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'}`}>
-      {options.map((o) => {
-        const active = value === o.id
-        return (
-          <button
-            key={o.id}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onChange(o.id)}
-            className={`relative flex flex-col overflow-hidden border text-left transition ${active ? 'border-espresso bg-white ring-1 ring-espresso' : 'border-sand bg-white/60 hover:border-taupe'}`}
-          >
-            <span className={`block overflow-hidden bg-cream ${tall ? 'aspect-[4/5]' : 'aspect-square'}`}>
-              {o.img && <img src={o.img} alt="" loading="lazy" className="img-hover h-full w-full object-cover" />}
-            </span>
-            {active && (
-              <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-espresso text-ivory shadow">
-                <Check className="h-3 w-3" />
-              </span>
-            )}
-            <span className="block px-2.5 pb-2.5 pt-2">
-              <span className="block font-serif text-[16px] leading-tight text-ink">{o.name}</span>
-              {o.hint && <span className="mt-0.5 block text-[11px] leading-snug text-mocha">{o.hint}</span>}
-            </span>
-          </button>
-        )
-      })}
-    </div>
-  )
-}
-
 
 function Toggle({ label, off, value, onChange, disabled, hint }: { label: string; off?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean; hint?: string }) {
   return (

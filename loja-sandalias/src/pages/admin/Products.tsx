@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom'
 import { BASE_MODELS, collections, models } from '../../data/models'
 import { readyProducts } from '../../data/catalog'
 import { baseColors, materials, SIZES, stoneColors, strapColors } from '../../data/options'
-import { MontageView } from '../../montage/MontageView'
+import { OPT_IMG, PhotoChoices } from '../../components/PhotoChoices'
+import { CABEDAIS, getCabedal } from '../../montage/cabedais'
 import { ornamentImage } from '../../montage/engine'
 import { applyMontage, CHAINS as MCHAINS, FINISHES, MAX_SIDE, ORNAMENTS, presetFor, SHAPES, STONES, toggleOrnament } from '../../montage/options'
 import { catalogRepo, readPhoto, uploadPhoto, useCatalog } from '../../lib/catalog'
@@ -353,7 +354,8 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [look])
-  const previewConfig = useMemo(() => ({ ...draft.defaults, modelId: draft.id, montage: look.montage }), [draft, look.montage])
+  const cab = getCabedal(mt.cabedal)
+  const photo = f.image || start.images[0] || ''
 
   const save = async () => {
     const price = Number(f.basePrice.replace(/\./g, '').replace(',', '.'))
@@ -399,8 +401,14 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
       onClose={onClose}
       aside={
         <>
-          <MontageView config={previewConfig} className="absolute inset-0 h-full w-full p-4 pb-10" />
-          <p className="pointer-events-none absolute bottom-3 left-4 right-4 text-[12px] text-mocha">Prévia com as cores originais. É assim que o modelo abre no personalizador.</p>
+          {photo ? <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <span className="absolute inset-0 grid place-items-center text-[13px] text-mocha">Envie a foto do modelo</span>}
+          {cab && (
+            <figure className="absolute bottom-12 left-4 w-[28%] max-w-[150px] bg-ivory p-1.5 shadow-lift">
+              <img src={cab.img} alt="" className="aspect-[4/5] w-full object-cover" />
+              <figcaption className="pt-1 font-serif text-[12.5px] leading-tight text-ink">Cabedal {cab.name}</figcaption>
+            </figure>
+          )}
+          <p className="pointer-events-none absolute bottom-3 left-4 right-4 bg-ivory/85 px-2 py-1 text-[12px] text-mocha">Foto do modelo, como a cliente vê no personalizador.</p>
         </>
       }
       footer={
@@ -455,7 +463,7 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
       <section className="space-y-5 border-t border-sand pt-6">
         <div>
           <h3 className="text-[24px]">Montagem da sandália</h3>
-          <p className="mt-1 text-[13px] leading-relaxed text-mocha">Monte a peça como ela é feita. A prévia muda na hora e é assim que o modelo abre para a cliente, que ainda pode trocar tudo no personalizador.</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-mocha">Marque como a peça é feita. É assim que o modelo abre para a cliente, que ainda pode trocar tudo no personalizador.</p>
         </div>
         {isNew && (
           <Field id="m-tpl" label="Começar a partir de">
@@ -466,36 +474,48 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
             </select>
           </Field>
         )}
-        <div className="grid grid-cols-2 gap-5">
-          <Field id="m-fmt" label="Formato">
-            <select id="m-fmt" className="field" value={mt.formato} onChange={(e) => setMt({ formato: e.target.value as MontageChoice['formato'] })}>
-              {SHAPES.map((o) => (
-                <option key={o.id} value={o.id}>{o.name} ({o.hint.toLowerCase()})</option>
-              ))}
-            </select>
-          </Field>
-          <Field id="m-sola" label="Estampa da sola">
-            <select id="m-sola" className="field" value={mt.sola} onChange={(e) => setMt({ sola: e.target.value as MontageChoice['sola'] })}>
-              <option value="lisa">Lisa</option>
-              <option value="estrelas">Brilho e estrelas</option>
-            </select>
-          </Field>
-          <Field id="m-acab" label="Acabamento das tiras">
-            <select id="m-acab" className="field" value={mt.acab} onChange={(e) => setMt({ acab: e.target.value as MontageChoice['acab'] })}>
-              {FINISHES.map((o) => (
-                <option key={o.id} value={o.id}>{o.name}</option>
-              ))}
-            </select>
-          </Field>
-          <Field id="m-ped" label="Pedras nas tiras">
-            <select id="m-ped" className="field" value={mt.pedras} onChange={(e) => setMt({ pedras: e.target.value })}>
-              {STONES.map((o) => (
-                <option key={o.id} value={o.id}>{o.name}</option>
-              ))}
-            </select>
-          </Field>
+        <div>
+          <span className="label">Formato</span>
+          <div className="mt-2"><PhotoChoices compact options={SHAPES.map((o) => ({ ...o, img: OPT_IMG['formato-' + o.id] }))} value={mt.formato} onChange={(v) => setMt({ formato: v })} /></div>
         </div>
-        {mt.pedras !== 'liso' && (
+        <div>
+          <span className="label">Estampa da sola</span>
+          <div className="mt-2">
+            <PhotoChoices
+              compact
+              options={[
+                { id: 'lisa' as const, name: 'Lisa', img: OPT_IMG['sola-lisa'] },
+                { id: 'estrelas' as const, name: 'Brilho e estrelas', img: OPT_IMG['sola-estrelas'] },
+              ]}
+              value={mt.sola}
+              onChange={(v) => setMt({ sola: v })}
+            />
+          </div>
+        </div>
+        <div>
+          <span className="label">Acabamento das tiras</span>
+          <div className="mt-2"><PhotoChoices compact options={FINISHES.map((o) => ({ ...o, img: OPT_IMG['acab-' + o.id] }))} value={mt.acab} onChange={(v) => setMt({ acab: v })} /></div>
+        </div>
+        <div>
+          <span className="label">Cabedal pronto</span>
+          <p className="mt-1 text-[12px] text-taupe">Com um cabedal, pedras, enfeites e corrente não se aplicam.</p>
+          <div className="mt-2">
+            <PhotoChoices
+              compact
+              tall
+              options={[{ id: '', name: 'Sem cabedal' }, ...CABEDAIS]}
+              value={mt.cabedal ?? ''}
+              onChange={(v) => setMt({ cabedal: v || undefined })}
+            />
+          </div>
+        </div>
+        {!cab && (
+          <div>
+            <span className="label">Pedras nas tiras</span>
+            <div className="mt-2"><PhotoChoices compact options={STONES.map((o) => ({ ...o, img: OPT_IMG['pedras-' + o.id] }))} value={mt.pedras} onChange={(v) => setMt({ pedras: v })} /></div>
+          </div>
+        )}
+        {!cab && mt.pedras !== 'liso' && (
           <div className="grid gap-2 sm:grid-cols-2">
             {[
               ['Só na tira de fora', mt.lado === 'uma', (v: boolean) => setMt({ lado: v ? 'uma' : 'duas' })],
@@ -510,6 +530,8 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
             ))}
           </div>
         )}
+        {!cab && (
+          <>
         <div>
           <span className="label">Enfeites (até {MAX_SIDE} na lateral e 1 no centro)</span>
           <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-5">
@@ -530,13 +552,12 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
             })}
           </div>
         </div>
-        <Field id="m-chain" label="Corrente entre as tiras">
-          <select id="m-chain" className="field" value={mt.corrente} onChange={(e) => setMt({ corrente: e.target.value as MontageChoice['corrente'] })}>
-            {MCHAINS.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
-        </Field>
+        <div>
+          <span className="label">Corrente entre as tiras</span>
+          <div className="mt-2"><PhotoChoices compact options={MCHAINS.map((o) => ({ ...o, img: OPT_IMG['corrente-' + o.id] }))} value={mt.corrente} onChange={(v) => setMt({ corrente: v })} /></div>
+        </div>
+          </>
+        )}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           <ColorSelect id="m-cb" label="Cor da base" options={baseColors} value={look.defaults.baseColor} onChange={(v) => setDef({ baseColor: v })} />
           <ColorSelect id="m-cs" label="Cor da tira" options={strapColors} value={look.defaults.strapColor} onChange={(v) => setDef({ strapColor: v })} />

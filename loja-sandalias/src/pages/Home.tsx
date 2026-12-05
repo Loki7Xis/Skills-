@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { ModelCard } from '../components/ProductCard'
 import { Reveal, SectionTitle } from '../components/ui'
 import { afterIntro } from '../components/Intro'
-import { MontageView } from '../montage/MontageView'
+import { CABEDAIS } from '../montage/cabedais'
 import { brand, operation } from '../config/brand'
 import { comingSoon, inspirations, readyProducts } from '../data/catalog'
 import { getModel, models } from '../data/models'
@@ -200,14 +200,13 @@ function HeroEscuro() {
   )
 }
 
-const VITRINE = ['rivoli-rose', 'marinheira', 'sereia-rose', 'girassol', 'etnica-coral', 'coracao-perolas', 'flor-de-cerejeira']
-
-/** Vitrine da montagem: passa sozinha pelos modelos (pausa fora da tela, ao passar o mouse e para quem pede menos movimento). */
-function MontageShowcase() {
-  const list = VITRINE.map((id) => getModel(id)).filter((m): m is NonNullable<typeof m> => !!m)
+/** Vitrine dos cabedais (fotos reais do ateliê): passa sozinha (pausa fora da tela, ao passar o mouse e para quem pede menos movimento). */
+function CabedalShowcase({ modelId }: { modelId: string }) {
+  const list = CABEDAIS
   const [i, setI] = useState(0)
   const [hold, setHold] = useState(false)
   const box = useRef<HTMLDivElement>(null)
+  const strip = useRef<HTMLDivElement>(null)
   const [seen, setSeen] = useState(false)
   useEffect(() => {
     const el = box.current
@@ -221,17 +220,30 @@ function MontageShowcase() {
     const t = window.setInterval(() => setI((k) => (k + 1) % list.length), 3400)
     return () => window.clearInterval(t)
   }, [seen, hold, list.length])
-  const m = list[i]
-  if (!m) return null
+  useEffect(() => {
+    const el = strip.current?.children[i] as HTMLElement | undefined
+    const s = strip.current
+    if (el && s && seen) s.scrollTo({ left: el.offsetLeft - s.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' })
+  }, [i, seen])
+  const c = list[i]
   return (
     <div ref={box} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
-      <Link to={`/personalizar/${m.id}`} className="viewer-bg relative block aspect-[4/3.6] w-full overflow-hidden border border-sand" aria-label={`Personalizar ${m.name}`}>
-        {seen && <MontageView config={{ modelId: m.id, ...m.defaults }} className="absolute inset-0 h-full w-full p-4 pb-12" />}
-        <span className="pointer-events-none absolute bottom-4 left-4 text-[10px] uppercase tracking-[0.2em] text-mocha">
-          {m.name} · montada com fotos
+      <Link to={`/personalizar/${modelId}?cabedal=${c.id}`} className="relative block aspect-square w-full overflow-hidden border border-sand bg-cream" aria-label={`Personalizar com o cabedal ${c.name}`}>
+        {list.map((x, k) => (
+          <img
+            key={x.id}
+            src={x.img}
+            alt={k === i ? `Cabedal ${x.name}` : ''}
+            loading={k < 2 ? 'eager' : 'lazy'}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${k === i ? 'opacity-100' : 'opacity-0'}`}
+          />
+        ))}
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent px-5 pb-4 pt-12 text-ivory">
+          <span className="block text-[10px] uppercase tracking-[0.2em] text-ivory/80">Cabedal {c.tipo === 'centro' ? 'frontal' : 'para as duas tiras'}</span>
+          <span className="mt-0.5 block font-serif text-[24px] leading-tight">{c.name}</span>
         </span>
       </Link>
-      <div className="mt-4 flex justify-center gap-2" role="tablist" aria-label="Modelos da vitrine">
+      <div ref={strip} className="no-scrollbar mt-3 flex gap-2 overflow-x-auto" role="tablist" aria-label="Cabedais da vitrine">
         {list.map((x, k) => (
           <button
             key={x.id}
@@ -243,9 +255,9 @@ function MontageShowcase() {
               setI(k)
               setHold(true)
             }}
-            className="grid h-6 w-6 place-items-center"
+            className={`h-16 w-14 shrink-0 overflow-hidden border transition ${k === i ? 'border-espresso' : 'border-transparent opacity-60 hover:opacity-100'}`}
           >
-            <span className={`block h-1.5 rounded-full transition-all ${k === i ? 'w-5 bg-espresso' : 'w-1.5 bg-linen'}`} />
+            <img src={x.img} alt="" loading="lazy" className="h-full w-full object-cover" />
           </button>
         ))}
       </div>
@@ -285,7 +297,7 @@ export default function Home() {
         <div className="mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { icon: Palette, t: 'Escolha o modelo', d: 'Cada modelo nasce de uma peça real do ateliê, com identidade própria.' },
-            { icon: Gem, t: 'Personalize', d: 'Numeração, cores, materiais, estilo e posição — vendo tudo em 3D.' },
+            { icon: Gem, t: 'Personalize', d: 'Numeração, cores, materiais, estilo e posição — vendo a foto de cada opção.' },
             { icon: Hand, t: 'Bordamos à mão', d: `Sua sandália é montada especialmente para você em até ${operation.productionDays} dias.` },
             { icon: Package, t: 'Receba em casa', d: 'Embalada com cuidado e enviada para todo o Brasil.' },
           ].map((s, i) => (
@@ -318,19 +330,19 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3D */}
+      {/* PERSONALIZADOR */}
       <section className="container-lux py-24 lg:py-32">
-        <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.25fr]">
+        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
           <Reveal>
-            <p className="eyebrow">Personalizador 3D</p>
+            <p className="eyebrow">Personalizador</p>
             <h2 className="mt-4 text-[38px] leading-[1.06] sm:text-[50px]">
-              Veja sua sandália <em className="text-gold-deep">antes</em> de ela existir.
+              Escolha cada detalhe <em className="text-gold-deep">do seu jeito</em>.
             </h2>
             <p className="mt-6 max-w-md text-[15px] leading-relaxed text-mocha">
-              Gire, aproxime e observe cada pérola e cristal. A cada escolha, a peça se transforma na sua frente — e o pedido chega ao ateliê com todos os detalhes.
+              Escolha o modelo, as cores e um dos cabedais do ateliê, ou monte o seu com pedras e enfeites. Cada opção mostra a foto da peça de verdade, e o pedido chega ao ateliê com todos os detalhes.
             </p>
             <ul className="mt-8 space-y-3 text-[14px] text-espresso">
-              {['Montada com fotos das peças do ateliê', 'Cores, pedras e enfeites em tempo real', 'Preço atualizado a cada detalhe'].map((t) => (
+              {[`${CABEDAIS.length} cabedais prontos ou montagem do seu jeito`, 'Foto real de cada cabedal, pedra e enfeite', 'Preço atualizado a cada detalhe'].map((t) => (
                 <li key={t} className="flex items-center gap-3">
                   <span className="h-px w-6 bg-gold" /> {t}
                 </li>
@@ -341,7 +353,7 @@ export default function Home() {
             </Link>
           </Reveal>
           <Reveal delay={150}>
-            <MontageShowcase />
+            <CabedalShowcase modelId={demo.id} />
           </Reveal>
         </div>
       </section>
