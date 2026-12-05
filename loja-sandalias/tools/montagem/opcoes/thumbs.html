@@ -1,0 +1,14 @@
+<!doctype html><html><body><script type="module">
+import { prepare, render } from '/src/montage/engine.ts'
+import { EMPTY } from '/src/montage/options.ts'
+window.renderVariant = async (patch, col) => {
+  const m = { ...EMPTY, pedras: 'liso', enfeites: [], ...patch }
+  const prep = await prepare(m)
+  const cv = document.createElement('canvas')
+  const D = (await import('/src/montage/engine.ts')).sizeOf(m.formato)
+  cv.width = D.w; cv.height = D.h
+  render(cv, m, col, prep)
+  return cv.toDataURL('image/png')
+}
+window.ready = true
+</script></body></html>

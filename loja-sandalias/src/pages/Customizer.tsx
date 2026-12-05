@@ -1,5 +1,5 @@
 import { useCatalog } from '../lib/catalog'
-import { Check, ChevronLeft, ChevronRight, Dices, Eye, ImageIcon, Minus, Plus, RotateCcw, ShoppingBag, Undo2, ZoomIn, ZoomOut } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Dices, Eye, Minus, Plus, RotateCcw, ShoppingBag, Undo2, X, ZoomIn, ZoomOut } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ProductionNote, Swatch } from '../components/ui'
@@ -9,8 +9,8 @@ import { collections, getModel, models } from '../data/models'
 import { baseColors, findColor, materials, stoneColors, strapColors } from '../data/options'
 import { money, priceBreakdown, priceOf } from '../lib/pricing'
 import { isMaterialOn, isModelOn, useSettings } from '../lib/settings'
-import { MontageView, type MontageHandle } from '../montage/MontageView'
-import { ornamentImage, preload } from '../montage/engine'
+import { CABEDAIS, getCabedal } from '../montage/cabedais'
+import { ornamentImage } from '../montage/engine'
 import { applyMontage, CHAINS, FINISHES, getOrnament, MAX_SIDE, METALLIC, montageText, ORNAMENTS, presetFor, SHAPES, STONES, toggleOrnament } from '../montage/options'
 import { cart } from '../store/cart'
 import type { MontageChoice, SandalConfig, SandalModel } from '../types'
@@ -20,6 +20,7 @@ const STEPS = [
   { id: 'numeracao', label: 'Numeração' },
   { id: 'base', label: 'Base' },
   { id: 'tiras', label: 'Tiras' },
+  { id: 'cabedal', label: 'Cabedal' },
   { id: 'pedras', label: 'Pedras' },
   { id: 'enfeites', label: 'Enfeites' },
   { id: 'revisao', label: 'Revisão' },
@@ -75,15 +76,14 @@ function Editor({ model }: { model: SandalModel }) {
   const [step, setStep] = useState<StepId>('numeracao')
   const [qty, setQty] = useState(1)
   const [zoom, setZoom] = useState(false)
-  const [showPhoto, setShowPhoto] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const viewer = useRef<MontageHandle>(null)
   const panelTop = useRef<HTMLDivElement>(null)
   const chips = useRef<HTMLDivElement>(null)
   const m = config.montage ?? presetFor(model.id)
-
-  useEffect(() => preload(), [])
+  const cab = getCabedal(m.cabedal)
+  // com um cabedal pronto, as etapas de pedras e enfeites não se aplicam
+  const steps = STEPS.filter((s) => !(cab && (s.id === 'pedras' || s.id === 'enfeites')))
   useEffect(() => {
     const el = chips.current?.querySelector<HTMLElement>('[data-active="true"]')
     const box = chips.current
@@ -94,13 +94,15 @@ function Editor({ model }: { model: SandalModel }) {
   const on = (mat: string) => isMaterialOn(settings, mat as never)
   const stones = STONES.filter((s) => s.materials.every(on))
   const ornaments = ORNAMENTS.filter((o) => on(o.material))
+  const cabedais = CABEDAIS.filter((c) => c.materials.every(on))
   useEffect(() => {
     setConfig((c) => {
       const cur = c.montage ?? presetFor(model.id)
       const pedras = STONES.find((s) => s.id === cur.pedras)?.materials.every(on) ? cur.pedras : 'liso'
       const enfeites = cur.enfeites.filter((e) => on(getOrnament(e)?.material ?? ''))
-      if (pedras === cur.pedras && enfeites.length === cur.enfeites.length) return c
-      return applyMontage(c, { ...cur, pedras, enfeites })
+      const cabedal = getCabedal(cur.cabedal)?.materials.every(on) ? cur.cabedal : undefined
+      if (pedras === cur.pedras && enfeites.length === cur.enfeites.length && cabedal === cur.cabedal) return c
+      return applyMontage(c, { ...cur, pedras, enfeites, cabedal })
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings])
@@ -140,6 +142,7 @@ function Editor({ model }: { model: SandalModel }) {
           sola: Math.random() < 0.15 ? 'estrelas' : 'lisa',
           corrente: pick(['nenhuma', 'nenhuma', 'coracao', 'sereia', 'gotinhas'] as const),
           enfeites: enf,
+          cabedal: cabedais.length && Math.random() < 0.35 ? pick(cabedais).id : undefined,
         },
       ),
     )
@@ -151,7 +154,7 @@ function Editor({ model }: { model: SandalModel }) {
     return () => window.clearTimeout(t)
   }, [notice])
 
-  const idx = STEPS.findIndex((s) => s.id === step)
+  const idx = Math.max(0, steps.findIndex((s) => s.id === step))
   const unit = priceOf(config)
 
   const go = (to: StepId) => {
@@ -165,9 +168,9 @@ function Editor({ model }: { model: SandalModel }) {
       setError('Escolha a numeração para continuar.')
       return
     }
-    if (idx < STEPS.length - 1) go(STEPS[idx + 1].id)
+    if (idx < steps.length - 1) go(steps[idx + 1].id)
   }
-  const back = () => (idx > 0 ? go(STEPS[idx - 1].id) : navigate('/personalizar'))
+  const back = () => (idx > 0 ? go(steps[idx - 1].id) : navigate('/personalizar'))
 
   const addToCart = () => {
     if (!config.size) {
@@ -175,29 +178,30 @@ function Editor({ model }: { model: SandalModel }) {
       go('numeracao')
       return
     }
-    const snapshot = viewer.current?.snapshot(420) ?? undefined
-    cart.add({ type: 'personalizada', config: { ...config }, unitPrice: unit, qty, snapshot })
+    cart.add({ type: 'personalizada', config: { ...config }, unitPrice: unit, qty })
   }
 
   return (
     <div className="lg:grid lg:h-[calc(100vh-106px)] lg:grid-cols-[minmax(0,1fr)_460px] lg:overflow-hidden">
-      {/* VISUALIZAÇÃO */}
-      <div className="viewer-bg sticky top-[60px] z-20 h-[44svh] min-h-[280px] overflow-hidden border-b border-sand lg:relative lg:top-0 lg:h-full lg:border-b-0 lg:border-r">
-        <div className={`absolute inset-0 transition-transform duration-500 ease-out ${zoom ? 'scale-[1.9]' : ''}`} style={{ transformOrigin: '50% 56%' }}>
-          <MontageView ref={viewer} config={config} className="h-full w-full px-3 pb-14 pt-12 sm:px-8 sm:pb-16 sm:pt-16" />
+      {/* VISUALIZAÇÃO: foto do modelo, fixa; o que muda aparece na foto de cada opção */}
+      <div className="sticky top-[60px] z-20 h-[44svh] min-h-[280px] overflow-hidden border-b border-sand bg-cream lg:relative lg:top-0 lg:h-full lg:border-b-0 lg:border-r">
+        <div className={`absolute inset-0 transition-transform duration-500 ease-out ${zoom ? 'scale-[1.8]' : ''}`}>
+          <img src={model.images[0]} alt={model.name} className="h-full w-full object-cover" />
         </div>
 
-        {showPhoto && (
-          <div className="animate-fade-in absolute inset-0 z-10 grid place-items-center bg-ivory/95 p-6" onClick={() => setShowPhoto(false)}>
-            <img src={model.images[0]} alt={`Foto original ${model.name}`} className="max-h-full max-w-full object-contain shadow-lift" />
-            <span className="absolute bottom-4 text-[10px] uppercase tracking-[0.2em] text-mocha">Foto da peça original · toque para fechar</span>
-          </div>
+        {cab && (
+          <figure key={cab.id} className="animate-fade-in absolute bottom-3 left-3 z-10 w-[26%] max-w-[120px] sm:w-[30%] sm:max-w-[170px] bg-ivory p-1.5 shadow-lift sm:bottom-5 sm:left-5">
+            <img src={cab.img} alt={`Cabedal ${cab.name}`} className="aspect-[4/5] w-full object-cover" />
+            <figcaption className="px-0.5 pt-1 text-[10px] uppercase leading-tight tracking-[0.12em] text-mocha">
+              Cabedal <span className="block font-serif text-[13px] normal-case tracking-normal text-ink">{cab.name}</span>
+            </figcaption>
+          </figure>
         )}
 
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3 sm:p-5">
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 bg-gradient-to-b from-black/35 to-transparent p-3 sm:p-5">
           <div className="pointer-events-auto hidden min-w-0 sm:block">
-            <p className="eyebrow">{collections[model.collection]}</p>
-            <p className="font-serif text-[28px] leading-tight text-ink">{model.name}</p>
+            <p className="eyebrow text-ivory/85">{collections[model.collection]}</p>
+            <p className="font-serif text-[28px] leading-tight text-ivory">{model.name}</p>
           </div>
           <div className="pointer-events-auto ml-auto flex gap-1.5">
             <ToolButton onClick={undo} disabled={!history.length} label="Desfazer">
@@ -206,11 +210,8 @@ function Editor({ model }: { model: SandalModel }) {
             <ToolButton onClick={surprise} label="Surpreenda-me">
               <Dices className="h-4 w-4" strokeWidth={1.4} />
             </ToolButton>
-            <ToolButton onClick={() => setZoom((z) => !z)} active={zoom} label={zoom ? 'Ver o par' : 'Ver de perto'}>
+            <ToolButton onClick={() => setZoom((z) => !z)} active={zoom} label={zoom ? 'Ver inteira' : 'Ver de perto'}>
               {zoom ? <ZoomOut className="h-4 w-4" strokeWidth={1.4} /> : <ZoomIn className="h-4 w-4" strokeWidth={1.4} />}
-            </ToolButton>
-            <ToolButton onClick={() => setShowPhoto((s) => !s)} active={showPhoto} label="Foto original">
-              <ImageIcon className="h-4 w-4" strokeWidth={1.4} />
             </ToolButton>
           </div>
         </div>
@@ -219,8 +220,8 @@ function Editor({ model }: { model: SandalModel }) {
             {notice}
           </p>
         )}
-        <p className="pointer-events-none absolute inset-x-0 bottom-3 hidden text-center text-[10px] uppercase tracking-[0.2em] text-taupe lg:block">
-          Prévia montada com fotos das peças do ateliê
+        <p className="pointer-events-none absolute bottom-3 right-3 hidden bg-ivory/85 px-2.5 py-1 text-[10px] uppercase tracking-[0.18em] text-mocha sm:block">
+          Foto do modelo · cada opção tem a sua foto
         </p>
       </div>
 
@@ -230,9 +231,9 @@ function Editor({ model }: { model: SandalModel }) {
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="eyebrow">
-                Etapa {idx + 1} de {STEPS.length}
+                Etapa {idx + 1} de {steps.length}
               </p>
-              <h1 className="mt-1 text-[30px] leading-tight">{STEPS[idx].label}</h1>
+              <h1 className="mt-1 text-[30px] leading-tight">{steps[idx].label}</h1>
             </div>
             <div className="text-right">
               <p className="text-[10px] uppercase tracking-[0.16em] text-taupe">Valor</p>
@@ -240,7 +241,7 @@ function Editor({ model }: { model: SandalModel }) {
             </div>
           </div>
           <div ref={chips} className="no-scrollbar relative -mx-4 mt-4 flex gap-1 overflow-x-auto px-4 sm:-mx-8 sm:px-8">
-            {STEPS.map((s, i) => (
+            {steps.map((s, i) => (
               <button
                 key={s.id}
                 data-active={s.id === step}
@@ -262,16 +263,16 @@ function Editor({ model }: { model: SandalModel }) {
           {step === 'base' && (
             <div className="space-y-9">
               <Group title="Formato">
-                <Choices options={SHAPES} value={m.formato} onChange={(v) => setM({ formato: v })} />
+                <PhotoChoices options={SHAPES.map((o) => ({ ...o, img: OPT_IMG['formato-' + o.id] }))} value={m.formato} onChange={(v) => setM({ formato: v })} />
               </Group>
               <Group title="Cor da base" note={findColor(baseColors, config.baseColor).name}>
                 <StepColors options={baseColors} value={config.baseColor} onChange={(v) => set('baseColor', v)} />
               </Group>
               <Group title="Estampa da sola">
-                <Choices
+                <PhotoChoices
                   options={[
-                    { id: 'lisa', name: 'Lisa', hint: 'Só a cor' },
-                    { id: 'estrelas', name: 'Brilho e estrelas', hint: 'Como a Coração de Pérolas' },
+                    { id: 'lisa', name: 'Lisa', hint: 'Só a cor', img: OPT_IMG['sola-lisa'] },
+                    { id: 'estrelas', name: 'Brilho e estrelas', hint: 'Como a Coração de Pérolas', img: OPT_IMG['sola-estrelas'] },
                   ]}
                   value={m.sola}
                   onChange={(v) => setM({ sola: v as MontageChoice['sola'] })}
@@ -285,18 +286,46 @@ function Editor({ model }: { model: SandalModel }) {
                 <StepColors options={strapColors} value={config.strapColor} onChange={(v) => set('strapColor', v)} />
               </Group>
               <Group title="Acabamento">
-                <Choices options={FINISHES} value={m.acab} onChange={(v) => setM({ acab: v })} />
+                <PhotoChoices options={FINISHES.map((o) => ({ ...o, img: OPT_IMG['acab-' + o.id] }))} value={m.acab} onChange={(v) => setM({ acab: v })} />
               </Group>
+            </div>
+          )}
+          {step === 'cabedal' && (
+            <div className="space-y-8">
+              <p className="-mt-1 text-[13.5px] leading-relaxed text-mocha">
+                Escolha um cabedal pronto do ateliê, costurado à mão sobre as tiras, ou monte o seu com pedras e enfeites nas próximas etapas.
+              </p>
+              <button
+                type="button"
+                aria-pressed={!cab}
+                onClick={() => setM({ cabedal: undefined })}
+                className={`flex w-full items-center gap-4 border px-4 py-3.5 text-left transition ${!cab ? 'border-espresso bg-white' : 'border-sand hover:border-taupe'}`}
+              >
+                <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border ${!cab ? 'border-espresso' : 'border-linen'}`}>
+                  {!cab && <span className="h-2.5 w-2.5 rounded-full bg-espresso" />}
+                </span>
+                <span className="flex-1">
+                  <span className="block font-serif text-[19px] leading-tight text-ink">Montar do meu jeito</span>
+                  <span className="mt-0.5 block text-[12px] text-mocha">Escolher pedras, enfeites e corrente uma a uma</span>
+                </span>
+              </button>
+              <Group title="Cabedais para as duas tiras">
+                <PhotoChoices tall options={cabedais.filter((c) => c.tipo === 'tiras')} value={m.cabedal ?? ''} onChange={(v) => setM({ cabedal: v })} />
+              </Group>
+              <Group title="Peças frontais" note="sobre o encontro das tiras">
+                <PhotoChoices tall options={cabedais.filter((c) => c.tipo === 'centro')} value={m.cabedal ?? ''} onChange={(v) => setM({ cabedal: v })} />
+              </Group>
+              {cab && (
+                <button type="button" onClick={() => setM({ cabedal: undefined })} className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-mocha hover:text-ink">
+                  <X className="h-3.5 w-3.5" /> Tirar o cabedal e montar do meu jeito
+                </button>
+              )}
             </div>
           )}
           {step === 'pedras' && (
             <div className="space-y-9">
               <Group title="Pedras nas tiras">
-                <div className="grid gap-2">
-                  {stones.map((s) => (
-                    <OptionRow key={s.id} active={m.pedras === s.id} onClick={() => setM({ pedras: s.id })} title={s.name} text={s.hint} price={0} />
-                  ))}
-                </div>
+                <PhotoChoices options={stones.map((o) => ({ ...o, img: OPT_IMG['pedras-' + o.id] }))} value={m.pedras} onChange={(v) => setM({ pedras: v })} />
               </Group>
               {STONES.find((s) => s.id === m.pedras)?.tint && (
                 <Group title="Cor das pedras" note={findColor(stoneColors, config.stoneColor).name}>
@@ -361,7 +390,7 @@ function Editor({ model }: { model: SandalModel }) {
                 )}
               </Group>
               <Group title="Corrente entre as tiras">
-                <Choices options={CHAINS} value={m.corrente} onChange={(v) => setM({ corrente: v })} />
+                <PhotoChoices options={CHAINS.map((o) => ({ ...o, img: OPT_IMG['corrente-' + o.id] }))} value={m.corrente} onChange={(v) => setM({ corrente: v })} />
               </Group>
             </div>
           )}
@@ -440,24 +469,66 @@ function Group({ title, note, children }: { title: string; note?: string; childr
   )
 }
 
-function Choices<T extends string>({ options, value, onChange }: { options: readonly { id: T; name: string; hint?: string }[]; value: T; onChange: (v: T) => void }) {
+// foto de cada opção, feitas com as peças do ateliê (tools/montagem/opcoes); caminhos por extenso para o HTML único
+const OPT_IMG: Record<string, string> = {
+  'formato-chinelo': 'img/opcoes/formato-chinelo.jpg',
+  'formato-sandalia': 'img/opcoes/formato-sandalia.jpg',
+  'sola-lisa': 'img/opcoes/sola-lisa.jpg',
+  'sola-estrelas': 'img/opcoes/sola-estrelas.jpg',
+  'acab-liso': 'img/opcoes/acab-liso.jpg',
+  'acab-cetim': 'img/opcoes/acab-cetim.jpg',
+  'acab-strass': 'img/opcoes/acab-strass.jpg',
+  'pedras-liso': 'img/opcoes/pedras-liso.jpg',
+  'pedras-cristais': 'img/opcoes/pedras-cristais.jpg',
+  'pedras-gota-cristal': 'img/opcoes/pedras-gota-cristal.jpg',
+  'pedras-jardim': 'img/opcoes/pedras-jardim.jpg',
+  'pedras-gota-rosa': 'img/opcoes/pedras-gota-rosa.jpg',
+  'pedras-gotas-mix': 'img/opcoes/pedras-gotas-mix.jpg',
+  'pedras-pedras': 'img/opcoes/pedras-pedras.jpg',
+  'pedras-espiga-rosa': 'img/opcoes/pedras-espiga-rosa.jpg',
+  'pedras-espiga-branca': 'img/opcoes/pedras-espiga-branca.jpg',
+  'pedras-perolas': 'img/opcoes/pedras-perolas.jpg',
+  'pedras-cacho': 'img/opcoes/pedras-cacho.jpg',
+  'pedras-opalinas': 'img/opcoes/pedras-opalinas.jpg',
+  'corrente-nenhuma': 'img/opcoes/corrente-nenhuma.jpg',
+  'corrente-coracao': 'img/opcoes/corrente-coracao.jpg',
+  'corrente-sereia': 'img/opcoes/corrente-sereia.jpg',
+  'corrente-gotinhas': 'img/opcoes/corrente-gotinhas.jpg',
+}
+
+/** Opções com foto: cada cartão mostra como a escolha fica. */
+function PhotoChoices<T extends string>({ options, value, onChange, tall }: { options: readonly { id: T; name: string; hint?: string; img?: string }[]; value: T | ''; onChange: (v: T) => void; tall?: boolean }) {
   return (
-    <div className={`grid gap-2 ${options.length === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'}`}>
-      {options.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          aria-pressed={value === o.id}
-          onClick={() => onChange(o.id)}
-          className={`border px-3 py-3 text-left transition ${value === o.id ? 'border-espresso bg-white' : 'border-sand hover:border-taupe'}`}
-        >
-          <span className="block font-serif text-[17px] leading-tight text-ink">{o.name}</span>
-          {o.hint && <span className="mt-0.5 block text-[11.5px] leading-snug text-mocha">{o.hint}</span>}
-        </button>
-      ))}
+    <div className={`grid gap-2.5 ${options.length === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'}`}>
+      {options.map((o) => {
+        const active = value === o.id
+        return (
+          <button
+            key={o.id}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(o.id)}
+            className={`relative flex flex-col overflow-hidden border text-left transition ${active ? 'border-espresso bg-white ring-1 ring-espresso' : 'border-sand bg-white/60 hover:border-taupe'}`}
+          >
+            <span className={`block overflow-hidden bg-cream ${tall ? 'aspect-[4/5]' : 'aspect-square'}`}>
+              {o.img && <img src={o.img} alt="" loading="lazy" className="img-hover h-full w-full object-cover" />}
+            </span>
+            {active && (
+              <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-espresso text-ivory shadow">
+                <Check className="h-3 w-3" />
+              </span>
+            )}
+            <span className="block px-2.5 pb-2.5 pt-2">
+              <span className="block font-serif text-[16px] leading-tight text-ink">{o.name}</span>
+              {o.hint && <span className="mt-0.5 block text-[11px] leading-snug text-mocha">{o.hint}</span>}
+            </span>
+          </button>
+        )
+      })}
     </div>
   )
 }
+
 
 function Toggle({ label, off, value, onChange, disabled, hint }: { label: string; off?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean; hint?: string }) {
   return (
@@ -549,21 +620,6 @@ function StepColors({ options, value, onChange }: { options: { id: string; name:
   )
 }
 
-function OptionRow({ active, onClick, title, text, price }: { active: boolean; onClick: () => void; title: string; text: string; price: number }) {
-  return (
-    <button onClick={onClick} className={`flex items-center gap-4 border px-4 py-3.5 text-left transition ${active ? 'border-espresso bg-white' : 'border-sand hover:border-taupe'}`}>
-      <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border ${active ? 'border-espresso' : 'border-linen'}`}>
-        {active && <span className="h-2.5 w-2.5 rounded-full bg-espresso" />}
-      </span>
-      <span className="flex-1">
-        <span className="block font-serif text-[19px] leading-tight text-ink">{title}</span>
-        <span className="mt-0.5 block text-[12px] text-mocha">{text}</span>
-      </span>
-      {price !== 0 && <span className="text-[12px] text-ink">{price > 0 ? '+' : '−'}{money(Math.abs(price))}</span>}
-    </button>
-  )
-}
-
 function StepReview({
   config,
   model,
@@ -581,11 +637,13 @@ function StepReview({
 }) {
   const m = config.montage ?? presetFor(model.id)
   const stone = STONES.find((s) => s.id === m.pedras)
+  const cab = getCabedal(m.cabedal)
   const rows: { label: string; value: string; hex?: string; step: StepId }[] = [
     { label: 'Modelo', value: model.name, step: 'modelo' },
     { label: 'Numeração', value: config.size ? String(config.size) : 'Escolher', step: 'numeracao' },
     { label: 'Base', value: `${SHAPES.find((s) => s.id === m.formato)?.name} ${findColor(baseColors, config.baseColor).name.toLowerCase()}${m.sola === 'estrelas' ? ', com estrelas' : ''}`, hex: findColor(baseColors, config.baseColor).hex, step: 'base' },
     { label: 'Tiras', value: `${findColor(strapColors, config.strapColor).name}, ${FINISHES.find((f) => f.id === m.acab)?.name.toLowerCase()}`, hex: findColor(strapColors, config.strapColor).hex, step: 'tiras' },
+    ...(cab ? [{ label: 'Cabedal', value: cab.name, step: 'cabedal' as StepId }] : []),
     {
       label: 'Pedras',
       value: stone?.id === 'liso' ? 'Sem pedras' : `${stone?.name}${stone?.tint ? ` ${findColor(stoneColors, config.stoneColor).name.toLowerCase()}` : ''}${m.lado === 'uma' ? ' (tira de fora)' : ''}`,
@@ -595,11 +653,13 @@ function StepReview({
     { label: 'Enfeites', value: m.enfeites.map((e) => getOrnament(e)?.name).join(', ') || 'Nenhum', step: 'enfeites' },
     { label: 'Corrente', value: CHAINS.find((c) => c.id === m.corrente)?.name ?? '', step: 'enfeites' },
   ]
+  // com cabedal, pedras, enfeites e corrente não se aplicam
+  const shown = cab ? rows.filter((r) => r.step !== 'pedras' && r.step !== 'enfeites') : rows
   const lines = priceBreakdown(config)
   return (
     <div>
       <ul className="divide-y divide-sand border-y border-sand">
-        {rows.map((r) => (
+        {shown.map((r) => (
           <li key={r.label} className="flex items-center gap-3 py-3 text-[13.5px]">
             <span className="w-24 shrink-0 text-mocha">{r.label}</span>
             <span className="flex min-w-0 flex-1 items-center gap-2 text-ink">

@@ -161,6 +161,8 @@ export interface MontageChoice {
    * 'f' = tira de fora, 'd' = tira de dentro, 'v' = ponta do V; t = 0 (dedo) … 1 (ponta do V).
    */
   layout?: Record<string, ['f' | 'd' | 'v', number][]>
+  /** cabedal pronto (montage/cabedais); quando existe, substitui pedras, enfeites e corrente */
+  cabedal?: string
 }
 
 export interface SandalConfig {

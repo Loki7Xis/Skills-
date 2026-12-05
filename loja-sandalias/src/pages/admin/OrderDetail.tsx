@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { configRows, itemImage, itemTitle, ReadySummary } from '../../components/ConfigSummary'
 import { getModel } from '../../data/models'
 import { MontageView } from '../../montage/MontageView'
+import { getCabedal } from '../../montage/cabedais'
 import { STATUS_FLOW, ordersRepo, statusLabel, useOrders } from '../../lib/orders'
 import { money } from '../../lib/pricing'
 import { fmtDate } from '../OrderConfirmation'
@@ -90,7 +91,18 @@ export default function OrderDetail() {
               {it.type === 'personalizada' ? (
                 <Suspense fallback={null}>
                   <div className="absolute inset-0">
-                    {it.config.montage ? (
+                    {getCabedal(it.config.montage?.cabedal) ? (
+                      <div className="grid h-full grid-cols-2 gap-2 p-3">
+                        <figure className="relative overflow-hidden bg-cream">
+                          <img src={getCabedal(it.config.montage?.cabedal)!.img} alt="" className="h-full w-full object-cover" />
+                          <figcaption className="absolute inset-x-0 bottom-0 bg-ivory/90 px-2 py-1 text-[11px] text-ink">Cabedal {getCabedal(it.config.montage?.cabedal)!.name}</figcaption>
+                        </figure>
+                        <figure className="relative overflow-hidden bg-cream">
+                          <img src={getModel(it.config.modelId)?.images[0]} alt="" className="h-full w-full object-cover" />
+                          <figcaption className="absolute inset-x-0 bottom-0 bg-ivory/90 px-2 py-1 text-[11px] text-ink">Modelo de referência</figcaption>
+                        </figure>
+                      </div>
+                    ) : it.config.montage ? (
                       <MontageView config={it.config} className="h-full w-full p-3" />
                     ) : (
                       <SandalViewer config={it.config} pair className="h-full w-full" fallbackImage={getModel(it.config.modelId)?.images[0]} />

@@ -1,5 +1,6 @@
 // Opções da montagem com fotos (personalizador). Nomes, posições e tamanhos de cada peça.
 import { getModel } from '../data/models'
+import { getCabedal } from './cabedais'
 import type { MaterialId, MontageChoice, PositionId, SandalConfig } from '../types'
 
 export type OrnamentPlace = 'lado' | 'centro' | 'placa'
@@ -132,6 +133,8 @@ export function applyMontage(c: SandalConfig, m: MontageChoice): SandalConfig {
 
 /** Materiais que a montagem usa — é o que define o preço (mesma regra do servidor). */
 export function montageMaterials(m: MontageChoice): MaterialId[] {
+  const cab = getCabedal(m.cabedal)
+  if (cab) return [...cab.materials]
   const set = new Set<MaterialId>(getStone(m.pedras).materials)
   if (m.acab === 'strass') set.add('strass')
   if (m.mix && !getStone(m.pedras).pattern && m.pedras !== 'liso') set.add('strass')
@@ -143,7 +146,11 @@ export function montageMaterials(m: MontageChoice): MaterialId[] {
   return [...set]
 }
 /** Pedras na tira inteira (as duas tiras) custam como "tira inteira"; o resto, como "centro". */
-export const montagePosition = (m: MontageChoice): PositionId => (m.pedras !== 'liso' && m.lado === 'duas' ? 'tira-inteira' : 'centro')
+export function montagePosition(m: MontageChoice): PositionId {
+  const cab = getCabedal(m.cabedal)
+  if (cab) return cab.tipo === 'tiras' ? 'tira-inteira' : 'centro'
+  return m.pedras !== 'liso' && m.lado === 'duas' ? 'tira-inteira' : 'centro'
+}
 
 /** Escolhe e arruma um enfeite: até 4 laterais; coração e placas ocupam o mesmo lugar (só um). */
 export function toggleOrnament(list: string[], id: string): string[] {
@@ -164,6 +171,11 @@ export function montageText(m: MontageChoice) {
     `${m.formato === 'sandalia' ? 'Sandália com tira no calcanhar' : 'Chinelo'}${m.sola === 'estrelas' ? ', sola com estrelas' : ''}`,
     `tiras em ${fin}`,
   ]
+  const cab = getCabedal(m.cabedal)
+  if (cab) {
+    parts.push(`cabedal ${cab.name} (${cab.hint.toLowerCase()})`)
+    return parts.join('; ')
+  }
   if (s.id !== 'liso')
     parts.push(
       s.name.toLowerCase() +

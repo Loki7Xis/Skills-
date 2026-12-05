@@ -2,6 +2,7 @@ import { getReady } from '../data/catalog'
 import { getModel } from '../data/models'
 import { baseColors, decorationStyles, findColor, materials, positions, stoneColors, strapColors } from '../data/options'
 import type { CartItem, SandalConfig } from '../types'
+import { getCabedal } from '../montage/cabedais'
 import { CHAINS, FINISHES, getOrnament, getStone } from '../montage/options'
 
 export function configRows(config: SandalConfig) {
@@ -9,12 +10,14 @@ export function configRows(config: SandalConfig) {
   const m = config.montage
   if (m) {
     const stone = getStone(m.pedras)
+    const cab = getCabedal(m.cabedal)
     return [
       { label: 'Modelo', value: model?.name ?? config.modelId },
       { label: 'Numeração', value: config.size ? String(config.size) : '—' },
       { label: 'Formato', value: m.formato === 'sandalia' ? 'Sandália com tira no calcanhar' : 'Chinelo' },
       { label: 'Cor da base', value: findColor(baseColors, config.baseColor).name + (m.sola === 'estrelas' ? ', sola com estrelas' : ''), hex: findColor(baseColors, config.baseColor).hex },
       { label: 'Tiras', value: `${findColor(strapColors, config.strapColor).name}, ${FINISHES.find((f) => f.id === m.acab)?.name.toLowerCase()}`, hex: findColor(strapColors, config.strapColor).hex },
+      ...(cab ? [{ label: 'Cabedal', value: `${cab.name}: ${cab.hint.toLowerCase()}` }] : []),
       {
         label: 'Pedras',
         value:
@@ -27,7 +30,7 @@ export function configRows(config: SandalConfig) {
       { label: 'Enfeites', value: m.enfeites.map((e) => getOrnament(e)?.name).join(', ') || 'Nenhum' },
       { label: 'Corrente', value: CHAINS.find((c) => c.id === m.corrente)?.name ?? '—' },
       ...(config.notes ? [{ label: 'Observações', value: config.notes }] : []),
-    ] as { label: string; value: string; hex?: string }[]
+    ].filter((r) => !cab || !['Pedras', 'Enfeites', 'Corrente'].includes(r.label)) as { label: string; value: string; hex?: string }[]
   }
   return [
     { label: 'Modelo', value: model?.name ?? config.modelId },
