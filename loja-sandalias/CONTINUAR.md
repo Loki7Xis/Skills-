@@ -1,6 +1,6 @@
 # Prompt para continuar o projeto Ande Firme em outra sessão
 
-> Cole tudo abaixo da linha numa sessão nova do Claude Code, com o repositório `loki7xis/skills-` aberto. Atualizado em 04/12/2026.
+> Cole tudo abaixo da linha numa sessão nova do Claude Code, com o repositório `loki7xis/skills-` aberto. Atualizado em 05/12/2026.
 
 ---
 
@@ -9,7 +9,7 @@ Você vai continuar o desenvolvimento da loja **Ande Firme**: sandálias e chine
 ## Onde está o código
 
 - Repositório `loki7xis/skills-`, pasta **`loja-sandalias/`**.
-- A branch mais recente é **`claude/new-session-ylw48s`**, com todo o trabalho até agora. Se a sessão nova tiver outra branch de trabalho, comece com `git fetch origin claude/new-session-ylw48s` e traga esse histórico para a branch nova (`git merge --ff-only FETCH_HEAD`).
+- A branch mais recente é **`claude/charming-archimedes-5mgz59`**, com todo o trabalho até agora. Se a sessão nova tiver outra branch de trabalho, comece com `git fetch origin claude/charming-archimedes-5mgz59` e traga esse histórico para a branch nova (`git merge --ff-only FETCH_HEAD`).
 - Stack:
   - Vite 5, React 18, TypeScript e Tailwind 3.
   - react-router-dom 7, com HashRouter (`/#/admin`).
@@ -53,7 +53,7 @@ npm run build && cp supabase/config.producao.js dist/config.js && (cd dist && zi
 - **Hero**: `brand.heroStyle` em `src/config/brand.ts`.
   - `'escuro'` (atual): preto e dourado, "Sua essência. Seu caminho.", foto `public/img/hero/jardim.jpg` (chinelos de pérolas no jardim), botões dourados e três selos de confiança. O cabeçalho fica com texto claro sobre ele.
   - `'claro'`: arco com vídeo de flores que vira o selo A|F.
-- **Vitrine da página inicial** (`MontageShowcase` em `Home.tsx`): passa sozinha por 7 modelos montados.
+- **Vitrine da página inicial** (`CabedalShowcase` em `Home.tsx`): passa sozinha pelas fotos dos 16 cabedais; cada uma abre o personalizador com aquele cabedal (`?cabedal=<id>`).
 - **Celular**:
   - o parallax só funciona a partir de 1024 px e fica limitado à folga da moldura;
   - a revelação das fotos começa antes e dura menos.
@@ -61,7 +61,15 @@ npm run build && cp supabase/config.producao.js dist/config.js && (cd dist && zi
 - **Catálogo**: 20 modelos, pronta-entrega, sacola e checkout.
 - As páginas se redesenham quando o catálogo chega do banco (`useCatalog()` em cada página).
 
-### Personalizador com montagem de fotos (substituiu o 3D)
+### Personalizador: foto fixa do modelo e opções com foto (05/12/2026)
+- **No alto fica a foto do modelo**, sem mudar. A montagem ao vivo saiu do personalizador, da vitrine e do painel; o motor continua só na ficha de produção de pedidos sem cabedal.
+- **Cada opção tem foto** (`src/components/PhotoChoices.tsx`, `OPT_IMG`): formato, sola, acabamento, pedras e corrente usam `public/img/opcoes/`, geradas com o motor e as peças do ateliê (`tools/montagem/opcoes/LEIA.md`); os enfeites já tinham foto.
+- **Etapa "Cabedal"** (`src/montage/cabedais.ts`, fotos em `public/img/cabedais/`): 12 cabedais para as duas tiras e 4 peças frontais, com fotos reais da Franci. Os nomes e materiais foram escolhidos por nós e podem mudar.
+  - Com cabedal (`MontageChoice.cabedal`), as etapas de pedras e enfeites somem, e o preço sai dos materiais do cabedal (`montageMaterials`). Posição: `tira-inteira` para as tiras e `centro` para as frontais. O servidor não muda.
+- **Painel → Editar modelo**: foto do modelo ao lado e escolhas com foto, incluindo o cabedal.
+- **Ficha de produção**: com cabedal, mostra a foto do cabedal e a do modelo.
+
+### Motor da montagem de fotos (base das fotos das opções)
 - **Código**: `src/montage/`.
   - `engine.ts`: motor em canvas. Pinta a foto da base mantendo a textura e posiciona acabamento, pedras, corrente e enfeites pelo eixo medido de cada tira.
   - `options.ts`: enfeites, pedras, acabamentos, correntes, presets por modelo e regras.
@@ -82,7 +90,6 @@ npm run build && cp supabase/config.producao.js dist/config.js && (cd dist && zi
   - Incluem `layout` com a posição exata de cada enfeite: `'f'` tira de fora, `'d'` tira de dentro, `'v'` ponta do V.
   - Usam a cor das pedras do modelo (`defaults.stoneColor`). Nos rivolis só o miolo muda de cor.
   - **A composição salva pela Franci no painel (`SandalModel.montage`) tem prioridade sobre o preset.**
-- **Painel → Produtos → Editar modelo**: montador com prévia ao vivo (formato, sola, acabamento, pedras, enfeites, corrente e cores).
 - **Ficha de produção do pedido**: mostra a mesma montagem. Pedidos antigos sem montagem ainda abrem no 3D.
 - **Protótipo isolado**: `prototipos/montagem/`. O `ande-firme-montagem.zip` fica fora do git.
 
