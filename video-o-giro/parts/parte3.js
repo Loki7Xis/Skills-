@@ -151,7 +151,7 @@ const L = SETS.lab2;
   L.sub.push(L.earth, L.ice, L.plate);
 }
 
-const NIGHT = (o = {}) => { const s = show('court', { night: true, ...o }); FR.grade = GR_NIGHT3; FR.bloom = .9; FR.dust = false; FR.moon3 = true; return s; };
+const NIGHT = (o = {}) => { const s = show('court', { night: true, ...o }); if (o.crack === 1) { C.bodyScroll.visible = true; C.bodyScroll.scale.setScalar(.6); C.bodyScroll.position.set(-.62, .44, -.02); C.bodyScroll.rotation.set(-PI / 2, 0, .3); } FR.grade = GR_NIGHT3; FR.bloom = .9; FR.dust = false; FR.moon3 = true; return s; };
 const LIVE = ['davi', 'monk', 'kaelFull', 'kaelYoung', 'monkYoung', 'patient', 'chefe'];
 const FIGHT = [17, 18, 19, 20, 22, 23, 24];
 window.POSTFX = ({ u, d, id }) => {
@@ -539,14 +539,26 @@ SH[26] = ({ u, d }) => {
     for (let i = 0; i < 3; i++) placeRed(i, cw([KP[0] - .8 + i * .35, .045, KP[2] + .8 - i * .2]), 0, 0, 1);
     FR.ov.push(() => neglectFX(W / 2 * (1 - easeOut(clamp((u - 2.3) / 1.6))), 1)); }
 };
-// 27 — aí o Davi viu uma coisa
+// 27 — mas a onda anulada voltou pra mão de quem girou
 SH[27] = ({ u, d }) => {
+  NIGHT({ crack: 1 }); const hit = 2.12; const hurt = sm(hit, hit + .2, u);
+  standKael(hurt ? { rsh: [-1.0, 0, -.4], rel: [-1.4, 0, 0], lsh: [-1.1, 0, .3], lel: [-1.3, 0, 0], spine: [.35, 0, 0], head: [.3, 0, 0], hy: .88 } : { lsh: [-1.3, 0, .5], rsh: [-1.3, 0, -.5] }, hurt ? { eyes: 'closed', brows: 'sad', mouth: 'sad' } : { eyes: 'big', brows: 'up', mouth: 'o' });
+  const k = ease(u / d); cam('court', [KP[0] - 2.0, 1.6, KP[2] + lerp(4.0, 3.4, k)], [KP[0] - .5, 1.3, KP[2]], { fov: 40 });
+  scene.updateMatrixWorld(true); const hand = worldOf(kael().rtip); const from = cw([MEET[0], 1.4, MEET[2]]);
+  const q = clamp((u - .2) / (hit - .2)); const B = bez(from, cw([KP[0] - 1.6, 2.6, KP[2] + .8]), hand);
+  if (u < hit) { const pts = []; for (let j = 0; j <= 18; j++) pts.push(B(Math.max(0, easeIn(q) - .35 + .35 * j / 18))); RR[0].set(pts, 1, .09); RR[1].set(pts.map(p => p.clone().add(new THREE.Vector3(0, .05, 0))), .6, .05); }
+  FR.ov.push(() => { const h = proj(hand.toArray()); if (u > hit) { spiralWave(h[0], h[1], (u - hit) / .5, 1, { col: RED, R: 260, sy: .7 }); sparkBurst(h[0], h[1], 110, 24, decay(u, hit, 3), RED, 9); }
+    onoma('ZZT!', W * .62, H * .3, FR.t - u + hit, { size: 120, rot: .1, c1: '#ffffff', c2: '#ff6a5a' }); });
+  impact(u, hit, [1, .3, .2], .06); FR.shake = .04 * decay(u, hit, 6); zoomPunch(.08 * decay(u, hit, 5));
+};
+// 28 — aí o Davi viu uma coisa
+SH[28] = ({ u, d }) => {
   NIGHT({ crack: 1 }); put(davi(), 'court', LEFT_OF_MONK, MRY + .3); pose(davi(), { lsh: [-.4, 0, .3], rsh: [-.4, 0, -.3] }); face(davi(), { eyes: u > .7 ? 'big' : 'dot', brows: 'up', mouth: u > .7 ? 'o' : 'line', mouthSize: .6 });
   const k = ease(u / d); cam('court', [LEFT_OF_MONK[0] + Math.sin(MRY + .3) * lerp(3.0, 2.6, k), 1.7, LEFT_OF_MONK[2] + Math.cos(MRY + .3) * lerp(3.0, 2.6, k)], [LEFT_OF_MONK[0], 1.58, LEFT_OF_MONK[2]], { fov: 34 });
   FR.ov.unshift(() => focusLines(W / 2, H * .4, .3 + .4 * decay(u, .7, 3) * (u > .7 ? 1 : 0), { color: 'rgba(255,255,255,' })); zoomPunch(.08 * decay(u, .7, 5));
 };
-// 28 — a mão do Kael tremia. Igual à dele.
-SH[28] = ({ u, d }) => {
+// 29 — a mão do Kael tremia. Igual à dele.
+SH[29] = ({ u, d }) => {
   NIGHT(); FR.bloom = .8; const split = 1.44;
   kaelHand.visible = true; kaelHand.scale.setScalar(u < split ? 1 : .62); kaelHand.position.set(...wp('court', u < split ? [0, 1.1, 1.2] : [-.48, 1.1, 1.2])); kaelHand.rotation.set(-.35 + tremor(u, .08, 1), .3 + tremor(u, .06, 2), tremor(u, .09, 3));
   if (u >= split) { bigHand.visible = true; bigHand.scale.setScalar(.62); bigHand.position.set(...wp('court', [.48, 1.1, 1.2])); bigHand.rotation.set(-.35 + tremor(u, .08, 4), .3 + tremor(u, .06, 5), tremor(u, .09, 6)); }
@@ -556,18 +568,70 @@ SH[28] = ({ u, d }) => {
       txt('KAEL', c[0], H * .2, { size: 54, color: '#ff6a5a' }); txt('DAVI', b[0], H * .2, { size: 54, color: '#ffd34a' }); line([[W / 2, H * .15], [W / 2, H * .85]], { color: '#ffffff', w: 4, a: .5 }); } });
   impact(u, .76, [1, .3, .2], .06); zoomPunch(.12 * decay(u, .76, 4)); if (u > split && u < split + .08) FR.flash = .4;
 };
-// 29 — "Se o giro nasce na mão… e a mão do Kael treme… o Giro que machuca, machuca quem usa." (o Kael foge)
-SH[29] = ({ u, d }) => {
-  NIGHT({ crack: 1 }); const flee = sm(2.6, 4.6, u);
-  const p = [lerp(KP[0], 2.6, flee), flee < .7 ? 0 : lerp(0, 3.45, sm(.7, 1, flee)), lerp(KP[2], -4.4, flee)];
-  standKael(flee > 0 ? { rsh: [-.2, 0, .6], rel: [-1.8, 0, 0], lsh: [-1.6, 0, .4], ...walkPose(u, 1.6, .6) } : { rsh: [-.2, 0, .6], rel: [-1.8, 0, 0] }, { eyes: 'squint', brows: 'sad', mouth: 'line' }, p, flee > 0 ? Math.atan2(2.6 - KP[0], -4.4 - KP[2]) : KRY);
-  put(davi(), 'court', LEFT_OF_MONK, MRY); pose(davi(), { lsh: [-.4, 0, .3], rsh: [-.4, 0, -.3] }); face(davi(), { eyes: 'dot', brows: 'sad' }); standMonk({}, { eyes: 'dot', brows: 'sad' });
-  const k = ease(u / d); cam('court', [lerp(-.5, -.9, k), lerp(1.8, 2.4, k), lerp(4.2, 5.2, k)], [lerp(KP[0], 2.2, k), lerp(1.2, 2.0, k), lerp(KP[2], -3.6, k)], { fov: 44 });
-  FR.ov.unshift(() => { const gr = ov.createRadialGradient(W / 2, H / 2, W * .3, W / 2, H / 2, H * .8); gr.addColorStop(0, 'rgba(160,20,30,0)'); gr.addColorStop(1, 'rgba(160,20,30,.38)'); ov.fillStyle = gr; ov.fillRect(0, 0, W, H); });
-  FR.ov.push(() => { const a = sm(2.9, 3.3, u) * (1 - sm(4.6, 5.0, u)); spiralFX(W * .5, H * .25, 150, -u * 5, a, { col: RED, w: 5 }); if (a) { ov.save(); ov.globalAlpha = a; ov.strokeStyle = '#ff4a3a'; ov.lineWidth = 6; ov.beginPath(); ov.arc(W * .5, H * .25, 150, PI * .2, PI * 1.3); ov.stroke(); ov.restore(); } });
-};
-// 30 — CTA: parte 4
+// 30 — "Se o giro nasce na mão… e a mão do Kael treme… o Giro que machuca, machuca quem usa." (o Kael encara a própria mão)
 SH[30] = ({ u, d }) => {
+  NIGHT({ crack: 1 }); const fist = sm(4.0, 4.4, u);
+  standKael({ rsh: [-2.0, 0, -.2], rel: [-1.6 + fist * .3, 0, 0], rwr: [tremor(u, .25 * (1 - fist * .7), 2), 0, 0], lsh: [-.3, 0, .3], head: [.25, -.2, 0] }, { eyes: fist ? 'squint' : 'dot', brows: fist ? 'angry' : 'sad', mouth: 'line', lookY: -.6 });
+  standMonk({}, { eyes: 'dot', brows: 'sad' }); put(davi(), 'court', LEFT_OF_MONK, MRY); pose(davi(), { lsh: [-.4, 0, .3], rsh: [-.4, 0, -.3] }); face(davi(), { eyes: 'dot', brows: 'sad' });
+  const k = ease(u / d); cam('court', [KP[0] - 1.1 - k * .2, 1.8, KP[2] + lerp(3.4, 2.8, k)], [KP[0] - .05, 1.8, KP[2]], { fov: 38, ap: .002 });
+  scene.updateMatrixWorld(true);
+  FR.ov.push(() => { const h = proj(worldOf(kael().rtip).toArray()); const a = sm(.3, .7, u); const brk = Math.sin(u * 30) > .2 ? 1 : .35;   // espiral vermelha falhando
+    spiralFX(h[0], h[1], 110, -u * 4, a * brk * (1 - fist * .6), { col: RED, w: 4, sparks: false });
+    for (let i = 0; i < 3; i++) { const ph = ((u * 1.6 + i / 3) % 1); circle(h[0], h[1], 50 + ph * 160, { stroke: '#ff4a3a', w: 5, a: (1 - ph) * .5 * (1 - fist) }); } });
+  FR.ov.unshift(() => { const gr = ov.createRadialGradient(W / 2, H / 2, W * .3, W / 2, H / 2, H * .8); gr.addColorStop(0, 'rgba(160,20,30,0)'); gr.addColorStop(1, 'rgba(160,20,30,.32)'); ov.fillStyle = gr; ov.fillRect(0, 0, W, H); });
+  zoomPunch(.06 * decay(u, 4.2, 4));
+};
+// 31 — na mesa do monge, o Kael viu o pergaminho do Giro que cura; pegou e pulou o muro
+const TABLE = [-.62, .42, -.02];
+const WALLTOP = [.6, 3.45, -4.45];
+const KGRAB = [TABLE[0] + .55, 0, TABLE[2] - .55];
+SH[31] = ({ u, d }) => {
+  NIGHT({ crack: 1 }); const sc = C.bodyScroll; const grab = 3.42, jump = 4.08;
+  standMonk({ lsh: [-.6, 0, .4] }, { eyes: u > grab ? 'big' : 'dot', brows: 'up', mouth: u > grab ? 'o' : 'line' }); put(davi(), 'court', LEFT_OF_MONK, MRY); pose(davi(), { lsh: [-.4, 0, .3], rsh: [-.4, 0, -.3] }); face(davi(), { eyes: u > grab ? 'big' : 'dot', brows: 'up' });
+  sc.visible = true; sc.scale.setScalar(.6);
+  if (u < 1.0) { // os olhos do Kael encontram a mesa
+    standKael({ rsh: [-.6, 0, -.3], head: [.1, .35, 0] }, { eyes: 'squint', brows: 'angry', look: .6 });
+    sc.position.set(TABLE[0], TABLE[1] + .02, TABLE[2]); sc.rotation.set(-PI / 2, 0, .3);
+    cam('court', [KP[0] - .9, 1.75, KP[2] + 2.6], [KP[0], 1.68, KP[2]], { fov: 34 });
+  } else if (u < grab - .25) { // close no pergaminho na mesa, à luz da tocha
+    standKael({}, {}); sc.position.set(TABLE[0], TABLE[1] + .02, TABLE[2]); sc.rotation.set(-PI / 2, 0, .3);
+    const k = ease((u - 1.0) / (grab - 1.25)); cam('court', [TABLE[0] + .55, TABLE[1] + lerp(.95, .7, k), TABLE[2] - .45], [TABLE[0], TABLE[1], TABLE[2]], { fov: 40, ap: .003 }); monk().g.visible = false;
+    FR.ov.push(() => { const p = proj(cw(TABLE).toArray()); ov.save(); ov.globalCompositeOperation = 'lighter'; const g = ov.createRadialGradient(p[0], p[1], 10, p[0], p[1], 340); g.addColorStop(0, `rgba(255,190,80,${.35 * sm(1.0, 1.6, u)})`); g.addColorStop(1, 'rgba(255,190,80,0)'); ov.fillStyle = g; ov.fillRect(p[0] - 340, p[1] - 340, 680, 680); ov.restore(); spiralFX(p[0], p[1], 120, u * 2, .5 * sm(1.6, 2.2, u), { w: 3, arms: 2 }); });
+  } else if (u < jump) { // investida e o pergaminho na mão
+    const q = easeIn(clamp((u - (grab - .25)) / .45)); const p = KP.map((v, i) => lerp(v, KGRAB[i], q));
+    standKael(q < 1 ? { ...walkPose(u, 2.6, .9), spine: [.4, 0, 0], lsh: [-1.6, 0, .3] } : { lsh: [-1.2, 0, .5], lel: [-.6, 0, 0], spine: [.3, 0, 0] }, { brows: 'angry', mouth: 'line' }, p, faceTo(KP, KGRAB));
+    scene.updateMatrixWorld(true); if (q < 1) { sc.position.set(TABLE[0], TABLE[1] + .02, TABLE[2]); sc.rotation.set(-PI / 2, 0, .3); } else { sc.position.copy(C.worldToLocal(worldOf(kael().ltip).add(new THREE.Vector3(0, .05, 0)))); sc.rotation.set(0, 0, .2); rot2cam(sc); }
+    cam('court', [MP[0] + 2.2, 1.5, MP[2] + 2.6], [lerp(KP[0], KGRAB[0], .6), 1.1, lerp(KP[2], KGRAB[2], .6)], { fov: 46 }); FR.ov.unshift(() => speedStreaks(.2, .6 * (1 - q * .5))); FR.bars = 1;
+    if (q >= 1 && u < grab + .3) FR.ov.push(() => onoma('PÁ!', W * .4, H * .32, FR.t - u + grab + .2, { size: 110, rot: -.1, dur: .35 }));
+  } else { // salto até o alto do muro
+    const q = clamp((u - jump) / (d - jump - .1)); const p = [lerp(KGRAB[0], WALLTOP[0], q), lerp(0, WALLTOP[1], easeOut(q)) + Math.sin(q * PI) * 1.0, lerp(KGRAB[2], WALLTOP[2], q)];
+    standKael(q < 1 ? { lkn: [1.4, 0, 0], rkn: [1.2, 0, 0], lhip: [-1.0, 0, 0], rhip: [-.8, 0, 0], lsh: [-1.2, 0, .4], rsh: [-2.0, 0, -.6] } : {}, { brows: 'angry' }, p, faceTo(KGRAB, WALLTOP) + PI);
+    scene.updateMatrixWorld(true); sc.position.copy(C.worldToLocal(worldOf(kael().ltip).add(new THREE.Vector3(0, .05, 0)))); rot2cam(sc);
+    cam('court', [.2, 1.0, 3.2], [.4, 1.6 + q * 1.6, -2.4], { fov: 48, roll: -.08 }); FR.bars = 1;
+    FR.ov.push(() => { const pp = proj(worldOf(kael().hips).toArray()); trailFX([[pp[0] + 60, pp[1] + 340], [pp[0] + 30, pp[1] + 180], pp], .7, RED, 10); });
+  }
+};
+// 32 — no muro, contra a lua: "Se o Giro que cura existe… eu aprendo sozinho."
+SH[32] = ({ u, d }) => {
+  const camP = [.2, .9, 1.4], tgt = [WALLTOP[0], 4.3, WALLTOP[2]]; const dir = tgt.map((v, i) => v - camP[i]); const n = Math.hypot(...dir);
+  NIGHT({ crack: 1, moonAt: camP.map((v, i) => v + dir[i] / n * 34 + (i === 1 ? .6 : 0)) }); FR.bloom = 1.1;
+  const K = CH.kael; const turn = sm(2.4, 2.9, u); put(K, 'court', WALLTOP, turn * PI); pose(K, { lsh: [-2.4, 0, .4], lel: [-.4, 0, 0], rsh: [-.8, 0, -.3], rel: [-1.2, 0, 0], rwr: [tremor(u, .3, 4), 0, 0] }); face(K, { eyes: 'dot', brows: 'angry' });
+  scene.updateMatrixWorld(true); const sc = C.bodyScroll; sc.visible = true; sc.scale.setScalar(.9); sc.position.copy(C.worldToLocal(worldOf(K.ltip).add(new THREE.Vector3(0, .16, .2)))); rot2cam(sc);
+  const k = ease(u / d); cam('court', [camP[0], camP[1] + k * .2, camP[2] + k * .4], tgt, { fov: 34, ap: .0008 });
+  FR.ov.push(() => { const p = proj(sc.getWorldPosition(new THREE.Vector3()).toArray()); ov.save(); ov.globalCompositeOperation = 'lighter'; const g = ov.createRadialGradient(p[0], p[1], 5, p[0], p[1], 200); g.addColorStop(0, 'rgba(255,200,90,.45)'); g.addColorStop(1, 'rgba(255,200,90,0)'); ov.fillStyle = g; ov.fillRect(p[0] - 200, p[1] - 200, 400, 400); ov.restore();
+    const h = proj(worldOf(K.rtip).toArray()); for (let i = 0; i < 2; i++) { const ph = ((u * 1.6 + i / 2) % 1); circle(h[0], h[1], 30 + ph * 110, { stroke: '#ff4a3a', w: 4, a: (1 - ph) * .6 }); } });
+  if (u > 2.85) K.g.visible = false;
+  FR.ov.unshift(() => focusLines(W / 2, H * .3, .25, { color: 'rgba(0,0,10,' }));
+};
+// 33 — o monge: "Sem toque, sem giro. E sem mestre, sem cura."
+SH[33] = ({ u, d }) => {
+  NIGHT({ crack: 1, fx: 'leaves', fxAt: [MP[0], 2.4, MP[2]] }); C.bodyScroll.visible = false; FR.grade = mixGrade(GR_NIGHT3, GR.cold, .3);
+  standMonk({ head: [.1, 0, 0] }, { eyes: 'squint', brows: 'sad', mouth: 'line' });
+  put(davi(), 'court', LEFT_OF_MONK, MRY - .4 + sm(3.0, 3.4, u) * .5); pose(davi(), { lsh: [-.4, 0, .3], rsh: [-.4, 0, -.3], head: [0, -.3 + sm(3.0, 3.4, u) * .5, 0] }); face(davi(), { eyes: 'dot', brows: 'sad' });
+  const k = ease(u / d); const dist = lerp(3.4, 2.8, k); cam('court', [MP[0] + Math.sin(MRY) * dist, 1.7, MP[2] + Math.cos(MRY) * dist], [MP[0] - Math.cos(MRY) * .55, 1.5, MP[2] + Math.sin(MRY) * .55], { fov: 34 });
+};
+// 34 — CTA: parte 4
+SH[34] = ({ u, d }) => {
   show('paint', { sub: 'mtnNight' }); const k = ease(u / d); FR.grade = GR.night; FR.bloom = .7; FR.dust = false; FR.noAO = true;
   cam('paint', [0, lerp(7.2, 6.6, k), lerp(4, 10, k)], [0, lerp(10.2, 9.8, k), -22], { fov: 40, ap: .00005 });
   FR.ov.push(() => { const a = sm(.65, .95, u); if (a) { txt('4.', W / 2, 330, { size: 240, color: '#ffe6a0', a, scale: backOut((u - .65) / .3), stroke: 14 }); spiralFX(W / 2 - 60, 330, 220, u * 2, a * .5, { w: 4, arms: 2 }); spiralFX(W / 2 + 60, 330, 220, -u * 2, a * .5, { w: 4, arms: 2, col: RED, sparks: false }); } });

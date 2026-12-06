@@ -25,8 +25,12 @@
   {"id": 24, "text": "As duas ondas se apagaram no meio.", "kw": ["apagaram"]},
   {"id": 25, "text": "Na real, fone que cancela ruído faz isso: solta a mesma onda, invertida.", "kw": ["fone", "invertida"], "capY": 0.8},
   {"id": 26, "text": "As pedrinhas caíram. E a esquerda do monge foi voltando, aos poucos.", "kw": ["caíram", "voltando"]},
-  {"id": 27, "text": "Aí o Davi viu uma coisa.", "kw": ["coisa"]},
-  {"id": 28, "text": "A mão do Kael tremia. Igual à dele.", "kw": ["tremia", "igual"]},
-  {"id": 29, "text": "Se o giro nasce na mão… e a mão do Kael treme… o Giro que machuca, machuca quem usa.", "kw": ["treme", "usa"]},
-  {"id": 30, "text": "Segue pra parte 4. E comenta: o Davi deve curar o Kael?", "kw": ["4", "curar"]}
+  {"id": 27, "text": "Mas a onda anulada voltou pra mão de quem girou.", "kw": ["voltou", "girou"]},
+  {"id": 28, "text": "Aí o Davi viu uma coisa.", "kw": ["coisa"]},
+  {"id": 29, "text": "A mão do Kael tremia. Igual à dele.", "kw": ["tremia", "igual"]},
+  {"id": 30, "text": "Se o giro nasce na mão… e a mão do Kael treme… o Giro que machuca, machuca quem usa.", "kw": ["treme", "usa"]},
+  {"id": 31, "text": "Na mesa do monge, o Kael viu o pergaminho do Giro que cura. Pegou e pulou o muro.", "kw": ["pergaminho", "pulou"]},
+  {"id": 32, "text": "“Se o Giro que cura existe… eu aprendo sozinho.”", "kw": ["existe", "sozinho"]},
+  {"id": 33, "text": "O monge só disse: “Sem toque, sem giro. E sem mestre, sem cura.”", "kw": ["toque", "mestre"]},
+  {"id": 34, "text": "Segue pra parte 4. E comenta: o Davi vai atrás dele?", "kw": ["4", "atrás"]}
 ]

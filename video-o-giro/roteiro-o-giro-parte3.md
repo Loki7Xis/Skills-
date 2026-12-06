@@ -1,4 +1,4 @@
-# O GIRO · Parte 3 (rascunho v3 para aprovação)
+# O GIRO · Parte 3 (versão produzida)
 
 **Formato:** vertical 1080×1920, cerca de 2:10, narração ElevenLabs (mesma voz, tomada única), corte a cada 2–3 s, legendas de 1–3 palavras.
 
@@ -44,12 +44,17 @@
 | 23 | "As duas ondas se apagaram no meio." | Choque de luz; as duas somem. | Quadro de impacto, silêncio. |
 | 24 | "Na real, fone que cancela ruído faz isso: solta a mesma onda, invertida." | Infográfico: onda + onda invertida = linha reta. | |
 | 25 | "As pedrinhas caíram. E a esquerda do monge foi voltando, aos poucos." | O branco de papel some da esquerda da tela. | |
-| 26 | "Aí o Davi viu uma coisa." | Close no rosto do Davi. | Linhas de foco. |
-| 27 | "A mão do Kael tremia. Igual à dele." | Close na mão do Kael tremendo. | Soco de zoom. |
-| 28 | "Se o giro nasce na mão… e a mão do Kael treme… o Giro que machuca, machuca quem usa." | Kael esconde a mão e foge pelo muro. | Vinheta vermelha. |
-| 29 | "Segue pra parte 4. E comenta: o Davi deve curar o Kael?" | Plano noturno com "4." no céu. | |
+| 26 | "As pedrinhas caíram. E a esquerda do monge foi voltando, aos poucos." | O branco de papel some da esquerda da tela. | |
+| 27 | "Mas a onda anulada voltou pra mão de quem girou." | O resto da onda vermelha volta e entra na mão do Kael. | "ZZT!", quadro de impacto. |
+| 28 | "Aí o Davi viu uma coisa." | Close no rosto do Davi. | Linhas de foco. |
+| 29 | "A mão do Kael tremia. Igual à dele." | As duas mãos tremendo, lado a lado. | Soco de zoom. |
+| 30 | "Se o giro nasce na mão… e a mão do Kael treme… o Giro que machuca, machuca quem usa." | O Kael encara a própria mão; a espiral vermelha falha; ele fecha o punho. | Vinheta vermelha. |
+| 31 | "Na mesa do monge, o Kael viu o pergaminho do Giro que cura. Pegou e pulou o muro." | Close no pergaminho de diagramas (Parte 2) à luz da tocha; o Kael avança, pega e salta para o muro. | Linhas de velocidade, "PÁ!" |
+| 32 | "'Se o Giro que cura existe… eu aprendo sozinho.'" | No muro, contra a lua, com o pergaminho erguido e a outra mão tremendo; ele some. | |
+| 33 | "O monge só disse: 'Sem toque, sem giro. E sem mestre, sem cura.'" | Close no monge; folhas ao vento; o Davi olha para o muro. | |
+| 34 | "Segue pra parte 4. E comenta: o Davi vai atrás dele?" | Plano noturno com "4." no céu. | |
 
-*30 planos (o 3b é novo), cerca de 430 palavras, aproximadamente 2:10 com a voz do ElevenLabs. Pronúncia no plano 8: "Uecapípo, de Jôjô".*
+*Versão final: 34 planos, cerca de 2:17 (inclui cerca de 10 s de luta sem fala e o novo final do pergaminho) com a voz do ElevenLabs. Pronúncia no plano 8: "Uecapípo, de Jôjô".*
 
 ---
 

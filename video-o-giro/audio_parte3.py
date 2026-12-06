@@ -7,8 +7,8 @@ section(s(17), s(21), ["Am", "F", "C", "G"], drums=1.6, padg=.9)
 section(s(21), s(22), ["Dm", "Am", "Dm", "E"], padg=.8, low=True)
 section(s(22), s(25), ["Am", "G", "F", "E"], drums=2.2, padg=.95, low=True)
 section(s(25), s(27), ["F", "C", "G", "Am"], plk=True, padg=.7)
-section(s(27), s(30), ["Dm", "Am", "E", "Am"], padg=.9, low=True)
-section(s(30), TOTAL - .3, ["F", "G", "Am", "A"], plk=True, padg=1.0, plkg=.8)
+section(s(27), s(34), ["Dm", "Am", "E", "Am"], padg=.9, low=True)
+section(s(34), TOTAL - .3, ["F", "G", "Am", "A"], plk=True, padg=1.0, plkg=.8)
 fo = int((TOTAL - 1.2) * SR); music[fo:] *= np.linspace(1, 0, N - fo)[:, None]
 # silêncio depois do choque das ondas (plano 24)
 q0 = int(at(24, 2.77) * SR); q1 = int(e(24) * SR); music[q0:q1] *= np.linspace(.05, .6, q1 - q0)[:, None]
@@ -26,7 +26,7 @@ def vert(d=2.0):   # efeito vertigo
     t = tt(d); return np.sin(2 * np.pi * (300 - 180 * t / d) * t) * np.sin(2 * np.pi * 5 * t) ** 2 * np.minimum(1, (d - t) / .3) * .1
 
 for sh in TL["shots"]:
-    if sh["id"] not in (1, 9, 11, 24, 28): add(sfx, sh["start"] - .12, whoosh(.4, 400, 2600, .12), pan=.2)
+    if sh["id"] not in (1, 9, 11, 24, 29, 32): add(sfx, sh["start"] - .12, whoosh(.4, 400, 2600, .12), pan=.2)
 for sid in (3, 6, 8, 10, 17, 19, 22, 23): add(sfx, s(sid) - .1, whoosh(.3, 800, 6000, .5))   # chicotes
 add(sfx, s(1), loopnoise(SD[1], 3500, 6500, .03, am=.3)); add(sfx, at(1, .45), redspin(1.5, .1)); add(sfx, at(1, 1.95), toc(700), 1.0); add(sfx, at(1, 2.0), paper(1.0), 1.0)
 add(sfx, s(2), redspin(SD[2], .1)); add(sfx, s(2), hum(SD[2], 80, .08))
@@ -55,13 +55,12 @@ add(sfx, s(24), redspin(2.72, .13)); add(sfx, s(24), spin(2.72, 190, .12, rise=1
 add(sfx, s(25), hum(SD[25], 160, .04))
 for i in range(3): add(sfx, at(26, i * .18 + .35), toc(1000 - i * 80), .8)
 add(sfx, at(26, 2.4), shimmer(1.8), .9)
-add(sfx, at(27, .7), ding(), .5)
-add(sfx, s(28), rattle(SD[28], .18)); add(sfx, at(28, 1.44), rattle(SD[28] - 1.44, .12))
-for u in np.arange(2.6, 4.6, .22): add(sfx, at(29, u), step(), .6)
-add(sfx, at(29, 4.4), thud(), .5)
-add(sfx, at(30, .65), whoosh(.6, 300, 5000, .4)); add(sfx, at(30, .65), bell(392, 4), .5)
+add(sfx, at(28, .7), ding(), .5)
+add(sfx, s(29), rattle(SD[29], .18)); add(sfx, at(29, 1.44), rattle(SD[29] - 1.44, .12))
+add(sfx, s(30), rattle(SD[30], .12)); add(sfx, at(30, 4.2), thud(), .4)
+add(sfx, at(34, .65), whoosh(.6, 300, 5000, .4)); add(sfx, at(34, .65), bell(392, 4), .5)
 
-for (sid, u, gg) in [(1, 1.95, .5), (3, .95, .6), (8, 3.4, .4), (10, 2.8, .7), (20, .66, .35), (20, 1.74, .4), (24, 2.72, .9), (28, .76, .45)]:
+for (sid, u, gg) in [(1, 1.95, .5), (3, .95, .6), (8, 3.4, .4), (10, 2.8, .7), (20, .66, .35), (20, 1.74, .4), (24, 2.72, .9), (29, .76, .45), (27, 2.12, .5)]:
     add(sfx, at(sid, u) - .28, boom(g=gg))
 for (sid, u) in [(4, .96), (13, 1.22)]:
     add(sfx, at(sid, u), zing(), .7)
@@ -80,3 +79,10 @@ add(sfx, at(20, 4.52 + 3.1), slide(.7), .9)
 add(sfx, at(22, 1.94), whoosh(.9, 150, 1500, .5)); add(sfx, at(22, 1.0), crackle(1.8), .6)
 for (sid, u, gg) in [(19, 4.3 + .55, .5), (20, 4.52 + .45, .7), (20, 4.52 + 1.92, .45), (20, 4.52 + 2.32, .45), (20, 4.52 + 2.72, .55)]:
     add(sfx, at(sid, u) - .28, boom(g=gg))
+
+# ---- novo final ----
+add(sfx, at(27, .2), redspin(1.9, .1)); add(sfx, at(27, .2), whoosh(1.9, 1500, 200, .4)); add(sfx, at(27, 2.12), crackle(.6), 1.0); add(sfx, at(27, 2.12), hum(1.0, 90, .12))
+add(sfx, at(31, 1.0), loopnoise(2.2, 200, 1500, .07, am=.6)); add(sfx, at(31, 1.6), shimmer(1.4), .8)
+add(sfx, at(31, 3.17), whoosh(.5, 300, 4000, .6)); add(sfx, at(31, 3.42), paper(.5), 1.0); add(sfx, at(31, 4.08), whoosh(.9, 200, 3000, .6)); add(sfx, at(31, 4.08), thump(), .5)
+add(sfx, s(32), hum(SD[32], 75, .1)); add(sfx, s(32), loopnoise(SD[32], 3500, 6500, .03, am=.3)); add(sfx, at(32, 2.4), whoosh(.6, 400, 2500, .3))
+add(sfx, s(33), loopnoise(SD[33], 200, 1800, .06, am=.4)); add(sfx, at(33, 4.14), bell(392, 3), .35)
