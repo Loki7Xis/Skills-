@@ -113,7 +113,7 @@ section(0, hit3, ["Am", "F", "C", "G"], plk=True, drums=.6)
 section(e(3) + .05, s(9), ["Am", "Dm", "Em", "Am"], bars=1, padg=.8, low=True)
 section(s(9), s(13), ["F", "C", "G", "Am"], plk=True, padg=.9)
 section(s(13), s(23), ["Am", "F", "C", "G"], plk=True, drums=.8)
-section(s(23), at(26, 2.0), ["Am", "G", "F", "E"], drums=2.0, padg=.9, low=True)
+section(s(23), at(26, 2.2), ["Am", "G", "F", "E"], drums=2.0, padg=.9, low=True)
 section(s(28), TOTAL - .3, ["F", "G", "Am", "A"], plk=True, padg=1.0, plkg=.8)
 # fade-out final
 fo = int((TOTAL - 1.2) * SR); music[fo:] *= np.linspace(1, 0, N - fo)[:, None]
@@ -121,9 +121,9 @@ fo = int((TOTAL - 1.2) * SR); music[fo:] *= np.linspace(1, 0, N - fo)[:, None]
 # ---------------- efeitos ----------------
 for sh in TL["shots"]:
     if sh["id"] not in (1, 4, 27): add(sfx, sh["start"] - .12, whoosh(.4, 400, 2600, .25), pan=.2)
-add(sfx, s(1), rattle(1.38, .22)); add(sfx, at(1, 1.36), whoosh(.5, 300, 4000, .5)); add(sfx, at(1, 1.38), bell(520, 3), .8); add(sfx, at(1, 1.38), hum(1.6, 170, .12))
+add(sfx, s(1), rattle(2.45, .22)); add(sfx, at(1, 2.43), whoosh(.5, 300, 4000, .5)); add(sfx, at(1, 2.45), bell(520, 3), .8); add(sfx, at(1, 2.45), hum(2.1, 170, .12))
 for k in range(5): add(sfx, s(2) + k * .5, tick(), .8, pan=.3)
-add(sfx, at(2, 1.42), whoosh(.35, 600, 3000, .3))
+add(sfx, at(2, 1.7), whoosh(.35, 600, 3000, .3))
 add(sfx, at(3, .55), screech(.67), .8); add(sfx, hit3, crash(1.0), 1.0)
 sil = int((hit3 + .35) * SR); music[int(hit3 * SR): int(e(3) * SR)] = 0; sfx[sil: int(e(3) * SR)] = 0
 for k in np.arange(0, SD[4], .83): add(sfx, at(4, k), beep())
@@ -139,8 +139,8 @@ add(sfx, s(10), hum(SD[10], 175, .1))
 add(sfx, at(11, .45), whoosh(.6, 500, 3500, .45)); add(sfx, at(11, 1.15), toc(500), .6)
 for u in (.6, .95, 1.3): add(sfx, at(12, u), toc(700 - u * 100), .9)
 add(sfx, s(13), shimmer(1.9)); add(sfx, s(13), hum(SD[13], 180, .08))
-add(sfx, at(13, 1.95), whoosh(.4, 800, 5000, .35))
-add(sfx, s(14), hum(2.9, 220, .07)); add(sfx, at(14, 1.05), toc(1200), .5); add(sfx, at(14, 2.9), whoosh(.5, 200, 6000, .4)); add(sfx, at(14, 3.0), thud(), .6)
+add(sfx, at(13, 2.2), whoosh(.4, 800, 5000, .35))
+add(sfx, s(14), hum(3.3, 220, .07)); add(sfx, at(14, 1.05), toc(1200), .5); add(sfx, at(14, 3.3), whoosh(.5, 200, 6000, .4)); add(sfx, at(14, 3.4), thud(), .6)
 add(sfx, s(15), hum(SD[15], 140, .09, 420))
 for u in np.arange(0, SD[15], 1 / 1.4): add(sfx, at(15, u + .02), toc(1400), .35)
 add(sfx, s(16), rattle(2.9, .14)); add(sfx, at(16, 1.4), hum(SD[16] - 1.4, 175, .1))
@@ -148,7 +148,7 @@ add(sfx, at(17, .8), ding(), .9); add(sfx, s(17), hum(SD[17], 240, .06))
 for u in range(6): add(sfx, at(18, u), bell(520, 2.2), .45, pan=.35)
 add(sfx, s(18), hum(SD[18], 170, .06))
 for u in range(5): add(sfx, at(19, u + .0), click(), .9, pan=.2 * (-1) ** u)
-add(sfx, at(20, .8), whoosh(.9, 400, 3000, .5), pan=-.3); add(sfx, at(20, 1.95), ceramic(), 1.0)
+add(sfx, at(20, 1.5), whoosh(1.1, 400, 3000, .5), pan=-.3); add(sfx, at(20, 2.6), ceramic(), 1.0)
 add(sfx, s(21), loopnoise(SD[21], 300, 3000, .08, am=.6)); add(sfx, at(21, 1.2), whoosh(.5, 300, 2000, .3))
 add(sfx, at(22, 2.6), shimmer(1.0), 1.4)
 add(sfx, s(23), loopnoise(SD[23] + 14, 3500, 6500, .03, am=.3))  # grilos/noite
@@ -157,9 +157,9 @@ add(sfx, at(24, 1.9), whoosh(1.4, 300, 3000, .45)); add(sfx, at(24, 1.9), hum(1.
 add(sfx, at(24, 3.3), toc(800), 1.0)
 for u in (.1, .3, .5): add(sfx, at(25, u), step(), .9)
 add(sfx, at(25, 1.0), thud(), 1.0)
-add(sfx, at(26, .3), thud(), .4); add(sfx, at(26, 2.0), hum(SD[26] - 2.0, 170, .14))
-add(sfx, s(27), hum(1.3, 170, .14, 60)); add(sfx, at(27, 1.0), rattle(SD[27] - 1.0, .2))
-add(sfx, at(28, 1.5), bell(520, 3), .7); add(sfx, at(28, 1.5), shimmer(1.3), 1.2)
+add(sfx, at(26, .3), thud(), .4); add(sfx, at(26, 2.2), hum(SD[26] - 2.2, 170, .14))
+add(sfx, s(27), hum(1.1, 170, .14, 60)); add(sfx, at(27, 1.6), rattle(SD[27] - 1.6, .2))
+add(sfx, at(28, 2.3), bell(520, 3), .7); add(sfx, at(28, 2.3), shimmer(1.3), 1.2)
 add(sfx, at(29, .4), whoosh(.6, 300, 5000, .4)); add(sfx, at(29, .4), bell(392, 4), .5)
 
 # ---------------- mix ----------------

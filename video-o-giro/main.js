@@ -132,7 +132,7 @@ CH.daviGown = makeHuman({ print: true, skin: SKIN, shirt: 0xa9d3e3, pants: 0xa9d
 CH.davi = makeHuman({ placket: true, skin: SKIN, shirt: 0xd6cfc0, sleeve: 0xd6cfc0, longSleeve: true, vest: 0x6b4a32, pants: 0x3e3c46, hair: 0x352416, hairStyle: 'curly', longHair: true, beard: 0x6a4a32, loupe: true, belt: 0x3a2a1c });
 CH.monk = makeHuman({ monk: true, age: true, sideHair: 0xf1efe8, skin: 0xf6c79e, shirt: 0x9a3a22, sleeve: 0x9a3a22, longSleeve: true, pants: 0x9a3a22, skirt: 0x7e2e1a, shoes: 0x5a3a20, hairStyle: 'bald', longBrows: true, brow: 0xf5f1e8, eyes: 'squint' });
 CH.th1 = makeHuman({ strap: true, belt: 0x3a2618, skin: 0xc98d5e, shirt: 0x2f3447, pants: 0x23252e, hair: 0x15110e, scarf: 0x17161c, hood: 0x22232c, brow: 0x111 });
-CH.th2 = makeHuman({ belt: 0x3a2618, skin: 0xd9a070, shirt: 0x40303d, pants: 0x262028, hair: 0x15110e, scarf: 0x17161c, brow: 0x111, scale: [1, .9, 1] });
+CH.th2 = makeHuman({ hood: 0x2a2530, belt: 0x3a2618, skin: 0xd9a070, shirt: 0x40303d, pants: 0x262028, hair: 0x15110e, scarf: 0x17161c, brow: 0x111, scale: [1, .9, 1] });
 CH.th3 = makeHuman({ strap: true, belt: 0x3a2618, skin: 0xb07a50, shirt: 0x2d3d35, pants: 0x1f2622, hair: 0x15110e, scarf: 0x17161c, hood: 0x1e2a24, brow: 0x111, scale: [1.3, 1.15, 1.25] });
 for (const k in CH) scene.add(CH[k].g);
 
@@ -602,27 +602,27 @@ const davi = () => CH.davi, monk = () => CH.monk;
 
 // 1 — gancho: mão tremendo -> mão firme com a pedra girando
 SH[1] = ({ u }) => {
-  const s = show('court'); const firm = u >= 1.38;
+  const s = show('court'); const firm = u >= 2.45;
   bigHand.visible = true; bigHand.position.set(...wp('court', [0, 1.1, 1.2])); bigHand.rotation.set(-.35 + (firm ? 0 : tremor(u, .06, 1)), .3 + (firm ? 0 : tremor(u, .05, 2)), firm ? 0 : tremor(u, .07, 3));
   bigHand.curl(.35); scene.updateMatrixWorld(true);
   const p = palmPoint(bigHand, camera);
-  placeStone(p, firm ? u * 30 : 0, firm ? sm(1.38, 1.7, u) : 0, 2.6, 1.5);
-  cam('court', [1.0 - (firm ? (u - 1.38) * .1 : 0), 3.1, 4.3 - (firm ? (u - 1.38) * .3 : 0)], [0, 1.12, 1.0], { fov: 34 });
-  FR.grade = firm ? GR.gold : GR.cold; if (u > 1.38 && u < 1.5) FR.flash = 1 - (u - 1.38) / .12;
+  placeStone(p, firm ? u * 30 : 0, firm ? sm(2.45, 2.75, u) : 0, 2.6, 1.5);
+  cam('court', [1.0 - (firm ? (u - 2.45) * .1 : 0), 3.1, 4.3 - (firm ? (u - 2.45) * .3 : 0)], [0, 1.12, 1.0], { fov: 34 });
+  FR.grade = firm ? GR.gold : GR.cold; if (u > 2.45 && u < 2.57) FR.flash = 1 - (u - 2.45) / .12;
 };
 // 2 — relojoeiro + macro engrenagem x arroz
 SH[2] = ({ u, d }) => {
-  if (u < 1.42) { const s = show('workshop'); s.gears.forEach((g, i) => g.rotation.z = u * (i % 2 ? -.5 : .5));
+  if (u < 1.7) { const s = show('workshop'); s.gears.forEach((g, i) => g.rotation.z = u * (i % 2 ? -.5 : .5));
     put(CH.daviShop, 'workshop', [0, 0, .45], PI); face(CH.daviShop, {}); pose(CH.daviShop, { hy: .58, lhip: [-1.5, 0, .1], rhip: [-1.5, 0, -.1], lkn: [1.5, 0, 0], rkn: [1.5, 0, 0], spine: [.15, 0, 0], head: [.12, 0, 0], rsh: [-1.1, 0, -.15], rel: [-.6, 0, 0], lsh: [-1.0, 0, .15], lel: [-.7, 0, 0], rwr: [tremor(u, .02), 0, 0] });
     face(CH.daviShop, { eyes: 'dot', brows: 'angry', mouth: 'line', lookY: -1 });
-    const k = ease(u / 1.42); cam('workshop', [lerp(-1.3, -1.0, k), lerp(1.6, 1.58, k), lerp(-1.5, -1.15, k)], [0, 1.55, .45], { fov: 38 });
-  } else { const s = show('macro'); const q = (u - 1.42) / (d - 1.42);
+    const k = ease(u / 1.7); cam('workshop', [lerp(-1.3, -1.0, k), lerp(1.6, 1.58, k), lerp(-1.5, -1.15, k)], [0, 1.55, .45], { fov: 38 });
+  } else { const s = show('macro'); const q = (u - 1.7) / (d - 1.7);
     s.gear.rotation.z = q * .3; s.tw.position.set(Math.sin(u * 3) * .003, .0, 0);
     cam('macro', [.15, lerp(1.45, 1.15, ease(q)), lerp(.6, .45, ease(q))], [.15, 0, 0], { fov: 30, near: .01, ap: .0004 });
     FR.dust = false;
     FR.ov.push(() => { const g = ov.createRadialGradient(W / 2, H * .47, W * .42, W / 2, H * .47, W * .75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(10,6,2,.92)'); ov.fillStyle = g; ov.fillRect(0, 0, W, H);
       circle(W / 2, H * .47, W * .47, { stroke: 'rgba(255,220,150,.35)', w: 6 });
-      const a = sm(2.9, 3.15, u); if (a > 0) { label3d('≈ 5 mm', wp('macro', [.15, .2, 0]), { size: 64, color: '#ffd23a', a, scale: backOut((u - 2.9) / .2) }); } });
+      const a = sm(3.25, 3.5, u); if (a > 0) { label3d('≈ 5 mm', wp('macro', [.15, .2, 0]), { size: 64, color: '#ffd23a', a, scale: backOut((u - 3.25) / .2) }); } });
   }
 };
 // 3 — o carro fura o sinal (plongée)
@@ -658,13 +658,13 @@ SH[6] = ({ u, d }) => {
   show('science', { sub: [] }); FR.grade = GR.sci; FR.focus = 3;
   cam('science', [0, 0, 6], [0, 0, 0]);
   FR.ov.push(() => {
-    const tx = W / 2, ty = 640, sy = 1450, lesion = u > 1.3;
+    const tx = W / 2, ty = 640, sy = 1450, lesion = u > 1.9;
     // alvo: copo
     ov.save(); ov.globalAlpha = .95; ov.strokeStyle = '#fff'; ov.lineWidth = 8; ov.lineJoin = 'round'; ov.beginPath(); ov.moveTo(tx - 70, ty - 90); ov.lineTo(tx - 55, ty + 80); ov.lineTo(tx + 55, ty + 80); ov.lineTo(tx + 70, ty - 90); ov.stroke();
     ov.fillStyle = 'rgba(88,168,232,.6)'; ov.beginPath(); ov.moveTo(tx - 62, ty - 20); ov.lineTo(tx - 55, ty + 76); ov.lineTo(tx + 55, ty + 76); ov.lineTo(tx + 62, ty - 20); ov.fill(); ov.restore();
     txt('ALVO', tx + 140, ty, { size: 50, color: '#bfe8ff', align: 'left' });
     line([[tx, sy], [tx, ty + 110]], { color: 'rgba(255,255,255,.5)', w: 4, dash: [18, 16] });
-    const q = lesion ? clamp((u - 1.4) / (d - 1.9)) : clamp(u / 1.25);
+    const q = lesion ? clamp((u - 2.0) / (d - 2.4)) : clamp(u / 1.8);
     const pts = []; for (let i = 0; i <= 120 * q; i++) { const s = i / 120, y = lerp(sy, ty + 110, s);
       const amp = lesion ? 12 + Math.pow(s, 2.2) * 150 : 22 * Math.exp(-s * 5); pts.push([tx + Math.sin(s * (lesion ? 46 : 18)) * amp, y]); }
     const col = lesion ? '#ff4a3a' : '#ffd23a';
@@ -707,25 +707,25 @@ function sitMonk(p = [-1.2, 0, -.6], ry = .9, extra = {}) { put(monk(), 'court',
 function monkTip() { return worldOf(monk().rtip).add(new THREE.Vector3(0, .06, 0)); }
 // 10 — o monge e a pedra no dedo
 SH[10] = ({ u, d }) => {
-  show('court'); sitMonk(); const tip = monkTip(); placeStone(tip, u * 40, sm(.1, .5, u) * (u < 1.5 || u > 2.95 ? .45 : 1));
+  show('court'); sitMonk(); const tip = monkTip(); placeStone(tip, u * 40, sm(.1, .5, u) * (u < 1.5 || u > 3.2 ? .45 : 1));
   const tp = [tip.x - SETS.court.position.x, tip.y, tip.z];
   if (u < 1.5) { const k = ease(u / 1.5); cam('court', [tp[0] + .5, tp[1] + .08, tp[2] + .55], tp, { fov: lerp(26, 30, k), ap: .006 }); }
-  else if (u < 2.95) { const k = ease((u - 1.5) / 1.45); cam('court', [lerp(.6, 1.6, k), lerp(1.4, 1.6, k), lerp(1.2, 2.6, k)], [-1.2, .95, -.6], { fov: 40 }); }
-  else { const k = (u - 2.95) / (d - 2.95); cam('court', [tp[0] + .3 + k * .05, tp[1] - .02, tp[2] + .4], tp, { fov: 26, ap: .006 }); }
+  else if (u < 3.2) { const k = ease((u - 1.5) / 1.7); cam('court', [lerp(.6, 1.6, k), lerp(1.4, 1.6, k), lerp(1.2, 2.6, k)], [-1.2, .95, -.6], { fov: 40 }); }
+  else { const k = (u - 3.2) / (d - 3.2); cam('court', [tp[0] + .3 + k * .05, tp[1] - .02, tp[2] + .4], tp, { fov: 26, ap: .006 }); }
   FR.grade = GR.gold;
 };
 // 11 — joga a pedra: "Gira."
 SH[11] = ({ u, d }) => {
   show('court'); put(davi(), 'court', [1.2, 0, 1.0], -2.2);
-  if (u < 1.25) { const thr = sm(.1, .45, u); sitMonk([-1.2, 0, -.6], .9, { rsh: [lerp(-2.5, -1.2, thr), 0, -.2], rel: [lerp(-.6, -.1, thr), 0, 0] });
+  if (u < 1.4) { const thr = sm(.1, .45, u); sitMonk([-1.2, 0, -.6], .9, { rsh: [lerp(-2.5, -1.2, thr), 0, -.2], rel: [lerp(-.6, -.1, thr), 0, 0] });
     pose(davi(), { lsh: [-.4, 0, .1], rsh: [-.4, 0, -.1] }); face(davi(), {});
-    const q = clamp((u - .45) / .8); const a = monkTip(); const b = v3(wp('court', [1.0, 1.3, .8]));
+    const q = clamp((u - .45) / .95); const a = monkTip(); const b = v3(wp('court', [1.0, 1.3, .8]));
     if (u < .45) placeStone(a, u * 40, 0); else { const p = a.clone().lerp(b, q); p.y += Math.sin(q * PI) * .6; placeStone(p, u * 20, 0); }
     cam('court', [-2.4, 2.0, -.9], [.9, 1.3, .8], { fov: 40 });
-  } else if (u < 1.9) { pose(davi(), { rsh: [-1.3, 0, -.1], rel: [-.9, 0, 0] }); face(davi(), { eyes: 'big', mouth: 'o', brows: 'up' });
+  } else if (u < 2.6) { pose(davi(), { rsh: [-1.3, 0, -.1], rel: [-.9, 0, 0] }); face(davi(), { eyes: 'big', mouth: 'o', brows: 'up' });
     cam('court', [-.9, 2.05, -.65], [1.2, 1.9, 1.0], { fov: 40 });
     placeStone(worldOf(davi().rtip).add(new THREE.Vector3(0, .05, 0)), 0, 0); }
-  else { sitMonk([-1.2, 0, -.6], .9, { rsh: [-.3, 0, -.1], rel: [-.6, 0, 0] }); face(monk(), { eyes: 'squint', mouth: u < 2.35 ? 'o' : 'line', mouthSize: .8, brows: 'oneup' });
+  else { sitMonk([-1.2, 0, -.6], .9, { rsh: [-.3, 0, -.1], rel: [-.6, 0, 0] }); face(monk(), { eyes: 'squint', mouth: u > 2.75 && u < 3.25 ? 'o' : 'line', mouthSize: .8, brows: 'oneup' });
     cam('court', [.2, 1.5, .9], [-1.2, 1.3, -.6], { fov: 34 }); }
   FR.grade = GR.gold;
 };
@@ -744,8 +744,8 @@ SH[13] = ({ u }) => {
   pose(davi(), { rsh: [-2.0, 0, -.3], rel: [-.7, 0, 0], lsh: [-.3, 0, .4] }); face(davi(), { eyes: 'big', mouth: 'smile', brows: 'up' });
   const tip = worldOf(davi().rtip).add(new THREE.Vector3(0, .06, 0)); placeStone(tip, u * 35, 1);
   cam('court', [-.6, 1.9, -1.5], [1.2, 1.55, .9], { fov: 40 }); FR.grade = GR.gold; FR.bloom = .7;
-  const sp = ease((u - 1.95) / .35);
-  if (u > 1.95) FR.ov.push(() => { const top = lerp(H, H / 2, sp);
+  const sp = ease((u - 2.2) / .35);
+  if (u > 2.2) FR.ov.push(() => { const top = lerp(H, H / 2, sp);
     ov.fillStyle = '#0f2a3d'; ov.fillRect(0, top, W, H - top);
     ov.strokeStyle = 'rgba(120,200,255,.14)'; ov.lineWidth = 2; for (let x = 0; x < W; x += 60) { ov.beginPath(); ov.moveTo(x, top); ov.lineTo(x, H); ov.stroke(); } for (let y = top; y < H; y += 60) { ov.beginPath(); ov.moveTo(0, y); ov.lineTo(W, y); ov.stroke(); }
     line([[0, top], [W, top]], { color: '#ffc21a', w: 6 });
@@ -757,16 +757,16 @@ SH[13] = ({ u }) => {
 };
 // 14 — pião e bala
 SH[14] = ({ u, d }) => {
-  if (u < 2.9) { const s = show('science', { sub: [SETS.science.top] }); const poke = sm(1.0, 1.25, u) * (1 - sm(1.3, 1.9, u));
+  if (u < 3.3) { const s = show('science', { sub: [SETS.science.top] }); const poke = sm(1.0, 1.25, u) * (1 - sm(1.3, 1.9, u));
     s.topBody.rotation.set(Math.sin(u * 9) * .15 * poke, u * 25, Math.cos(u * 9) * .15 * poke); s.axis.rotation.copy(new THREE.Euler(s.topBody.rotation.x, 0, s.topBody.rotation.z));
     s.poker.position.set(lerp(2.5, .78, sm(.6, 1.05, u)) + sm(1.1, 1.6, u) * 1.5, 1.0, 0);
     const a = u * .5; cam('science', [20 + Math.sin(a) * 4.2, 2.2, Math.cos(a) * 4.2], [20, .9, 0], { fov: 38 });
     FR.ov.push(() => { label3d('EIXO', wp('science', [20.25, 2.45, 0]), { size: 50, color: '#bfe8ff', align: 'left' });
-      if (u > 2.6) label3d('PIÃO', wp('science', [20, -.55, 0]), { size: 64, color: '#ffc21a', scale: backOut((u - 2.6) / .2) }); });
-  } else { const s = show('science', { sub: [SETS.science.bullet] }); const q = (u - 2.9) / (d - 2.9);
+      if (u > 2.7) label3d('PIÃO', wp('science', [20, -.55, 0]), { size: 64, color: '#ffc21a', scale: backOut((u - 2.7) / .2) }); });
+  } else { const s = show('science', { sub: [SETS.science.bullet] }); const q = (u - 3.3) / (d - 3.3);
     s.bul.position.set(lerp(-3.2, 3.2, q), 0, -.05); s.bul.rotation.x = u * 40;
     cam('science', [20 + lerp(-3.2, 3.2, q) - .3, .7, 12 + 2.4], [20 + lerp(-3.2, 3.2, q), 0, 12], { fov: 40 });
-    FR.ov.push(() => { if (u > 3.5) label3d('BALA', wp('science', [20 + s.bul.position.x, .75, 12]), { size: 64, color: '#ffc21a', scale: backOut((u - 3.5) / .2) }); });
+    FR.ov.push(() => { if (u > 3.55) label3d('BALA', wp('science', [20 + s.bul.position.x, .75, 12]), { size: 64, color: '#ffc21a', scale: backOut((u - 3.55) / .2) }); });
   }
   FR.grade = GR.sci;
 };
@@ -806,7 +806,7 @@ SH[17] = ({ u, d }) => {
 };
 // 18 — um ano de treino (estações) + sino
 SH[18] = ({ u, d }) => {
-  const cuts = [0, 1.95, 3.9], c = cuts.filter(x => u >= x).length - 1, lu = u - cuts[c];
+  const cuts = [0, 1.45, 3.35], c = cuts.filter(x => u >= x).length - 1, lu = u - cuts[c];
   const s = show('court', { fx: ['leaves', 'snow', 'petals'][c], fxAt: [0, 2.5, .5] });
   if (c === 1) scene.background = gradientBg.cacheW ||= gradientBg([[0, '#9fb4c8'], [1, '#e8eef2']]);
   put(davi(), 'court', [1.0, .12, .6], -.52);
@@ -833,17 +833,17 @@ SH[19] = ({ u, d }) => {
 };
 // 20 — o arremesso faz curva e quebra o bule
 SH[20] = ({ u, d }) => {
-  const hit = 1.95;
-  if (u < 2.25) { const s = show('court', { broken: u > hit }); put(davi(), 'court', [2.6, 0, 1.8], -1.75);
-    const thr = sm(.5, .8, u); pose(davi(), { rsh: [lerp(-.3, -2.8, sm(.1, .5, u)) + thr * 2.2, 0, -.2], rel: [-.4, 0, 0], lsh: [-.6, 0, .4], spine: [0, thr * -.5, 0] }); face(davi(), { brows: 'angry', mouth: u > hit ? 'o' : 'line', eyes: u > hit ? 'big' : 'dot' });
+  const hit = 2.6;
+  if (u < 3.0) { const s = show('court', { broken: u > hit }); put(davi(), 'court', [2.6, 0, 1.8], -1.75);
+    const thr = sm(1.2, 1.5, u); pose(davi(), { rsh: [lerp(-.3, -2.8, sm(.6, 1.2, u)) + thr * 2.2, 0, -.2], rel: [-.4, 0, 0], lsh: [-.6, 0, .4], spine: [0, thr * -.5, 0] }); face(davi(), { brows: 'angry', mouth: u > hit ? 'o' : 'line', eyes: u > hit ? 'big' : 'dot' });
     sitMonk([-1.2, 0, -.6], .9, { rsh: [-.4, 0, -.2], rel: [-1.0, 0, 0] });
     const A = v3(wp('court', [2.3, 1.7, 1.7])), C = v3(wp('court', [.4, 1.2, 3.0])), B = v3(wp('court', [-.75, .52, .2]));
-    const q = clamp((u - .8) / (hit - .8)); const P = (t) => A.clone().multiplyScalar((1 - t) ** 2).add(C.clone().multiplyScalar(2 * t * (1 - t))).add(B.clone().multiplyScalar(t * t));
-    if (u < .8) placeStone(worldOf(davi().rtip), u * 20, 0); else if (u < hit) placeStone(P(q), u * 40, .7);
+    const q = clamp((u - 1.5) / (hit - 1.5)); const P = (t) => A.clone().multiplyScalar((1 - t) ** 2).add(C.clone().multiplyScalar(2 * t * (1 - t))).add(B.clone().multiplyScalar(t * t));
+    if (u < 1.5) placeStone(worldOf(davi().rtip), u * 20, 0); else if (u < hit) placeStone(P(q), u * 40, .7);
     if (u > hit) { const tt = (u - hit); s.shards.forEach(m => { m.visible = true; m.position.set(B.x - SETS.court.position.x + m.v[0] * tt, Math.max(.03, B.y + m.v[1] * tt - 4.9 * tt * tt), B.z + m.v[2] * tt); m.rotation.set(m.w[0] * tt, m.w[1] * tt, 0); });
       s.tea.visible = true; s.tea.update(0, [B.x - SETS.court.position.x, Math.max(.1, .6 - tt * 2), .2]); s.tea.position.set(0, 0, 0); }
     cam('court', [.8, 5.4, 6.0], [-.2, .6, 1.0], { fov: 40 });
-    FR.ov.push(() => { if (u > .8) { const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40; if (t > q) break; const p = P(t); pts.push(proj(p.toArray())); }
+    FR.ov.push(() => { if (u > 1.5) { const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40; if (t > q) break; const p = P(t); pts.push(proj(p.toArray())); }
       if (pts.length > 1) line(pts, { color: '#ffc21a', w: 6, dash: [18, 14], glow: 10 }); }
       if (u > hit && u < hit + .25) txt('CRASH!', W / 2 - 120, 900, { size: 110, color: '#fff', scale: backOut((u - hit) / .15), stroke: 10 }); });
     if (u > hit && u < hit + .1) FR.flash = .5;
@@ -914,11 +914,11 @@ SH[25] = ({ u }) => {
 // 26 — o grandão agarra o pulso; mão firme pela primeira vez
 SH[26] = ({ u, d }) => {
   show('court', { night: true }); FR.grade = GR.night; FR.dust = false; FR.bloom = .8;
-  if (u < 2.0) { put(CH.th3, 'court', [.6, 0, .2], .7); pose(CH.th3, { rsh: [-1.4, 0, .2], rel: [-.2, 0, 0], lsh: [-.4, 0, .3], spine: [.1, 0, 0] }); face(CH.th3, { brows: 'angry', eyes: 'dot' });
+  if (u < 2.2) { put(CH.th3, 'court', [.6, 0, .2], .7); pose(CH.th3, { rsh: [-1.4, 0, .2], rel: [-.2, 0, 0], lsh: [-.4, 0, .3], spine: [.1, 0, 0] }); face(CH.th3, { brows: 'angry', eyes: 'dot' });
     put(davi(), 'court', [1.55, 0, 1.15], -2.4); pose(davi(), { rsh: [-1.4, 0, -.1], rel: [-.2, 0, 0], lsh: [-.4, 0, .3] }); face(davi(), { brows: 'angry' });
     placeStone(worldOf(davi().rtip).add(new THREE.Vector3(0, .05, 0)), u * 30, .7);
-    const k = ease(u / 2); cam('court', [lerp(2.9, 2.6, k), .4, lerp(.1, .3, k)], [.9, 1.8, .55], { fov: 44 });
-  } else { const q = (u - 2) / (d - 2);
+    const k = ease(u / 2.2); cam('court', [lerp(2.9, 2.6, k), .4, lerp(.1, .3, k)], [.9, 1.8, .55], { fov: 44 });
+  } else { const q = (u - 2.2) / (d - 2.2);
     bigHand.visible = true; bigHand.position.set(...wp('court', [0, 1.1, 1.2])); bigHand.rotation.set(-.35, .3, 0); bigHand.curl(.35);
     grabHand.visible = true; grabHand.scale.setScalar(1.05); grabHand.position.set(...wp('court', [.62, 1.0, 1.95])); grabHand.rotation.set(PI * .95, -1.3, 0); grabHand.curl(1.2);
     scene.updateMatrixWorld(true); const p = palmPoint(bigHand, camera); placeStone(p, u * 18, 1, 2.6, 1.5);
@@ -927,7 +927,7 @@ SH[26] = ({ u, d }) => {
 // 27 — a pedra para; o tremor volta
 SH[27] = ({ u, d }) => {
   show('court', { night: true }); FR.dust = false;
-  const stop = sm(0, 1.2, u), trem = sm(1.0, 1.4, u);
+  const stop = sm(0, 1.0, u), trem = sm(1.6, 2.0, u);
   bigHand.visible = true; bigHand.position.set(...wp('court', [0, 1.1, 1.2])); bigHand.rotation.set(-.35 + tremor(u, .06 * trem, 1), .3 + tremor(u, .05 * trem, 2), tremor(u, .07 * trem, 3)); bigHand.curl(.35);
   scene.updateMatrixWorld(true); const p = palmPoint(bigHand, camera);
   const spin = 18 * (2 + u * (1 - stop * .5)) * (1 - stop) + 40; placeStone(p, spin, 1 - stop, 2.6, 1.5);
@@ -937,7 +937,7 @@ SH[27] = ({ u, d }) => {
 SH[28] = ({ u, d }) => {
   show('court', { night: true }); FR.grade = GR.night; FR.bloom = .8; FR.dust = false;
   sitMonk([-1.2, 0, -.6], .9, { rsh: [-2.5, 0, -.2], rel: [-.6, 0, 0] }); face(monk(), { eyes: 'squint', mouth: 'smile', brows: 'neutral' });
-  const tip = monkTip(); spiral.visible = true; spiral.position.copy(tip); spiral.scale.setScalar(1.3); spiral.set(sm(1.5, 2.0, u), u * 20);
+  const tip = monkTip(); spiral.visible = true; spiral.position.copy(tip); spiral.scale.setScalar(1.3); spiral.set(sm(2.2, 2.6, u), u * 20);
   const k = ease(u / d); cam('court', [lerp(.75, .4, k), lerp(1.6, 1.6, k), lerp(2.0, 1.45, k)], [-1.15, 1.45, -.55], { fov: 36 });
 };
 // 29 — CTA: parte 2

@@ -23,13 +23,13 @@ const pRR = (x, y, w, h, rt, rb = rt) => S(p => { p.moveTo(x + rt, y); p.lineTo(
 const pEl = (x, y, rx, ry, rot = 0) => S(p => p.ellipse(x, y, rx, ry, rot, 0, TAU));
 const pC = (x, y, r) => S(p => p.arc(x, y, r, 0, TAU));
 // pinta um conjunto de formas como uma peça: contorno só na silhueta, trama, volume, sombra cel e brilho
-function ink(g, shapes, color, bb, { fabric = false, rim = true, lw = LW, cel = .2, hi = .14, celDir = [1, .25] } = {}) {
+function ink(g, shapes, color, bb, { fabric = false, rim = true, lw = LW, cel = .2, hi = .14, celDir = [1, .25], ol = true } = {}) {
   // estilo da referência: SEM contorno escuro; só um fio creme no lado da luz, degradê amplo e suave, trama fina
   shapes = Array.isArray(shapes) ? shapes : [shapes];
   const [x0, y0, x1, y1] = bb, w = x1 - x0, h = y1 - y0;
   g.lineJoin = g.lineCap = 'round';
   if (rim) { g.save(); g.beginPath(); g.rect(x0 - .1, y0 - .1, w * .4 + .1, h * .75 + .1); g.clip(); g.strokeStyle = 'rgba(255,236,190,.95)'; g.lineWidth = lw * 2.2; shapes.forEach(s => g.stroke(s)); g.restore(); }
-  g.strokeStyle = 'rgba(40,26,20,.22)'; g.lineWidth = lw * .9; shapes.forEach(s => g.stroke(s));
+  if (ol) { g.strokeStyle = 'rgba(40,26,20,.22)'; g.lineWidth = lw * .9; shapes.forEach(s => g.stroke(s)); }
   const col = typeof color === 'string' ? color : css(color);
   shapes.forEach(s => { g.save(); g.fillStyle = col; g.fill(s); g.clip(s);
     if (fabric) { g.save(); g.scale(1 / P, 1 / P); g.fillStyle = noisePat(g); g.fillRect((x0 - .1) * P, (y0 - .1) * P, (w + .2) * P, (h + .2) * P); g.restore(); }
@@ -151,7 +151,7 @@ function drawTorso(q, C) {
   const shirt = C.shirt, W = .54, sk = css(C.skin);
   // pescoço
   ink(q, pRR(.215, 0, .11, .19, .02), sk, [.215, 0, .325, .19], { rim: false, cel: .1 });
-  q.fillStyle = 'rgba(70,35,20,.35)'; q.beginPath(); q.ellipse(.27, .015, .07, .03, 0, 0, TAU); q.fill();
+  q.fillStyle = 'rgba(70,35,20,.38)'; q.beginPath(); q.ellipse(.27, .02, .072, .038, 0, 0, TAU); q.fill();
   // corpo da camisa
   const body = pRR(.01, .1, .52, .76, .15, .05);
   ink(q, body, shirt, [.01, .1, .53, .86], { fabric: true, cel: .2 });
@@ -287,6 +287,7 @@ export function makeHuman(o = {}) {
     const th = part(hp, .19, .52, .095, .03, (q) => drawThigh(q, C));
     const kn = group(hp, [0, -.46, .001]);
     part(kn, .18, .47, .09, .03, (q) => drawShin(q, C));
+    part(kn, .2, .2, .1, .1, (q) => { ink(q, pC(.1, .1, .084), C.pants, [.016, .016, .184, .184], { fabric: true, cel: 0, rim: false, ol: false }); curve(q, .04, .1, .1, .13, .16, .1, 'rgba(0,0,0,.2)', .004); }, .0015);
     const shoe = part(kn, .23, .13, .115, -.36, (q) => drawShoe(q, C), .002);
     return { hp, kn, th, shoe };
   };
@@ -307,7 +308,8 @@ export function makeHuman(o = {}) {
     part(sh, .17, .47, .085, .05, (q) => drawUpperArm(q, C, s));
     const el = group(sh, [0, -.4, .001]);
     part(el, .15, .41, .075, .03, (q) => drawForearm(q, C, s));
-    part(el, .16, .16, .08, .08, (q) => { const c = C.longSleeve ? (C.sleeve ?? C.shirt) : C.skin; ink(q, pC(.08, .08, C.longSleeve ? .074 : .054), c, [0, 0, .16, .16], { fabric: C.longSleeve, cel: .2, rim: false, lw: 3 / P }); curve(q, .04, .09, .08, .12, .12, .09); }, .0015);
+    part(el, .16, .16, .08, .08, (q) => { const c = C.longSleeve ? (C.sleeve ?? C.shirt) : C.skin, rr = C.longSleeve ? .07 : .052; ink(q, pC(.08, .08, rr), c, [.08 - rr, .08 - rr, .08 + rr, .08 + rr], { fabric: C.longSleeve, cel: 0, rim: false, ol: false });
+      if (C.longSleeve) { curve(q, .03, .07, .06, .1, .1, .085, 'rgba(60,30,15,.28)', .004); curve(q, .05, .11, .08, .125, .12, .1, 'rgba(60,30,15,.22)', .0035); } }, .0015);
     const wr = group(el, [0, -.36, .002]);
     part(wr, .16, .18, .08, .01, (q) => drawHandSmall(q, C, s));
     const tip = group(wr, [0, -.15, .02]);
