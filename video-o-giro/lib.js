@@ -1,5 +1,6 @@
 // Biblioteca do estilo: toon shading, contorno creme (rim), personagens articulados, efeitos.
 import * as THREE from 'three';
+const PI = Math.PI;
 
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -16,27 +17,39 @@ export function rng(seed) {
 }
 
 // ---------- materiais ----------
+// sombreamento macio (quase chapado), como nos originais: rampa curta e linear
 const gradTex = (() => {
-  const t = new THREE.DataTexture(new Uint8Array([150, 150, 150, 255, 205, 205, 205, 255, 255, 255, 255, 255]), 3, 1);
-  t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t;
+  const t = new THREE.DataTexture(new Uint8Array([180, 180, 180, 255, 214, 214, 214, 255, 240, 240, 240, 255, 255, 255, 255, 255]), 4, 1);
+  t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 })();
 export function toon(color, o = {}) { return new THREE.MeshToonMaterial({ color, gradientMap: gradTex, ...o }); }
 export const basic = (color, o = {}) => new THREE.MeshBasicMaterial({ color, ...o });
 export const glowMat = (color, o = {}) => new THREE.MeshBasicMaterial({ color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, ...o });
+// textura de tecido (trama fina) para roupas
+export const fabricTex = (() => { let t; return () => t ||= canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#f4f4f4'; g.fillRect(0, 0, w, h); const r = rng(77);
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) { const v = 225 + r() * 30 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 2, 2); }
+  g.globalAlpha = .08; g.strokeStyle = '#000'; for (let i = 0; i < w; i += 4) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); }
+}, [3, 3]); })();
+export const cloth = (color, o = {}) => toon(color, { map: fabricTex(), ...o });
 
+// contorno de duas cores: creme no lado da luz, marrom fino no lado da sombra
 const olCache = {};
-export const RIM = 0xe8c98c;
-export function outlineMat(color = RIM, t = 0.02) {
-  const k = color + '_' + t;
+export const RIM = 0xf6dfae, DARK = 0x5a3f32;
+export const RIMDIR = { value: new THREE.Vector3(-.5, .7, .5).normalize() };
+export function outlineMat(color = RIM, t = 0.02, dark = DARK) {
+  const k = color + '_' + t + '_' + dark;
   if (!olCache[k]) olCache[k] = new THREE.ShaderMaterial({
-    uniforms: { c: { value: new THREE.Color(color) }, t: { value: t } },
-    vertexShader: `uniform float t; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0);
-      vec3 n = normalize(normalMatrix*normal); mv.xyz += n*t; gl_Position = projectionMatrix*mv; }`,
-    fragmentShader: `uniform vec3 c; void main(){ gl_FragColor = vec4(c,1.0); }`,
+    uniforms: { c: { value: new THREE.Color(color) }, d: { value: new THREE.Color(dark) }, t: { value: t }, L: RIMDIR },
+    vertexShader: `uniform float t; varying vec3 vN; void main(){ vN = normalize(mat3(modelMatrix)*normal);
+      vec4 mv = modelViewMatrix*vec4(position,1.0); vec3 n = normalize(normalMatrix*normal); mv.xyz += n*t; gl_Position = projectionMatrix*mv; }`,
+    fragmentShader: `uniform vec3 c; uniform vec3 d; uniform vec3 L; varying vec3 vN;
+      void main(){ float k = smoothstep(-.12, .35, dot(normalize(vN), L)); gl_FragColor = vec4(mix(d, c, k), 1.0); }`,
     side: THREE.BackSide,
   });
   return olCache[k];
 }
+
 
 export function mesh(geo, mat, o = {}) {
   const m = new THREE.Mesh(geo, typeof mat === 'number' ? toon(mat) : mat);
@@ -44,7 +57,7 @@ export function mesh(geo, mat, o = {}) {
   if (o.rot) m.rotation.set(...o.rot);
   if (o.scale !== undefined) Array.isArray(o.scale) ? m.scale.set(...o.scale) : m.scale.setScalar(o.scale);
   m.castShadow = o.shadow !== false; m.receiveShadow = true;
-  if (o.ol) { const l = new THREE.Mesh(geo, outlineMat(o.olc ?? RIM, o.olt ?? 0.02)); l.castShadow = false; l.receiveShadow = false; m.add(l); }
+  if (o.ol) { const l = new THREE.Mesh(geo, outlineMat(o.olc ?? RIM, o.olt ?? 0.02, o.old ?? DARK)); l.castShadow = false; l.receiveShadow = false; m.add(l); }
   if (o.parent) o.parent.add(m);
   return m;
 }
@@ -105,80 +118,110 @@ export function gearGeo(teeth = 12, ro = 1, ri = .82, depth = .2, hole = .3) {
   g.center(); return g;
 }
 
-// ---------- personagem ----------
-const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 14);
+// ---------- personagem (redesenhado a partir dos originais) ----------
+// cabeça grande e redonda, pescoço curto com gola, tronco achatado, mangas mais largas que o braço,
+// mãos-luva com dedos, pernas finas; sobrancelha grossa arredondada, nariz mínimo, orelha meia-lua.
+const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 16);
+const shade = (hex, k) => new THREE.Color(hex).multiplyScalar(k).getHex();
+const onHead = (x, y, r = .3) => Math.sqrt(Math.max(0, r * r - x * x - y * y));
+function hand(parent, sk, OL) {
+  const h = group(parent, [0, 0, 0]);
+  mesh(new THREE.SphereGeometry(.062, 16, 12), sk, { pos: [0, -.05, 0], scale: [.55, 1, 1], parent: h, ...OL });
+  [-.033, -.011, .011, .033].forEach((z, i) => mesh(cap(.0165, .05 - Math.abs(i - 1.5) * .008), sk, { pos: [0, -.118 + Math.abs(i - 1.5) * .004, z], rot: [z * 2.2, 0, 0], parent: h, ...OL }));
+  mesh(cap(.018, .045), sk, { pos: [0, -.05, .062], rot: [.9, 0, 0], parent: h, ...OL });
+  return h;
+}
 export function makeHuman(o = {}) {
-  const C = { skin: 0xe9a877, shirt: 0xdedede, pants: 0x3a4a6b, shoes: 0x4a3226, hair: 0x3b2a1e, sleeve: null, ...o };
-  const OL = { ol: true, olc: C.olc ?? RIM, olt: C.olt ?? 0.012 };
+  const C = { skin: 0xf4b483, shirt: 0xdedede, pants: 0x3a4a6b, shoes: 0x4a3226, hair: 0x4a2c1a, sleeve: null, brow: 0x3a2416, ...o };
+  const OL = { ol: true, olc: C.olc ?? RIM, olt: C.olt ?? 0.011 };
+  const sk = toon(C.skin, { emissive: C.skin, emissiveIntensity: .2 }), shirt = cloth(C.shirt, { emissive: C.shirt, emissiveIntensity: .08 }), sleeveM = cloth(C.sleeve ?? C.shirt, { emissive: C.sleeve ?? C.shirt, emissiveIntensity: .08 }), pantsM = cloth(C.pants);
   const g = new THREE.Group(); const H = { g, C };
   const hips = group(g, [0, .95, 0]); H.hips = hips;
   const spine = group(hips); H.spine = spine;
-  mesh(cap(.24, .42), C.shirt, { pos: [0, .36, 0], scale: [1, 1, .78], parent: spine, ...OL });
-  if (C.skirt) mesh(new THREE.CylinderGeometry(.25, .36, .55, 20), C.skirt, { pos: [0, -.12, 0], scale: [1, 1, .8], parent: spine, ...OL });
-  if (C.apron) mesh(new THREE.BoxGeometry(.38, .62, .05), C.apron, { pos: [0, .22, .195], parent: spine });
-  if (C.belt) mesh(new THREE.CylinderGeometry(.245, .245, .07, 20), C.belt, { pos: [0, .05, 0], scale: [1, 1, .8], parent: spine });
-  if (C.loupe) { mesh(new THREE.TorusGeometry(.05, .012, 8, 20), 0xd9b25a, { pos: [.06, .42, .2], parent: spine });
-    mesh(new THREE.CircleGeometry(.045, 20), basic(0xbfe6ff), { pos: [.06, .42, .205], parent: spine }); }
+  // tronco
+  mesh(cap(.245, .28), shirt, { pos: [0, .3, 0], scale: [1.02, 1, .6], parent: spine, ...OL });
+  mesh(new THREE.CylinderGeometry(.252, .252, .05, 24), cloth(shade(C.shirt, .88)), { pos: [0, .0, 0], scale: [1.02, 1, .6], parent: spine });
+  if (C.skirt) mesh(new THREE.CylinderGeometry(.24, .34, .55, 24), cloth(C.skirt), { pos: [0, -.14, 0], scale: [1, 1, .72], parent: spine, ...OL });
+  if (C.apron) mesh(new THREE.BoxGeometry(.36, .55, .03), cloth(C.apron), { pos: [0, .2, .15], parent: spine, ...OL, olt: .006 });
+  if (C.belt) mesh(new THREE.CylinderGeometry(.252, .252, .06, 24), toon(C.belt), { pos: [0, .06, 0], scale: [1.02, 1, .61], parent: spine });
+  if (C.loupe) { mesh(new THREE.TorusGeometry(.045, .011, 8, 20), toon(0xd9b25a), { pos: [.07, .36, .152], parent: spine });
+    mesh(new THREE.CircleGeometry(.04, 20), basic(0xcfeeff), { pos: [.07, .36, .156], parent: spine, shadow: false });
+    mesh(new THREE.CylinderGeometry(.004, .004, .3, 4), basic(0x3a2a1c), { pos: [.04, .5, .14], rot: [0, 0, .25], parent: spine, shadow: false }); }
+  // pescoço + gola
+  mesh(new THREE.CylinderGeometry(.058, .064, .16, 14), sk, { pos: [0, .69, 0], parent: spine });
+  mesh(new THREE.TorusGeometry(.082, .024, 8, 22), cloth(C.collar ?? shade(C.shirt, 1.06)), { pos: [0, .655, 0], rot: [PI / 2, 0, 0], scale: [1.15, 1, 1], parent: spine, ...OL, olt: .006 });
   // cabeça
-  const neck = group(spine, [0, .74, 0]); H.neck = neck;
-  const head = group(neck, [0, .3, 0]); H.head = head;
-  mesh(new THREE.SphereGeometry(.3, 32, 24), C.skin, { parent: head, ...OL });
-  [-1, 1].forEach(s => mesh(new THREE.SphereGeometry(.06, 12, 10), C.skin, { pos: [s * .295, -.01, 0], scale: [.6, 1, 1], parent: head }));
+  const neck = group(spine, [0, .72, 0]); H.neck = neck;
+  const head = group(neck, [0, .31, 0]); H.head = head;
+  mesh(new THREE.SphereGeometry(.3, 40, 30), sk, { parent: head, ...OL });
+  [-1, 1].forEach(s => mesh(new THREE.SphereGeometry(.06, 14, 10), sk, { pos: [s * .292, -.02, -.01], scale: [.42, .85, .7], parent: head, ...OL, olt: .006 }));
+  mesh(new THREE.TorusGeometry(.019, .0065, 6, 12, PI), basic(shade(C.skin, .68)), { pos: [0, -.04, onHead(0, -.04) + .002], rot: [.13, 0, PI], parent: head, shadow: false });
   const F = H.face = {};
   F.eyes = [-1, 1].map(s => {
-    const e = group(head, [s * .105, .03, .283]);
-    const white = mesh(new THREE.SphereGeometry(.068, 16, 12), basic(0xe6e6e0), { scale: [1, 1, .35], parent: e, shadow: false });
-    const pup = mesh(new THREE.SphereGeometry(.04, 14, 10), basic(0x1b1410), { pos: [0, 0, .018], scale: [1, 1, .4], parent: e, shadow: false });
-    const lid = mesh(new THREE.BoxGeometry(.09, .016, .02), basic(0x1b1410), { pos: [0, -.005, .02], parent: e, shadow: false });
-    return { e, white, pup, lid, s };
+    const x = s * .102, y = .025, e = group(head, [x, y, onHead(x, y)]); e.rotation.set(-y * 3.3, x * 3.4, 0);
+    const white = mesh(new THREE.SphereGeometry(.07, 18, 12), basic(0xf6f3ec), { scale: [1, 1.02, .3], parent: e, shadow: false });
+    const ring = mesh(new THREE.TorusGeometry(.07, .0065, 6, 28), basic(0x7a6a60), { pos: [0, 0, .016], parent: e, shadow: false });
+    const pup = mesh(new THREE.SphereGeometry(.033, 14, 10), basic(0x1d1612), { pos: [0, 0, .02], scale: [.82, 1.12, .35], parent: e, shadow: false });
+    const lid = mesh(new THREE.TorusGeometry(.035, .007, 6, 14, PI), basic(0x2a1c14), { pos: [0, -.01, .012], parent: e, shadow: false });
+    return { e, white, ring, pup, lid, s };
   });
-  F.brows = [-1, 1].map(s => mesh(new THREE.BoxGeometry(C.longBrows ? .17 : .12, C.longBrows ? .035 : .026, .025),
-    basic(C.brow ?? 0x2a1c12), { pos: [s * .11, .135, .262], parent: head, shadow: false }));
+  F.brows = [-1, 1].map(s => { const x = s * .108, y = .135;
+    const b = group(head, [x, y, onHead(x, y) + .004]); b.rotation.set(-.47, x * 3.4, 0);
+    mesh(cap(C.longBrows ? .026 : .021, C.longBrows ? .13 : .075), basic(C.brow), { rot: [0, 0, PI / 2], scale: [1, 1, .4], parent: b, shadow: false });
+    return b; });
+  const my = -.118, mz = onHead(0, my) + .003, MC = 0x5a2620;
   F.mouth = {
-    line: mesh(new THREE.BoxGeometry(.1, .018, .02), basic(0x5a2a1e), { pos: [0, -.12, .278], parent: head, shadow: false }),
-    o: mesh(new THREE.TorusGeometry(.034, .013, 8, 18), basic(0x5a2a1e), { pos: [0, -.12, .274], parent: head, shadow: false }),
-    oFill: mesh(new THREE.CircleGeometry(.03, 16), basic(0x3a1510), { pos: [0, -.12, .272], parent: head, shadow: false }),
-    smile: mesh(new THREE.TorusGeometry(.065, .013, 6, 20, Math.PI), basic(0x5a2a1e), { pos: [0, -.085, .27], rot: [0, 0, Math.PI], parent: head, shadow: false }),
-    sad: mesh(new THREE.TorusGeometry(.055, .013, 6, 20, Math.PI), basic(0x5a2a1e), { pos: [0, -.15, .272], parent: head, shadow: false }),
+    line: mesh(cap(.0085, .055), basic(MC), { pos: [0, my, mz], rot: [.4, 0, PI / 2], scale: [1, 1, .4], parent: head, shadow: false }),
+    o: (() => { const m = group(head, [0, my - .01, mz - .002]); m.rotation.x = .42;
+      mesh(new THREE.CircleGeometry(.04, 24), basic(0x4a1822), { scale: [.85, 1.15, 1], parent: m, shadow: false });
+      mesh(new THREE.CircleGeometry(.022, 18), basic(0xe57c8c), { pos: [0, -.022, .001], scale: [1.1, .7, 1], parent: m, shadow: false });
+      mesh(new THREE.TorusGeometry(.04, .006, 6, 24), basic(0x3a1418), { scale: [.85, 1.15, 1], pos: [0, 0, .001], parent: m, shadow: false }); return m; })(),
+    smile: mesh(new THREE.TorusGeometry(.055, .009, 6, 20, PI), basic(MC), { pos: [0, my + .035, mz - .004], rot: [.4, 0, PI], parent: head, shadow: false }),
+    sad: mesh(new THREE.TorusGeometry(.045, .009, 6, 20, PI), basic(MC), { pos: [0, my - .03, mz - .006], rot: [.45, 0, 0], parent: head, shadow: false }),
   };
-  // cabelo / barba
+  // cabelo
   if (C.hairStyle !== 'bald') {
-    mesh(new THREE.SphereGeometry(.315, 28, 16, 0, Math.PI * 2, 0, Math.PI * .42), C.hair, { pos: [0, .015, -.01], rot: [-.25, 0, 0], parent: head, ...OL });
-    if (C.hairStyle === 'curly') { const r = rng(11);
-      for (let i = 0; i < 16; i++) { const a = r() * Math.PI * 2, b = r() * .9;
-        mesh(new THREE.SphereGeometry(.07 + r() * .03, 10, 8), C.hair, { pos: [Math.cos(a) * .26 * Math.sin(b + .3), .2 + Math.cos(b) * .1, Math.sin(a) * .24 * Math.sin(b + .3) - .05], parent: head }); } }
-    if (C.longHair) mesh(new THREE.SphereGeometry(.31, 20, 12, 0, Math.PI * 2, Math.PI * .4, Math.PI * .3), C.hair, { pos: [0, 0, -.03], rot: [-.5, 0, 0], parent: head });
+    const hm = toon(C.hair); const tilt = -.32;
+    mesh(new THREE.SphereGeometry(.314, 32, 16, 0, PI * 2, 0, PI * .4), hm, { rot: [tilt, 0, 0], parent: head, ...OL });
+    if (C.hairStyle === 'curly') { const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt, 0, 0)); const r = rng(11);
+      for (let k = 0; k < 20; k++) { const a = k / 20 * PI * 2, th = PI * .37; const d = new THREE.Vector3(Math.sin(th) * Math.cos(a), Math.cos(th), Math.sin(th) * Math.sin(a)).applyQuaternion(q);
+        const m = mesh(new THREE.SphereGeometry(.07 + r() * .015, 12, 8), hm, { pos: d.multiplyScalar(.305).toArray(), parent: head, ...OL, olt: .007 }); m.scale.set(1, .78, .7); m.lookAt(0, 0, 0); }
+      for (let k = 0; k < 7; k++) { const a = k / 7 * PI * 2; mesh(new THREE.SphereGeometry(.08, 12, 8), hm, { pos: [Math.cos(a) * .15, .27, Math.sin(a) * .15 - .03], scale: [1, .6, 1], parent: head }); } }
+    if (C.longHair) mesh(new THREE.SphereGeometry(.31, 20, 12, 0, PI * 2, PI * .4, PI * .3), hm, { pos: [0, 0, -.03], rot: [-.5, 0, 0], parent: head });
   }
-  if (C.beard) mesh(new THREE.SphereGeometry(.303, 28, 14, Math.PI * .15, Math.PI * .7, Math.PI * .7, Math.PI * .2), C.beard, { pos: [0, -.005, .004], parent: head });
-  if (C.scarf) mesh(new THREE.CylinderGeometry(.306, .3, .2, 24, 1, true), toon(C.scarf, { side: THREE.DoubleSide }), { pos: [0, -.1, 0], parent: head, ...OL });
-  if (C.hood) mesh(new THREE.SphereGeometry(.335, 24, 16, 0, Math.PI * 2, 0, Math.PI * .5), toon(C.hood, { side: THREE.DoubleSide }), { pos: [0, .01, -.04], rot: [-.35, 0, 0], parent: head, ...OL });
+  if (C.sideHair) [-1, 1].forEach(s => { for (let k = 0; k < 3; k++) mesh(new THREE.SphereGeometry(.055, 10, 8), toon(C.sideHair), { pos: [s * .27, .06 - k * .06, -.08 - k * .03], parent: head, ...OL, olt: .006 }); });
+  if (C.beard) mesh(new THREE.SphereGeometry(.302, 28, 14, PI * .15, PI * .7, PI * .7, PI * .2), toon(C.beard), { pos: [0, -.005, .003], parent: head });
+  if (C.scarf) mesh(new THREE.CylinderGeometry(.307, .3, .2, 28, 1, true), cloth(C.scarf, { side: THREE.DoubleSide }), { pos: [0, -.1, 0], parent: head, ...OL });
+  if (C.hood) mesh(new THREE.SphereGeometry(.335, 28, 16, 0, PI * 2, 0, PI * .5), cloth(C.hood, { side: THREE.DoubleSide }), { pos: [0, .01, -.04], rot: [-.35, 0, 0], parent: head, ...OL });
   // braços
   const arm = (s) => {
-    const sh = group(spine, [s * .3, .6, 0]);
-    mesh(cap(.075, .3), C.sleeve ?? C.shirt, { pos: [0, -.2, 0], parent: sh, ...OL });
+    const sh = group(spine, [s * .29, .55, 0]);
+    if (C.longSleeve) mesh(cap(.078, .3), sleeveM, { pos: [0, -.2, 0], parent: sh, ...OL });
+    else { mesh(cap(.058, .3), sk, { pos: [0, -.21, 0], parent: sh, ...OL }); mesh(cap(.086, .12), sleeveM, { pos: [0, -.08, 0], parent: sh, ...OL }); }
     const el = group(sh, [0, -.42, 0]);
-    mesh(cap(.066, .27), C.longSleeve ? (C.sleeve ?? C.shirt) : C.skin, { pos: [0, -.18, 0], parent: el, ...OL });
-    const wr = group(el, [0, -.37, 0]);
-    const hand = mesh(new THREE.SphereGeometry(.085, 16, 12), C.skin, { pos: [0, -.06, 0], scale: [.85, 1.1, .7], parent: wr, ...OL });
-    const tip = group(wr, [0, -.17, .02]);
-    return { sh, el, wr, hand, tip };
+    mesh(cap(C.longSleeve ? .07 : .054, .27), C.longSleeve ? sleeveM : sk, { pos: [0, -.18, 0], parent: el, ...OL });
+    const wr = group(el, [0, -.36, 0]); hand(wr, sk, OL);
+    const tip = group(wr, [0, -.16, .02]);
+    return { sh, el, wr, tip };
   };
   const L = arm(1), R = arm(-1);
   Object.assign(H, { lsh: L.sh, lel: L.el, lwr: L.wr, ltip: L.tip, rsh: R.sh, rel: R.el, rwr: R.wr, rtip: R.tip });
   const leg = (s) => {
-    const hp = group(hips, [s * .13, 0, 0]);
-    mesh(cap(.092, .3), C.pants, { pos: [0, -.22, 0], parent: hp, ...OL });
+    const hp = group(hips, [s * .125, 0, 0]);
+    mesh(cap(.074, .32), pantsM, { pos: [0, -.22, 0], parent: hp, ...OL });
     const kn = group(hp, [0, -.46, 0]);
-    mesh(cap(.082, .28), C.pants, { pos: [0, -.2, 0], parent: kn, ...OL });
-    mesh(new THREE.BoxGeometry(.15, .09, .27), C.shoes, { pos: [0, -.44, .05], parent: kn, ...OL });
+    mesh(cap(.066, .29), C.shorts ? sk : pantsM, { pos: [0, -.2, 0], parent: kn, ...OL });
+    mesh(cap(.062, .12), toon(C.shoes), { pos: [0, -.445, .05], rot: [PI / 2, 0, 0], scale: [1.15, 1, .8], parent: kn, ...OL });
     return { hp, kn };
   };
   const LL = leg(1), RL = leg(-1);
   Object.assign(H, { lhip: LL.hp, lkn: LL.kn, rhip: RL.hp, rkn: RL.kn });
   if (C.scale) g.scale.set(...(Array.isArray(C.scale) ? C.scale : [C.scale, C.scale, C.scale]));
+  g.traverse(m => { if (m.isMesh) m.receiveShadow = false; });
   face(H, {});
   return H;
 }
+
 
 const R3 = (o, v) => o.rotation.set(v?.[0] || 0, v?.[1] || 0, v?.[2] || 0);
 export function pose(H, p = {}) {
@@ -190,21 +233,23 @@ export function pose(H, p = {}) {
 export function face(H, f = {}) {
   const F = H.face, eyes = f.eyes ?? H.C.eyes ?? 'dot';
   F.eyes.forEach(E => {
-    E.white.visible = eyes === 'big'; E.pup.visible = eyes !== 'closed'; E.lid.visible = eyes === 'closed';
-    E.pup.scale.set(eyes === 'big' ? .75 : 1, eyes === 'squint' ? .35 : (eyes === 'big' ? .75 : 1), .4);
-    E.pup.position.x = (f.look ?? 0) * .02; E.pup.position.y = (f.lookY ?? 0) * .02;
+    const big = eyes === 'big';
+    E.white.visible = E.ring.visible = big; E.pup.visible = eyes !== 'closed'; E.lid.visible = eyes === 'closed';
+    E.pup.scale.set(big ? .62 : .82, eyes === 'squint' ? .32 : (big ? .7 : 1.12), .35);
+    E.pup.position.x = (f.look ?? 0) * (big ? .025 : .012); E.pup.position.y = (f.lookY ?? 0) * (big ? .025 : .012);
   });
   const b = f.brows ?? 'neutral';
-  F.brows.forEach((m, i) => { const s = i ? 1 : -1; let rz = 0, y = .135;
-    if (b === 'angry') rz = -s * .45; if (b === 'sad') rz = s * .35; if (b === 'up') y = .165;
-    if (b === 'oneup' && s > 0) { y = .175; rz = .2; }
+  F.brows.forEach((m, i) => { const s = i ? 1 : -1; let rz = 0, dy = 0;
+    if (b === 'angry') rz = -s * .4; if (b === 'sad') rz = s * .32; if (b === 'up') dy = .028;
+    if (b === 'oneup' && s > 0) { dy = .04; rz = .18; }
     if (H.C.longBrows) rz += s * .35;
-    m.rotation.z = rz; m.position.y = y; });
+    m.rotation.z = rz; m.position.y = .135 + dy; });
   const mo = f.mouth ?? 'line';
   for (const k in F.mouth) F.mouth[k].visible = false;
-  if (mo === 'o') { F.mouth.o.visible = F.mouth.oFill.visible = true; const s = f.mouthSize ?? 1; F.mouth.o.scale.setScalar(s); F.mouth.oFill.scale.setScalar(s); }
-  else F.mouth[mo].visible = true;
+  F.mouth[mo].visible = true;
+  if (mo === 'o') F.mouth.o.scale.setScalar(f.mouthSize ?? 1);
 }
+
 export function walkPose(t, sp = 1, amp = .5, extra = {}) {
   const ph = t * sp * 6.2, s = Math.sin(ph);
   return { lhip: [-s * amp, 0, 0], rhip: [s * amp, 0, 0], lkn: [Math.max(0, -Math.cos(ph)) * amp * 1.3, 0, 0], rkn: [Math.max(0, Math.cos(ph)) * amp * 1.3, 0, 0],
