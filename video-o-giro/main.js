@@ -48,7 +48,7 @@ const grade = new ShaderPass({
     void main(){ vec2 d=vUv-.5; float r=dot(d,d);
       vec3 c=vec3(texture2D(tDiffuse,vUv-d*ca*r*4.).r, texture2D(tDiffuse,vUv).g, texture2D(tDiffuse,vUv+d*ca*r*4.).b);
       c*=expo; float l=dot(c,vec3(.299,.587,.114)); c=mix(vec3(l),c,sat)*tint;
-      c=c*.95+.025;
+      c=c*.92+.035;
       c*=1.-vig*.8*smoothstep(.25,1.1,r*2.2);
       c+=(h(vUv*vec2(1080.,1920.)+fract(time)*91.)-.5)*grain;
       gl_FragColor=vec4(c,1.); }`,
@@ -67,12 +67,12 @@ function resetFrame() {
   FR = { focus: 5, aperture: .0018, maxblur: .006, bloom: .45, grade: GR.warm, flash: 0, black: 0, dust: true, ov: [], fog: null };
 }
 const GR = {
-  warm: { sat: 1.12, tint: [1.02, 1, .96], vig: .3, grain: .02, ca: .008, expo: 1.04 },
-  gold: { sat: 1.14, tint: [1.04, 1, .93], vig: .32, grain: .02, ca: .008, expo: 1.05 },
-  cold: { sat: .85, tint: [.95, .99, 1.06], vig: .42, grain: .025, ca: .01, expo: 1.1 },
-  night: { sat: 1.05, tint: [.97, .99, 1.05], vig: .48, grain: .025, ca: .008, expo: 1.1 },
-  sci: { sat: 1.08, tint: [1, 1, 1.02], vig: .4, grain: .02, ca: .008, expo: 1.03 },
-  grey: { sat: .78, tint: [.97, .99, 1.02], vig: .42, grain: .025, ca: .008, expo: 1.06 },
+  warm: { sat: .96, tint: [1.05, 1, .9], vig: .55, grain: .022, ca: .008, expo: 1.03 },
+  gold: { sat: .98, tint: [1.07, 1, .86], vig: .58, grain: .022, ca: .008, expo: 1.04 },
+  cold: { sat: .78, tint: [.95, .99, 1.06], vig: .55, grain: .025, ca: .01, expo: 1.08 },
+  night: { sat: .9, tint: [.95, .98, 1.07], vig: .6, grain: .025, ca: .008, expo: 1.08 },
+  sci: { sat: 1.0, tint: [1, 1, 1.02], vig: .5, grain: .02, ca: .008, expo: 1.03 },
+  grey: { sat: .72, tint: [.98, .99, 1.0], vig: .55, grain: .025, ca: .008, expo: 1.04 },
 };
 const mixGrade = (a, b, t) => Object.fromEntries(Object.keys(a).map(k => [k, Array.isArray(a[k]) ? a[k].map((v, i) => lerp(v, b[k][i], t)) : lerp(a[k], b[k], t)]));
 
@@ -129,7 +129,7 @@ function makeBigHand(skin, sleeve, mat) {
 const SKIN = 0xf7c193;
 CH.daviShop = makeHuman({ laces: true, placket: true, skin: SKIN, shirt: 0xf1e6d2, pants: 0x4b4136, hair: 0x352416, hairStyle: 'curly', apron: 0x7a4a28, loupe: true });
 CH.daviGown = makeHuman({ print: true, skin: SKIN, shirt: 0xa9d3e3, pants: 0xa9d3e3, hair: 0x352416, hairStyle: 'curly' });
-CH.davi = makeHuman({ placket: true, skin: SKIN, shirt: 0xe8dcc4, sleeve: 0xe8dcc4, longSleeve: true, vest: 0x6b4a32, pants: 0x55473a, hair: 0x352416, hairStyle: 'curly', longHair: true, beard: 0x6a4a32, loupe: true, belt: 0x3a2a1c });
+CH.davi = makeHuman({ placket: true, skin: SKIN, shirt: 0xd6cfc0, sleeve: 0xd6cfc0, longSleeve: true, vest: 0x6b4a32, pants: 0x3e3c46, hair: 0x352416, hairStyle: 'curly', longHair: true, beard: 0x6a4a32, loupe: true, belt: 0x3a2a1c });
 CH.monk = makeHuman({ monk: true, age: true, sideHair: 0xf1efe8, skin: 0xf6c79e, shirt: 0x9a3a22, sleeve: 0x9a3a22, longSleeve: true, pants: 0x9a3a22, skirt: 0x7e2e1a, shoes: 0x5a3a20, hairStyle: 'bald', longBrows: true, brow: 0xf5f1e8, eyes: 'squint' });
 CH.th1 = makeHuman({ strap: true, belt: 0x3a2618, skin: 0xc98d5e, shirt: 0x2f3447, pants: 0x23252e, hair: 0x15110e, scarf: 0x17161c, hood: 0x22232c, brow: 0x111 });
 CH.th2 = makeHuman({ belt: 0x3a2618, skin: 0xd9a070, shirt: 0x40303d, pants: 0x262028, hair: 0x15110e, scarf: 0x17161c, brow: 0x111, scale: [1, .9, 1] });
@@ -138,7 +138,12 @@ for (const k in CH) scene.add(CH[k].g);
 
 // ---------------- cenários ----------------
 const skyDay = gradientBg([[0, '#4c9de8'], [.55, '#9fd0f2'], [1, '#e9f3f6']]);
-const skyCourt = gradientBg([[0, '#4f9fe6'], [.55, '#a8d4f2'], [1, '#f4dfb2']]);
+const skyCourt = canvasTex(512, 910, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#3f8ee0'); gr.addColorStop(.55, '#9ccbee'); gr.addColorStop(1, '#f6dcae'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  [[.25, .12, 70], [.78, .22, 85], [.5, .34, 55], [.12, .4, 60]].forEach(([x, y, s]) => { const cx = x * w, cy = y * h; const q = rng(Math.floor(x * 100));
+    for (let i = 0; i < 6; i++) { const bx = cx + (i - 2.5) * s * .35, by = cy - Math.sin(i / 5 * Math.PI) * s * .35, br = s * (.3 + Math.sin(i / 5 * Math.PI) * .22); g.fillStyle = '#d4e2f2'; g.beginPath(); g.arc(bx, by + br * .15, br, 0, 7); g.fill(); }
+    for (let i = 0; i < 6; i++) { const bx = cx + (i - 2.5) * s * .35, by = cy - Math.sin(i / 5 * Math.PI) * s * .35, br = s * (.3 + Math.sin(i / 5 * Math.PI) * .22); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(bx - br * .08, by - br * .05, br * .9, 0, 7); g.fill(); }
+    g.fillStyle = '#d4e2f2'; g.fillRect(cx - s * 1.1, cy + s * .05, s * 2.2, s * .14); });
+});
 const skyGold = gradientBg([[0, '#7aa8d8'], [.5, '#f2c992'], [1, '#f6b878']]);
 const skyNight = gradientBg([[0, '#070c22'], [.6, '#18234a'], [1, '#2b3561']]);
 const skyGrey = gradientBg([[0, '#6f7a85'], [1, '#b9c0c4']]);
@@ -152,9 +157,32 @@ function lights(set, { hemi = [0xfff1d8, 0x6a5038, .55], dir = [0xffe2b0, .75], 
 const plane = (w, h, mat, o) => mesh(new THREE.PlaneGeometry(w, h), mat, { rot: [-PI / 2, 0, 0], ...o });
 const box = (w, h, d, mat, o) => mesh(new THREE.BoxGeometry(w, h, d), mat, o);
 const cyl = (rt, rb, h, mat, o, seg = 20) => mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat, o);
-function tree(parent, p, s = 1, col = 0x6f9a48) { const g = group(parent, p); g.scale.setScalar(s);
-  cyl(.12, .16, 1.2, 0x6b4a2e, { pos: [0, .6, 0], parent: g }); mesh(new THREE.SphereGeometry(.8, 16, 12), col, { pos: [0, 1.6, 0], parent: g, ol: true, olc: 0xe9f5b0, olt: .03 });
-  mesh(new THREE.SphereGeometry(.55, 14, 10), col, { pos: [.45, 1.25, .2], parent: g }); return g; }
+// árvore no estilo da referência: copa de discos chapados (sempre de frente) em 3 verdes com pintinhas, tronco fino com galhos
+const discTexes = {};
+function leafDisc(kind) {
+  return discTexes[kind] ||= canvasTex(256, 256, (g) => {
+    const base = { dark: '#2e5a30', mid: '#4f8a38', lime: '#8cc63e' }[kind], light = { dark: '#3f7240', mid: '#69a448', lime: '#b0dc5c' }[kind];
+    g.save(); g.beginPath(); g.arc(128, 128, 124, 0, 7); g.clip();
+    g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+    const gr = g.createRadialGradient(90, 80, 10, 128, 128, 140); gr.addColorStop(0, light); gr.addColorStop(.55, base); gr.addColorStop(1, 'rgba(10,30,15,.9)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    const r = rng(kind.length * 13); g.fillStyle = 'rgba(230,255,190,.28)'; for (let i = 0; i < 26; i++) { g.beginPath(); g.ellipse(30 + r() * 196, 30 + r() * 196, 3 + r() * 5, 2 + r() * 3, r() * 3, 0, 7); g.fill(); }
+    g.restore(); g.strokeStyle = 'rgba(255,245,200,.5)'; g.lineWidth = 5; g.beginPath(); g.arc(128, 128, 121, Math.PI * 1.05, Math.PI * 1.6); g.stroke();
+  });
+}
+const shadowTex = () => shadowTex.t ||= canvasTex(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 8, 64, 64, 62); gr.addColorStop(0, 'rgba(20,30,15,.5)'); gr.addColorStop(1, 'rgba(20,30,15,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
+function tree(parent, p, s = 1) { const g = group(parent, p); g.scale.setScalar(s); const r = rng(Math.floor((p[0] * 31 + p[2] * 17) * 10) + 3);
+  const H = 2.1 + r() * .5;
+  cyl(.05, .08, H, 0x3d2b1f, { pos: [0, H / 2, 0], parent: g });
+  [[-.5, .3], [.45, -.2], [.1, .6]].forEach(([a, b]) => cyl(.025, .04, .7, 0x3d2b1f, { pos: [Math.sin(a) * .3, H * .78, Math.sin(b) * .2], rot: [b, 0, a], parent: g }));
+  const N = 22;
+  for (let i = 0; i < N; i++) { const t = r(), a = r() * Math.PI * 2, rr = Math.sqrt(r()) * .85;
+    const x = Math.cos(a) * rr, z = Math.sin(a) * rr * .8, y = H + .1 + (r() - .3) * .9;
+    const lit = (y - H) * .7 - x * .6 + (z) * .3 + (r() - .5) * .5;
+    const kind = lit > .35 ? 'lime' : lit > -.25 ? 'mid' : 'dark';
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: leafDisc(kind), alphaTest: .5, color: 0xffffff }));
+    const sc = .55 + r() * .45; sp.scale.set(sc, sc, 1); sp.position.set(x, y, z); g.add(sp); }
+  const sh = mesh(new THREE.PlaneGeometry(2.6, 1.4), basic(0xffffff, { map: shadowTex(), transparent: true, depthWrite: false }), { pos: [.9, .015, -.5], rot: [-Math.PI / 2, 0, -.4], parent: g, shadow: false });
+  return g; }
 function flame(parent, p) { const g = group(parent, p);
   const f = mesh(new THREE.ConeGeometry(.09, .32, 10), basic(0xffa640), { pos: [0, .16, 0], parent: g, shadow: false });
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xff9a30, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.setScalar(1.1); s.position.y = .15; g.add(s);
@@ -335,7 +363,16 @@ function flame(parent, p) { const g = group(parent, p);
 }
 // --- PÁTIO DO MOSTEIRO
 { const s = newSet('court', [600, 0, 0], skyGold);
-  plane(40, 40, toon(0xffffff, { map: tileTex('#cdb894', '#a08a68', 8, [8, 8]) }), { parent: s });
+  const flag = canvasTex(1024, 1024, (g, W2, H2) => { const q = rng(77), n = 12, cs = W2 / n, P0 = [];
+    for (let j = 0; j <= n; j++) { P0.push([]); for (let i = 0; i <= n; i++) P0[j].push([i * cs + ((i % n) ? (q() - .5) * cs * .5 : 0), j * cs + ((j % n) ? (q() - .5) * cs * .5 : 0)]); }
+    g.fillStyle = '#a8957a'; g.fillRect(0, 0, W2, H2);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const pts = [P0[j][i], P0[j][i + 1], P0[j + 1][i + 1], P0[j + 1][i]]; const split = q() > .55;
+      const draw = (ps) => { const k = .9 + q() * .18; const c0 = new THREE.Color(0xd6c7ab).multiplyScalar(k); g.fillStyle = '#' + c0.getHexString(); g.beginPath(); ps.forEach(([x, y], m) => m ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill();
+        g.strokeStyle = 'rgba(90,72,55,.4)'; g.lineWidth = 2.5; g.stroke(); g.strokeStyle = 'rgba(255,245,225,.25)'; g.lineWidth = 2; g.save(); g.translate(2, 2); g.stroke(); g.restore(); };
+      if (split) { draw([pts[0], pts[1], pts[2]]); draw([pts[0], pts[2], pts[3]]); } else draw(pts);
+      if (q() > .7) { g.strokeStyle = 'rgba(60,45,30,.45)'; g.lineWidth = 2; const [x, y] = pts[0]; g.beginPath(); g.moveTo(x + cs * .3, y + cs * .3); g.lineTo(x + cs * .5, y + cs * .45); g.lineTo(x + cs * .55, y + cs * .7); g.stroke(); } }
+  }, [7, 7]);
+  plane(40, 40, toon(0xffffff, { map: flag }), { parent: s });
   box(16, 3.2, .6, 0xb4553b, { pos: [0, 1.6, -4.6], parent: s, ol: true, olc: 0xffe0a8, olt: .02 }); box(16, .5, .62, 0x8a7a66, { pos: [0, .25, -4.58], parent: s });
   box(16.8, .25, 1.7, 0x3a2f2a, { pos: [0, 3.35, -4.4], rot: [.18, 0, 0], parent: s }); box(16, .1, .64, 0xd9a441, { pos: [0, 2.95, -4.58], parent: s });
   [-7, 7].forEach(x => box(.6, 3.2, 12, 0xab4f37, { pos: [x, 1.6, 0], parent: s }));
@@ -370,7 +407,7 @@ function flame(parent, p) { const g = group(parent, p);
   s.petals = makeParticles({ n: 90, size: .08, color: 0xf6a8c4, box: [8, 5, 6], vel: [.3, -.4, 0], wob: .4, opacity: .95, seed: 5 });
   s.sparkles = makeParticles({ n: 120, size: .09, color: 0xfff0a0, box: [5, 4, 4], vel: [0, .3, 0], wob: .3, opacity: 1, add: true, seed: 12 });
   s.add(s.leaves, s.snow, s.petals, s.sparkles);
-  s.l = lights(s, { hemi: [0xfff1d0, 0x6a5038, .55], dir: [0xffd59a, .85], dpos: [-6, 7, 6], box: 9 });
+  s.l = lights(s, { hemi: [0xfff1d0, 0x6a5038, .55], dir: [0xffd59a, .85], dpos: [-10, 5.5, 5], box: 11 });
   s.onShow = (o) => { const n = !!o.night; scene.background = n ? skyNight : skyCourt;
     s.l.h.intensity = n ? .7 : 1.15; s.l.h.color.set(n ? 0x4a5a90 : 0xfff1d0); s.l.d.color.set(n ? 0x8aa0ff : 0xffd59a); s.l.d.intensity = n ? .55 : 1.5;
     s.torches.forEach((f, i) => { f.visible = n; f.l.intensity = 6 + Math.sin(FR.t * 13 + i * 2) * 1.2 + Math.sin(FR.t * 7.3 + i) * .8; f.f.scale.y = 1 + Math.sin(FR.t * 17 + i) * .15; });
@@ -501,6 +538,16 @@ const BBP = [];   // objetos 2D que sempre encaram a câmera
   cyl(.02, .02, 2.0, 0xb8c0c4, { pos: [-.85, 1.0, -.7], parent: hp }); box(.22, .3, .06, toon(0xdff2ff, { transparent: true, opacity: .7 }), { pos: [-.85, 1.85, -.7], parent: hp, ol: true, olt: .005 });
   cyl(.004, .004, 1.2, basic(0xcfe8f0), { pos: [-.6, 1.3, -.6], rot: [0, 0, .4], parent: hp });
   [[0, 0xe8506a], [.05, 0xf0c040], [-.05, 0xffffff], [.02, 0xe8506a]].forEach(([dx, col], k) => mesh(new THREE.SphereGeometry(.04, 10, 8), toon(col), { pos: [-1.1 + dx, .86 + (k % 2) * .03, -1.1 + dx], parent: hp }));
+}
+
+// --- estilo da referência no ambiente: árvores de discos, tufos de capim, céu com nuvens estilizadas
+{ const c = SETS.court, r = rng(404);
+  [[-7.2, -7.2, 1.7], [-4.6, -8.2, 1.9], [-1.8, -7.0, 1.5], [1.2, -8.4, 2.0], [3.9, -7.3, 1.6], [6.6, -8.0, 1.8], [-9.0, -2, 1.6], [9.2, -1.5, 1.7], [9.0, 3.5, 1.5], [-9.2, 4, 1.6], [6.1, 0, 3.9, 1.1]]
+    .forEach(([x, z, s, s2]) => tree(c, [x, 0, z], s2 ?? s));
+  const bladeT = canvasTex(128, 128, (g) => { const q = rng(6); for (let i = 0; i < 9; i++) { const x = 30 + q() * 68, h = 60 + q() * 60, bend = (q() - .5) * 40; g.strokeStyle = ['#8fb84a', '#6f9a3a', '#c9cf6a', '#5a8a34'][i % 4]; g.lineWidth = 4 + q() * 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, 128); g.quadraticCurveTo(x + bend * .3, 128 - h * .6, x + bend, 128 - h); g.stroke(); } });
+  const tuft = (par, x, z, s = 1) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: bladeT, alphaTest: .4 })); sp.center.set(.5, 0); sp.scale.set(.42 * s, .42 * s, 1); sp.position.set(x, 0, z); par.add(sp); };
+  for (let i = 0; i < 70; i++) { const side = r(); if (side < .4) tuft(c, -6.4 + r() * 12.8, -4.15 + r() * .25, .8 + r() * .6); else if (side < .7) tuft(c, (r() > .5 ? 1 : -1) * (6.35 - r() * .3), -4 + r() * 8, .8 + r() * .6); else tuft(c, -6 + r() * 12, -4 + r() * 8, .5 + r() * .4); }
+  const rd = SETS.road; for (let i = 0; i < 90; i++) tuft(rd, (r() > .5 ? 1 : -1) * (1.8 + r() * 4), 6 - r() * 50, .8 + r() * .8);
 }
 
 const bigHand = makeHand2D(SKIN, 0xe8dcc4); scene.add(bigHand); EXTRA.push(bigHand);
@@ -922,6 +969,8 @@ window.renderAt = (t) => {
   composer.render();
   ov.clearRect(0, 0, W, H);
   FR.ov.forEach(f => f());
+  if (FR.grade === GR.gold || FR.grade === GR.warm) { const lg = ov.createRadialGradient(W * .05, H * .02, 0, W * .05, H * .02, W * .9); lg.addColorStop(0, 'rgba(255,150,60,.17)'); lg.addColorStop(1, 'rgba(255,150,60,0)'); ov.fillStyle = lg; ov.fillRect(0, 0, W, H);
+    const lg2 = ov.createRadialGradient(W * 1.0, H * .1, 0, W, H * .1, W * .6); lg2.addColorStop(0, 'rgba(255,190,110,.1)'); lg2.addColorStop(1, 'rgba(255,190,110,0)'); ov.fillStyle = lg2; ov.fillRect(0, 0, W, H); }
   if (FR.flash > 0) { ov.fillStyle = `rgba(255,255,255,${FR.flash})`; ov.fillRect(0, 0, W, H); }
   if (FR.black > 0) { ov.fillStyle = `rgba(0,0,0,${FR.black})`; ov.fillRect(0, 0, W, H); }
   if (t >= TL.shots[0].start) drawCaption(t, i);
