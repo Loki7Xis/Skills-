@@ -68,6 +68,10 @@ function orbit3(center, R, ang, op = 1, { tilt = .25, trail = .9, k = 1, sc = 1 
   return [0, 1, 2].map(i => P(i, ang));
 }
 
+// três pedrinhas girando na palma da mão: juntinhas, cada uma girando no próprio eixo, com a espiral vermelha
+function palm3(hand, R, ang, op = 1, { sc = .8, roll = .35 } = {}) {
+  for (let i = 0; i < 3; i++) { const a = ang * roll + i * TAU / 3; const p = hand.clone().add(new THREE.Vector3(Math.cos(a) * R, .035 + Math.sin(ang * 3 + i) * .006, Math.sin(a) * R)); placeRed(i, p, ang * 8 + i, op, sc); }
+}
 // =====================================================================
 // AMBIENTE NOTURNO MAIS RICO: névoa baixa ao luar, brasas das tochas, muro que racha
 // =====================================================================
@@ -192,7 +196,7 @@ SH[2] = ({ u, d }) => {
   NIGHT({ moonAt: camP.map((v, i) => v + dir[i] / n * 34 + (i === 1 ? .6 : 0)) }); FR.bloom = 1.1;
   const K = CH.kael; put(K, 'court', [1.5, 3.45, -4.45], 0); pose(K, { rsh: [-1.4, 0, -.5], rel: [-1.0, 0, 0], lsh: [-.2, 0, .2] }); face(K, { eyes: 'dot', brows: 'angry' });
   const k = ease(u / d); cam('court', [camP[0], camP[1] + k * .25, camP[2] + k * .5], tgt, { fov: 36, ap: .0008 });
-  scene.updateMatrixWorld(true); orbit3(worldOf(K.rtip).add(new THREE.Vector3(0, .12, 0)), .3, u * 5, sm(.2, .6, u));
+  scene.updateMatrixWorld(true); palm3(worldOf(K.rtip).add(new THREE.Vector3(0, .05, 0)), .065, u * 5, sm(.2, .6, u), { sc: .9 });
   FR.ov.unshift(() => focusLines(W / 2, H * .3, .28, { color: 'rgba(0,0,10,' }));
 };
 // 3 — ele pulou; as pedrinhas continuaram em órbita com o giro que ele tinha dado
@@ -201,7 +205,7 @@ SH[3] = ({ u, d }) => {
   const p = [lerp(1.5, KP[0], q), u < land ? lerp(3.45, 0, easeIn(q)) + Math.sin(q * PI) * .8 : 0, lerp(-4.45, KP[2], q)];
   standKael(u < land ? { lsh: [-2.6, 0, .6], rsh: [-2.6, 0, -.6], lkn: [1.0, 0, 0], rkn: [.6, 0, 0] } : { hy: lerp(.6, .95, sm(land, land + .5, u)), lkn: [1.4 * (1 - sm(land, land + .5, u)), 0, 0], rkn: [1.4 * (1 - sm(land, land + .5, u)), 0, 0], spine: [.4 * (1 - sm(land, land + .5, u)), 0, 0], rsh: [-1.3, 0, -.4], rel: [-.9, 0, 0] }, {}, p);
   standMonk({}, { eyes: 'big', brows: 'up' }); put(davi(), 'court', [-2.4, 0, 1.7], .6); pose(davi(), { lsh: [-.6, 0, .4], rsh: [-.6, 0, -.4] }); face(davi(), { eyes: 'big', mouth: 'o' });
-  scene.updateMatrixWorld(true); orbit3(worldOf(kael().rtip).add(new THREE.Vector3(0, .1, 0)), .3, u * 5 + 1, 1);
+  scene.updateMatrixWorld(true); palm3(worldOf(kael().rtip).add(new THREE.Vector3(0, .05, 0)), .065, u * 5 + 1, 1, { sc: .9 });
   const k = ease(u / d); cam('court', [lerp(3.6, 3.2, k), lerp(2.2, 1.9, k), lerp(3.4, 3.0, k)], [.6, 1.2, -1.6], { fov: 44 });
   FR.shake = .07 * decay(u, land, 6); impact(u, land, [1, .4, .3], .06);
   FR.ov.push(() => { if (u > land) { const [x, y] = proj(cw([KP[0], .05, KP[2]]).toArray()); spiralWave(x, y, (u - land) / .8, .8, { col: RED, R: 380, sy: .3 }); }
@@ -221,26 +225,28 @@ SH[4] = ({ u, d }) => {
     txt('REGRA DO GIRO', W / 2, 300, { size: 70, color: '#ffc21a', a: sm(.9, 1.1, u), scale: backOut((u - .9) / .25) }); });
   FR.ov.unshift(() => focusLines(W / 2, H * .55, .2, { color: 'rgba(255,200,170,' }));
 };
-// 5 — Na real: órbita é cair sem parar (Terra e Lua)
+// 5 — Na real: coisa que gira voa firme — frisbee com giro x frisbee sem giro
+const FRIS = (() => { const L = SETS.lab2; const mk = (col) => { const g = group(L, [180, 0, 0]); mesh(new THREE.CylinderGeometry(.5, .45, .06, 40), toon(col), { parent: g, ol: true, olt: .012 }, 40); mesh(new THREE.TorusGeometry(.48, .04, 8, 40), toon(new THREE.Color(col).multiplyScalar(.8)), { pos: [0, -.02, 0], rot: [PI / 2, 0, 0], parent: g });
+  mesh(new THREE.CircleGeometry(.25, 32), basic(0xffffff, { map: canvasTex(128, 128, (q, w) => { q.strokeStyle = '#ffffff'; q.lineWidth = 8; q.beginPath(); for (let k = 0; k < 80; k++) { const t = k / 80; q.lineTo(w / 2 + Math.cos(t * 12) * t * 50, w / 2 + Math.sin(t * 12) * t * 50); } q.stroke(); }), transparent: true }), { pos: [0, .032, 0], rot: [-PI / 2, 0, 0], parent: g, shadow: false }); L.sub.push(g); return g; };
+  return [mk(0xe8463a), mk(0x2f8ad8)]; })();
 SH[5] = ({ u, d }) => {
-  show('lab2', { sub: [SETS.lab2.earth] }); FR.grade = GR.sci; FR.bloom = .7; FR.dust = false;
-  const L2 = SETS.lab2; L2.earthBall.rotation.y = u * .6; const a = u * .9; L2.moon3.position.set(Math.cos(a) * 2.0, 0, Math.sin(a) * 2.0);
-  cam('lab2', [80, 3.2, 4.4], [80, -.2, 0], { fov: 40 });
-  FR.ov.push(() => { const mp = proj(L2.moon3.getWorldPosition(new THREE.Vector3()).toArray()), ep = proj(wp('lab2', [80, 0, 0]));
-    const g = sm(1.2, 1.5, u), v = sm(2.3, 2.6, u);
-    if (g) { const dx = ep[0] - mp[0], dy = ep[1] - mp[1], L0 = Math.hypot(dx, dy); arrow(mp[0], mp[1], mp[0] + dx / L0 * 150 * g, mp[1] + dy / L0 * 150 * g, { color: '#ff8a4a', w: 10, glow: 12 }); txt('CAI', mp[0] + dx / L0 * 190, mp[1] + dy / L0 * 190 - 30, { size: 46, color: '#ff8a4a', a: g }); }
-    if (v) { const tx = -Math.sin(a), tz = Math.cos(a); const ahead = proj(wp('lab2', [80 + Math.cos(a) * 2 + tx * .9, 0, Math.sin(a) * 2 + tz * .9])); arrow(mp[0], mp[1], lerp(mp[0], ahead[0], v), lerp(mp[1], ahead[1], v), { color: '#8fd0ff', w: 10 }); txt('ANDA PRO LADO', ahead[0], ahead[1] - 50, { size: 42, color: '#8fd0ff', a: v }); }
-    if (u > 4.0) txt('NUNCA CHEGA', W / 2, 300, { size: 70, color: '#ffc21a', scale: backOut((u - 4.0) / .25) }); });
+  show('lab2', { sub: FRIS }); FR.grade = GR.sci; FR.bloom = .6; FR.dust = false;
+  const fly = (u % 3) / 3; FRIS[0].position.set(180 + lerp(-2.4, 2.4, fly), 1.0 + Math.sin(fly * PI) * .2, 0); FRIS[0].rotation.set(.12, u * 18, 0);
+  const t2 = clamp((u - 1.0) / 2.8); FRIS[1].position.set(180 + lerp(-1.8, 1.2, t2), -.7 - t2 * t2 * 1.1, 0); FRIS[1].rotation.set(t2 * 3.4, 0, t2 * 2.2);
+  cam('lab2', [180, 2.6, 5.6], [180, -.1, 0], { fov: 44 });
+  FR.ov.push(() => { const a = proj(FRIS[0].getWorldPosition(new THREE.Vector3()).toArray()), b = proj(FRIS[1].getWorldPosition(new THREE.Vector3()).toArray());
+    txt('COM GIRO: VOA FIRME', W / 2, H * .22, { size: 50, color: '#ffd34a', a: sm(1.6, 2.0, u) }); for (let i = 0; i < 2; i++) glowStroke(() => ov.ellipse(a[0], a[1], 150, 40, 0, -u * 12 + i * PI, -u * 12 + i * PI + 1.6), GOLD, 4, 10, .7);
+    txt('SEM GIRO: VIRA E CAI', W / 2, H * .7, { size: 50, color: '#ff8a6a', a: sm(3.0, 3.4, u) }); if (u > 2.4) txt('FRISBEE', W / 2, 300, { size: 70, color: '#ffc21a', scale: backOut((u - 2.4) / .25) }); });
 };
 // 6 — o Kael fechou os braços e as pedrinhas giraram mais rápido
 SH[6] = ({ u, d }) => {
-  NIGHT(); const cl = sm(.4, 1.2, u);
-  standKael({ lsh: [lerp(-1.5, -.6, cl), 0, lerp(1.4, .2, cl)], rsh: [lerp(-1.5, -.6, cl), 0, lerp(-1.4, -.2, cl)], lel: [lerp(0, -1.6, cl), 0, 0], rel: [lerp(0, -1.6, cl), 0, 0] }, { eyes: 'squint', mouth: 'smile' });
-  const R = lerp(.75, .32, cl), w = lerp(3, 11, cl); G.ang6 = (G.ang6 ?? 0); const ang = u * 3 + Math.max(0, u - .4) * Math.max(0, u - .4) * 4 * cl;
-  scene.updateMatrixWorld(true); orbit3(chest(kael()), R, ang, 1, { trail: lerp(.6, 1.2, cl), tilt: .15 });
-  cam('court', [KP[0] - 1.9, 1.5, KP[2] + 4.2], [KP[0], 1.25, KP[2]], { fov: 40 });
-  FR.ov.unshift(() => speedStreaks(.1, .3 * cl));
-  FR.ov.push(() => { const p = proj(chest(kael()).toArray()); for (let i = 0; i < 2; i++) glowStroke(() => ov.arc(p[0], p[1], 120 + R * 220, -ang * 2 + i * PI, -ang * 2 + i * PI + 1.4), RED, 5, 14, .6 * cl); });
+  NIGHT(); const cl = sm(.9, 1.7, u);
+  standKael({ rsh: [-1.25, 0, -.1], rel: [-1.25, 0, 0], lsh: [lerp(-.5, -1.35, cl), 0, lerp(.3, -.05, cl)], lel: [lerp(-.3, -1.5, cl), 0, 0], head: [.25, 0, 0] }, { eyes: 'squint', mouth: 'smile', lookY: -.5 });
+  const R = lerp(.09, .04, cl); const ang = u * lerp(4, 14, cl) + cl * 6;
+  scene.updateMatrixWorld(true); const hand = worldOf(kael().rtip).add(new THREE.Vector3(0, .04, 0)); palm3(hand, R, ang, 1, { sc: 1.0, roll: .5 });
+  const C0 = SETS.court.position; cam('court', [hand.x - C0.x - .7, hand.y + .45, hand.z - C0.z + 1.7], [hand.x - C0.x, hand.y + .05, hand.z - C0.z], { fov: 34, ap: .003 });
+  FR.ov.push(() => { const p = proj(hand.toArray()); for (let i = 0; i < 2; i++) glowStroke(() => ov.arc(p[0], p[1], lerp(150, 80, cl), -ang + i * PI, -ang + i * PI + 1.3), RED, 5, 14, .4 + .5 * cl); sparkBurst(p[0], p[1], 90, 14, cl, RED, 6); });
+  FR.ov.unshift(() => focusLines(W / 2, H * .5, .2 + .3 * cl, { color: 'rgba(30,0,0,' }));
 };
 // 7 — Na real: patinadora — braço fechado, giro mais rápido; o giro se concentra
 SH[7] = ({ u, d }) => {
@@ -354,7 +360,7 @@ SH[16] = ({ u, d }) => {
 SH[17] = ({ u, d }) => {
   NIGHT(); standKael({ rsh: [-1.3, 0, -.5], rel: [-1.2, 0, 0] }, { mouth: 'smile', eyes: 'squint', brows: 'angry' });
   standMonk({ head: [0, -.3, 0] }, { eyes: 'dot', brows: 'sad' });
-  scene.updateMatrixWorld(true); orbit3(worldOf(kael().rtip).add(new THREE.Vector3(0, .12, 0)), .28, u * 6, 1);
+  scene.updateMatrixWorld(true); palm3(worldOf(kael().rtip).add(new THREE.Vector3(0, .05, 0)), .065, u * 6, 1, { sc: .9 });
   const k = ease(u / d); const fx = (MP[0] - KP[0]) / 3.82, fz = (MP[2] - KP[2]) / 3.82; cam('court', [KP[0] - fx * lerp(2.7, 2.4, k) - 1.1, lerp(1.4, 1.3, k), KP[2] - fz * lerp(2.7, 2.4, k)], [MP[0], 1.2, MP[2]], { fov: 46 });
   FR.ov.unshift(() => { const gr = ov.createRadialGradient(W / 2, H / 2, W * .3, W / 2, H / 2, H * .8); gr.addColorStop(0, 'rgba(160,20,30,0)'); gr.addColorStop(1, 'rgba(160,20,30,.4)'); ov.fillStyle = gr; ov.fillRect(0, 0, W, H); });
   FR.ov.push(() => { const a = sm(2.9, 3.2, u); if (!a) return; const m = proj(worldOf(monk().head).toArray()), l = proj(cw(LEFT_OF_MONK).add(new THREE.Vector3(0, 1.4, 0)).toArray());
@@ -372,7 +378,7 @@ SH[18] = ({ u, d }) => {
   } else { const v = u - S; FR.bars = 1;
     standKael({ rsh: [-1.4 - Math.sin(v * 18) * .3, 0, -.6], rel: [-.3, 0, 0], lsh: [-.6, 0, .6], spine: [.1, -.25, 0], lhip: [-.3, 0, 0], rkn: [.4, 0, 0] }, { mouth: 'smile', eyes: 'squint', brows: 'angry' });
     scene.updateMatrixWorld(true); const hand = worldOf(kael().rtip).add(new THREE.Vector3(0, .1, 0)); const launch = [.15, .45, .75];
-    for (let i = 0; i < 3; i++) { const t = v - launch[i]; if (t < 0) { const a = u * 7 + i * TAU / 3; placeRed(i, hand.clone().add(new THREE.Vector3(Math.cos(a) * .28, Math.sin(a * 2) * .04, Math.sin(a) * .28)), u * 40, 1); }
+    for (let i = 0; i < 3; i++) { const t = v - launch[i]; if (t < 0) { const a = u * 2 + i * TAU / 3; placeRed(i, hand.clone().add(new THREE.Vector3(Math.cos(a) * .065, .03, Math.sin(a) * .065)), u * 40, 1, .9); }
       else { const dir = new THREE.Vector3(MP[0] - KP[0] + (i - 1) * 1.6, .1 + (i - 1) * .15, MP[2] - KP[2] + (1 - i) * .8).normalize(); const p = hand.clone().add(dir.clone().multiplyScalar(t * 7)); placeRed(i, p, u * 40, 1); RR[i].set([hand.clone(), hand.clone().lerp(p, .6), p], 1); } }
     const k = ease(v / (d - S)); cam('court', [KP[0] - 1.9 + k * .4, .6, KP[2] + 3.2 - k * .6], [KP[0], 1.45, KP[2]], { fov: 42, roll: -.14 });
     FR.ov.push(() => launch.forEach((t0, i) => { if (v > t0 && v < t0 + .25) { const p = proj(hand.toArray()); sparkBurst(p[0], p[1], 90, 18, 1 - (v - t0) / .25, RED, 40 + i); } }));
@@ -484,10 +490,12 @@ SH[21] = ({ u, d }) => {
 };
 // 22 — o Kael juntou tudo numa onda só (+ ação: o chão levanta pedrinhas, raios vermelhos, câmera recua)
 SH[22] = ({ u, d }) => {
-  NIGHT({ crack: sm(.3, 1.6, u) * .55 }); standKael({ lsh: [-1.4, 0, .6], rsh: [-1.4, 0, -.6], lel: [-.6, 0, 0], rel: [-.6, 0, 0], hy: .9, lkn: [.3, 0, 0], rkn: [.3, 0, 0] }, { mouth: 'o', brows: 'angry' });
+  NIGHT({ crack: sm(.3, 1.6, u) * .55 }); standKael({ lsh: [-1.3, 0, .2], rsh: [lerp(-1.25, -2.4, sm(1.8, 2.0, u)) + sm(2.0, 2.2, u) * 1.6, 0, -.1], lel: [-1.4, 0, 0], rel: [-1.0, 0, 0], hy: .9, lkn: [.3, 0, 0], rkn: [.3, 0, 0] }, { mouth: 'o', brows: 'angry' });
   const merge = sm(.3, 1.4, u), after = sm(1.94, d, u); scene.updateMatrixWorld(true); const c = chest(kael()).add(new THREE.Vector3(0, .1, .3));
   const thr = sm(2.0, 2.6, u); const cc = c.clone().lerp(cw([MEET[0], 1.45, MEET[2]]), easeIn(thr) * .6);
-  orbit3(cc, lerp(lerp(.35, .55, merge), .14, thr), u * (6 + merge * 10), 1 - merge * .6 + thr * .5, { trail: lerp(.9, 2.6, merge), tilt: .05 });
+  const palmP = worldOf(kael().rtip).add(new THREE.Vector3(0, .05, 0)); const flyP = palmP.clone().lerp(cw([MEET[0], 1.45, MEET[2]]), easeIn(thr) * .7);
+  palm3(thr > 0 ? flyP : palmP, lerp(.07, .05, merge), u * (6 + merge * 12), 1, { sc: .95, roll: .6 });
+  if (thr > 0) for (let i = 0; i < 3; i++) RR[i].set([palmP.clone(), palmP.clone().lerp(flyP, .6), flyP], thr);
   const back = easeOut(after); cam('court', [KP[0] - .6 - back * 1.4, 1.4 + back * .6, KP[2] + 2.6 + back * 2.2], [KP[0], 1.45, KP[2]], { fov: 40, roll: back * -.14 }); if (after) FR.bars = 1;
   FR.ov.push(() => { const p = proj(c.toArray()); for (let i = 0; i < 3; i++) glowStroke(() => ov.ellipse(p[0], p[1], 150 + i * 30 + merge * 60, 60 + i * 12, -.15, 0, TAU), RED, 8 - i * 2, 22, merge * (1 - i * .25)); sparkBurst(p[0], p[1], 260, 30, merge, RED, 31);
     const r = rng(7); for (let i = 0; i < 18; i++) { const x = p[0] + (r() - .5) * 700, y0 = H * .9 - ((u * (120 + r() * 160) + r() * 400) % 700); circle(x, y0, 4 + r() * 7, { fill: '#5a4a40', a: merge * .9 }); }
@@ -512,7 +520,7 @@ SH[24] = ({ u, d }) => {
   const kc = Kc.clone().add(L.clone().multiplyScalar(1.4 * (1 - arrive))), dc = Dc.clone().add(L.clone().multiplyScalar(-1.4 * (1 - arrive)));
   const fall = u > drop ? easeIn(clamp((u - drop) / .5)) : 0;
   const tremble = (s) => new THREE.Vector3(Math.sin(u * 61 + s) * .006 * amp, Math.sin(u * 47 + s) * .006 * amp, 0);
-  for (let i = 0; i < 3; i++) { const a = ang + i * TAU / 3; const p = kc.clone().add(L.clone().multiplyScalar(Math.cos(a) * .13)).add(new THREE.Vector3(0, Math.sin(a) * .13, 0)).add(tremble(i)); p.y -= fall * 1.4; placeRed(i, p, ang * 3, .9 * amp, 1.1); }
+  for (let i = 0; i < 3; i++) { const a = i * TAU / 3 + PI / 2; const p = kc.clone().add(L.clone().multiplyScalar(Math.cos(a) * .13)).add(new THREE.Vector3(0, Math.sin(a) * .13, 0)).add(tremble(i)); p.y -= fall * 1.4; placeRed(i, p, ang * 3, .9 * amp, 1.1); }
   const dp = dc.clone().add(tremble(9)); dp.y -= fall * 1.4; placeStone(dp, -ang * 3, 0, 1.4);
   // personagens empurrando com as mãos estendidas
   standKael({ lsh: [-1.5, 0, .4], rsh: [-1.5, 0, -.4], lel: [-.2, 0, 0], rel: [-.2, 0, 0], spine: [.25, 0, 0], hy: .86, lkn: [.5, 0, 0], rkn: [.3, 0, 0] }, { eyes: u > stop ? 'big' : 'squint', mouth: u > stop ? 'o' : 'line', brows: u > stop ? 'up' : 'angry' });
