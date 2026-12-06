@@ -35,7 +35,7 @@ if (RS !== 1) { document.querySelectorAll('canvas').forEach(c => { c.style.width
 const gtao = new GTAOPass(scene, camera, W / 2, H / 2); gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = .85;
 gtao.updateGtaoMaterial({ radius: .35, distanceExponent: 1.5, thickness: 1, scale: 1, samples: 12 }); composer.addPass(gtao);
 { const orig = gtao.render.bind(gtao); const hid = [];
-  gtao.render = (...args) => { scene.traverse(o => { if ((o.isSprite || o.isPoints) && o.visible) { o.visible = false; hid.push(o); } });
+  gtao.render = (...args) => { scene.traverse(o => { if ((o.isSprite || o.isPoints || o.userData.noAO) && o.visible) { o.visible = false; hid.push(o); } });
     orig(...args); hid.forEach(o => o.visible = true); hid.length = 0; }; }
 const bokeh = new BokehPass(scene, camera, { focus: 5, aperture: .002, maxblur: .006 }); composer.addPass(bokeh);
 const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), .3, .45, .97); composer.addPass(bloom);
@@ -1035,7 +1035,7 @@ if (PART !== 1) {
     mixGrade, newSet, show, wp, put, cam, L3, proj, worldOf, stone, spiral, placeStone, makeBigHand, SKIN,
     skyDay, skyCourt, skyGold, skyNight, skyGrey, sciBg, lights, plane, box, cyl, leafDisc, shadowTex, tree, flame,
     bigHand, gownHand, grabHand, txt, label3d, line, arrow, circle, T0, wordT, v3, davi, monk, sitMonk, monkTip,
-    FPS, frameNo, focusLines, speedStreaks, halftone, onoma, impact, decay, zoomPunch, projS };
+    FPS, frameNo, focusLines, speedStreaks, halftone, onoma, impact, decay, zoomPunch, projS, bokehDots };
   await import(`./parts/parte${PART}.js`);
 }
 
