@@ -267,7 +267,7 @@ function flame(parent, p) { const g = group(parent, p);
   s.poker = mesh(new THREE.SphereGeometry(.12, 16, 12), toon(0xffc040), { parent: tp, ol: true, olt: .015 });
   tp.add(halo([0, .9, -1.5], 5, 0xa070ff, .25));
   const bl = s.bullet = group(s, [20, 0, 12]);
-  mesh(new THREE.CylinderGeometry(.42, .42, 6, 32, 1, true, 0, PI), toon(0x7d8790, { side: THREE.DoubleSide }), { rot: [0, 0, PI / 2], parent: bl });
+  mesh(new THREE.CylinderGeometry(.42, .42, 6, 32, 1, true), toon(0xbfe8ff, { side: THREE.DoubleSide, transparent: true, opacity: .28, depthWrite: false }), { rot: [0, 0, PI / 2], parent: bl, shadow: false });
   class Hx extends THREE.Curve { getPoint(u, t = new THREE.Vector3()) { const a = u * PI * 6; return t.set(-3 + u * 6, Math.cos(a) * .4, -Math.abs(Math.sin(a)) * .4); } }
   mesh(new THREE.TubeGeometry(new Hx(), 200, .025, 6), basic(0xffc040), { parent: bl, shadow: false });
   s.bul = group(bl); const bprof = [[0, -.35], [.22, -.35], [.22, .05], [.12, .3], [0, .36]].map(([x, y]) => new THREE.Vector2(x, y));
@@ -452,10 +452,10 @@ const BBP = [];   // objetos 2D que sempre encaram a câmera
     box(.02, .22, .02, 0xd9a441, { pos: [0, -.38, 0], parent: L });
     const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xff9a40, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); gl.scale.setScalar(1.3); L.add(gl); L.body = body; L.gl = gl; L.ph = i; return L; });
   const flagCols = [0x2f6fd0, 0xf4f2ea, 0xd8342c, 0x3aa04a, 0xf0c030];
-  c.flags = []; [[[-6.8, 3.0, -1.2], [6.8, 3.0, 1.0]], [[-6.8, 2.9, 1.8], [6.8, 3.1, -2.6]]].forEach(([a, b2], si) => {
-    const pts = []; for (let i = 0; i <= 30; i++) { const t = i / 30; pts.push(new THREE.Vector3(lerp(a[0], b2[0], t), lerp(a[1], b2[1], t) - Math.sin(t * PI) * .7, lerp(a[2], b2[2], t))); }
+  c.flags = []; [[[-6.8, 3.55, -3.1], [6.8, 3.55, -2.5]], [[-6.8, 3.75, -3.9], [6.8, 3.75, -3.5]]].forEach(([a, b2], si) => {
+    const pts = []; for (let i = 0; i <= 30; i++) { const t = i / 30; pts.push(new THREE.Vector3(lerp(a[0], b2[0], t), lerp(a[1], b2[1], t) - Math.sin(t * PI) * .35, lerp(a[2], b2[2], t))); }
     const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x3a2a1c })); c.add(ln);
-    for (let i = 1; i < 30; i += 1.5) { const p = pts[Math.floor(i)]; const tri = new THREE.Shape(); tri.moveTo(-.11, 0); tri.lineTo(.11, 0); tri.lineTo(0, -.26);
+    for (let i = 1; i < 30; i += 1.5) { const p = pts[Math.floor(i)]; const tri = new THREE.Shape(); tri.moveTo(-.08, 0); tri.lineTo(.08, 0); tri.lineTo(0, -.18);
       const m = mesh(new THREE.ShapeGeometry(tri), toon(flagCols[(i * 2 | 0) % 5], { side: THREE.DoubleSide }), { pos: [p.x, p.y, p.z], parent: c, shadow: false }); m.rotation.y = Math.atan2(b2[0] - a[0], b2[2] - a[2]) + PI / 2; m.ph = i + si * 7; c.flags.push(m); } });
   const well = group(c, [-5.0, 0, 2.2]); cyl(.55, .6, .7, toon(0x8f8a80), { pos: [0, .35, 0], parent: well, ol: true, olt: .015 }, 24); mesh(new THREE.CircleGeometry(.47, 24), basic(0x1e2a34), { pos: [0, .62, 0], rot: [-PI / 2, 0, 0], parent: well, shadow: false });
   [-.55, .55].forEach(x => box(.09, 1.6, .09, 0x5a3a22, { pos: [x, .8, 0], parent: well })); box(1.4, .08, .5, 0x3a2f2a, { pos: [0, 1.62, 0], rot: [0, 0, .0], parent: well, ol: true, olt: .01 }); cyl(.04, .04, 1.1, 0x6a4a2a, { pos: [0, 1.35, 0], rot: [0, 0, PI / 2], parent: well });
@@ -575,7 +575,7 @@ SH[2] = ({ u, d }) => {
     FR.dust = false;
     FR.ov.push(() => { const g = ov.createRadialGradient(W / 2, H * .47, W * .42, W / 2, H * .47, W * .75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(10,6,2,.92)'); ov.fillStyle = g; ov.fillRect(0, 0, W, H);
       circle(W / 2, H * .47, W * .47, { stroke: 'rgba(255,220,150,.35)', w: 6 });
-      const a = sm(2.9, 3.15, u); if (a > 0) { label3d('≈ 5 mm', wp('macro', [0, .24, 0]), { size: 64, color: '#ffd23a', a, scale: backOut((u - 2.9) / .2) }); } });
+      const a = sm(2.9, 3.15, u); if (a > 0) { label3d('≈ 5 mm', wp('macro', [.15, .2, 0]), { size: 64, color: '#ffd23a', a, scale: backOut((u - 2.9) / .2) }); } });
   }
 };
 // 3 — o carro fura o sinal (plongée)
@@ -660,7 +660,7 @@ function sitMonk(p = [-1.2, 0, -.6], ry = .9, extra = {}) { put(monk(), 'court',
 function monkTip() { return worldOf(monk().rtip).add(new THREE.Vector3(0, .06, 0)); }
 // 10 — o monge e a pedra no dedo
 SH[10] = ({ u, d }) => {
-  show('court'); sitMonk(); const tip = monkTip(); placeStone(tip, u * 40, sm(.1, .5, u));
+  show('court'); sitMonk(); const tip = monkTip(); placeStone(tip, u * 40, sm(.1, .5, u) * (u < 1.5 || u > 2.95 ? .45 : 1));
   const tp = [tip.x - SETS.court.position.x, tip.y, tip.z];
   if (u < 1.5) { const k = ease(u / 1.5); cam('court', [tp[0] + .5, tp[1] + .08, tp[2] + .55], tp, { fov: lerp(26, 30, k), ap: .006 }); }
   else if (u < 2.95) { const k = ease((u - 1.5) / 1.45); cam('court', [lerp(.6, 1.6, k), lerp(1.4, 1.6, k), lerp(1.2, 2.6, k)], [-1.2, .95, -.6], { fov: 40 }); }
@@ -718,7 +718,7 @@ SH[14] = ({ u, d }) => {
       if (u > 2.6) label3d('PIÃO', wp('science', [20, -.55, 0]), { size: 64, color: '#ffc21a', scale: backOut((u - 2.6) / .2) }); });
   } else { const s = show('science', { sub: [SETS.science.bullet] }); const q = (u - 2.9) / (d - 2.9);
     s.bul.position.set(lerp(-3.2, 3.2, q), 0, -.05); s.bul.rotation.x = u * 40;
-    cam('science', [20 + lerp(-1, 1, q), 1.4, 12 + 3.6], [20 + lerp(-.6, .6, q), 0, 12], { fov: 40 });
+    cam('science', [20 + lerp(-1, 1, q), .8, 12 + 2.6], [20 + lerp(-.6, .6, q), 0, 12], { fov: 40 });
     FR.ov.push(() => { if (u > 3.5) label3d('BALA', wp('science', [20 + s.bul.position.x, .75, 12]), { size: 64, color: '#ffc21a', scale: backOut((u - 3.5) / .2) }); });
   }
   FR.grade = GR.sci;
@@ -849,7 +849,7 @@ SH[24] = ({ u, d }) => {
   if (u < 1.9) { placeStone(worldOf(davi().rtip), u * 30, .6); cam('court', [2.5, 2.0, 3.6], [-2.6, 1.2, -1.8], { fov: 38 }); }
   else if (!hurt) { const p = P(q); placeStone(p, u * 40, 1); const back = P(Math.max(0, q - .12)); const off = new THREE.Vector3(.6, .35, .9);
     camera.position.copy(back.clone().add(off)); camera.up.set(0, 1, 0); camera.lookAt(p); camera.fov = 44; camera.updateProjectionMatrix(); FR.focus = camera.position.distanceTo(p); }
-  else { cam('court', [-1.4, 1.6, -.2], [-2.85, 1.3, -2.2], { fov: 36 }); stone.visible = true; stone.position.set(B.x + (u - hit) * .8, Math.max(.055, B.y - (u - hit) * 3), B.z + (u - hit)); }
+  else { cam('court', [-5.0, 1.75, -.1], [-2.85, 1.45, -2.25], { fov: 40 }); stone.visible = true; stone.position.set(B.x + (u - hit) * .8, Math.max(.055, B.y - (u - hit) * 3), B.z + (u - hit)); }
   FR.ov.push(() => { if (hurt && u < hit + .35) { const [x, y] = proj(B.toArray()); for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; line([[x + Math.cos(a) * 40, y + Math.sin(a) * 40], [x + Math.cos(a) * 110, y + Math.sin(a) * 110]], { color: '#ffe08a', w: 7, a: 1 - (u - hit) / .35 }); }
     txt('TOC!', x + 40, y - 150, { size: 100, color: '#fff', scale: backOut((u - hit) / .15), stroke: 10 }); } });
   if (hurt && u < hit + .08) FR.flash = .4;
