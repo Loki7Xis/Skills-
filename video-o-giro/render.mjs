@@ -36,8 +36,8 @@ if (mode === 'preview') {
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   const tStart = Date.now();
   for (let n = n0; n < n1; n++) {
-    // recarrega a página a cada 400 quadros: o Chromium acumula memória de GPU e cai em renders longos
-    if (n > n0 && (n - n0) % 400 === 0) { await page.reload(); await page.waitForFunction('window.READY === true', null, { timeout: 120000 }); }
+    // recarrega a página a cada 250 quadros: o Chromium acumula memória de GPU e cai em renders longos
+    if (n > n0 && (n - n0) % 250 === 0) { await page.reload(); await page.waitForFunction('window.READY === true', null, { timeout: 120000 }); }
     await page.evaluate(t => window.renderAt(t), n / fps);
     const buf = await page.screenshot({ type: 'jpeg', quality: 94 });
     if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
