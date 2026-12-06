@@ -1,0 +1,485 @@
+// O GIRO · Parte 3 — o Kael desce do muro. Carregado por main.js com ?p=3.
+// Novidades desta parte (além do que vem de comum.js): rastros de energia 3D dentro da cena, névoa ao luar,
+// muro que racha, efeito "metade esquerda em branco", efeito vertigo, flashback em sépia e transições em chicote.
+const G = window.G;
+const { THREE, PI, W, H, FR, GR, SETS, CH, EXTRA, BBP, HANDS, SH, ANIME, scene, camera, ov,
+  mesh, group, toon, basic, glowMat, walkPose, SIT_CROSS, makeStone, makeSpiral, makeParticles, clamp, lerp, ease, easeOut, easeIn, sm, backOut, tremor,
+  canvasTex, glowTex, gradientBg, rng, makeHuman, pose, face, makeHand2D, palmPoint, paintedPlane,
+  mixGrade, newSet, show, wp, put, cam, proj, worldOf, stone, spiral, placeStone, SKIN, sciBg, lights, box, cyl,
+  bigHand, txt, label3d, line, arrow, circle, T0, v3, davi, monk, sitMonk,
+  FPS, frameNo, focusLines, speedStreaks, halftone, onoma, impact, decay, zoomPunch } = G;
+import { chefHand, GOLD, RED, glowStroke, spiralFX, sparkBurst, spiralWave, trailFX, auraFX, godRays, dizzyEyes, bez, cw, TAU, C, closeHand, rot2cam, throwPose, bodyScrollTex } from './comum.js';
+
+// =====================================================================
+// PERSONAGENS
+// =====================================================================
+CH.kaelFull = makeHuman({ hood: 0x1d1a26, scarf: 0x9a1e22, shirt: 0x26222e, sleeve: 0x26222e, longSleeve: true, vest: 0x15131b, belt: 0x6a1c1c, strap: true,
+  pants: 0x18161e, shoes: 0x1a1414, skin: 0xc9956e, hair: 0x9a948e, beard: 0x5a544e, brow: 0x4a443e });
+CH.kaelYoung = makeHuman({ skin: 0xd9a57a, shirt: 0x9a3a22, sleeve: 0x9a3a22, longSleeve: true, pants: 0x7e2e1a, belt: 0x5a3a20, hair: 0x241810, hairStyle: 'curly', brow: 0x241810 });
+CH.monkYoung = makeHuman({ monk: true, sideHair: 0x3a2a1a, skin: 0xf6c79e, shirt: 0x9a3a22, sleeve: 0x9a3a22, longSleeve: true, pants: 0x9a3a22, skirt: 0x7e2e1a, shoes: 0x5a3a20, hairStyle: 'bald', brow: 0x3a2a1a, eyes: 'squint' });
+CH.patient = makeHuman({ skin: 0xe0b08a, shirt: 0xc9b48a, pants: 0x6a5a48, hair: 0x5a4a3a, brow: 0x3a2a1a });
+CH.skater = makeHuman({ skin: 0xf0c49a, shirt: 0x2f7ad8, sleeve: 0x2f7ad8, longSleeve: true, skirt: 0x2f7ad8, pants: 0xf0c49a, shoes: 0xf4f4f4, hair: 0x5a3018, hairStyle: 'curly', brow: 0x3a2010 });
+scene.add(CH.kaelFull.g, CH.kaelYoung.g, CH.monkYoung.g, CH.patient.g, CH.skater.g);
+const kaelHand = makeHand2D(0xc9956e, 0x26222e); scene.add(kaelHand); EXTRA.push(kaelHand); HANDS.push(kaelHand);
+const kael = () => CH.kaelFull;
+
+// =====================================================================
+// RASTRO DE ENERGIA 3D (fita que encara a câmera, some na cauda, brilho aditivo)
+// =====================================================================
+class Ribbon {
+  constructor(color = 0xff4a3a, width = .05, n = 36) {
+    this.n = n; this.width = width; const g = new THREE.BufferGeometry();
+    this.pos = new Float32Array(n * 6); this.al = new Float32Array(n * 2);
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); g.setAttribute('alpha', new THREE.BufferAttribute(this.al, 1));
+    const idx = []; for (let i = 0; i < n - 1; i++) { const a = 2 * i; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx);
+    this.mat = new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color(color) }, k: { value: 1 } },
+      vertexShader: 'attribute float alpha; varying float vA; void main(){ vA = alpha; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform vec3 c; uniform float k; varying float vA; void main(){ gl_FragColor = vec4(c * vA * k * 1.7, vA * k); }',
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.mesh.userData.noAO = true; scene.add(this.mesh); EXTRA.push(this.mesh);
+    this.core = null;
+  }
+  // pts: Vector3 do mais antigo ao mais novo
+  set(pts, k = 1, width = this.width) {
+    if (pts.length < 2 || k <= 0) return; this.mesh.visible = true; this.mat.uniforms.k.value = k; const n = this.n, T = new THREE.Vector3(), Vw = new THREE.Vector3(), S = new THREE.Vector3();
+    const at = (s) => { const f = s * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(f)); return pts[i].clone().lerp(pts[i + 1], f - i); };
+    for (let i = 0; i < n; i++) { const s = i / (n - 1), p = at(s), a = at(Math.max(0, s - .02)), b = at(Math.min(1, s + .02));
+      T.copy(b).sub(a); Vw.copy(camera.position).sub(p); S.crossVectors(T, Vw).normalize().multiplyScalar(width * Math.pow(s, .7));
+      this.pos.set([p.x + S.x, p.y + S.y, p.z + S.z, p.x - S.x, p.y - S.y, p.z - S.z], i * 6); this.al[i * 2] = this.al[i * 2 + 1] = Math.pow(s, 1.6); }
+    this.mesh.geometry.attributes.position.needsUpdate = true; this.mesh.geometry.attributes.alpha.needsUpdate = true;
+  }
+}
+// par brilho + núcleo claro
+const ribbonPair = (col, w) => ({ glow: new Ribbon(col, w), core: new Ribbon(0xfff0d0, w * .3), set(pts, k = 1) { this.glow.set(pts, k); this.core.set(pts, k * .9); } });
+const RR = [0, 1, 2].map(() => ribbonPair(0xff3a2a, .07));      // rastros das pedrinhas do Kael
+const RG = ribbonPair(0xffb42a, .08);                            // rastro dourado (pedra do Davi)
+const RBIG = ribbonPair(0xff2a1a, .12);                          // pedra grande do Kael
+// pedrinhas vermelhas e a pedra grande
+const redStones = [0, 1, 2].map(() => { const s = makeStone(.042); s.ball.material = s.ball.material.clone(); s.ball.material.color.set(0xffb0a0); scene.add(s); EXTRA.push(s); return s; });
+const redSpirals = [0, 1, 2].map(() => { const s = makeSpiral(.11, 2.2, .004); s.traverse(m => { if (m.material?.color) m.material.color.set(0xff4a2a); }); scene.add(s); EXTRA.push(s); return s; });
+const bigRed = makeStone(.075); bigRed.ball.material = bigRed.ball.material.clone(); bigRed.ball.material.color.set(0xffa090); scene.add(bigRed); EXTRA.push(bigRed);
+const bigSpiral = makeSpiral(.2, 2.6, .006); bigSpiral.traverse(m => { if (m.material?.color) m.material.color.set(0xff3a1a); }); scene.add(bigSpiral); EXTRA.push(bigSpiral);
+function placeRed(i, p, spin, op = 1, sc = 1) { const s = redStones[i]; s.visible = true; s.position.copy(p); s.scale.setScalar(sc); s.ball.rotation.set(.3, spin, 0);
+  if (op > 0) { redSpirals[i].position.copy(p); redSpirals[i].scale.setScalar(sc); redSpirals[i].set(op, spin * .5); } }
+// órbita em volta de um centro (3 pedrinhas); devolve as posições e desenha os rastros
+function orbit3(center, R, ang, op = 1, { tilt = .25, trail = .9, k = 1, sc = 1 } = {}) {
+  const P = (i, a) => center.clone().add(new THREE.Vector3(Math.cos(a + i * TAU / 3) * R, Math.sin(a * 2 + i) * R * tilt, Math.sin(a + i * TAU / 3) * R));
+  for (let i = 0; i < 3; i++) { placeRed(i, P(i, ang), ang * 6, op, sc); const pts = []; for (let j = 0; j <= 14; j++) pts.push(P(i, ang - trail + trail * j / 14)); RR[i].set(pts, k * op); }
+  return [0, 1, 2].map(i => P(i, ang));
+}
+
+// =====================================================================
+// AMBIENTE NOTURNO MAIS RICO: névoa baixa ao luar, brasas das tochas, muro que racha
+// =====================================================================
+C.mist3 = []; { const r = rng(303); for (let i = 0; i < 16; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0x50608a, transparent: true, opacity: .06, depthWrite: false }));
+  sp.scale.set(4 + r() * 3, 1.0 + r() * .6, 1); sp.position.set(-6 + r() * 12, .25 + r() * .5, -4 + r() * 8); sp.base = sp.position.x; sp.ph = r() * 6; C.add(sp); C.mist3.push(sp); } }
+C.embers = makeParticles({ n: 90, size: .045, color: 0xff9a40, box: [12, 4, 9], vel: [.15, .55, 0], wob: .3, opacity: 1, add: true, seed: 81 }); C.add(C.embers);
+const crackCv = document.createElement('canvas'); crackCv.width = 1024; crackCv.height = 900; const crackCtx = crackCv.getContext('2d');
+const crackTex = new THREE.CanvasTexture(crackCv); crackTex.colorSpace = THREE.SRGBColorSpace;
+C.crack = mesh(new THREE.PlaneGeometry(3.2, 2.8), basic(0xffffff, { map: crackTex, transparent: true, depthWrite: false }), { pos: [1.4, 1.75, -4.25], parent: C, shadow: false });
+const CRACKS = (() => { const r = rng(17), segs = []; const grow = (x, y, a, len, depth) => { if (depth > 5 || len < 14) return; let px = x, py = y; const n = 5 + Math.floor(r() * 4);
+    for (let i = 0; i < n; i++) { const nx = px + Math.cos(a) * len / n * (1 + r() * .4), ny = py + Math.sin(a) * len / n * (1 + r() * .4); segs.push([px, py, nx, ny, depth, segs.length]); px = nx; py = ny; a += (r() - .5) * .7;
+      if (r() < .32) grow(px, py, a + (r() > .5 ? 1 : -1) * (.5 + r() * .7), len * .55, depth + 1); } };
+  for (let k = 0; k < 7; k++) grow(512, 450, k / 7 * TAU + r() * .4, 360 + r() * 140, 0); return segs; })();
+let crackLast = -1;
+function drawCrack(k) { if (Math.abs(k - crackLast) < .002) return; crackLast = k; const g = crackCtx; g.clearRect(0, 0, 1024, 900); if (k <= 0) { crackTex.needsUpdate = true; return; }
+  const N = Math.floor(CRACKS.length * k); g.lineCap = 'round';
+  for (let i = 0; i < N; i++) { const [x0, y0, x1, y1, d] = CRACKS[i]; g.strokeStyle = 'rgba(25,12,8,.92)'; g.lineWidth = Math.max(1.5, 9 - d * 1.6); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    g.strokeStyle = 'rgba(255,215,170,.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 + 3, y0 + 3); g.lineTo(x1 + 3, y1 + 3); g.stroke(); }
+  g.fillStyle = 'rgba(20,10,6,.85)'; g.beginPath(); g.arc(512, 450, 30 * Math.min(1, k * 3), 0, TAU); g.fill(); crackTex.needsUpdate = true; }
+{ const prev = C.onShow; C.onShow = (o) => { prev(o); const n = !!o.night;
+    C.mist3.forEach(m => { m.visible = n; m.position.x = m.base + Math.sin(FR.t * .15 + m.ph) * .8; m.material.opacity = .05 + Math.sin(FR.t * .3 + m.ph) * .015; });
+    if (C.smoke) C.smoke.material.opacity = .05;
+    C.embers.visible = n; if (n) C.embers.update(FR.t, [0, 1.8, -1]);
+    drawCrack(o.crack ?? 0); C.crack.visible = (o.crack ?? 0) > 0; }; }
+
+// =====================================================================
+// EFEITOS DE TELA NOVOS
+// =====================================================================
+// "metade esquerda em branco": papel com traços de lápis e borda rasgada que respira
+const paperPat = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#f3ede0'; g.fillRect(0, 0, 256, 256); const r = rng(5);
+  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${r() > .5 ? '120,100,70' : '255,255,255'},${r() * .08})`; g.fillRect(r() * 256, r() * 256, 2, 2); } return ov.createPattern(c, 'repeat'); })();
+function neglectFX(edge, a = 1) { if (a <= 0 || edge <= 0) return; ov.save(); ov.globalAlpha = a; ov.beginPath(); ov.moveTo(0, 0);
+  for (let y = 0; y <= H; y += 24) { const x = edge + Math.sin(y * .02 + FR.t * 3) * 14 + Math.sin(y * .071) * 9; ov.lineTo(x, y); } ov.lineTo(0, H); ov.closePath();
+  ov.fillStyle = paperPat; ov.fill(); ov.clip(); const r = rng(frameNo(FR.t) % 3 + 2); ov.strokeStyle = 'rgba(90,80,70,.18)'; ov.lineWidth = 2;
+  for (let i = 0; i < 40; i++) { const x = r() * edge, y = r() * H, L = 40 + r() * 120; ov.beginPath(); ov.moveTo(x, y); ov.lineTo(x + L * .7, y - L * .3); ov.stroke(); }
+  ov.restore(); ov.save(); ov.globalAlpha = a * .5; ov.strokeStyle = 'rgba(70,55,40,.6)'; ov.lineWidth = 3; ov.beginPath();
+  for (let y = 0; y <= H; y += 24) { const x = edge + Math.sin(y * .02 + FR.t * 3) * 14 + Math.sin(y * .071) * 9; y ? ov.lineTo(x, y) : ov.moveTo(x, y); } ov.stroke(); ov.restore(); }
+// feixe de luar (cenas noturnas)
+function moonBeam(a = .5) { ov.save(); ov.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const x0 = W * .55 + i * 90 + Math.sin(FR.t * .3 + i) * 20;
+  const g = ov.createLinearGradient(x0, 0, x0 - 500, H); g.addColorStop(0, `rgba(150,175,255,${a * .12})`); g.addColorStop(1, 'rgba(150,175,255,0)'); ov.fillStyle = g;
+  ov.beginPath(); ov.moveTo(x0, -10); ov.lineTo(x0 + 70, -10); ov.lineTo(x0 - 420, H); ov.lineTo(x0 - 560, H); ov.closePath(); ov.fill(); } ov.restore(); }
+// película antiga (flashback): riscos, poeira, cantos queimados e tremulação
+function filmFX(a = 1) { const r = rng(frameNo(FR.t)); ov.save(); ov.globalAlpha = a;
+  for (let i = 0; i < 3; i++) { if (r() < .6) { const x = r() * W; ov.strokeStyle = 'rgba(40,25,10,.35)'; ov.lineWidth = 1 + r() * 2; ov.beginPath(); ov.moveTo(x, 0); ov.lineTo(x + (r() - .5) * 30, H); ov.stroke(); } }
+  for (let i = 0; i < 25; i++) { ov.fillStyle = `rgba(${r() > .5 ? '30,20,10' : '255,245,220'},${.3 + r() * .4})`; ov.beginPath(); ov.arc(r() * W, r() * H, 1 + r() * 4, 0, TAU); ov.fill(); }
+  const g = ov.createRadialGradient(W / 2, H / 2, W * .35, W / 2, H / 2, H * .75); g.addColorStop(0, 'rgba(60,35,10,0)'); g.addColorStop(1, 'rgba(60,35,10,.65)'); ov.fillStyle = g; ov.fillRect(0, 0, W, H);
+  ov.fillStyle = `rgba(255,240,210,${(r() - .5) * .06 + .03})`; ov.fillRect(0, 0, W, H); ov.restore(); }
+const GR_SEPIA = { sat: .22, tint: [1.18, 1.0, .74], vig: .7, grain: .06, ca: .004, expo: 1.02 };
+const GR_NIGHT3 = { ...GR.night, sat: .92, tint: [.93, .98, 1.1], vig: .64 };
+// transição em chicote: borra a imagem 3D na horizontal perto do corte
+const glCanvas = document.getElementById('gl');
+function whipSmear(k, dir = 1) { if (k <= 0) return; ov.save(); ov.globalAlpha = .18 * k; for (let i = 1; i <= 7; i++) ov.drawImage(glCanvas, 0, 0, glCanvas.width, glCanvas.height, dir * i * 26 * k, 0, W, H); ov.restore();
+  ov.save(); ov.globalAlpha = .5 * k; speedStreaks(0, k * .8, { color: 'rgba(255,255,255,', n: 30 }); ov.restore(); }
+const WHIPS = [3, 6, 8, 10, 17, 19, 22, 23];   // planos que entram com chicote
+
+// =====================================================================
+// LABORATÓRIO: Terra e Lua, patinadora, prato que gira
+// =====================================================================
+const L = SETS.lab2;
+{ const earthT = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#2a6ac8'; g.fillRect(0, 0, w, h); const r = rng(12); g.fillStyle = '#4aa84a';
+    for (let i = 0; i < 26; i++) { const x = r() * w, y = h * .2 + r() * h * .6; g.beginPath(); for (let k = 0; k < 9; k++) { const a = k / 9 * TAU, rr = 30 + r() * 70; g.lineTo(x + Math.cos(a) * rr * 1.4, y + Math.sin(a) * rr); } g.fill(); }
+    g.fillStyle = '#f4f8fa'; g.fillRect(0, 0, w, 34); g.fillRect(0, h - 34, w, 34); g.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 30; i++) { g.beginPath(); g.ellipse(r() * w, r() * h, 60, 12, 0, 0, TAU); g.fill(); } });
+  const moonT = canvasTex(256, 128, (g, w, h) => { g.fillStyle = '#c9c6c0'; g.fillRect(0, 0, w, h); const r = rng(3); for (let i = 0; i < 30; i++) { g.fillStyle = 'rgba(120,115,110,.5)'; g.beginPath(); g.arc(r() * w, r() * h, 3 + r() * 9, 0, TAU); g.fill(); } });
+  L.earth = group(L, [80, 0, 0]); L.earthBall = mesh(new THREE.SphereGeometry(.8, 48, 32), toon(0xffffff, { map: earthT }), { parent: L.earth, ol: true, olt: .015 });
+  const atm = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0x6ab8ff, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false })); atm.scale.setScalar(2.4); L.earth.add(atm);
+  L.moon3 = mesh(new THREE.SphereGeometry(.2, 32, 20), toon(0xffffff, { map: moonT }), { parent: L.earth, ol: true, olt: .01 });
+  const ringPts = []; for (let i = 0; i <= 120; i++) { const a = i / 120 * TAU; ringPts.push(new THREE.Vector3(Math.cos(a) * 2.0, 0, Math.sin(a) * 2.0)); }
+  { const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts), new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: .08, gapSize: .06, transparent: true, opacity: .5 })); ln.computeLineDistances(); L.earth.add(ln); }
+  // gelo da patinadora
+  L.ice = group(L, [100, 0, 0]); cyl(1.6, 1.6, .05, toon(0xd8f0ff, { transparent: true, opacity: .8 }), { pos: [0, -.03, 0], parent: L.ice }, 48);
+  for (let i = 0; i < 5; i++) mesh(new THREE.TorusGeometry(.4 + i * .25, .006, 4, 64), basic(0xffffff, { transparent: true, opacity: .4 }), { pos: [0, .005, 0], rot: [PI / 2, 0, 0], parent: L.ice, shadow: false });
+  // prato
+  const plateT = canvasTex(512, 512, (g, w) => { const c = w / 2; g.fillStyle = '#f6f2ea'; g.beginPath(); g.arc(c, c, 250, 0, TAU); g.fill(); g.strokeStyle = '#2f6fb3'; g.lineWidth = 10; g.beginPath(); g.arc(c, c, 232, 0, TAU); g.stroke(); g.strokeStyle = 'rgba(0,0,0,.08)'; g.lineWidth = 4; g.beginPath(); g.arc(c, c, 180, 0, TAU); g.stroke(); });
+  const foodT = canvasTex(512, 512, (g, w) => { const c = w / 2, r = rng(4); g.save(); g.beginPath(); g.arc(c, c, 170, PI / 2, PI * 1.5); g.closePath(); g.clip();
+    g.fillStyle = '#f4ead0'; g.beginPath(); g.arc(c - 40, c - 50, 90, 0, TAU); g.fill(); for (let i = 0; i < 160; i++) { g.fillStyle = 'rgba(220,205,170,.9)'; g.beginPath(); g.ellipse(c - 40 + (r() - .5) * 160, c - 50 + (r() - .5) * 160, 6, 3, r() * 3, 0, TAU); g.fill(); }
+    g.fillStyle = '#7a3a1a'; for (let i = 0; i < 30; i++) { g.beginPath(); g.ellipse(c - 90 + (r() - .5) * 90, c + 80 + (r() - .5) * 60, 9, 6, 0, 0, TAU); g.fill(); }
+    g.fillStyle = '#4aa83a'; for (let i = 0; i < 22; i++) { g.beginPath(); g.arc(c - 30 + (r() - .5) * 70, c + 70 + (r() - .5) * 70, 9, 0, TAU); g.fill(); }
+    g.fillStyle = '#ff8a2a'; for (let i = 0; i < 10; i++) { g.save(); g.translate(c - 120 + r() * 40, c - 10 + (r() - .5) * 100); g.rotate(r() * 3); g.fillRect(-14, -5, 28, 10); g.restore(); } g.restore(); });
+  L.plate = group(L, [120, 0, 0]); mesh(new THREE.CylinderGeometry(1.0, .8, .08, 64), [toon(0xf0ece4), toon(0xffffff, { map: plateT }), toon(0xf0ece4)], { parent: L.plate, ol: true, olt: .01 });
+  L.food = mesh(new THREE.CircleGeometry(.66, 48), basic(0xffffff, { map: foodT, transparent: true }), { pos: [0, .05, 0], rot: [-PI / 2, 0, 0], parent: L.plate, shadow: false });
+  L.sub.push(L.earth, L.ice, L.plate);
+}
+
+const NIGHT = (o = {}) => { const s = show('court', { night: true, ...o }); FR.grade = GR_NIGHT3; FR.bloom = .9; FR.dust = false; FR.moon3 = true; return s; };
+window.POSTFX = ({ u, d, id }) => {
+  if (FR.moon3) FR.ov.unshift(() => moonBeam(.7));
+  if (FR.rays && FR.grade !== GR.night && FR.grade !== GR_NIGHT3) FR.ov.unshift(() => godRays(.55));
+  if (WHIPS.includes(id) && u < .14) FR.ov.push(() => whipSmear(1 - u / .14, 1));
+  if (WHIPS.includes(id + 1) && d - u < .1) FR.ov.push(() => whipSmear(1 - (d - u) / .1, -1));
+};
+// posições do confronto
+const KP = [1.6, 0, -2.3], MP = [-1.0, 0, .5];
+const MRY = Math.atan2(KP[0] - MP[0], KP[2] - MP[2]), KRY = Math.atan2(MP[0] - KP[0], MP[2] - KP[2]);
+const LEFT_OF_MONK = [MP[0] + Math.cos(MRY) * 1.0, 0, MP[2] - Math.sin(MRY) * 1.0];
+const standMonk = (o = {}, f = {}) => { put(monk(), 'court', MP, MRY); pose(monk(), { lsh: [-.3, 0, .2], rsh: [-.3, 0, -.2], ...o }); face(monk(), { eyes: 'squint', ...f }); };
+const standKael = (o = {}, f = {}, p = KP, ry = KRY) => { put(kael(), 'court', p, ry); pose(kael(), { lsh: [-.4, 0, .4], rsh: [-.4, 0, -.4], ...o }); face(kael(), { brows: 'angry', eyes: 'dot', ...f }); };
+const MONK_R = [MP[0] - Math.cos(MRY) * .38, 1.58, MP[2] + Math.sin(MRY) * .38];   // alvo à esquerda da tela: o monge fica na metade direita
+const chest = (Hm) => worldOf(Hm.spine).add(new THREE.Vector3(0, .45, 0));
+
+// ---- os planos ----
+// 1 — gancho: "E se uma pedrinha te fizesse esquecer metade do mundo?" (rosto do monge, a esquerda vira papel)
+SH[1] = ({ u, d }) => {
+  NIGHT(); standMonk({}, { eyes: u > 1.95 ? 'big' : 'squint', brows: u > 1.95 ? 'sad' : 'neutral' });
+  const k = ease(u / d); cam('court', [MP[0] + Math.sin(MRY) * lerp(3.0, 2.6, k), 1.7, MP[2] + Math.cos(MRY) * lerp(3.0, 2.6, k)], MONK_R, { fov: 34 });
+  const P = redStones[0]; const pq = clamp((u - .45) / 1.5); const from = cw([MP[0] - 1.6, 2.1, MP[2] + .4]), to = worldOf(monk().lsh);
+  if (u > .45 && u < 1.95) { const B = bez(from, cw([MP[0] - .6, 2.6, MP[2] + 1.2]), to); placeRed(0, B(pq), u * 40, 1); const pts = []; for (let j = 0; j <= 14; j++) pts.push(B(Math.max(0, pq - .35 + .35 * j / 14))); RR[0].set(pts, 1); }
+  FR.ov.push(() => neglectFX(W / 2 * easeOut(clamp((u - 1.95) / .5)), 1));
+  impact(u, 1.95, [1, .3, .2], .06); zoomPunch(.12 * decay(u, 1.95, 4)); FR.shake = .03 * decay(u, 1.95, 6);
+  FR.ov.push(() => onoma('TÓC!', W * .72, H * .3, FR.t - u + 1.95, { size: 120, rot: .12 }));
+};
+// 2 — recap: o Kael no muro com as três pedrinhas
+SH[2] = ({ u, d }) => {
+  const camP = [1.0, .9, 1.6], tgt = [1.5, 4.3, -4.45]; const dir = tgt.map((v, i) => v - camP[i]); const n = Math.hypot(...dir);
+  NIGHT({ moonAt: camP.map((v, i) => v + dir[i] / n * 34 + (i === 1 ? .6 : 0)) }); FR.bloom = 1.1;
+  const K = CH.kael; put(K, 'court', [1.5, 3.45, -4.45], 0); pose(K, { rsh: [-1.4, 0, -.5], rel: [-1.0, 0, 0], lsh: [-.2, 0, .2] }); face(K, { eyes: 'dot', brows: 'angry' });
+  const k = ease(u / d); cam('court', [camP[0], camP[1] + k * .25, camP[2] + k * .5], tgt, { fov: 36, ap: .0008 });
+  scene.updateMatrixWorld(true); orbit3(worldOf(K.rtip).add(new THREE.Vector3(0, .12, 0)), .3, u * 5, sm(.2, .6, u));
+  FR.ov.unshift(() => focusLines(W / 2, H * .3, .28, { color: 'rgba(0,0,10,' }));
+};
+// 3 — ele pulou; as pedrinhas continuaram em órbita com o giro que ele tinha dado
+SH[3] = ({ u, d }) => {
+  NIGHT(); const land = .95; const q = clamp(u / land);
+  const p = [lerp(1.5, KP[0], q), u < land ? lerp(3.45, 0, easeIn(q)) + Math.sin(q * PI) * .8 : 0, lerp(-4.45, KP[2], q)];
+  standKael(u < land ? { lsh: [-2.6, 0, .6], rsh: [-2.6, 0, -.6], lkn: [1.0, 0, 0], rkn: [.6, 0, 0] } : { hy: lerp(.6, .95, sm(land, land + .5, u)), lkn: [1.4 * (1 - sm(land, land + .5, u)), 0, 0], rkn: [1.4 * (1 - sm(land, land + .5, u)), 0, 0], spine: [.4 * (1 - sm(land, land + .5, u)), 0, 0], rsh: [-1.3, 0, -.4], rel: [-.9, 0, 0] }, {}, p);
+  standMonk({}, { eyes: 'big', brows: 'up' }); put(davi(), 'court', [-2.4, 0, 1.7], .6); pose(davi(), { lsh: [-.6, 0, .4], rsh: [-.6, 0, -.4] }); face(davi(), { eyes: 'big', mouth: 'o' });
+  scene.updateMatrixWorld(true); orbit3(worldOf(kael().rtip).add(new THREE.Vector3(0, .1, 0)), .3, u * 5 + 1, 1);
+  const k = ease(u / d); cam('court', [lerp(3.6, 3.2, k), lerp(2.2, 1.9, k), lerp(3.4, 3.0, k)], [.6, 1.2, -1.6], { fov: 44 });
+  FR.shake = .07 * decay(u, land, 6); impact(u, land, [1, .4, .3], .06);
+  FR.ov.push(() => { if (u > land) { const [x, y] = proj(cw([KP[0], .05, KP[2]]).toArray()); spiralWave(x, y, (u - land) / .8, .8, { col: RED, R: 380, sy: .3 }); }
+    onoma('TUM!', W * .62, H * .55, FR.t - u + land, { size: 140, rot: -.1, c1: '#ffffff', c2: '#ff7a5a' }); });
+};
+// 4 — a regra: o giro nasce na mão de quem gira; sem toque, sem giro
+SH[4] = ({ u, d }) => {
+  NIGHT(); FR.bloom = 1.0;
+  kaelHand.visible = true; kaelHand.scale.setScalar(1); kaelHand.position.set(...wp('court', [0, 1.1, 1.2])); kaelHand.rotation.set(-.35, .3, 0);
+  cam('court', [1.0, 3.1, 4.3], [0, 1.12, 1.0], { fov: 34, ap: .002 }); scene.updateMatrixWorld(true);
+  const pal = palmPoint(kaelHand, camera); const touches = [.96, 2.24, 3.24];
+  const offs = [new THREE.Vector3(-.28, .02, .1), new THREE.Vector3(0, .05, -.05), new THREE.Vector3(.28, .02, .1)];
+  touches.forEach((t0, i) => { const on = u > t0; const p = pal.clone().add(offs[i]); placeRed(i, p, on ? (u - t0) * 30 : 0, on ? sm(t0, t0 + .2, u) : 0, 2.2); });
+  const still = u > 3.8; if (still) { stone.visible = true; stone.position.copy(pal.clone().add(new THREE.Vector3(.0, .02, .55))); stone.scale.setScalar(2.2); stone.ball.rotation.set(.3, 0, 0); }
+  FR.ov.push(() => { touches.forEach((t0, i) => { const p = proj(pal.clone().add(offs[i]).toArray()); if (u > t0 - .15 && u < t0 + .4) { const kk = 1 - Math.abs(u - t0) / .4; sparkBurst(p[0], p[1], 60, 16, kk, RED, i + 3); circle(p[0], p[1], 50 + (u - t0) * 120, { stroke: '#ff6a4a', w: 6, a: Math.max(0, kk) }); } });
+    if (still) { const p = proj(stone.position.toArray()); const a = sm(3.8, 4.0, u); circle(p[0], p[1], 70, { stroke: '#ffffff', w: 6, a }); if (u > 4.7) { line([[p[0] - 60, p[1] - 60], [p[0] + 60, p[1] + 60]], { color: '#ff4a3a', w: 10 }); line([[p[0] + 60, p[1] - 60], [p[0] - 60, p[1] + 60]], { color: '#ff4a3a', w: 10 }); } txt('SEM TOQUE', p[0], p[1] + 120, { size: 48, color: '#fff', a }); }
+    txt('REGRA DO GIRO', W / 2, 300, { size: 70, color: '#ffc21a', a: sm(.9, 1.1, u), scale: backOut((u - .9) / .25) }); });
+  FR.ov.unshift(() => focusLines(W / 2, H * .55, .2, { color: 'rgba(255,200,170,' }));
+};
+// 5 — Na real: órbita é cair sem parar (Terra e Lua)
+SH[5] = ({ u, d }) => {
+  show('lab2', { sub: [SETS.lab2.earth] }); FR.grade = GR.sci; FR.bloom = .7; FR.dust = false;
+  const L2 = SETS.lab2; L2.earthBall.rotation.y = u * .6; const a = u * .9; L2.moon3.position.set(Math.cos(a) * 2.0, 0, Math.sin(a) * 2.0);
+  cam('lab2', [80, 3.2, 4.4], [80, -.2, 0], { fov: 40 });
+  FR.ov.push(() => { const mp = proj(L2.moon3.getWorldPosition(new THREE.Vector3()).toArray()), ep = proj(wp('lab2', [80, 0, 0]));
+    const g = sm(1.2, 1.5, u), v = sm(2.3, 2.6, u);
+    if (g) { const dx = ep[0] - mp[0], dy = ep[1] - mp[1], L0 = Math.hypot(dx, dy); arrow(mp[0], mp[1], mp[0] + dx / L0 * 150 * g, mp[1] + dy / L0 * 150 * g, { color: '#ff8a4a', w: 10, glow: 12 }); txt('CAI', mp[0] + dx / L0 * 190, mp[1] + dy / L0 * 190 - 30, { size: 46, color: '#ff8a4a', a: g }); }
+    if (v) { const tx = -Math.sin(a), tz = Math.cos(a); const ahead = proj(wp('lab2', [80 + Math.cos(a) * 2 + tx * .9, 0, Math.sin(a) * 2 + tz * .9])); arrow(mp[0], mp[1], lerp(mp[0], ahead[0], v), lerp(mp[1], ahead[1], v), { color: '#8fd0ff', w: 10 }); txt('ANDA PRO LADO', ahead[0], ahead[1] - 50, { size: 42, color: '#8fd0ff', a: v }); }
+    if (u > 4.0) txt('NUNCA CHEGA', W / 2, 300, { size: 70, color: '#ffc21a', scale: backOut((u - 4.0) / .25) }); });
+};
+// 6 — o Kael fechou os braços e as pedrinhas giraram mais rápido
+SH[6] = ({ u, d }) => {
+  NIGHT(); const cl = sm(.4, 1.2, u);
+  standKael({ lsh: [lerp(-1.5, -.6, cl), 0, lerp(1.4, .2, cl)], rsh: [lerp(-1.5, -.6, cl), 0, lerp(-1.4, -.2, cl)], lel: [lerp(0, -1.6, cl), 0, 0], rel: [lerp(0, -1.6, cl), 0, 0] }, { eyes: 'squint', mouth: 'smile' });
+  const R = lerp(.75, .32, cl), w = lerp(3, 11, cl); G.ang6 = (G.ang6 ?? 0); const ang = u * 3 + Math.max(0, u - .4) * Math.max(0, u - .4) * 4 * cl;
+  scene.updateMatrixWorld(true); orbit3(chest(kael()), R, ang, 1, { trail: lerp(.6, 1.2, cl), tilt: .15 });
+  cam('court', [KP[0] - 1.9, 1.5, KP[2] + 4.2], [KP[0], 1.25, KP[2]], { fov: 40 });
+  FR.ov.unshift(() => speedStreaks(.1, .3 * cl));
+  FR.ov.push(() => { const p = proj(chest(kael()).toArray()); for (let i = 0; i < 2; i++) glowStroke(() => ov.arc(p[0], p[1], 120 + R * 220, -ang * 2 + i * PI, -ang * 2 + i * PI + 1.4), RED, 5, 14, .6 * cl); });
+};
+// 7 — Na real: patinadora — braço fechado, giro mais rápido; o giro se concentra
+SH[7] = ({ u, d }) => {
+  show('lab2', { sub: [SETS.lab2.ice] }); FR.grade = GR.sci; FR.bloom = .6; FR.dust = false;
+  const cl = sm(1.1, 1.6, u); const S = CH.skater; const ang = u * lerp(5, 5, 0) + Math.max(0, u - 1.1) * Math.max(0, u - 1.1) * 7 * cl + u * 4;
+  put(S, 'lab2', [100, .02, 0], ang); pose(S, { lsh: [-1.5 + cl * .9, 0, lerp(1.4, .15, cl)], rsh: [-1.5 + cl * .9, 0, lerp(-1.4, -.15, cl)], lel: [-1.4 * cl, 0, 0], rel: [-1.4 * cl, 0, 0], lhip: [-.1, 0, .1], rkn: [.6, 0, 0] }); face(S, { eyes: 'closed', mouth: 'smile' });
+  cam('lab2', [100, 1.6, 4.0], [100, 1.0, 0], { fov: 40 });
+  FR.ov.push(() => { const cx = W / 2, cy = H * .5, Rr = lerp(330, 140, cl);
+    for (let i = 0; i < 3; i++) { ov.save(); ov.globalAlpha = .6; ov.strokeStyle = '#ffffff'; ov.lineWidth = 5; ov.beginPath(); ov.ellipse(cx, cy - 80 + i * 40, Rr, Rr * .22, 0, -ang * 2 - i, -ang * 2 - i + 2); ov.stroke(); ov.restore(); }
+    const rpm = Math.round(lerp(60, 240, cl) / 10) * 10; txt(`${rpm} RPM`, W / 2, 300, { size: 70, color: cl > .5 ? '#ffc21a' : '#ffffff' });
+    const v = sm(2.9, 3.2, u); if (v) { const y0 = H * .78; ov.save(); ov.globalAlpha = v; ov.fillStyle = 'rgba(255,255,255,.15)'; ov.fillRect(W * .15, y0, W * .7, 26);
+      ov.fillStyle = '#8fd0ff'; ov.fillRect(W * .15, y0, W * .7 * lerp(1, .35, cl), 26); ov.fillStyle = '#ffd34a'; ov.fillRect(W * .15, y0 + 50, W * .7 * lerp(.35, 1, cl), 26); ov.restore();
+      txt('RAIO', W * .12, y0 + 13, { size: 36, color: '#8fd0ff', align: 'right', a: v }); txt('VELOCIDADE', W * .12, y0 + 63, { size: 36, color: '#ffd34a', align: 'right', a: v }); txt('O GIRO SE CONCENTRA', W / 2, y0 - 60, { size: 48, color: '#ffffff', a: sm(4.1, 4.4, u) }); } });
+};
+// 8 — girou a pedra grande na palma e jogou; no ar, as três pequenas se soltaram
+SH[8] = ({ u, d }) => {
+  NIGHT(); const thr = 2.0, split = 3.4;
+  if (u < thr) { standKael({ rsh: [lerp(-1.2, -2.6, sm(1.5, 1.9, u)), 0, -.4], rel: [-1.0, 0, 0] }, { mouth: 'smile', eyes: 'squint' });
+    scene.updateMatrixWorld(true); const p = worldOf(kael().rtip).add(new THREE.Vector3(0, .12, 0)); const spin = u * (10 + u * 14);
+    bigRed.visible = true; bigRed.position.copy(p); bigRed.ball.rotation.set(.3, spin, 0); bigSpiral.position.copy(p); bigSpiral.set(sm(1.2, 1.5, u), spin * .4);
+    const k = ease(u / thr); cam('court', [KP[0] - 1.5 + k * .3, 1.7, KP[2] + 2.8 - k * .4], [KP[0], 1.5, KP[2]], { fov: 38 });
+    FR.ov.push(() => { const pp = proj(p.toArray()); spiralFX(pp[0], pp[1], 90 + 60 * sm(1.2, 1.6, u), -spin * .3, sm(1.2, 1.5, u), { col: RED, w: 5 }); });
+  } else { standKael({ rsh: [-.4, 0, -.4], rel: [-.2, 0, 0] }, { mouth: 'smile' }); const A = cw([KP[0] - .1, 1.8, KP[2] + .1]), Bm = cw([MP[0] + .6, 1.6, MP[2] - .5]);
+    const q = (u - thr) / (d - thr); const P = (t) => A.clone().lerp(Bm, t * .85).add(new THREE.Vector3(0, Math.sin(t * PI) * .4, 0)); const p = P(q);
+    if (u < split) { bigRed.visible = true; bigRed.position.copy(p); bigRed.ball.rotation.set(.3, u * 50, 0); bigSpiral.position.copy(p); bigSpiral.set(1, u * 20); const pts = []; for (let j = 0; j <= 16; j++) pts.push(P(Math.max(0, q - .3 + .3 * j / 16))); RBIG.set(pts, 1); }
+    else { const s = sm(split, d, u); for (let i = 0; i < 3; i++) { const off = new THREE.Vector3(Math.cos(i * TAU / 3 + u * 4) * .35 * s, Math.sin(i * TAU / 3 + u * 4) * .35 * s, 0); placeRed(i, p.clone().add(off), u * 40, 1); RR[i].set([p.clone(), p.clone().add(off.clone().multiplyScalar(.5)), p.clone().add(off)], 1); } }
+    const back = P(Math.max(0, q - .14)); camera.position.copy(back.clone().add(new THREE.Vector3(.5, .3, .9))); camera.up.set(0, 1, 0); camera.lookAt(p); camera.fov = 44; camera.updateProjectionMatrix(); FR.focus = camera.position.distanceTo(p);
+    if (u > split && u < split + .1) FR.flash = .35; zoomPunch(.08 * decay(u, split, 5));
+    FR.ov.unshift(() => speedStreaks(-.4, .5));
+  }
+};
+// 9 — "Que nem o Wekapipo, de JoJo." (as três pedrinhas abrindo em leque, câmera lenta)
+SH[9] = ({ u, d }) => {
+  NIGHT(); const c = cw([.4, 1.7, -.8]); const s = .6 + u * .25;
+  const pos = [0, 1, 2].map(i => { const a = -PI / 2 + (i - 1) * .9; return c.clone().add(new THREE.Vector3(Math.cos(a) * s * .9, -Math.sin(a) * s * .5 * 0 + (i - 1) * .1, Math.sin(a) * s * .4 + .2)); });
+  pos.forEach((p, i) => { placeRed(i, p, u * 8, 1, 1.4); RR[i].set([c.clone(), c.clone().lerp(p, .5).add(new THREE.Vector3(0, .1, 0)), p], 1, .09); });
+  cam('court', [.4, 1.75, 1.3], [.4, 1.65, -.8], { fov: 40, ap: .002 });
+  FR.ov.unshift(() => { focusLines(W / 2, H * .45, .55, { color: 'rgba(255,190,170,' }); halftone(.3, '60,10,10'); });
+  FR.ov.push(() => pos.forEach((p, i) => { const pp = proj(p.toArray()); sparkBurst(pp[0], pp[1], 50, 10, .9, RED, 20 + i); }));
+};
+// 10 — cada uma fez uma curva diferente e acertou o monge pela esquerda
+SH[10] = ({ u, d }) => {
+  NIGHT(); const hit = 2.8; standMonk(u < hit ? {} : { lsh: [-.2, 0, 1.0], spine: [0, 0, .25] }, u < hit ? { eyes: 'squint' } : { eyes: 'big', mouth: 'o', brows: 'up' });
+  standKael({ rsh: [-1.3, 0, -.6], rel: [-.2, 0, 0] }, { mouth: 'smile' });
+  put(davi(), 'court', [-2.4, 0, 1.7], .6); pose(davi(), { lsh: [-.6, 0, .4], rsh: [-1.6, 0, -.4] }); face(davi(), { eyes: 'big', mouth: 'o' });
+  scene.updateMatrixWorld(true); const T = worldOf(monk().lsh); const start = cw([.4, 1.7, -.8]);
+  const ctrls = [cw([-2.6, 2.6, -2.4]), cw([.2, 3.2, 1.6]), cw([-3.0, .7, 1.2])];
+  const q = clamp(u / hit);
+  ctrls.forEach((cc, i) => { const B = bez(start, cc, T); const qi = clamp(q * (1 + i * .06)); if (u < hit) { placeRed(i, B(qi), u * 40, 1); const pts = []; for (let j = 0; j <= 18; j++) pts.push(B(Math.max(0, qi - .3 + .3 * j / 18))); RR[i].set(pts, 1); } });
+  cam('court', [2.6, 3.4, 4.6], [-.6, 1.0, -.2], { fov: 46 });
+  impact(u, hit, [1, .3, .2]); FR.shake = .07 * decay(u, hit, 6);
+  FR.ov.push(() => { if (u > hit) { const [x, y] = proj(T.toArray()); spiralWave(x, y, (u - hit) / .6, 1, { col: RED, R: 360, sy: .6 }); }
+    onoma('TÓC!', W * .3, H * .32, FR.t - u + hit, { size: 160, rot: -.12 }); });
+  if (u > hit) FR.ov.unshift(() => halftone(decay(u, hit, 3) * .8, '80,10,10'));
+};
+// 11 — e a metade esquerda do mundo sumiu pra ele (efeito vertigo + papel em branco)
+SH[11] = ({ u, d }) => {
+  NIGHT(); standMonk({ lsh: [-.2, 0, .6] }, { eyes: 'big', brows: 'sad', mouth: 'o', mouthSize: .7 });
+  const k = ease(u / d), dist = lerp(1.2, 3.4, k), hgt = .9, fov = 2 * Math.atan(hgt / dist) * 180 / PI;
+  cam('court', [MP[0] + Math.sin(MRY) * dist, 1.66, MP[2] + Math.cos(MRY) * dist], [MP[0] - Math.cos(MRY) * .3, 1.62, MP[2] + Math.sin(MRY) * .3], { fov, ap: .002 });
+  FR.ov.push(() => neglectFX(W / 2 * easeOut(clamp((u - .45) / .7)), 1));
+};
+// 12 — ele não ficou cego; só esqueceu que a esquerda existia (o Davi acena e o monge não vê)
+SH[12] = ({ u, d }) => {
+  NIGHT(); const look = Math.sin(u * 2.4) * .6 - .4; standMonk({ head: [0, look, 0] }, { eyes: 'dot', brows: 'sad', look: -1 });
+  put(davi(), 'court', LEFT_OF_MONK.map((v, i) => i === 2 ? v + .6 : v), MRY - PI * .8); pose(davi(), { rsh: [-2.5, 0, -.5 + Math.sin(u * 12) * .3], rel: [-.6, 0, 0], lsh: [-.4, 0, .3] }); face(davi(), { mouth: 'o', brows: 'up' });
+  cam('court', [MP[0] + .4, 1.6, MP[2] + 3.4], [MP[0] - .2, 1.3, MP[2] - .2], { fov: 42 });
+  FR.ov.push(() => { neglectFX(W * .48, .55); const [x, y] = proj(worldOf(davi().head).toArray()); if (u > 1.2) txt('?', proj(worldOf(monk().head).toArray())[0] + 80, proj(worldOf(monk().head).toArray())[1] - 120, { size: 110, color: '#ffffff', scale: backOut((u - 1.2) / .2) }); });
+};
+// 13 — Na real: heminegligência
+SH[13] = ({ u, d }) => {
+  const s = show('science', { sub: [SETS.science.brain] }); s.cereb.visible = false; FR.grade = GR.sci; FR.bloom = .7; FR.dust = false;
+  const k = ease(u / d); cam('science', [lerp(.6, 0, k), .4, lerp(5.6, 4.6, k)], [0, 0, 0], { fov: 38 });
+  FR.ov.push(() => { const a = sm(1.1, 1.4, u); txt('HEMINEGLIGÊNCIA', W / 2, 300, { size: 76, color: '#ffc21a', a, scale: backOut((u - 1.1) / .25) });
+    const c = proj(wp('science', [.35, .2, .3])); ov.save(); ov.globalCompositeOperation = 'lighter'; const g = ov.createRadialGradient(c[0], c[1], 10, c[0], c[1], 260); g.addColorStop(0, `rgba(255,190,80,${.4 * a})`); g.addColorStop(1, 'rgba(255,190,80,0)'); ov.fillStyle = g; ov.fillRect(c[0] - 260, c[1] - 260, 520, 520); ov.restore(); });
+};
+// 14 — o lado direito do cérebro cuida da esquerda do mundo
+SH[14] = ({ u, d }) => {
+  show('lab2', { sub: [] }); FR.grade = GR.sci; FR.dust = false; cam('lab2', [0, 0, 6], [0, 0, 0]);
+  FR.ov.push(() => { const cy = H * .36, bx = W / 2; const hurt = sm(2.9, 3.2, u), fade = sm(3.6, 4.3, u);
+    // cérebro visto de cima: duas metades
+    ov.save(); ov.fillStyle = '#f0a8b8'; ov.beginPath(); ov.ellipse(bx - 95, cy, 90, 150, 0, 0, TAU); ov.fill(); ov.fillStyle = hurt ? `rgb(${240},${lerp(168, 70, hurt) | 0},${lerp(184, 60, hurt) | 0})` : '#f0a8b8'; ov.beginPath(); ov.ellipse(bx + 95, cy, 90, 150, 0, 0, TAU); ov.fill(); ov.restore();
+    txt('ESQ.', bx - 95, cy, { size: 40, color: '#5a2030', stroke: 0 }); txt('DIR.', bx + 95, cy, { size: 40, color: '#5a2030', stroke: 0 });
+    if (hurt) { line([[bx + 50, cy - 50], [bx + 140, cy + 50]], { color: '#ff2a2a', w: 12 }); line([[bx + 140, cy - 50], [bx + 50, cy + 50]], { color: '#ff2a2a', w: 12 }); }
+    // mundo: duas metades embaixo
+    const wy = H * .74; ov.save(); ov.fillStyle = '#3a8ad8'; ov.fillRect(W * .1, wy - 140, W * .38, 280); ov.fillStyle = '#5ab04a'; ov.fillRect(W * .52, wy - 140, W * .38, 280); ov.restore();
+    txt('MUNDO ESQUERDO', W * .29, wy, { size: 38, color: '#fff' }); txt('MUNDO DIREITO', W * .71, wy, { size: 38, color: '#fff' });
+    const a1 = sm(.8, 1.4, u); if (a1) { glowStroke(() => { ov.moveTo(bx + 95, cy + 150); ov.quadraticCurveTo(bx, H * .55, lerp(bx + 95, W * .29, a1), lerp(cy + 150, wy - 150, a1)); }, GOLD, 8, 16, 1 - hurt * .7);
+      glowStroke(() => { ov.moveTo(bx - 95, cy + 150); ov.quadraticCurveTo(bx, H * .55, lerp(bx - 95, W * .71, a1), lerp(cy + 150, wy - 150, a1)); }, ['#e0f0ff', '#8fd0ff', '#3a8ad8'], 6, 12, 1); }
+    if (fade) { ov.save(); ov.globalAlpha = fade; ov.fillStyle = paperPat; ov.fillRect(W * .1, wy - 140, W * .38, 280); ov.restore(); txt('SOME DA ATENÇÃO', W * .29, wy + 190, { size: 40, color: '#ff8a6a', a: fade }); } });
+};
+// 15 — desenha um relógio com todos os números de um lado só
+SH[15] = ({ u, d }) => {
+  show('lab2', { sub: [] }); FR.grade = GR.sci; FR.dust = false; cam('lab2', [0, 0, 6], [0, 0, 0]);
+  FR.ov.push(() => { const cx = W / 2, cy = H * .45, R = 300; ov.save(); ov.fillStyle = paperPat; ov.translate(cx, cy); ov.rotate(-.03); ov.fillRect(-420, -480, 840, 960); ov.restore();
+    const draw = sm(.3, 1.0, u); ov.save(); ov.strokeStyle = '#2a2a3a'; ov.lineWidth = 7; ov.lineCap = 'round'; ov.beginPath(); for (let i = 0; i <= 90 * draw; i++) { const a = -PI / 2 + i / 90 * TAU; const rr = R + Math.sin(i * .7) * 4; ov[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } ov.stroke(); ov.restore();
+    const nums = Math.floor(clamp((u - 1.0) / 1.6) * 12); for (let i = 0; i < nums; i++) { const a = -PI / 2 + (i / 11) * PI; const rr = R * .78; ov.save(); ov.font = '700 64px RC'; ov.fillStyle = '#2a2a3a'; ov.textAlign = 'center'; ov.textBaseline = 'middle'; ov.fillText(String(i + 1), cx + Math.cos(a) * rr * .9 + 30, cy + Math.sin(a) * rr); ov.restore(); }
+    if (u > 2.6) { ov.save(); ov.globalAlpha = sm(2.6, 2.8, u); ov.strokeStyle = '#ff4a3a'; ov.lineWidth = 6; ov.setLineDash([16, 12]); ov.beginPath(); ov.arc(cx, cy, R * .82, PI / 2, PI * 1.5); ov.stroke(); ov.restore(); txt('VAZIO', cx - R * .5, cy, { size: 56, color: '#ff4a3a', stroke: 0 }); }
+    const pen = [cx + Math.cos(-PI / 2 + draw * TAU) * R, cy + Math.sin(-PI / 2 + draw * TAU) * R]; if (u < 2.7) { ov.save(); ov.translate(pen[0], pen[1]); ov.rotate(.7); ov.fillStyle = '#f2c94c'; ov.fillRect(-10, -160, 20, 150); ov.fillStyle = '#2a2a3a'; ov.beginPath(); ov.moveTo(-10, -10); ov.lineTo(10, -10); ov.lineTo(0, 10); ov.fill(); ov.restore(); } });
+};
+// 16 — Isso existe: come só metade do prato; gira o prato… e come o resto
+SH[16] = ({ u, d }) => {
+  const L2 = show('lab2', { sub: [SETS.lab2.plate] }); FR.grade = GR.sci; FR.dust = false; FR.bloom = .6;
+  const spin = sm(3.1, 3.9, u); L2.plate.rotation.y = spin * PI; L2.food.material.opacity = 1 - sm(4.2, 5.0, u);
+  cam('lab2', [120, 2.6, 1.6], [120, 0, 0], { fov: 40 });
+  FR.ov.push(() => { const c = proj(wp('lab2', [120, .05, 0])); if (u > 3.0 && u < 4.2) spiralFX(c[0], c[1], 300, -u * 6, sm(3.0, 3.2, u) * (1 - sm(3.9, 4.2, u)), { w: 6 });
+    if (u > .3 && u < 3.0) { txt('SÓ VÊ ESTE LADO', W * .72, H * .2, { size: 42, color: '#8fd0ff', a: sm(.3, .6, u) }); }
+    txt('ISSO EXISTE', W / 2, 260, { size: 64, color: '#ffc21a', a: sm(.1, .3, u), scale: backOut((u - .1) / .25) }); if (u > 3.2) txt('GIRA O PRATO', W / 2, H * .78, { size: 60, color: '#ffd34a', scale: backOut((u - 3.2) / .25) }); });
+};
+// 17 — "Bah, e o Kael sabia: o próximo ataque viria pela esquerda do monge."
+SH[17] = ({ u, d }) => {
+  NIGHT(); standKael({ rsh: [-1.3, 0, -.5], rel: [-1.2, 0, 0] }, { mouth: 'smile', eyes: 'squint', brows: 'angry' });
+  standMonk({ head: [0, -.3, 0] }, { eyes: 'dot', brows: 'sad' });
+  scene.updateMatrixWorld(true); orbit3(worldOf(kael().rtip).add(new THREE.Vector3(0, .12, 0)), .28, u * 6, 1);
+  const k = ease(u / d); const fx = (MP[0] - KP[0]) / 3.82, fz = (MP[2] - KP[2]) / 3.82; cam('court', [KP[0] - fx * lerp(2.7, 2.4, k) + 1.2, lerp(1.4, 1.3, k), KP[2] - fz * lerp(2.7, 2.4, k)], [MP[0], 1.2, MP[2]], { fov: 46 });
+  FR.ov.unshift(() => { const gr = ov.createRadialGradient(W / 2, H / 2, W * .3, W / 2, H / 2, H * .8); gr.addColorStop(0, 'rgba(160,20,30,0)'); gr.addColorStop(1, 'rgba(160,20,30,.4)'); ov.fillStyle = gr; ov.fillRect(0, 0, W, H); });
+  FR.ov.push(() => { const a = sm(2.9, 3.2, u); if (!a) return; const m = proj(worldOf(monk().head).toArray()), l = proj(cw(LEFT_OF_MONK).add(new THREE.Vector3(0, 1.4, 0)).toArray());
+    glowStroke(() => { ov.moveTo(m[0], m[1] - 40); ov.quadraticCurveTo((m[0] + l[0]) / 2, m[1] - 200, l[0], l[1]); }, RED, 8, 18, a); circle(l[0], l[1], 40, { stroke: '#ff4a3a', w: 8, a, glow: 16 }); txt('ESQUERDA', l[0], l[1] - 80, { size: 50, color: '#ff6a5a', a }); });
+};
+// 18 — o Davi entendeu e virou o olho esquerdo do mestre
+SH[18] = ({ u, d }) => {
+  NIGHT(); standMonk({}, { eyes: 'dot', brows: 'sad' }); const q = sm(.2, 1.6, u);
+  const from = [-2.4, 0, 1.7]; const p = from.map((v, i) => lerp(v, LEFT_OF_MONK[i], q)); put(davi(), 'court', p, q < 1 ? Math.atan2(LEFT_OF_MONK[0] - from[0], LEFT_OF_MONK[2] - from[2]) : MRY);
+  pose(davi(), q > 0 && q < 1 ? walkPose(u, 1.3, .5) : { lsh: [-.6, 0, .4], rsh: [-.6, 0, -.4] }); face(davi(), { brows: 'angry', eyes: 'dot' });
+  cam('court', [MP[0] - 2.6, 1.9, MP[2] + 3.0], [MP[0] - .4, 1.1, MP[2] - .4], { fov: 42 });
+  FR.ov.push(() => { const a = sm(1.4, 1.7, u); if (!a) return; const h = proj(worldOf(davi().head).toArray()); ov.save(); ov.globalAlpha = a; ov.strokeStyle = '#ffd34a'; ov.lineWidth = 7; ov.shadowColor = '#ffb020'; ov.shadowBlur = 20;
+    ov.beginPath(); ov.ellipse(h[0], h[1] - 110, 46, 26, 0, 0, TAU); ov.stroke(); ov.fillStyle = '#ffd34a'; ov.beginPath(); ov.arc(h[0], h[1] - 110, 13, 0, TAU); ov.fill(); ov.restore(); auraFX(davi(), a * .8); });
+};
+// 19 — "Esquerda!" Ele girou o corpo e desviou a primeira pedrinha (câmera lenta)
+SH[19] = ({ u, d }) => {
+  NIGHT(); FR.bloom = 1.0; standMonk({}, { eyes: 'big', brows: 'up' });
+  const dodge = sm(1.5, 2.3, u); const D = davi();
+  put(D, 'court', LEFT_OF_MONK, MRY + dodge * 1.4); pose(D, { spine: [-dodge * .3, -dodge * .4, dodge * .2], lsh: [-1.0, 0, .9], rsh: [-.8, 0, -.9], rkn: [.4 * dodge, 0, 0] }); face(D, { mouth: u < .7 ? 'o' : 'line', brows: 'angry', mouthSize: 1.2 });
+  const slow = (x) => x < 1.4 ? x : 1.4 + (x - 1.4) * .35;   // rampa de velocidade
+  const A = cw([-3.6, 1.6, -2.6]), Bp = cw([1.2, 1.5, 2.6]); const q = clamp(slow(u) / slow(d)); const P = (t) => A.clone().lerp(Bp, t).add(new THREE.Vector3(Math.sin(t * PI) * -.4, 0, 0));
+  placeRed(0, P(q), u * 40, 1); const pts = []; for (let j = 0; j <= 16; j++) pts.push(P(Math.max(0, q - .25 + .25 * j / 16))); RR[0].set(pts, 1);
+  cam('court', [LEFT_OF_MONK[0] + 1.2, 1.6, LEFT_OF_MONK[2] + 4.4], [LEFT_OF_MONK[0] - .1, 1.15, LEFT_OF_MONK[2]], { fov: 42 });
+  FR.ov.push(() => { if (dodge > 0) { auraFX(D, dodge); const [x, y] = proj(worldOf(D.hips).toArray()); spiralFX(x, y - 80, 220, -u * 7, dodge, { w: 6, sy: .55 }); }
+    onoma('ESQUERDA!', W * .5, H * .22, FR.t - u + .08, { size: 120, rot: -.06, dur: .7, c1: '#ffffff', c2: '#ffd34a' }); });
+  if (u > 1.4 && u < 2.4) FR.ov.unshift(() => halftone(.25, '40,20,60'));
+};
+// 20 — a segunda ele pegou no ar, deu o giro dele com a própria mão e devolveu
+SH[20] = ({ u, d }) => {
+  NIGHT(); const grab = .66, mine = 1.74, back = 3.1;
+  if (u < back) { const P = closeHand(u, 0, { pos: [1.0, 3.1, 4.3] }); FR.grade = GR_NIGHT3; const pal = P();
+    if (u < grab) { const from = pal.clone().add(new THREE.Vector3(-1.4, .8, -.8)); const q = clamp(u / grab); placeRed(1, from.clone().lerp(pal, easeIn(q)), u * 40, 1, 2.4); const pts = []; for (let j = 0; j <= 12; j++) pts.push(from.clone().lerp(pal, easeIn(Math.max(0, q - .4 + .4 * j / 12)))); RR[1].set(pts, 1, .12); }
+    else if (u < mine) { placeRed(1, pal, u * 40 * (1 - sm(grab, mine, u) * .9), 1 - sm(mine - .4, mine, u), 2.4); }
+    else { placeStone(pal, -(u - mine) * 35, sm(mine, mine + .25, u), 2.4, 1.5); }
+    FR.ov.push(() => { const [x, y] = proj(pal.toArray()); if (u > mine - .3 && u < mine + .5) { spiralWave(x, y, (u - mine + .3) / .8, 1, { R: 420, sy: .6 }); sparkBurst(x, y, 180, 30, 1, GOLD, 6); } if (u > mine) spiralFX(x, y, 160, -u * 8, sm(mine, mine + .3, u), { w: 6 }); });
+    impact(u, grab, [1, .4, .3], .06); impact(u, mine, [1, .85, .3], .06); zoomPunch(.08 * decay(u, mine, 5));
+    FR.ov.push(() => onoma('PLAFT!', W * .3, H * .3, FR.t - u + grab, { size: 110, rot: -.12, c1: '#ffffff', c2: '#ff9a7a' }));
+  } else { standKael({ lsh: [-1.2, 0, .9], rsh: [-1.2, 0, -.9] }, { eyes: 'big', brows: 'up', mouth: 'o' }); put(davi(), 'court', LEFT_OF_MONK, MRY); pose(davi(), { rsh: [-.4, 0, -.2], rel: [-.2, 0, 0] }); face(davi(), { brows: 'angry' }); standMonk({}, { eyes: 'dot' });
+    const A = cw([LEFT_OF_MONK[0] + .2, 1.6, LEFT_OF_MONK[2] + .1]), Bk = chest(kael()); const B = bez(A, cw([.8, 2.8, 1.8]), Bk); const q = clamp((u - back) / (d - back + .2));
+    placeStone(B(q), u * 40, 1, 1.2); const pts = []; for (let j = 0; j <= 16; j++) pts.push(B(Math.max(0, q - .35 + .35 * j / 16))); RG.set(pts, 1);
+    cam('court', [-.2, 2.6, 4.6], [.2, 1.2, -.9], { fov: 46 }); FR.ov.unshift(() => speedStreaks(-.5, .4));
+  }
+};
+// 21 — flashback em sépia: "Ele queria curar mais rápido. E aprendeu a desligar o corpo dos outros."
+SH[21] = ({ u, d }) => {
+  if (u < 1.0) { NIGHT(); standMonk({ head: [.15, 0, 0] }, { eyes: 'closed', brows: 'sad' }); cam('court', [MP[0] + Math.sin(MRY) * 2.1, 1.7, MP[2] + Math.cos(MRY) * 2.1], MONK_R, { fov: 34 }); FR.flash = sm(.75, 1.0, u) * .9; return; }
+  show('court'); FR.grade = GR_SEPIA; FR.bloom = .4; FR.dust = true; const off = sm(3.3, 3.8, u);
+  put(CH.monkYoung, 'court', [-1.8, 0, -.4], .9); pose(CH.monkYoung, { lsh: [-.3, 0, .2], rsh: [-.6, 0, -.3] }); face(CH.monkYoung, { eyes: 'squint', mouth: off ? 'o' : 'smile', brows: off ? 'up' : 'neutral' });
+  put(CH.patient, 'court', [.3, 0, 1.15], -1.4); pose(CH.patient, { ...SIT_CROSS, spine: [off * .6, 0, off * .3], head: [off * .5, 0, 0], lsh: [-.3, 0, .3 + off * .6], rsh: [-.3, 0, -.3 - off * .6] }); face(CH.patient, off ? { eyes: 'closed', mouth: 'o' } : { eyes: 'squint', mouth: 'smile' });
+  put(CH.kaelYoung, 'court', [1.35, 0, 1.75], -2.2); pose(CH.kaelYoung, { rsh: [-1.4, 0, -.2], rel: [-.6, 0, 0], lsh: [-.4, 0, .3] }); face(CH.kaelYoung, { brows: off ? 'angry' : 'up', eyes: 'dot', mouth: off ? 'smile' : 'line' });
+  scene.updateMatrixWorld(true); const tip = worldOf(CH.kaelYoung.rtip).add(new THREE.Vector3(0, .06, 0)); placeStone(tip, u * 30, 0);
+  const k = ease((u - 1) / (d - 1)); cam('court', [lerp(1.4, 1.1, k), 1.7, lerp(6.2, 5.8, k)], [.6, 1.0, 1.3], { fov: 44 });
+  FR.ov.push(() => { const p = proj(tip.toArray()), pt = proj(worldOf(CH.patient.head).toArray()); const col = off > .5 ? RED : GOLD;
+    spiralFX(p[0], p[1], 90, u * 6 * (off ? -2 : 1), .9, { col, w: 4 }); trailFX([p, [lerp(p[0], pt[0], .5), lerp(p[1], pt[1], .5) - 60], pt], .7, col, 8);
+    filmFX(1); txt('ANOS ATRÁS', W / 2, 260, { size: 56, color: '#f3e2c0', a: sm(1.0, 1.3, u) }); });
+};
+// 22 — o Kael juntou tudo numa onda só
+SH[22] = ({ u, d }) => {
+  NIGHT({ crack: sm(.3, 1.6, u) * .55 }); standKael({ lsh: [-1.4, 0, .6], rsh: [-1.4, 0, -.6], lel: [-.6, 0, 0], rel: [-.6, 0, 0] }, { mouth: 'o', brows: 'angry' });
+  const merge = sm(.3, 1.4, u); scene.updateMatrixWorld(true); const c = chest(kael()).add(new THREE.Vector3(0, .1, .3));
+  orbit3(c, lerp(.35, .55, merge), u * (6 + merge * 10), 1 - merge * .6, { trail: lerp(.9, 2.6, merge), tilt: .05 });
+  cam('court', [KP[0] - .6, 1.4, KP[2] + 2.6], [KP[0], 1.45, KP[2]], { fov: 40 });
+  FR.ov.push(() => { const p = proj(c.toArray()); for (let i = 0; i < 3; i++) glowStroke(() => ov.ellipse(p[0], p[1], 150 + i * 30 + merge * 60, 60 + i * 12, -.15, 0, TAU), RED, 8 - i * 2, 22, merge * (1 - i * .25)); sparkBurst(p[0], p[1], 260, 30, merge, RED, 31); });
+  FR.ov.unshift(() => focusLines(W / 2, H * .45, .35 + merge * .3, { color: 'rgba(20,0,0,' }));
+};
+// 23 — o Davi girou a pedra dele na palma, no sentido contrário, no mesmo ritmo
+SH[23] = ({ u, d }) => {
+  NIGHT({ crack: .55 }); const P = closeHand(u, 0); FR.grade = mixGrade(GR_NIGHT3, GR.gold, .35); const pal = P(); placeStone(pal, -u * 40, 1, 2.6, 1.5);
+  FR.ov.push(() => { const [x, y] = proj(pal.toArray()); spiralFX(x, y, 200, u * 9, 1, { w: 7 }); const rk = sm(1.8, 2.2, u);
+    if (rk) { spiralFX(W * .5, H * .16, 140, -u * 9, rk, { col: RED, w: 6, sparks: false }); arrow(W * .5 - 170, H * .16, W * .5 - 170, H * .16 + 60, { color: '#ff6a5a', w: 8, a: rk }); }
+    const sync = sm(2.8, 3.1, u); if (sync) { txt('MESMO RITMO', W / 2, H * .27, { size: 56, color: '#ffffff', a: sync }); const ph = u * 8; for (let i = 0; i < 2; i++) { const yy = H * .3 + i * 30; line(Array.from({ length: 60 }, (_, j) => [W * .2 + j * 11, yy + Math.sin(j * .4 + ph) * 12 * (i ? -1 : 1)]), { color: i ? '#ff6a5a' : '#ffd34a', w: 5, a: sync }); } } });
+};
+// 24 — as duas ondas se apagaram no meio
+SH[24] = ({ u, d }) => {
+  NIGHT({ crack: .55 + sm(1.1, 1.5, u) * .45 }); const meet = 1.1; standKael({ lsh: [-1.4, 0, .6], rsh: [-1.4, 0, -.6] }, { eyes: u > meet ? 'big' : 'dot', mouth: 'o' });
+  put(davi(), 'court', LEFT_OF_MONK, MRY); pose(davi(), { rsh: [-1.5, 0, -.3], rel: [-.6, 0, 0], lsh: [-.4, 0, .3] }); face(davi(), { brows: 'angry' }); standMonk({}, { eyes: 'dot' });
+  cam('court', [.4, 2.5, 4.8], [.1, 1.2, -.9], { fov: 46 });
+  FR.ov.push(() => { const a = proj(chest(kael()).toArray()), b = proj(chest(davi()).toArray()); const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; const q = clamp(u / meet);
+    if (u < meet) { glowStroke(() => ov.ellipse(lerp(a[0], m[0], q), lerp(a[1], m[1], q), 60 + q * 100, 120 + q * 160, 0, 0, TAU), RED, 10, 24, 1); glowStroke(() => ov.ellipse(lerp(b[0], m[0], q), lerp(b[1], m[1], q), 60 + q * 100, 120 + q * 160, 0, 0, TAU), GOLD, 10, 24, 1); }
+    else { const k = (u - meet) / .5; if (k < 1) { ov.save(); ov.globalCompositeOperation = 'lighter'; const g = ov.createRadialGradient(m[0], m[1], 0, m[0], m[1], 600 * k + 50); g.addColorStop(0, `rgba(255,255,255,${1 - k})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ov.fillStyle = g; ov.fillRect(0, 0, W, H); ov.restore(); } } });
+  impact(u, meet, [1, 1, 1], .06); if (u > meet + .1) { FR.grade = { ...GR_NIGHT3, sat: .5, expo: .9 }; } FR.shake = .05 * decay(u, meet, 5);
+};
+// 25 — Na real: fone que cancela ruído solta a mesma onda, invertida
+SH[25] = ({ u, d }) => {
+  show('lab2', { sub: [] }); FR.grade = GR.sci; FR.dust = false; cam('lab2', [0, 0, 6], [0, 0, 0]);
+  FR.ov.push(() => { const ph = u * 6; const row = (y, f, col, a = 1) => line(Array.from({ length: 140 }, (_, j) => [W * .1 + j * 6.2, y + f(j)]), { color: col, w: 7, a, glow: 10 });
+    const amp = 80; const wv = (j) => Math.sin(j * .09 + ph) * amp + Math.sin(j * .23 + ph * 1.7) * amp * .35;
+    // fone
+    ov.save(); ov.strokeStyle = '#e8eef2'; ov.lineWidth = 22; ov.beginPath(); ov.arc(W / 2, 420, 160, PI, TAU); ov.stroke(); ov.fillStyle = '#2a2f38'; ov.fillRect(W / 2 - 200, 400, 70, 130); ov.fillRect(W / 2 + 130, 400, 70, 130); ov.restore();
+    txt('RUÍDO', W * .1, H * .38 - 110, { size: 44, color: '#ff6a5a', align: 'left' }); row(H * .38, wv, '#ff4a3a');
+    const inv = sm(2.4, 2.8, u); if (inv) { txt('ONDA INVERTIDA', W * .1, H * .55 - 110, { size: 44, color: '#ffd34a', align: 'left', a: inv }); row(H * .55, (j) => -wv(j), '#ffd34a', inv); }
+    const sum = sm(3.3, 3.7, u); if (sum) { txt('SILÊNCIO', W * .1, H * .72 - 70, { size: 44, color: '#ffffff', align: 'left', a: sum }); row(H * .72, (j) => wv(j) * (1 - sum), '#ffffff', 1); } });
+};
+// 26 — as pedrinhas caíram; a esquerda do monge foi voltando, aos poucos
+SH[26] = ({ u, d }) => {
+  NIGHT({ crack: 1 }); if (u < 1.2) { const fall = (i) => clamp((u - i * .18) / .35); for (let i = 0; i < 3; i++) { const p = cw([KP[0] - .8 + i * .35, lerp(1.4, .045, easeIn(fall(i))), KP[2] + .8 - i * .2]); placeRed(i, p, 0, 0, 1); }
+      cam('court', [KP[0] - .3, .45, KP[2] + 2.0], [KP[0] - .45, .25, KP[2] + .6], { fov: 40, ap: .003 });
+      FR.ov.push(() => [0, 1, 2].forEach(i => onoma('TOC', W * (.35 + i * .15), H * (.55 + i * .05), FR.t - u + i * .18 + .35, { size: 70, rot: -.1 + i * .1, dur: .35 }))); }
+  else { standMonk({ head: [0, Math.sin(u * 1.5) * .2, 0] }, { eyes: 'dot', brows: 'neutral' }); const k = ease((u - 1.2) / (d - 1.2)); cam('court', [MP[0] + Math.sin(MRY) * lerp(2.4, 2.0, k), 1.7, MP[2] + Math.cos(MRY) * lerp(2.4, 2.0, k)], MONK_R, { fov: 34 });
+    for (let i = 0; i < 3; i++) placeRed(i, cw([KP[0] - .8 + i * .35, .045, KP[2] + .8 - i * .2]), 0, 0, 1);
+    FR.ov.push(() => neglectFX(W / 2 * (1 - easeOut(clamp((u - 2.3) / 1.6))), 1)); }
+};
+// 27 — aí o Davi viu uma coisa
+SH[27] = ({ u, d }) => {
+  NIGHT({ crack: 1 }); put(davi(), 'court', LEFT_OF_MONK, MRY + .3); pose(davi(), { lsh: [-.4, 0, .3], rsh: [-.4, 0, -.3] }); face(davi(), { eyes: u > .7 ? 'big' : 'dot', brows: 'up', mouth: u > .7 ? 'o' : 'line', mouthSize: .6 });
+  const k = ease(u / d); cam('court', [LEFT_OF_MONK[0] + Math.sin(MRY + .3) * lerp(3.0, 2.6, k), 1.7, LEFT_OF_MONK[2] + Math.cos(MRY + .3) * lerp(3.0, 2.6, k)], [LEFT_OF_MONK[0], 1.58, LEFT_OF_MONK[2]], { fov: 34 });
+  FR.ov.unshift(() => focusLines(W / 2, H * .4, .3 + .4 * decay(u, .7, 3) * (u > .7 ? 1 : 0), { color: 'rgba(255,255,255,' })); zoomPunch(.08 * decay(u, .7, 5));
+};
+// 28 — a mão do Kael tremia. Igual à dele.
+SH[28] = ({ u, d }) => {
+  NIGHT(); FR.bloom = .8; const split = 1.44;
+  kaelHand.visible = true; kaelHand.scale.setScalar(u < split ? 1 : .62); kaelHand.position.set(...wp('court', u < split ? [0, 1.1, 1.2] : [-.48, 1.1, 1.2])); kaelHand.rotation.set(-.35 + tremor(u, .08, 1), .3 + tremor(u, .06, 2), tremor(u, .09, 3));
+  if (u >= split) { bigHand.visible = true; bigHand.scale.setScalar(.62); bigHand.position.set(...wp('court', [.48, 1.1, 1.2])); bigHand.rotation.set(-.35 + tremor(u, .08, 4), .3 + tremor(u, .06, 5), tremor(u, .09, 6)); }
+  cam('court', [1.0, 3.1, 4.3], [0, 1.12, 1.0], { fov: 34, ap: .002 });
+  FR.ov.push(() => { const c = proj(kaelHand.position.toArray()); for (let i = 0; i < 3; i++) { const ph = ((u * 1.6 + i / 3) % 1); circle(c[0], c[1], 120 + ph * 260, { stroke: '#ff4a3a', w: 6, a: (1 - ph) * .6 }); }
+    if (u >= split) { const b = proj(bigHand.position.toArray()); for (let i = 0; i < 3; i++) { const ph = ((u * 1.6 + i / 3) % 1); circle(b[0], b[1], 80 + ph * 200, { stroke: '#ffd34a', w: 5, a: (1 - ph) * .6 }); }
+      txt('KAEL', c[0], H * .2, { size: 54, color: '#ff6a5a' }); txt('DAVI', b[0], H * .2, { size: 54, color: '#ffd34a' }); line([[W / 2, H * .15], [W / 2, H * .85]], { color: '#ffffff', w: 4, a: .5 }); } });
+  impact(u, .76, [1, .3, .2], .06); zoomPunch(.12 * decay(u, .76, 4)); if (u > split && u < split + .08) FR.flash = .4;
+};
+// 29 — "Se o giro nasce na mão… e a mão do Kael treme… o Giro que machuca, machuca quem usa." (o Kael foge)
+SH[29] = ({ u, d }) => {
+  NIGHT({ crack: 1 }); const flee = sm(2.6, 4.6, u);
+  const p = [lerp(KP[0], 2.6, flee), flee < .7 ? 0 : lerp(0, 3.45, sm(.7, 1, flee)), lerp(KP[2], -4.4, flee)];
+  standKael(flee > 0 ? { rsh: [-.2, 0, .6], rel: [-1.8, 0, 0], lsh: [-1.6, 0, .4], ...walkPose(u, 1.6, .6) } : { rsh: [-.2, 0, .6], rel: [-1.8, 0, 0] }, { eyes: 'squint', brows: 'sad', mouth: 'line' }, p, flee > 0 ? Math.atan2(2.6 - KP[0], -4.4 - KP[2]) : KRY);
+  put(davi(), 'court', LEFT_OF_MONK, MRY); pose(davi(), { lsh: [-.4, 0, .3], rsh: [-.4, 0, -.3] }); face(davi(), { eyes: 'dot', brows: 'sad' }); standMonk({}, { eyes: 'dot', brows: 'sad' });
+  const k = ease(u / d); cam('court', [lerp(-.5, -.9, k), lerp(1.8, 2.4, k), lerp(4.2, 5.2, k)], [lerp(KP[0], 2.2, k), lerp(1.2, 2.0, k), lerp(KP[2], -3.6, k)], { fov: 44 });
+  FR.ov.unshift(() => { const gr = ov.createRadialGradient(W / 2, H / 2, W * .3, W / 2, H / 2, H * .8); gr.addColorStop(0, 'rgba(160,20,30,0)'); gr.addColorStop(1, 'rgba(160,20,30,.38)'); ov.fillStyle = gr; ov.fillRect(0, 0, W, H); });
+  FR.ov.push(() => { const a = sm(2.9, 3.3, u) * (1 - sm(4.6, 5.0, u)); spiralFX(W * .5, H * .25, 150, -u * 5, a, { col: RED, w: 5 }); if (a) { ov.save(); ov.globalAlpha = a; ov.strokeStyle = '#ff4a3a'; ov.lineWidth = 6; ov.beginPath(); ov.arc(W * .5, H * .25, 150, PI * .2, PI * 1.3); ov.stroke(); ov.restore(); } });
+};
+// 30 — CTA: parte 4
+SH[30] = ({ u, d }) => {
+  show('paint', { sub: 'mtnNight' }); const k = ease(u / d); FR.grade = GR.night; FR.bloom = .7; FR.dust = false; FR.noAO = true;
+  cam('paint', [0, lerp(7.2, 6.6, k), lerp(4, 10, k)], [0, lerp(10.2, 9.8, k), -22], { fov: 40, ap: .00005 });
+  FR.ov.push(() => { const a = sm(.65, .95, u); if (a) { txt('4.', W / 2, 330, { size: 240, color: '#ffe6a0', a, scale: backOut((u - .65) / .3), stroke: 14 }); spiralFX(W / 2 - 60, 330, 220, u * 2, a * .5, { w: 4, arms: 2 }); spiralFX(W / 2 + 60, 330, 220, -u * 2, a * .5, { w: 4, arms: 2, col: RED, sparks: false }); } });
+  FR.black = sm(d - .7, d - .05, u);
+};
