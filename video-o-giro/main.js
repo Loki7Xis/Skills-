@@ -726,7 +726,7 @@ SH[11] = ({ u, d }) => {
     cam('court', [-.9, 2.05, -.65], [1.2, 1.9, 1.0], { fov: 40 });
     placeStone(worldOf(davi().rtip).add(new THREE.Vector3(0, .05, 0)), 0, 0); }
   else { sitMonk([-1.2, 0, -.6], .9, { rsh: [-.3, 0, -.1], rel: [-.6, 0, 0] }); face(monk(), { eyes: 'squint', mouth: u < 2.35 ? 'o' : 'line', mouthSize: .8, brows: 'oneup' });
-    cam('court', [-.35, 1.35, .35], [-1.2, 1.35, -.6], { fov: 30 }); }
+    cam('court', [.2, 1.5, .9], [-1.2, 1.3, -.6], { fov: 34 }); }
   FR.grade = GR.gold;
 };
 // 12 — tenta e a pedra cai
@@ -894,7 +894,7 @@ SH[24] = ({ u, d }) => {
   const A = v3(wp('court', [1.3, 1.7, 1.9])), C = v3(wp('court', [-3.4, 1.6, -.2])), B = worldOf(CH.th1.ltip);
   const q = clamp((u - 1.9) / (hit - 1.9)); const P = (t) => A.clone().multiplyScalar((1 - t) ** 2).add(C.clone().multiplyScalar(2 * t * (1 - t))).add(B.clone().multiplyScalar(t * t));
   if (u < 1.9) { placeStone(worldOf(davi().rtip), u * 30, .6); cam('court', [2.5, 2.0, 3.6], [-2.6, 1.2, -1.8], { fov: 38 }); }
-  else if (!hurt) { const p = P(q); placeStone(p, u * 40, 1); const back = P(Math.max(0, q - .12)); const off = new THREE.Vector3(.6, .35, .9);
+  else if (!hurt) { davi().g.visible = false; const p = P(q); placeStone(p, u * 40, 1); const back = P(Math.max(0, q - .12)); const off = new THREE.Vector3(.6, .35, .9);
     camera.position.copy(back.clone().add(off)); camera.up.set(0, 1, 0); camera.lookAt(p); camera.fov = 44; camera.updateProjectionMatrix(); FR.focus = camera.position.distanceTo(p); }
   else { cam('court', [-5.0, 1.75, -.1], [-2.85, 1.45, -2.25], { fov: 40 }); stone.visible = true; stone.position.set(B.x + (u - hit) * .8, Math.max(.055, B.y - (u - hit) * 3), B.z + (u - hit)); }
   FR.ov.push(() => { if (hurt && u < hit + .35) { const [x, y] = proj(B.toArray()); for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; line([[x + Math.cos(a) * 40, y + Math.sin(a) * 40], [x + Math.cos(a) * 110, y + Math.sin(a) * 110]], { color: '#ffe08a', w: 7, a: 1 - (u - hit) / .35 }); }
