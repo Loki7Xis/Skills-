@@ -1,5 +1,7 @@
 # O Giro · Parte 1 — vídeo feito 100% em código
 
+> **Sessão nova? Comece por [`ONDE-PARAMOS.md`](ONDE-PARAMOS.md)**: estado atual, preferências do usuário, como rodar e próximos passos.
+
 Vídeo vertical 1080×1920 · 30 fps · ~1:44, no formato "explicador animado" analisado
 (toon 3D, contorno creme, desfoque de fundo, legendas 1–3 palavras com destaque amarelo,
 corte a cada 2–3 s, cenas "Na real…" com infográficos).
