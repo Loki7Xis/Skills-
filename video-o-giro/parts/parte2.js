@@ -527,7 +527,7 @@ SH[17] = ({ u, d }) => {
 };
 // 18 — neuroplasticidade: caminhos novos em volta da parte machucada
 SH[18] = ({ u, d }) => {
-  const s = show('science', { sub: [SETS.science.brain] }); FR.grade = GR.sci; FR.bloom = .7; FR.dust = false; s.cereb.material.emissiveIntensity = .3;
+  const s = show('science', { sub: [SETS.science.brain] }); FR.grade = GR.sci; FR.bloom = .7; FR.dust = false; s.cereb.visible = false;
   const k = ease(u / d); cam('science', [lerp(.3, 0, k), lerp(.2, .1, k), lerp(4.2, 3.4, k)], [0, .05, 0], { fov: 38 });
   FR.ov.push(() => { const [lx, ly] = proj(wp('science', [.15, .2, .5])); const A = proj(wp('science', [-.85, .15, .4])), B = proj(wp('science', [.95, .3, .4]));
     const pulse = .5 + .5 * Math.sin(u * 8); circle(lx, ly, 70 + pulse * 8, { fill: 'rgba(255,60,50,.55)', stroke: '#ff4a3a', w: 6, glow: 20 }); txt('LESÃO', lx, ly, { size: 40, color: '#fff' });
@@ -552,7 +552,7 @@ SH[19] = ({ u, d }) => {
   L2.spHead.position.set(tr(1) * .09 * (1 - on), .84 + tr(2) * .06 * (1 - on), .01); L2.spHead.rotation.z = tr(3) * .06 * (1 - on);
   cam('lab2', [40.2, .2, 3.6], [40, .1, 0], { fov: 40 });
   FR.ov.push(() => { const hp = proj(wp('lab2', [40, -.9, 0])), np = proj(wp('lab2', [40, 1.1, 0]));
-    const zz = []; for (let i = 0; i <= 30; i++) zz.push([hp[0] - 230 + Math.sin(i * 1.7 + u * 30) * 30, hp[1] - 140 + i * 10]); line(zz, { color: '#ff4a3a', w: 7, glow: 10 }); txt('TREMOR', hp[0] - 230, hp[1] - 190, { size: 50, color: '#ff6a5a' });
+    const zz = []; for (let i = 0; i <= 30; i++) zz.push([hp[0] + 250 + Math.sin(i * 1.7 + u * 30) * 30, hp[1] - 140 + i * 10]); line(zz, { color: '#ff4a3a', w: 7, glow: 10 }); txt('TREMOR', hp[0] + 250, hp[1] - 190, { size: 50, color: '#ff6a5a' });
     if (on) { const a0 = u * 6; glowStroke(() => ov.arc(np[0], np[1] + 150, 150, a0, a0 + 1.8), GOLD, 6, 14, on); glowStroke(() => ov.arc(np[0], np[1] + 150, 150, a0 + PI, a0 + PI + 1.8), GOLD, 6, 14, on);
       txt('MOTOR COMPENSA', np[0] + 290, np[1] + 150, { size: 46, color: '#ffd34a', a: on }); }
     if (u > 1.9) txt('COLHER ESTABILIZADORA', W / 2, 260, { size: 56, color: '#ffc21a', scale: backOut((u - 1.9) / .25) }); });
