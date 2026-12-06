@@ -14,6 +14,7 @@ import {
   woodTex, tileTex, textTex, gearGeo, outlineMat, rng, RIM, RIMDIR, cloth,
 } from './lib.js';
 import { makeHuman, pose, face, billboard, tint, makeHand2D, faceCam, palmPoint } from './puppet2d.js';
+import { mountainLayers, facadeTex, roadTex, scrollTex, blueprintTex, pegboardTex, clockFaceTex, windowViewTex, medPanelTex, chartTex, bonsaiTex, dummyTex, paintedPlane } from './props2d.js';
 
 const PI = Math.PI, W = 1080, H = 1920;
 const TL = await (await fetch('build/timeline.json')).json();
@@ -82,7 +83,7 @@ function show(name, o = {}) {
   return s;
 }
 const wp = (set, p) => [SETS[set].position.x + p[0], SETS[set].position.y + p[1], SETS[set].position.z + p[2]];
-function put(H, set, p, ry = 0) { H.g.visible = true; H.g.position.set(...wp(set, p)); H.g.rotation.set(0, ry, 0); return H; }
+function put(H, set, p, ry = 0) { H.g.visible = true; H.g.position.set(...wp(set, p)); H.g.rotation.set(0, ry, 0); H.base ||= H.g.scale.clone(); H.g.scale.copy(H.base); return H; }
 function cam(set, pos, look, o = {}) {
   camera.position.set(...wp(set, pos)); camera.up.set(0, 1, 0); camera.lookAt(...wp(set, look));
   if (o.roll) camera.rotateZ(o.roll);
@@ -124,13 +125,13 @@ function makeBigHand(skin, sleeve, mat) {
 
 // ---------------- personagens ----------------
 const SKIN = 0xf7c193;
-CH.daviShop = makeHuman({ skin: SKIN, shirt: 0xf1e6d2, pants: 0x4b4136, hair: 0x352416, hairStyle: 'curly', apron: 0x7a4a28, loupe: true });
-CH.daviGown = makeHuman({ skin: SKIN, shirt: 0xa9d3e3, pants: 0xa9d3e3, hair: 0x352416, hairStyle: 'curly' });
-CH.davi = makeHuman({ skin: SKIN, shirt: 0xe8dcc4, sleeve: 0xe8dcc4, longSleeve: true, vest: 0x6b4a32, pants: 0x55473a, hair: 0x352416, hairStyle: 'curly', longHair: true, beard: 0x6a4a32, loupe: true, belt: 0x3a2a1c });
-CH.monk = makeHuman({ sideHair: 0xf1efe8, skin: 0xf6c79e, shirt: 0x9a3a22, sleeve: 0x9a3a22, longSleeve: true, pants: 0x9a3a22, skirt: 0x7e2e1a, shoes: 0x5a3a20, hairStyle: 'bald', longBrows: true, brow: 0xf5f1e8, eyes: 'squint' });
-CH.th1 = makeHuman({ skin: 0xc98d5e, shirt: 0x2f3447, pants: 0x23252e, hair: 0x15110e, scarf: 0x17161c, hood: 0x22232c, brow: 0x111 });
-CH.th2 = makeHuman({ skin: 0xd9a070, shirt: 0x40303d, pants: 0x262028, hair: 0x15110e, scarf: 0x17161c, brow: 0x111, scale: [1, .9, 1] });
-CH.th3 = makeHuman({ skin: 0xb07a50, shirt: 0x2d3d35, pants: 0x1f2622, hair: 0x15110e, scarf: 0x17161c, hood: 0x1e2a24, brow: 0x111, scale: [1.3, 1.15, 1.25] });
+CH.daviShop = makeHuman({ laces: true, placket: true, skin: SKIN, shirt: 0xf1e6d2, pants: 0x4b4136, hair: 0x352416, hairStyle: 'curly', apron: 0x7a4a28, loupe: true });
+CH.daviGown = makeHuman({ print: true, skin: SKIN, shirt: 0xa9d3e3, pants: 0xa9d3e3, hair: 0x352416, hairStyle: 'curly' });
+CH.davi = makeHuman({ placket: true, skin: SKIN, shirt: 0xe8dcc4, sleeve: 0xe8dcc4, longSleeve: true, vest: 0x6b4a32, pants: 0x55473a, hair: 0x352416, hairStyle: 'curly', longHair: true, beard: 0x6a4a32, loupe: true, belt: 0x3a2a1c });
+CH.monk = makeHuman({ monk: true, age: true, sideHair: 0xf1efe8, skin: 0xf6c79e, shirt: 0x9a3a22, sleeve: 0x9a3a22, longSleeve: true, pants: 0x9a3a22, skirt: 0x7e2e1a, shoes: 0x5a3a20, hairStyle: 'bald', longBrows: true, brow: 0xf5f1e8, eyes: 'squint' });
+CH.th1 = makeHuman({ strap: true, belt: 0x3a2618, skin: 0xc98d5e, shirt: 0x2f3447, pants: 0x23252e, hair: 0x15110e, scarf: 0x17161c, hood: 0x22232c, brow: 0x111 });
+CH.th2 = makeHuman({ belt: 0x3a2618, skin: 0xd9a070, shirt: 0x40303d, pants: 0x262028, hair: 0x15110e, scarf: 0x17161c, brow: 0x111, scale: [1, .9, 1] });
+CH.th3 = makeHuman({ strap: true, belt: 0x3a2618, skin: 0xb07a50, shirt: 0x2d3d35, pants: 0x1f2622, hair: 0x15110e, scarf: 0x17161c, hood: 0x1e2a24, brow: 0x111, scale: [1.3, 1.15, 1.25] });
 for (const k in CH) scene.add(CH[k].g);
 
 // ---------------- cenários ----------------
@@ -419,6 +420,87 @@ function flame(parent, p) { const g = group(parent, p);
   const mt = SETS.mountain; for (let i = 0; i < 10; i++) { const a = r() * PI * 2, rr = 2.6 + r() * .9; tree(mt, [Math.cos(a) * rr, 24, Math.sin(a) * rr + .5], .55 + r() * .3); }
 }
 
+// --- CENA 2D ILUSTRADA (camadas com paralaxe) + objetos 2D detalhados nos cenários 3D
+const BBP = [];   // objetos 2D que sempre encaram a câmera
+{ const s = newSet('paint', [800, 0, 0], skyDay);
+  const mk = (night) => { const gr = group(s); gr.layers2 = mountainLayers(night).map(L => { const m = paintedPlane(gr, L.w, L.h, L.t, [0, L.y, L.z], { alpha: true }); m.renderOrder = 100 + L.z; m.isMist = !!L.mist; return m; }); return gr; };
+  s.mtnDay = mk(false); s.mtnNight = mk(true);
+  s.facade = group(s); paintedPlane(s.facade, 3.95, 7.04, facadeTex(), [0, 4, 0], { alpha: false });
+  s.road2 = group(s); paintedPlane(s.road2, 3.95, 7.04, roadTex(false), [0, 4, 0], { alpha: false });
+  s.rain2 = group(s); paintedPlane(s.rain2, 3.95, 7.04, roadTex(true), [0, 4, 0], { alpha: false });
+  s.rainP = makeParticles({ n: 900, size: .06, color: 0xdfe8f0, tex: canvasTex(16, 64, (g) => { g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(7, 0, 2, 64); }), box: [5, 8, 5], vel: [-.5, -11, 0], opacity: .6, seed: 18 }); s.rain2.add(s.rainP);
+  s.subs = { mtnDay: s.mtnDay, mtnNight: s.mtnNight, facade: s.facade, road: s.road2, rain: s.rain2 };
+  s.onShow = (o) => { for (const k in s.subs) s.subs[k].visible = o.sub === k; if (o.sub === 'rain') s.rainP.update(FR.t, [0, 4, 3]); };
+}
+{ const r = rng(123);
+  // ---------- pátio
+  const c = SETS.court;
+  [-3.0, .3, 3.3].forEach((x, i) => paintedPlane(c, .46, 1.38, scrollTex(i + 1), [x, 1.9, -4.262], { basic: false }));
+  const tileG = new THREE.CylinderGeometry(.095, .095, 1.55, 8, 1, true, 0, PI); const tileM = toon(0x3d454c, { side: THREE.DoubleSide });
+  const tiles = new THREE.InstancedMesh(tileG, tileM, 92); const D = new THREE.Object3D();
+  for (let i = 0; i < 92; i++) { D.position.set(-8.2 + i * .18, 3.5, -4.35); D.rotation.set(PI / 2 - .2, 0, 0); D.updateMatrix(); tiles.setMatrixAt(i, D.matrix); } tiles.castShadow = true; c.add(tiles);
+  cyl(.13, .13, 16.6, toon(0x2e3438), { pos: [0, 3.66, -4.95], rot: [0, 0, PI / 2], parent: c });
+  for (let i = 0; i < 92; i++) mesh(new THREE.CircleGeometry(.08, 12), toon(0x4a5258), { pos: [-8.2 + i * .18, 3.36, -3.63], rot: [-.2, 0, 0], parent: c, shadow: false });
+  [[-7, 3.5], [7, 3.5]].forEach(([x, y]) => mesh(new THREE.ConeGeometry(.16, .5, 6), toon(0xd9a441), { pos: [x, y + .45, -4.9], rot: [0, 0, x < 0 ? .5 : -.5], parent: c }));
+  c.lanterns = [-5.2, -2.6, 0, 2.6, 5.2].map((x, i) => { const L = group(c, [x, 2.95, -3.7]);
+    cyl(.004, .004, .35, basic(0x2a1a10), { pos: [0, .2, 0], parent: L, shadow: false });
+    const body = mesh(new THREE.SphereGeometry(.2, 20, 14), toon(0xd8342c, { emissive: 0xff6a30, emissiveIntensity: .25 }), { scale: [1, 1.25, 1], parent: L, ol: true, olt: .01 });
+    for (let k = 0; k < 6; k++) mesh(new THREE.TorusGeometry(.2 * Math.sin((k + 1) / 7 * PI), .004, 4, 24), basic(0x8a1a12), { pos: [0, .25 * Math.cos((k + 1) / 7 * PI), 0], rot: [PI / 2, 0, 0], parent: L, shadow: false });
+    [.24, -.24].forEach(y => cyl(.09, .09, .05, toon(0xd9a441), { pos: [0, y, 0], parent: L }));
+    box(.02, .22, .02, 0xd9a441, { pos: [0, -.38, 0], parent: L });
+    const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xff9a40, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); gl.scale.setScalar(1.3); L.add(gl); L.body = body; L.gl = gl; L.ph = i; return L; });
+  const flagCols = [0x2f6fd0, 0xf4f2ea, 0xd8342c, 0x3aa04a, 0xf0c030];
+  c.flags = []; [[[-6.8, 3.0, -1.2], [6.8, 3.0, 1.0]], [[-6.8, 2.9, 1.8], [6.8, 3.1, -2.6]]].forEach(([a, b2], si) => {
+    const pts = []; for (let i = 0; i <= 30; i++) { const t = i / 30; pts.push(new THREE.Vector3(lerp(a[0], b2[0], t), lerp(a[1], b2[1], t) - Math.sin(t * PI) * .7, lerp(a[2], b2[2], t))); }
+    const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x3a2a1c })); c.add(ln);
+    for (let i = 1; i < 30; i += 1.5) { const p = pts[Math.floor(i)]; const tri = new THREE.Shape(); tri.moveTo(-.11, 0); tri.lineTo(.11, 0); tri.lineTo(0, -.26);
+      const m = mesh(new THREE.ShapeGeometry(tri), toon(flagCols[(i * 2 | 0) % 5], { side: THREE.DoubleSide }), { pos: [p.x, p.y, p.z], parent: c, shadow: false }); m.rotation.y = Math.atan2(b2[0] - a[0], b2[2] - a[2]) + PI / 2; m.ph = i + si * 7; c.flags.push(m); } });
+  const well = group(c, [-5.0, 0, 2.2]); cyl(.55, .6, .7, toon(0x8f8a80), { pos: [0, .35, 0], parent: well, ol: true, olt: .015 }, 24); mesh(new THREE.CircleGeometry(.47, 24), basic(0x1e2a34), { pos: [0, .62, 0], rot: [-PI / 2, 0, 0], parent: well, shadow: false });
+  [-.55, .55].forEach(x => box(.09, 1.6, .09, 0x5a3a22, { pos: [x, .8, 0], parent: well })); box(1.4, .08, .5, 0x3a2f2a, { pos: [0, 1.62, 0], rot: [0, 0, .0], parent: well, ol: true, olt: .01 }); cyl(.04, .04, 1.1, 0x6a4a2a, { pos: [0, 1.35, 0], rot: [0, 0, PI / 2], parent: well });
+  cyl(.13, .11, .2, 0x7a5030, { pos: [.2, .95, 0], parent: well, ol: true, olt: .008 }); cyl(.003, .003, .4, basic(0x2a1a10), { pos: [.2, 1.15, 0], parent: well });
+  const drum = group(c, [5.4, 0, -3.3]); [-.3, .3].forEach(x => box(.06, .8, .06, 0x4a2c18, { pos: [x, .4, 0], rot: [0, 0, x > 0 ? -.2 : .2], parent: drum }));
+  cyl(.36, .36, .5, toon(0xb83a2a), { pos: [0, .9, 0], rot: [0, 0, PI / 2], parent: drum, ol: true, olt: .012 }, 28); [-.255, .255].forEach(x => cyl(.37, .37, .02, toon(0xf0e2c0), { pos: [x, .9, 0], rot: [0, 0, PI / 2], parent: drum }, 28));
+  for (let k = 0; k < 14; k++) { const a = k / 14 * PI * 2; [-1, 1].forEach(sd => mesh(new THREE.SphereGeometry(.018, 6, 4), toon(0xd9a441), { pos: [sd * .22, .9 + Math.cos(a) * .36, Math.sin(a) * .36], parent: drum })); }
+  const inc = group(c, [-.2, .22, -3.6]); mesh(new THREE.SphereGeometry(.22, 20, 12, 0, PI * 2, PI / 2, PI / 2), toon(0x8a6a2a), { pos: [0, .3, 0], parent: inc, ol: true, olt: .01 });
+  [0, 2.1, 4.2].forEach(a => box(.04, .2, .04, 0x6a4a1a, { pos: [Math.cos(a) * .15, .1, Math.sin(a) * .15], parent: inc })); cyl(.23, .23, .03, toon(0xb08a3a), { pos: [0, .3, 0], parent: inc });
+  [-.05, 0, .05].forEach(x => cyl(.004, .004, .3, basic(0x8a2a1a), { pos: [x, .45, 0], parent: inc }));
+  c.smoke = makeParticles({ n: 60, size: .55, color: 0xe8e4dc, tex: glowTex(), box: [.6, 2.4, .6], vel: [.03, .3, 0], wob: .15, opacity: .14, seed: 15 }); c.add(c.smoke);
+  const mossT = canvasTex(128, 128, (g) => { const rr = rng(8); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${80 + rr() * 40},${120 + rr() * 40},${50 + rr() * 20},${.3 + rr() * .4})`; g.beginPath(); g.arc(30 + rr() * 68, 30 + rr() * 68, 6 + rr() * 14, 0, 7); g.fill(); } });
+  for (let i = 0; i < 26; i++) { const x = (r() > .5 ? 1 : -1) * (3 + r() * 3.6), z = -4.1 + r() * 8; mesh(new THREE.PlaneGeometry(.6 + r() * .6, .5 + r() * .5), basic(0xffffff, { map: mossT, transparent: true, depthWrite: false }), { pos: [x, .012, z], rot: [-PI / 2, 0, r() * 3], parent: c, shadow: false }); }
+  for (let i = 0; i < 40; i++) { const x = -6.4 + r() * 12.8, z = -4.2 + r() * .15; for (let k = 0; k < 4; k++) mesh(new THREE.ConeGeometry(.025, .18 + r() * .14, 4), 0x6f9a3e, { pos: [x + (r() - .5) * .12, .08, z + (r() - .5) * .1], rot: [(r() - .5) * .5, 0, (r() - .5) * .5], parent: c, shadow: false }); }
+  const bon = bonsaiTex(), dum = dummyTex();
+  [[-3.6, .22 + .47, -3.8], [1.0, .22 + .47, -3.8]].forEach(p => BBP.push(paintedPlane(c, .9, .94, bon, p, { basic: false, cast: true })));
+  BBP.push(paintedPlane(c, 1.0, 1.8, dum, [5.2, .9, 2.4], { basic: false, cast: true }));
+  const prevShow = c.onShow; c.onShow = (o) => { prevShow(o); const n = !!o.night;
+    c.lanterns.forEach(L => { L.gl.visible = n; L.body.material.emissiveIntensity = n ? .9 + Math.sin(FR.t * 5 + L.ph) * .1 : .25; L.rotation.z = Math.sin(FR.t * 1.3 + L.ph) * .05; });
+    c.flags.forEach(m => m.rotation.x = Math.sin(FR.t * 4 + m.ph) * .35); c.smoke.update(FR.t, [-.2, 1.6, -3.6]); };
+  // ---------- oficina: parede de frente (aparece atrás do Davi no plano 2)
+  const w = SETS.workshop;
+  const bricks = canvasTex(512, 512, (g, W2, H2) => { g.fillStyle = '#d9bfa0'; g.fillRect(0, 0, W2, H2); const q = rng(23);
+    for (let y = 0, row = 0; y < H2; y += 32, row++) for (let x = (row % 2) * -32; x < W2; x += 64) { const k = .85 + q() * .3; const cc = new THREE.Color(0xb5683f).multiplyScalar(k); g.fillStyle = `#${cc.getHexString()}`; g.fillRect(x + 3, y + 3, 58, 26); g.fillStyle = 'rgba(255,230,200,.1)'; g.fillRect(x + 3, y + 3, 58, 5); } }, [4, 2]);
+  mesh(new THREE.PlaneGeometry(9, 4.2), toon(0xffffff, { map: bricks }), { pos: [0, 2.1, 2.6], rot: [0, PI, 0], parent: w, shadow: false });
+  paintedPlane(w, 1.9, 1.5, windowViewTex(), [1.9, 2.05, 2.58], { rotY: PI, basic: true, alpha: false }); box(2.05, .08, .12, 0x5a3a22, { pos: [1.9, 1.27, 2.55], parent: w });
+  paintedPlane(w, 1.8, 1.2, pegboardTex(), [-.6, 2.0, 2.58], { rotY: PI, basic: false, alpha: false });
+  [[.7, 2.95, .26, 0], [-1.9, 2.6, .3, 1], [-1.9, 1.7, .2, 2], [1.2, 1.0, .18, 1]].forEach(([x, y, rr, st]) => { cyl(rr, rr, .05, 0x5a3a22, { pos: [x, y, 2.57], rot: [PI / 2, 0, 0], parent: w, ol: true, olt: .006 }, 32); paintedPlane(w, rr * 2, rr * 2, clockFaceTex(st), [x, y, 2.54], { rotY: PI, basic: false }); });
+  box(.5, 1.0, .25, 0x6a4026, { pos: [-1.9, .9, 2.45], parent: w, ol: true, olt: .01 }); cyl(.04, .04, .6, 0xd9b25a, { pos: [-1.9, .75, 2.32], parent: w }); mesh(new THREE.CircleGeometry(.08, 20), toon(0xd9b25a), { pos: [-1.9, .42, 2.32], rot: [0, PI, 0], parent: w });
+  box(2.6, .06, .35, 0x7a4d2c, { pos: [.2, 1.45, 2.42], parent: w, ol: true, olt: .008 }); for (let i = 0; i < 8; i++) cyl(.06, .06, .14 + r() * .1, i % 3 ? 0x6fa0b8 : 0xc9a24a, { pos: [-.9 + i * .3, 1.55, 2.42], parent: w, ol: true, olt: .005 });
+  // bancada: mais objetos
+  const desk = [[-.35, .95, -.35]]; desk.forEach(([x, y, z]) => { cyl(.11, .11, .03, toon(0xd9b25a), { pos: [x, y, z], parent: w, ol: true, olt: .006 }); paintedPlane(w, .19, .19, clockFaceTex(2), [x, y + .017, z], { basic: false }).rotation.x = -PI / 2; });
+  paintedPlane(w, .7, .5, blueprintTex(), [.35, .952, -.55], { basic: false, alpha: false }).rotation.set(-PI / 2, 0, .2);
+  cyl(.06, .05, .12, toon(0xf0ece4), { pos: [-.9, 1.0, -.75], parent: w, ol: true, olt: .006 }); mesh(new THREE.TorusGeometry(.035, .01, 6, 12), toon(0xf0ece4), { pos: [-.83, 1.0, -.75], rot: [0, 0, PI / 2], parent: w });
+  box(.3, .14, .2, 0x5a3a22, { pos: [1.0, 1.02, -.95], parent: w, ol: true, olt: .006 }); for (let k = 0; k < 3; k++) box(.08, .03, .01, basic(0xd9b25a), { pos: [.9 + k * .1, 1.02, -.84], parent: w, shadow: false });
+  for (let k = 0; k < 3; k++) { class Hx extends THREE.Curve { getPoint(t, o = new THREE.Vector3()) { return o.set(Math.cos(t * 30) * .015, t * .08, Math.sin(t * 30) * .015); } }
+    mesh(new THREE.TubeGeometry(new Hx(), 60, .003, 4), toon(0xc9ccd0), { pos: [-.15 + k * .06, .95, -.2], parent: w }); }
+  // ---------- hospital
+  const hp = SETS.hospital;
+  paintedPlane(hp, 1.6, .6, medPanelTex(), [0, 1.75, -2.48], { basic: false, alpha: false });
+  paintedPlane(hp, .3, .4, chartTex(), [0, .78, 1.2], { basic: false, alpha: false });
+  for (let i = 0; i < 12; i++) box(1.6, .03, .06, 0xe8eef0, { pos: [-1.4, 1.65 + i * .1, -2.44], rot: [.5, 0, 0], parent: hp });
+  cyl(.02, .02, 2.0, 0xb8c0c4, { pos: [-.85, 1.0, -.7], parent: hp }); box(.22, .3, .06, toon(0xdff2ff, { transparent: true, opacity: .7 }), { pos: [-.85, 1.85, -.7], parent: hp, ol: true, olt: .005 });
+  cyl(.004, .004, 1.2, basic(0xcfe8f0), { pos: [-.6, 1.3, -.6], rot: [0, 0, .4], parent: hp });
+  [[0, 0xe8506a], [.05, 0xf0c040], [-.05, 0xffffff], [.02, 0xe8506a]].forEach(([dx, col], k) => mesh(new THREE.SphereGeometry(.04, 10, 8), toon(col), { pos: [-1.1 + dx, .86 + (k % 2) * .03, -1.1 + dx], parent: hp }));
+}
+
 const bigHand = makeHand2D(SKIN, 0xe8dcc4); scene.add(bigHand); EXTRA.push(bigHand);
 const gownHand = makeHand2D(SKIN, 0xa9d3e3); scene.add(gownHand); EXTRA.push(gownHand);
 const grabHand = makeHand2D(0xb07a50, 0x2d3d35); scene.add(grabHand); EXTRA.push(grabHand);
@@ -556,19 +638,20 @@ SH[7] = ({ u, d }) => {
 // 8 — vendeu a oficina, 3 anos sem rumo (montagem)
 SH[8] = ({ u }) => {
   const cuts = [0, .95, 1.85, 2.75]; const c = cuts.filter(x => u >= x).length - 1, lu = u - cuts[c];
-  if (c === 0) { show('workshop'); cam('workshop', [12.4, 1.6, 4.4 - lu * .4], [11.6, 1.5, 0], { fov: 40 }); FR.grade = GR.grey; FR.dust = false; }
-  if (c === 1) { show('road'); put(davi(), 'road', [0, 0, -6 - lu * 1.2], PI); pose(davi(), walkPose(lu, .8, .45)); face(davi(), {}); cam('road', [3, 7, 6], [0, 0, -8], { fov: 40 }); FR.grade = GR.warm; }
-  if (c === 2) { show('road', { bg: skyGrey, rain: true, rainAt: [0, 3, -3] }); put(davi(), 'road', [.2, 0, -3 + lu * .8], 0); pose(davi(), walkPose(lu, .7, .4, { head: [.3, 0, 0] })); face(davi(), { eyes: 'squint', brows: 'sad', mouth: 'sad' });
-    cam('road', [-1.6, 1.0, 1.2], [.2, 1.5, -3], { fov: 40 }); FR.grade = GR.grey; FR.dust = false; }
+  if (c === 0) { show('paint', { sub: 'facade' }); FR.noAO = true; FR.dust = false; cam('paint', [0, 4, 9.6 - lu * .9], [0, 4, 0], { fov: 40, ap: .0001 }); FR.grade = GR.grey; }
+  if (c === 1) { show('paint', { sub: 'road' }); FR.noAO = true; put(davi(), 'paint', [.12, 2.05 + lu * .1, .9], PI); davi().g.scale.multiplyScalar(.2 - lu * .02); pose(davi(), walkPose(lu, .8, .45)); face(davi(), {});
+    cam('paint', [0, 4, 9.6], [0, 4, 0], { fov: 40, ap: .0001 }); FR.grade = GR.warm; }
+  if (c === 2) { show('paint', { sub: 'rain' }); FR.noAO = true; FR.dust = false; put(davi(), 'paint', [.15, 1.3, 1.6 + lu * .3], 0); davi().g.scale.multiplyScalar(.62); pose(davi(), walkPose(lu, .7, .4, { head: [.3, 0, 0] })); face(davi(), { eyes: 'squint', brows: 'sad', mouth: 'sad' });
+    cam('paint', [0, 4, 9.6 - lu * .3], [0, 4, 0], { fov: 40, ap: .0001 }); FR.grade = GR.grey; }
   if (c === 3) { show('road'); put(davi(), 'road', [0, 0, -lu * 1.1], PI / 2); pose(davi(), walkPose(lu, .8, .5)); cam('road', [.5, .35, 1.2 - lu * 1.1], [0, .2, -lu * 1.1], { fov: 40 }); FR.grade = GR.warm; }
   if (lu < .08 && c > 0) FR.flash = .6 * (1 - lu / .08);
   if (c >= 1) FR.ov.push(() => txt(`ANO ${c}`, W / 2, 300, { size: 96, color: '#ffc21a', scale: backOut(lu / .2) }));
 };
 // 9 — mosteiro no alto da serra
 SH[9] = ({ u, d }) => {
-  const s = show('mountain'); const k = ease(u / d);
-  s.mist.forEach((m, i) => m.material.opacity = .5 * (1 - k) + .1);
-  cam('mountain', [lerp(8, 4, k), lerp(16, 30, k), lerp(34, 22, k)], [0, lerp(20, 25, k), 0], { fov: 40 }); FR.grade = GR.gold; FR.bloom = .6;
+  const s = show('paint', { sub: 'mtnDay' }); const k = ease(u / d); FR.noAO = true; FR.dust = false;
+  s.mtnDay.layers2.forEach(m => { if (m.isMist) m.material.opacity = 1 - k * .7; });
+  cam('paint', [0, lerp(3.0, 7.0, k), lerp(9.5, 4.5, k)], [0, lerp(4.2, 8.4, k), -22], { fov: 40, ap: .00005 }); FR.grade = GR.gold; FR.bloom = .5;
 };
 // helpers do pátio
 function sitMonk(p = [-1.2, 0, -.6], ry = .9, extra = {}) { put(monk(), 'court', p, ry); pose(monk(), { ...SIT_CROSS, rsh: [-2.5, 0, -.2], rel: [-.6, 0, 0], lsh: [-.6, 0, .3], lel: [-1.2, 0, 0], ...extra }); face(monk(), { eyes: 'squint' }); }
@@ -811,9 +894,9 @@ SH[28] = ({ u, d }) => {
 };
 // 29 — CTA: parte 2
 SH[29] = ({ u, d }) => {
-  show('mountain', { bg: skyNight, night: true }); const k = ease(u / d); FR.grade = GR.night; FR.bloom = .8; FR.dust = false;
-  cam('mountain', [lerp(4, 14, k), lerp(27, 34, k), lerp(14, 40, k)], [0, lerp(25.5, 27, k), 0], { fov: 40 });
-  FR.ov.push(() => { const a = sm(.4, .7, u); if (a) txt('2.', W / 2, 520, { size: 260, color: '#ffe6a0', a, scale: backOut((u - .4) / .3), stroke: 14 }); });
+  show('paint', { sub: 'mtnNight' }); const k = ease(u / d); FR.grade = GR.night; FR.bloom = .7; FR.dust = false; FR.noAO = true;
+  cam('paint', [0, lerp(7.2, 6.6, k), lerp(4, 10, k)], [0, lerp(10.2, 9.8, k), -22], { fov: 40, ap: .00005 });
+  FR.ov.push(() => { const a = sm(.4, .7, u); if (a) txt('2.', W / 2, 330, { size: 240, color: '#ffe6a0', a, scale: backOut((u - .4) / .3), stroke: 14 }); });
   FR.black = sm(d - .7, d - .05, u);
 };
 
@@ -829,6 +912,8 @@ window.renderAt = (t) => {
   const tc = FR.grade === GR.night ? 0xb0bbe8 : FR.grade === GR.cold ? 0xe6eef6 : (FR.grade.tint ? 0xffffff : 0xffffff);
   for (const k in CH) tint(CH[k], tc); HANDS.forEach(h => h.mats.forEach(m => m.color.set(tc)));
   updBokeh(t);
+  gtao.enabled = !FR.noAO;
+  BBP.forEach(m => { if (!m.parent.visible) return; m.getWorldPosition(V); m.rotation.y = Math.atan2(camera.position.x - V.x, camera.position.z - V.z); });
   bokeh.uniforms.focus.value = FR.focus; bokeh.uniforms.aperture.value = FR.aperture; bokeh.uniforms.maxblur.value = FR.maxblur;
   bloom.strength = FR.bloom * .55;
   const g = FR.grade; Object.assign(grade.uniforms, {}); grade.uniforms.time.value = t; grade.uniforms.vig.value = g.vig; grade.uniforms.grain.value = g.grain;
