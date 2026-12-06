@@ -1,11 +1,13 @@
 """Trilha + efeitos sonoros sintetizados + mixagem com a narração (ducking).
 Saída: build/mix.wav (48 kHz estéreo, normalizado depois pelo ffmpeg a -14 LUFS)."""
-import json, subprocess, wave
+import json, os, subprocess, wave
 from pathlib import Path
 import numpy as np
 from scipy.signal import butter, sosfilt
 
+PART = int(os.environ.get("PART", "1"))
 ROOT = Path(__file__).resolve().parent; B = ROOT / "build"
+if PART > 1: B = B / f"p{PART}"
 SR = 48000
 TL = json.loads((B / "timeline.json").read_text())
 TOTAL = TL["total"]; N = int(TOTAL * SR) + SR
@@ -141,66 +143,70 @@ def section(t0, t1, prog, *, bars=1, plk=False, drums=0, padg=1.0, low=False, pl
         t += dur; k += 1
 
 s = lambda i: S0[i]; e = lambda i: S0[i] + SD[i]
-hit3 = at(3, 1.22)
-section(0, hit3, ["Am", "F", "C", "G"], plk=True, drums=.6)
-section(e(3) + .05, s(9), ["Am", "Dm", "Em", "Am"], bars=1, padg=.8, low=True)
-section(s(9), s(13), ["F", "C", "G", "Am"], plk=True, padg=.9)
-section(s(13), s(23), ["Am", "F", "C", "G"], plk=True, drums=.8)
-section(s(23), at(26, 2.2), ["Am", "G", "F", "E"], drums=2.0, padg=.9, low=True)
-section(s(28), TOTAL - .3, ["F", "G", "Am", "A"], plk=True, padg=1.0, plkg=.8)
-# fade-out final
-fo = int((TOTAL - 1.2) * SR); music[fo:] *= np.linspace(1, 0, N - fo)[:, None]
+if PART == 1:
+    hit3 = at(3, 1.22)
+    section(0, hit3, ["Am", "F", "C", "G"], plk=True, drums=.6)
+    section(e(3) + .05, s(9), ["Am", "Dm", "Em", "Am"], bars=1, padg=.8, low=True)
+    section(s(9), s(13), ["F", "C", "G", "Am"], plk=True, padg=.9)
+    section(s(13), s(23), ["Am", "F", "C", "G"], plk=True, drums=.8)
+    section(s(23), at(26, 2.2), ["Am", "G", "F", "E"], drums=2.0, padg=.9, low=True)
+    section(s(28), TOTAL - .3, ["F", "G", "Am", "A"], plk=True, padg=1.0, plkg=.8)
+    # fade-out final
+    fo = int((TOTAL - 1.2) * SR); music[fo:] *= np.linspace(1, 0, N - fo)[:, None]
 
-# ---------------- efeitos ----------------
-for sh in TL["shots"]:
-    if sh["id"] not in (1, 4, 27): add(sfx, sh["start"] - .12, whoosh(.4, 400, 2600, .12), pan=.2)
-add(sfx, s(1), rattle(2.45, .22)); add(sfx, at(1, 2.43), whoosh(.5, 300, 4000, .5)); add(sfx, at(1, 2.45), bell(520, 3), .8); add(sfx, at(1, 2.45), spin(2.1, 185, .12))
-for k in range(5): add(sfx, s(2) + k * .5, tick(), .8, pan=.3)
-add(sfx, at(2, 1.7), whoosh(.35, 600, 3000, .3))
-add(sfx, at(3, .55), screech(.67), .8); add(sfx, hit3, crash(1.0), 1.0)
-sil = int((hit3 + .35) * SR); music[int(hit3 * SR): int(e(3) * SR)] = 0; sfx[sil: int(e(3) * SR)] = 0
-for k in np.arange(0, SD[4], .83): add(sfx, at(4, k), beep())
-add(sfx, s(4), rattle(SD[4], .16))
-for k in np.arange(0, SD[7], .83): add(sfx, at(7, k), beep(), .7)
-add(sfx, s(7), rattle(.6, .18)); add(sfx, at(7, 1.55), glass(), 1.0)
-add(sfx, s(5), whoosh(.8, 120, 900, .5))
-for c0 in (.95, 1.85, 2.75):
-    for k in range(3): add(sfx, at(8, c0 + .1 + k * .3), step(), pan=.1)
-add(sfx, at(8, 1.85), loopnoise(.9, 800, 7000, .25))
-add(sfx, s(9), gong(), .9); add(sfx, s(9), loopnoise(SD[9] + .5, 200, 1500, .12, am=.5))
-add(sfx, s(10), spin(SD[10], 185, .1))
-add(sfx, at(11, .45), whoosh(.6, 500, 3500, .45)); add(sfx, at(11, 1.15), toc(500), .6)
-for u in (.6, .95, 1.3): add(sfx, at(12, u), toc(700 - u * 100), .9)
-add(sfx, s(13), shimmer(1.9)); add(sfx, s(13), spin(SD[13], 190, .08))
-add(sfx, at(13, 2.2), whoosh(.4, 800, 5000, .35))
-add(sfx, s(14), spin(3.3, 210, .07, ring=False)); add(sfx, at(14, 1.05), toc(1200), .5); add(sfx, at(14, 3.3), whoosh(.5, 200, 6000, .4)); add(sfx, at(14, 3.4), thud(), .6)
-add(sfx, s(15), spin(SD[15], 230, .09, rot0=8, rot1=34, rise=SD[15]))
-for u in np.arange(0, SD[15], 1 / 1.4): add(sfx, at(15, u + .02), toc(1400), .35)
-add(sfx, s(16), rattle(2.9, .14)); add(sfx, at(16, 1.4), spin(SD[16] - 1.4, 185, .09))
-add(sfx, at(17, .8), ding(), .9); add(sfx, s(17), spin(SD[17], 240, .05, ring=False))
-for u in range(6): add(sfx, at(18, u), bell(520, 2.2), .45, pan=.35)
-add(sfx, s(18), spin(SD[18], 180, .05))
-for u in range(5): add(sfx, at(19, u + .0), click(), .9, pan=.2 * (-1) ** u)
-add(sfx, at(20, 1.5), whoosh(1.1, 400, 3000, .5), pan=-.3); add(sfx, at(20, 2.6), ceramic(), 1.0)
-add(sfx, s(21), loopnoise(SD[21], 300, 3000, .08, am=.6)); add(sfx, at(21, 1.2), whoosh(.5, 300, 2000, .3))
-add(sfx, at(22, 2.6), shimmer(1.0), 1.4)
-add(sfx, s(23), loopnoise(SD[23] + 14, 3500, 6500, .03, am=.3))  # grilos/noite
-for u in (.9, 1.45, 2.0): add(sfx, at(23, u), thud(), .7)
-add(sfx, at(24, 1.9), whoosh(1.4, 300, 3000, .45)); add(sfx, at(24, 1.9), spin(1.45, 200, .11, rise=.15))
-add(sfx, at(24, 3.3), toc(800), 1.0)
-for u in (.1, .3, .5): add(sfx, at(25, u), step(), .9)
-add(sfx, at(25, 1.0), thud(), 1.0)
-add(sfx, at(26, .3), thud(), .4); add(sfx, at(26, 2.2), spin(SD[26] - 2.2, 185, .13))
-add(sfx, s(27), spin(1.2, 185, .13, stop=True)); add(sfx, at(27, 1.6), rattle(SD[27] - 1.6, .2))
-add(sfx, at(28, 2.3), bell(520, 3), .7); add(sfx, at(28, 2.3), spin(SD[28] - 2.3, 200, .1, rise=.5)); add(sfx, at(28, 2.3), shimmer(1.3), 1.2)
-add(sfx, at(29, .4), whoosh(.6, 300, 5000, .4)); add(sfx, at(29, .4), bell(392, 4), .5)
+    # ---------------- efeitos ----------------
+    for sh in TL["shots"]:
+        if sh["id"] not in (1, 4, 27): add(sfx, sh["start"] - .12, whoosh(.4, 400, 2600, .12), pan=.2)
+    add(sfx, s(1), rattle(2.45, .22)); add(sfx, at(1, 2.43), whoosh(.5, 300, 4000, .5)); add(sfx, at(1, 2.45), bell(520, 3), .8); add(sfx, at(1, 2.45), spin(2.1, 185, .12))
+    for k in range(5): add(sfx, s(2) + k * .5, tick(), .8, pan=.3)
+    add(sfx, at(2, 1.7), whoosh(.35, 600, 3000, .3))
+    add(sfx, at(3, .55), screech(.67), .8); add(sfx, hit3, crash(1.0), 1.0)
+    sil = int((hit3 + .35) * SR); music[int(hit3 * SR): int(e(3) * SR)] = 0; sfx[sil: int(e(3) * SR)] = 0
+    for k in np.arange(0, SD[4], .83): add(sfx, at(4, k), beep())
+    add(sfx, s(4), rattle(SD[4], .16))
+    for k in np.arange(0, SD[7], .83): add(sfx, at(7, k), beep(), .7)
+    add(sfx, s(7), rattle(.6, .18)); add(sfx, at(7, 1.55), glass(), 1.0)
+    add(sfx, s(5), whoosh(.8, 120, 900, .5))
+    for c0 in (.95, 1.85, 2.75):
+        for k in range(3): add(sfx, at(8, c0 + .1 + k * .3), step(), pan=.1)
+    add(sfx, at(8, 1.85), loopnoise(.9, 800, 7000, .25))
+    add(sfx, s(9), gong(), .9); add(sfx, s(9), loopnoise(SD[9] + .5, 200, 1500, .12, am=.5))
+    add(sfx, s(10), spin(SD[10], 185, .1))
+    add(sfx, at(11, .45), whoosh(.6, 500, 3500, .45)); add(sfx, at(11, 1.15), toc(500), .6)
+    for u in (.6, .95, 1.3): add(sfx, at(12, u), toc(700 - u * 100), .9)
+    add(sfx, s(13), shimmer(1.9)); add(sfx, s(13), spin(SD[13], 190, .08))
+    add(sfx, at(13, 2.2), whoosh(.4, 800, 5000, .35))
+    add(sfx, s(14), spin(3.3, 210, .07, ring=False)); add(sfx, at(14, 1.05), toc(1200), .5); add(sfx, at(14, 3.3), whoosh(.5, 200, 6000, .4)); add(sfx, at(14, 3.4), thud(), .6)
+    add(sfx, s(15), spin(SD[15], 230, .09, rot0=8, rot1=34, rise=SD[15]))
+    for u in np.arange(0, SD[15], 1 / 1.4): add(sfx, at(15, u + .02), toc(1400), .35)
+    add(sfx, s(16), rattle(2.9, .14)); add(sfx, at(16, 1.4), spin(SD[16] - 1.4, 185, .09))
+    add(sfx, at(17, .8), ding(), .9); add(sfx, s(17), spin(SD[17], 240, .05, ring=False))
+    for u in range(6): add(sfx, at(18, u), bell(520, 2.2), .45, pan=.35)
+    add(sfx, s(18), spin(SD[18], 180, .05))
+    for u in range(5): add(sfx, at(19, u + .0), click(), .9, pan=.2 * (-1) ** u)
+    add(sfx, at(20, 1.5), whoosh(1.1, 400, 3000, .5), pan=-.3); add(sfx, at(20, 2.6), ceramic(), 1.0)
+    add(sfx, s(21), loopnoise(SD[21], 300, 3000, .08, am=.6)); add(sfx, at(21, 1.2), whoosh(.5, 300, 2000, .3))
+    add(sfx, at(22, 2.6), shimmer(1.0), 1.4)
+    add(sfx, s(23), loopnoise(SD[23] + 14, 3500, 6500, .03, am=.3))  # grilos/noite
+    for u in (.9, 1.45, 2.0): add(sfx, at(23, u), thud(), .7)
+    add(sfx, at(24, 1.9), whoosh(1.4, 300, 3000, .45)); add(sfx, at(24, 1.9), spin(1.45, 200, .11, rise=.15))
+    add(sfx, at(24, 3.3), toc(800), 1.0)
+    for u in (.1, .3, .5): add(sfx, at(25, u), step(), .9)
+    add(sfx, at(25, 1.0), thud(), 1.0)
+    add(sfx, at(26, .3), thud(), .4); add(sfx, at(26, 2.2), spin(SD[26] - 2.2, 185, .13))
+    add(sfx, s(27), spin(1.2, 185, .13, stop=True)); add(sfx, at(27, 1.6), rattle(SD[27] - 1.6, .2))
+    add(sfx, at(28, 2.3), bell(520, 3), .7); add(sfx, at(28, 2.3), spin(SD[28] - 2.3, 200, .1, rise=.5)); add(sfx, at(28, 2.3), shimmer(1.3), 1.2)
+    add(sfx, at(29, .4), whoosh(.6, 300, 5000, .4)); add(sfx, at(29, .4), bell(392, 4), .5)
 
 
-# impactos de anime (o "boom" começa .28 s antes, por causa da puxada de ar)
-for (sid, u, gg) in [(1, 2.45, .5), (11, 2.78, .35), (20, 2.6, .8), (22, 2.6, .35), (24, 3.3, .7), (25, .8, .5), (26, 2.2, .6), (26, 3.9, .45), (28, 2.3, .35)]:
-    add(sfx, at(sid, u) - .28, boom(g=gg))
-for (sid, u) in [(11, 1.4), (20, 3.0)]:
-    add(sfx, at(sid, u), zing(), .8)
+    # impactos de anime (o "boom" começa .28 s antes, por causa da puxada de ar)
+    for (sid, u, gg) in [(1, 2.45, .5), (11, 2.78, .35), (20, 2.6, .8), (22, 2.6, .35), (24, 3.3, .7), (25, .8, .5), (26, 2.2, .6), (26, 3.9, .45), (28, 2.3, .35)]:
+        add(sfx, at(sid, u) - .28, boom(g=gg))
+    for (sid, u) in [(11, 1.4), (20, 3.0)]:
+        add(sfx, at(sid, u), zing(), .8)
+
+else:
+    exec((ROOT / f"audio_parte{PART}.py").read_text())
 
 # ---------------- mix ----------------
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(B / "narration.wav"), "-ar", str(SR), "-ac", "1", str(B / "n48.wav")], check=True)

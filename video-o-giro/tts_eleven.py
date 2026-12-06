@@ -4,9 +4,14 @@ import json, wave, sys
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import os
 from tts import norm, align, BUILD, ROOT, SR, LEAD, TAIL
+PART = int(os.environ.get("PART", "1"))
+if PART > 1: BUILD = BUILD / f"p{PART}"; BUILD.mkdir(parents=True, exist_ok=True)
+SCRIPT = ROOT / ("narration.json" if PART == 1 else f"narration-parte{PART}.json")
 
-def main(src=BUILD / "eleven" / "narr_fast.wav"):
+def main(src=None):
+    src = src or BUILD / "eleven" / "narr_fast.wav"
     from faster_whisper import WhisperModel
     with wave.open(str(src)) as w:
         a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
@@ -14,7 +19,7 @@ def main(src=BUILD / "eleven" / "narr_fast.wav"):
     a16 = np.interp(np.arange(0, len(a), SR / 16000), np.arange(len(a)), a).astype(np.float32)
     segs, _ = WhisperModel("small", device="cpu", compute_type="int8").transcribe(a16, language="pt", word_timestamps=True)
     ww = [w for sg in segs for w in sg.words]
-    shots = json.loads((ROOT / "narration.json").read_text())
+    shots = json.loads(SCRIPT.read_text())
     words, owner = [], []
     for i, s in enumerate(shots):
         for w in s["text"].split(): words.append(w); owner.append(i)

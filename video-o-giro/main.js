@@ -1,4 +1,4 @@
-// O GIRO · Parte 1 — cenas, planos, câmera, pós-produção e legendas.
+// O GIRO — cenas, planos, câmera, pós-produção e legendas. ?p=1 (padrão) usa os planos daqui; ?p=2 carrega parts/parte2.js.
 // window.renderAt(t) desenha o quadro do instante t (s) de forma determinística.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -17,7 +17,8 @@ import { makeHuman, pose, face, billboard, tint, makeHand2D, faceCam, palmPoint 
 import { mountainLayers, facadeTex, roadTex, scrollTex, blueprintTex, pegboardTex, clockFaceTex, windowViewTex, medPanelTex, chartTex, bonsaiTex, dummyTex, paintedPlane } from './props2d.js';
 
 const PI = Math.PI, W = 1080, H = 1920;
-const TL = await (await fetch('build/timeline.json')).json();
+const QS = new URLSearchParams(location.search), PART = +(QS.get('p') || 1);
+const TL = await (await fetch(PART === 1 ? 'build/timeline.json' : `build/p${PART}/timeline.json`)).json();
 await Promise.all([document.fonts.load('800 80px RC'), document.fonts.load('900 80px RC')]);
 
 // ---------------- renderer + pós ----------------
@@ -61,12 +62,13 @@ const V = new THREE.Vector3();
 
 // ---------------- estado por quadro ----------------
 const SETS = {}, CH = {}, EXTRA = [];
-let FR;
+const FR = {};
 function resetFrame() {
+  for (const k in FR) delete FR[k];
   for (const k in SETS) SETS[k].visible = false;
   for (const k in CH) CH[k].g.visible = false;
   EXTRA.forEach(o => o.visible = false);
-  FR = { focus: 5, aperture: .0018, maxblur: .006, bloom: .45, grade: GR.warm, flash: 0, black: 0, dust: true, ov: [], fog: null };
+  Object.assign(FR, { focus: 5, aperture: .0018, maxblur: .006, bloom: .45, grade: GR.warm, flash: 0, black: 0, dust: true, ov: [], fog: null });
 }
 const GR = {
   warm: { sat: .96, tint: [1.05, 1, .9], vig: .55, grain: .022, ca: .008, expo: 1.03 },
@@ -1023,6 +1025,20 @@ ANIME[26] = ({ u }) => {
 ANIME[27] = ({ u }) => { const s = (1 - sm(0, 1.0, u)) * .5; if (s > 0) FR.ov.unshift(() => { const [x, y] = proj(stone.position.toArray()); focusLines(x, y, s, { color: 'rgba(255,225,140,' }); }); };
 ANIME[28] = ({ u }) => { impact(u, 2.3, [1, .85, .35], .07); if (u > 2.3) { zoomPunch(.08 * decay(u, 2.3, 4)); FR.ov.unshift(() => focusLines(W * .5, H * .3, .45 * decay(u, 2.3, 1.5) + .1, { color: 'rgba(255,225,140,' })); } };
 
+// ---------------- outras partes: substituem os planos e a camada de anime ----------------
+if (PART !== 1) {
+  for (const k in SH) delete SH[k]; for (const k in ANIME) delete ANIME[k];
+  window.G = { THREE, PI, W, H, TL, FR, GR, SETS, CH, EXTRA, BBP, HANDS, SH, ANIME, scene, camera, ov, renderer,
+    mesh, group, toon, basic, glowMat, walkPose, SIT_CROSS, makeStone, makeSpiral, makeParticles, clamp, lerp, ease, easeOut, easeIn, sm, backOut, tremor,
+    canvasTex, glowTex, gradientBg, woodTex, tileTex, textTex, rng, cloth,
+    makeHuman, pose, face, billboard, tint, makeHand2D, faceCam, palmPoint, paintedPlane, scrollTex, mountainLayers,
+    mixGrade, newSet, show, wp, put, cam, L3, proj, worldOf, stone, spiral, placeStone, makeBigHand, SKIN,
+    skyDay, skyCourt, skyGold, skyNight, skyGrey, sciBg, lights, plane, box, cyl, leafDisc, shadowTex, tree, flame,
+    bigHand, gownHand, grabHand, txt, label3d, line, arrow, circle, T0, wordT, v3, davi, monk, sitMonk, monkTip,
+    FPS, frameNo, focusLines, speedStreaks, halftone, onoma, impact, decay, zoomPunch, projS };
+  await import(`./parts/parte${PART}.js`);
+}
+
 // ---------------- render ----------------
 window.TOTAL = TL.total;
 window.renderAt = (t) => {
@@ -1033,9 +1049,10 @@ window.renderAt = (t) => {
   SH[sh.id]({ u, d: sh.dur, t }); post();
   resetFrame(); FR.t = t; SH[sh.id]({ u, d: sh.dur, t }); post();
   if (ANIME[sh.id]) ANIME[sh.id]({ u, d: sh.dur, t });
+  if (window.POSTFX) window.POSTFX({ u, d: sh.dur, t, id: sh.id });
   if (FR.shake) { const s = FR.shake; camera.position.x += Math.sin(t * 93) * s + Math.sin(t * 151) * s * .5; camera.position.y += Math.sin(t * 71) * s; camera.rotateZ(Math.sin(t * 57) * s * .6); camera.updateMatrixWorld(); }
   const tc = FR.grade === GR.night ? 0xb0bbe8 : FR.grade === GR.cold ? 0xe6eef6 : (FR.grade.tint ? 0xffffff : 0xffffff);
-  for (const k in CH) tint(CH[k], tc); HANDS.forEach(h => h.mats.forEach(m => m.color.set(tc)));
+  for (const k in CH) tint(CH[k], CH[k].tintFix ?? tc); HANDS.forEach(h => h.mats.forEach(m => m.color.set(tc)));
   updBokeh(t);
   gtao.enabled = !FR.noAO;
   BBP.forEach(m => { if (!m.parent.visible) return; m.getWorldPosition(V); m.rotation.y = Math.atan2(camera.position.x - V.x, camera.position.z - V.z); });
