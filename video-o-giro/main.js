@@ -7,11 +7,13 @@ import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import {
-  mesh, group, toon, basic, glowMat, makeHuman, pose, face, walkPose, SIT_CROSS, makeStone, makeSpiral,
+  mesh, group, toon, basic, glowMat, walkPose, SIT_CROSS, makeStone, makeSpiral,
   makeParticles, clamp, lerp, ease, easeOut, easeIn, sm, backOut, tremor, canvasTex, glowTex, gradientBg,
   woodTex, tileTex, textTex, gearGeo, outlineMat, rng, RIM, RIMDIR, cloth,
 } from './lib.js';
+import { makeHuman, pose, face, billboard, tint, makeHand2D, faceCam, palmPoint } from './puppet2d.js';
 
 const PI = Math.PI, W = 1080, H = 1920;
 const TL = await (await fetch('build/timeline.json')).json();
@@ -26,6 +28,11 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, W / H, .05, 900); scene.add(camera);
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera));
+const gtao = new GTAOPass(scene, camera, W / 2, H / 2); gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = .85;
+gtao.updateGtaoMaterial({ radius: .35, distanceExponent: 1.5, thickness: 1, scale: 1, samples: 12 }); composer.addPass(gtao);
+{ const orig = gtao.render.bind(gtao); const hid = [];
+  gtao.render = (...args) => { scene.traverse(o => { if ((o.isSprite || o.isPoints) && o.visible) { o.visible = false; hid.push(o); } });
+    orig(...args); hid.forEach(o => o.visible = true); hid.length = 0; }; }
 const bokeh = new BokehPass(scene, camera, { focus: 5, aperture: .002, maxblur: .006 }); composer.addPass(bokeh);
 const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), .3, .45, .97); composer.addPass(bloom);
 composer.addPass(new OutputPass());
@@ -119,7 +126,7 @@ function makeBigHand(skin, sleeve, mat) {
 const SKIN = 0xf7c193;
 CH.daviShop = makeHuman({ skin: SKIN, shirt: 0xf1e6d2, pants: 0x4b4136, hair: 0x352416, hairStyle: 'curly', apron: 0x7a4a28, loupe: true });
 CH.daviGown = makeHuman({ skin: SKIN, shirt: 0xa9d3e3, pants: 0xa9d3e3, hair: 0x352416, hairStyle: 'curly' });
-CH.davi = makeHuman({ skin: SKIN, shirt: 0x6f7d55, sleeve: 0x6f7d55, pants: 0x55473a, hair: 0x352416, hairStyle: 'curly', longHair: true, beard: 0x6a4a32, loupe: true, belt: 0x3a2a1c });
+CH.davi = makeHuman({ skin: SKIN, shirt: 0xe8dcc4, sleeve: 0xe8dcc4, longSleeve: true, vest: 0x6b4a32, pants: 0x55473a, hair: 0x352416, hairStyle: 'curly', longHair: true, beard: 0x6a4a32, loupe: true, belt: 0x3a2a1c });
 CH.monk = makeHuman({ sideHair: 0xf1efe8, skin: 0xf6c79e, shirt: 0x9a3a22, sleeve: 0x9a3a22, longSleeve: true, pants: 0x9a3a22, skirt: 0x7e2e1a, shoes: 0x5a3a20, hairStyle: 'bald', longBrows: true, brow: 0xf5f1e8, eyes: 'squint' });
 CH.th1 = makeHuman({ skin: 0xc98d5e, shirt: 0x2f3447, pants: 0x23252e, hair: 0x15110e, scarf: 0x17161c, hood: 0x22232c, brow: 0x111 });
 CH.th2 = makeHuman({ skin: 0xd9a070, shirt: 0x40303d, pants: 0x262028, hair: 0x15110e, scarf: 0x17161c, brow: 0x111, scale: [1, .9, 1] });
@@ -134,8 +141,8 @@ const skyNight = gradientBg([[0, '#070c22'], [.6, '#18234a'], [1, '#2b3561']]);
 const skyGrey = gradientBg([[0, '#6f7a85'], [1, '#b9c0c4']]);
 const sciBg = gradientBg([[0, '#6c48bb'], [.5, '#3b247a'], [1, '#170d38']], 256, 456, true);
 function lights(set, { hemi = [0xfff1d8, 0x6a5038, .55], dir = [0xffe2b0, .75], dpos = [-6, 9, 6], box = 8, target = [0, 0, 0] } = {}) {
-  const h = new THREE.HemisphereLight(hemi[0], hemi[1], hemi[2] * 2.6); set.add(h);
-  const d = new THREE.DirectionalLight(dir[0], dir[1] * 1.3); set.dirL = d; d.position.set(...dpos); d.target.position.set(...target); set.add(d, d.target);
+  const h = new THREE.HemisphereLight(hemi[0], hemi[1], hemi[2] * 2.0); set.add(h);
+  const d = new THREE.DirectionalLight(dir[0], dir[1] * 1.75); set.dirL = d; d.position.set(...dpos); d.target.position.set(...target); set.add(d, d.target);
   d.castShadow = true; d.shadow.mapSize.set(1024, 1024); d.shadow.bias = -.0006; d.shadow.normalBias = .02;
   Object.assign(d.shadow.camera, { left: -box, right: box, top: box, bottom: -box, near: .5, far: 60 }); return { h, d };
 }
@@ -319,8 +326,8 @@ function flame(parent, p) { const g = group(parent, p);
   s.stars = makeParticles({ n: 300, size: .35, color: 0xffffff, box: [160, 70, 2], vel: [0, 0, 0], opacity: .8, add: true, seed: 6 }); s.add(s.stars);
   s.l = lights(s, { hemi: [0xfff0d8, 0x5a6a50, .7], dir: [0xffcf8a, .75], dpos: [-30, 30, 30], box: 14, target: [0, 24, 0] });
   s.onShow = (o) => { const n = !!o.night; s.moon.visible = s.moonDisc.visible = s.stars.visible = n; s.stars.update(0, [0, 55, -50]);
-    s.wins.forEach(w => w.material.color.set(n ? 0xffc060 : 0x3a2a20)); s.l.h.intensity = n ? .7 : 1.8; s.l.h.color.set(n ? 0x5a6aa0 : 0xfff0d8);
-    s.l.d.color.set(n ? 0x9fb4ff : 0xffcf8a); s.l.d.intensity = n ? .5 : 1.05; s.mist.forEach(m => m.material.color.set(n ? 0x6070a0 : 0xffffff));
+    s.wins.forEach(w => w.material.color.set(n ? 0xffc060 : 0x3a2a20)); s.l.h.intensity = n ? .6 : 1.4; s.l.h.color.set(n ? 0x5a6aa0 : 0xfff0d8);
+    s.l.d.color.set(n ? 0x9fb4ff : 0xffcf8a); s.l.d.intensity = n ? .5 : 1.35; s.mist.forEach(m => m.material.color.set(n ? 0x6070a0 : 0xffffff));
     s.clouds.forEach((c, i) => { c.position.x = c.base + FR.t * .5 * (i % 2 ? 1 : -1); c.children.forEach(k => k.material.color?.set(n ? 0x6a78a8 : 0xffffff)); }); };
 }
 // --- PÁTIO DO MOSTEIRO
@@ -362,7 +369,7 @@ function flame(parent, p) { const g = group(parent, p);
   s.add(s.leaves, s.snow, s.petals, s.sparkles);
   s.l = lights(s, { hemi: [0xfff1d0, 0x6a5038, .55], dir: [0xffd59a, .85], dpos: [-6, 7, 6], box: 9 });
   s.onShow = (o) => { const n = !!o.night; scene.background = n ? skyNight : skyCourt;
-    s.l.h.intensity = n ? .8 : 1.5; s.l.h.color.set(n ? 0x4a5a90 : 0xfff1d0); s.l.d.color.set(n ? 0x8aa0ff : 0xffd59a); s.l.d.intensity = n ? .5 : 1.15;
+    s.l.h.intensity = n ? .7 : 1.15; s.l.h.color.set(n ? 0x4a5a90 : 0xfff1d0); s.l.d.color.set(n ? 0x8aa0ff : 0xffd59a); s.l.d.intensity = n ? .55 : 1.5;
     s.torches.forEach((f, i) => { f.visible = n; f.l.intensity = 6 + Math.sin(FR.t * 13 + i * 2) * 1.2 + Math.sin(FR.t * 7.3 + i) * .8; f.f.scale.y = 1 + Math.sin(FR.t * 17 + i) * .15; });
     for (const k of ['leaves', 'snow', 'petals', 'sparkles']) { s[k].visible = o.fx === k; if (o.fx === k) s[k].update(FR.t, wp('court', o.fxAt ?? [0, 2.5, 0]).map((v, i) => v - s.position.getComponent(i))); }
     s.teapot.visible = !o.broken; s.shards.forEach(m => m.visible = false); s.tea.visible = false; s.stick.visible = false; s.bell.rotation.set(0, 0, 0); };
@@ -412,9 +419,10 @@ function flame(parent, p) { const g = group(parent, p);
   const mt = SETS.mountain; for (let i = 0; i < 10; i++) { const a = r() * PI * 2, rr = 2.6 + r() * .9; tree(mt, [Math.cos(a) * rr, 24, Math.sin(a) * rr + .5], .55 + r() * .3); }
 }
 
-const bigHand = makeBigHand(SKIN, 0x6f7d55); scene.add(bigHand); EXTRA.push(bigHand);
-const gownHand = makeBigHand(SKIN, 0xa9d3e3); scene.add(gownHand); EXTRA.push(gownHand);
-const grabHand = makeBigHand(0xb07a50, 0x2d3d35); scene.add(grabHand); EXTRA.push(grabHand);
+const bigHand = makeHand2D(SKIN, 0xe8dcc4); scene.add(bigHand); EXTRA.push(bigHand);
+const gownHand = makeHand2D(SKIN, 0xa9d3e3); scene.add(gownHand); EXTRA.push(gownHand);
+const grabHand = makeHand2D(0xb07a50, 0x2d3d35); scene.add(grabHand); EXTRA.push(grabHand);
+const HANDS = [bigHand, gownHand, grabHand];
 
 // ---------------- overlay: textos, rótulos, infográficos ----------------
 function txt(s, x, y, { size = 64, color = '#fff', align = 'center', weight = 900, stroke = 7, a = 1, scale = 1 } = {}) {
@@ -466,7 +474,7 @@ SH[1] = ({ u }) => {
   const s = show('court'); const firm = u >= 1.38;
   bigHand.visible = true; bigHand.position.set(...wp('court', [0, 1.1, 1.2])); bigHand.rotation.set(-.35 + (firm ? 0 : tremor(u, .06, 1)), .3 + (firm ? 0 : tremor(u, .05, 2)), firm ? 0 : tremor(u, .07, 3));
   bigHand.curl(.35); scene.updateMatrixWorld(true);
-  const p = bigHand.localToWorld(new THREE.Vector3(0, .17, -.05));
+  const p = palmPoint(bigHand, camera);
   placeStone(p, firm ? u * 30 : 0, firm ? sm(1.38, 1.7, u) : 0, 2.6, 1.5);
   cam('court', [1.0 - (firm ? (u - 1.38) * .1 : 0), 3.1, 4.3 - (firm ? (u - 1.38) * .3 : 0)], [0, 1.12, 1.0], { fov: 34 });
   FR.grade = firm ? GR.gold : GR.cold; if (u > 1.38 && u < 1.5) FR.flash = 1 - (u - 1.38) / .12;
@@ -782,7 +790,7 @@ SH[26] = ({ u, d }) => {
   } else { const q = (u - 2) / (d - 2);
     bigHand.visible = true; bigHand.position.set(...wp('court', [0, 1.1, 1.2])); bigHand.rotation.set(-.35, .3, 0); bigHand.curl(.35);
     grabHand.visible = true; grabHand.scale.setScalar(1.05); grabHand.position.set(...wp('court', [.62, 1.0, 1.95])); grabHand.rotation.set(PI * .95, -1.3, 0); grabHand.curl(1.2);
-    scene.updateMatrixWorld(true); const p = bigHand.localToWorld(new THREE.Vector3(0, .17, -.05)); placeStone(p, u * 18, 1, 2.6, 1.5);
+    scene.updateMatrixWorld(true); const p = palmPoint(bigHand, camera); placeStone(p, u * 18, 1, 2.6, 1.5);
     cam('court', [1.0 - q * .15, 3.1, 4.3 - q * .35], [0, 1.12, 1.0], { fov: 34, ap: .002 }); FR.grade = mixGrade(GR.night, GR.gold, .6); }
 };
 // 27 — a pedra para; o tremor volta
@@ -790,7 +798,7 @@ SH[27] = ({ u, d }) => {
   show('court', { night: true }); FR.dust = false;
   const stop = sm(0, 1.2, u), trem = sm(1.0, 1.4, u);
   bigHand.visible = true; bigHand.position.set(...wp('court', [0, 1.1, 1.2])); bigHand.rotation.set(-.35 + tremor(u, .06 * trem, 1), .3 + tremor(u, .05 * trem, 2), tremor(u, .07 * trem, 3)); bigHand.curl(.35);
-  scene.updateMatrixWorld(true); const p = bigHand.localToWorld(new THREE.Vector3(0, .17, -.05));
+  scene.updateMatrixWorld(true); const p = palmPoint(bigHand, camera);
   const spin = 18 * (2 + u * (1 - stop * .5)) * (1 - stop) + 40; placeStone(p, spin, 1 - stop, 2.6, 1.5);
   cam('court', [.85, 3.0, 4.0], [0, 1.12, 1.0], { fov: 34, ap: .002 }); FR.grade = mixGrade(GR.night, GR.cold, stop);
 };
@@ -815,7 +823,11 @@ window.renderAt = (t) => {
   resetFrame(); FR.t = t;
   let i = TL.shots.findIndex(s => t >= s.start && t < s.start + s.dur); if (i < 0) i = t < TL.shots[0].start ? 0 : TL.shots.length - 1;
   const sh = TL.shots[i]; const u = Math.max(0, t - sh.start);
-  SH[sh.id]({ u, d: sh.dur, t });
+  const post = () => { scene.updateMatrixWorld(true); for (const k in CH) billboard(CH[k], camera); HANDS.forEach(h => { if (h.visible) faceCam(h, camera); }); };
+  SH[sh.id]({ u, d: sh.dur, t }); post();
+  resetFrame(); FR.t = t; SH[sh.id]({ u, d: sh.dur, t }); post();
+  const tc = FR.grade === GR.night ? 0xb0bbe8 : FR.grade === GR.cold ? 0xe6eef6 : (FR.grade.tint ? 0xffffff : 0xffffff);
+  for (const k in CH) tint(CH[k], tc); HANDS.forEach(h => h.mats.forEach(m => m.color.set(tc)));
   updBokeh(t);
   bokeh.uniforms.focus.value = FR.focus; bokeh.uniforms.aperture.value = FR.aperture; bokeh.uniforms.maxblur.value = FR.maxblur;
   bloom.strength = FR.bloom * .55;
