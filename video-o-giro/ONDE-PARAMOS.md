@@ -103,10 +103,17 @@ scripts/render_all.sh                    # render final (~1h30 com 4 CPUs)
 
 ---
 
+- **Parte 3: PRONTA.** `o-giro-parte3-final.mp4` (1080×1920, 30 fps, 2:01). Planos em `parts/parte3.js`, base comum em `parts/comum.js`, áudio em `audio_parte3.py`, narração `narration-parte3.json` (1.942 créditos). Luta estendida com `extend-parte3.json` (momentos de ação sem fala).
+
 ## 8b. Como a Parte 2 foi montada
 - `main.js?p=2` carrega `build/p2/timeline.json` e `parts/parte2.js` (que recebe tudo por `window.G`). A Parte 1 continua igual (`?p=1`).
 - `scripts/prepare_narration.sh 2`, `scripts/preview_part.sh 2` (prévia 15 fps) e `scripts/render_all.sh 2` (final).
 - Novidades reaproveitáveis em `parts/parte2.js`: pátio mais rico (toco, tigela com água animada, portão, lua, vaga-lumes, raios de sol) e efeitos de poder (`spiralFX`, `spiralWave`, `trailFX`, `auraFX`, dourado = cura, vermelho = machuca). Personagens novos: `CH.chefe`, `CH.kael` (silhueta via `tintFix`).
+
+## 8c. Novidades da Parte 3 (reaproveitar nas próximas)
+- `extend-parteN.json` abre segundos de ação sem fala antes/depois da fala de um plano (o tts_eleven.py insere silêncio e ajusta a timeline).
+- Rastros 3D (`Ribbon`), efeito "metade esquerda em papel" (`neglectFX`), vertigo, flashback sépia (`filmFX`), transições em chicote (`WHIPS`), barras de cinema (`FR.bars`), respiração e piscadas automáticas (`LIVE` no POSTFX).
+- `render.mjs` recarrega a página a cada 400 quadros: sem isso o Chromium caía depois de ~1.000 quadros.
 
 ## 9. Pendências conhecidas e limitações
 - Os personagens 2D giram só no plano da imagem dentro de cada vista; as transições entre vistas são trocas secas de desenho.
