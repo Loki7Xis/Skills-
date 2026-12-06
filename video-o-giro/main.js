@@ -41,14 +41,16 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), .3, .45, .97)
 composer.addPass(new OutputPass());
 const grade = new ShaderPass({
   uniforms: { tDiffuse: { value: null }, time: { value: 0 }, vig: { value: .55 }, grain: { value: .035 }, sat: { value: 1.05 },
-    tint: { value: new THREE.Vector3(1, 1, 1) }, ca: { value: .012 }, expo: { value: 1 } },
+    tint: { value: new THREE.Vector3(1, 1, 1) }, ca: { value: .012 }, expo: { value: 1 }, inv: { value: 0 }, poster: { value: 0 }, pcol: { value: new THREE.Vector3(1, .85, .3) } },
   vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float time,vig,grain,sat,ca,expo; uniform vec3 tint; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float time,vig,grain,sat,ca,expo,inv,poster; uniform vec3 tint,pcol; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
     void main(){ vec2 d=vUv-.5; float r=dot(d,d);
       vec3 c=vec3(texture2D(tDiffuse,vUv-d*ca*r*4.).r, texture2D(tDiffuse,vUv).g, texture2D(tDiffuse,vUv+d*ca*r*4.).b);
       c*=expo; float l=dot(c,vec3(.299,.587,.114)); c=mix(vec3(l),c,sat)*tint;
       c=c*.92+.035;
+      if (poster > 0.) { float L2 = dot(c, vec3(.299,.587,.114)); vec3 pc = mix(vec3(.06,.03,.05), pcol, step(.4, L2)); c = mix(c, pc, poster); }
+      c = mix(c, 1. - c, inv);
       c*=1.-vig*.8*smoothstep(.25,1.1,r*2.2);
       c+=(h(vUv*vec2(1080.,1920.)+fract(time)*91.)-.5)*grain;
       gl_FragColor=vec4(c,1.); }`,
@@ -845,7 +847,7 @@ SH[20] = ({ u, d }) => {
     cam('court', [1.5, 6.4, 7.8], [1.1, .6, 1.1], { fov: 46 });
     FR.ov.push(() => { if (u > 1.5) { const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40; if (t > q) break; const p = P(t); pts.push(proj(p.toArray())); }
       if (pts.length > 1) line(pts, { color: '#ffc21a', w: 6, dash: [18, 14], glow: 10 }); }
-      if (u > hit && u < hit + .25) txt('CRASH!', W / 2 - 120, 900, { size: 110, color: '#fff', scale: backOut((u - hit) / .15), stroke: 10 }); });
+      });
     if (u > hit && u < hit + .1) FR.flash = .5;
   } else { show('court', { broken: true }); sitMonk([-1.2, 0, -.6], .9, { rsh: [-1.2, 0, -.2], rel: [-1.4, 0, 0], head: [0, -.3, 0] });
     face(monk(), { eyes: 'dot', brows: 'oneup', mouth: 'line' });
@@ -898,7 +900,7 @@ SH[24] = ({ u, d }) => {
     camera.position.copy(back.clone().add(off)); camera.up.set(0, 1, 0); camera.lookAt(p); camera.fov = 44; camera.updateProjectionMatrix(); FR.focus = camera.position.distanceTo(p); }
   else { cam('court', [-5.0, 1.75, -.1], [-2.85, 1.45, -2.25], { fov: 40 }); stone.visible = true; stone.position.set(B.x + (u - hit) * .8, Math.max(.055, B.y - (u - hit) * 3), B.z + (u - hit)); }
   FR.ov.push(() => { if (hurt && u < hit + .35) { const [x, y] = proj(B.toArray()); for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; line([[x + Math.cos(a) * 40, y + Math.sin(a) * 40], [x + Math.cos(a) * 110, y + Math.sin(a) * 110]], { color: '#ffe08a', w: 7, a: 1 - (u - hit) / .35 }); }
-    txt('TOC!', x + 40, y - 150, { size: 100, color: '#fff', scale: backOut((u - hit) / .15), stroke: 10 }); } });
+    } });
   if (hurt && u < hit + .08) FR.flash = .4;
 };
 // 25 — o segundo tropeça no primeiro
@@ -948,6 +950,79 @@ SH[29] = ({ u, d }) => {
   FR.black = sm(d - .7, d - .05, u);
 };
 
+// ---------------- linguagem de ação de anime (camada por cima dos planos) ----------------
+const FPS = 30;
+const frameNo = (t) => Math.floor(t * FPS);
+// linhas de foco: cunhas finas convergindo para (cx, cy)
+function focusLines(cx, cy, s, { color = 'rgba(255,255,255,', inner = .28, n = 90, seed = 1 } = {}) {
+  if (s <= 0) return; const r = rng(seed * 997 + frameNo(FR.t)), R = Math.hypot(W, H);
+  ov.save(); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + r() * .05, w = .004 + r() * .012, r0 = R * (inner + r() * .22) * (1.15 - s * .25);
+    ov.fillStyle = color + (s * (.35 + r() * .55)) + ')'; ov.beginPath();
+    ov.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ov.lineTo(cx + Math.cos(a - w) * R, cy + Math.sin(a - w) * R); ov.lineTo(cx + Math.cos(a + w) * R, cy + Math.sin(a + w) * R); ov.closePath(); ov.fill(); }
+  ov.restore();
+}
+// linhas de velocidade paralelas (direção ang em radianos)
+function speedStreaks(ang, s, { color = 'rgba(255,255,255,', n = 46, seed = 2 } = {}) {
+  if (s <= 0) return; const r = rng(seed * 131 + frameNo(FR.t)); ov.save(); ov.translate(W / 2, H / 2); ov.rotate(ang);
+  for (let i = 0; i < n; i++) { const y = (r() - .5) * H * 1.6, x = (r() - .5) * W * 1.6, L = 200 + r() * 700, th = 1.5 + r() * 5;
+    ov.fillStyle = color + (s * (.25 + r() * .5)) + ')'; ov.fillRect(x - L / 2, y, L, th); }
+  ov.restore();
+}
+// retícula de mangá (pontos maiores nas bordas)
+function halftone(s, color = '20,10,10') {
+  if (s <= 0) return; ov.save(); ov.fillStyle = `rgba(${color},${.55 * s})`;
+  for (let y = 12; y < H; y += 26) for (let x = (y / 26 % 2) * 13 + 12; x < W; x += 26) { const d = Math.hypot((x - W / 2) / W, (y - H / 2) / H) * 2; const rr = Math.max(0, (d - .55)) * 22 * s; if (rr > .4) { ov.beginPath(); ov.arc(x, y, rr, 0, Math.PI * 2); ov.fill(); } }
+  ov.restore();
+}
+// onomatopeia estilizada (inclinada, contorno duplo, degradê)
+function onoma(text, x, y, t0, { size = 150, rot = -.12, c1 = '#fff27a', c2 = '#ff8a1e', dur = .55 } = {}) {
+  const k = (FR.t - t0); if (k < 0 || k > dur) return; const pop = backOut(k / .12), fade = 1 - sm(dur - .15, dur, k);
+  const jit = (rng(frameNo(FR.t))() - .5) * 8 * (1 - k / dur);
+  ov.save(); ov.globalAlpha = fade; ov.translate(x + jit, y); ov.rotate(rot); ov.transform(1, 0, -.18, 1, 0, 0); ov.scale(pop, pop);
+  ov.font = `900 ${size}px RC`; ov.textAlign = 'center'; ov.textBaseline = 'middle'; ov.lineJoin = 'round';
+  ov.strokeStyle = '#1a0c06'; ov.lineWidth = size * .2; ov.strokeText(text, 0, 0); ov.strokeStyle = '#ffffff'; ov.lineWidth = size * .09; ov.strokeText(text, 0, 0);
+  const gr = ov.createLinearGradient(0, -size / 2, 0, size / 2); gr.addColorStop(0, c1); gr.addColorStop(1, c2); ov.fillStyle = gr; ov.fillText(text, 0, 0);
+  ov.restore();
+}
+// quadro de impacto: 1º quadro invertido, depois posterizado na cor dada
+function impact(u, t0, col = [1, .85, .3], len = .1) { if (u >= t0 && u < t0 + len) { const f = Math.floor((u - t0) * FPS); FR.poster = 1; FR.pcol = col; FR.inv = f === 0 ? 1 : 0; } }
+const decay = (u, t0, rate = 6) => u < t0 ? 0 : Math.exp(-(u - t0) * rate);
+function zoomPunch(amount) { if (amount > 0) { camera.fov *= (1 - amount); camera.updateProjectionMatrix(); } }
+const projS = (obj) => { const p = obj.getWorldPosition(new THREE.Vector3()); return proj(p.toArray()); };
+
+const ANIME = {};
+ANIME[1] = ({ u }) => { const T = 2.45; if (u < T) FR.shake = .006;
+  impact(u, T); FR.shake = Math.max(FR.shake || 0, .035 * decay(u, T, 5)); zoomPunch(.14 * decay(u, T, 5));
+  const s = u >= T ? .25 + .75 * decay(u, T, 3) : 0; FR.ov.unshift(() => { const [x, y] = proj(stone.position.toArray()); focusLines(x, y, s, { color: 'rgba(255,236,170,' }); }); };
+ANIME[3] = ({ u }) => { const s = sm(.5, .9, u) * (u < 1.22 ? 1 : 0); FR.ov.unshift(() => speedStreaks(.38, s * .8));
+  FR.shake = .09 * decay(u, 1.22, 7); };
+ANIME[11] = ({ u }) => { if (u > .45 && u < 1.4) FR.ov.unshift(() => speedStreaks(-.35, .55 * sm(.45, .6, u)));
+  if (u >= 1.4 && u < 2.6) { zoomPunch(.12 * decay(u, 1.4, 6)); FR.ov.unshift(() => focusLines(W / 2, H * .3, .7 * decay(u, 1.4, 2.5) + .15, { color: 'rgba(255,255,255,' })); }
+  impact(u, 2.78, [1, .9, .5]); if (u > 2.78) { zoomPunch(.08 * decay(u, 2.78, 6)); FR.ov.unshift(() => focusLines(W / 2, H * .38, .5 * decay(u, 2.78, 3), { color: 'rgba(255,220,120,' })); } };
+ANIME[12] = ({ u }) => { [.6, .95, 1.3].forEach((b, i) => FR.ov.push(() => onoma('TÓC', W * (.62 + i * .08), H * (.6 + i * .04), FR.t - u + b, { size: 70 - i * 10, rot: -.2 + i * .1, dur: .35 }))); };
+ANIME[20] = ({ u }) => { const hit = 2.6;
+  if (u > 1.5 && u < hit) FR.ov.unshift(() => speedStreaks(2.5, .5));
+  impact(u, hit, [1, .35, .2]); FR.shake = .07 * decay(u, hit, 6);
+  if (u >= hit && u < 3.0) FR.ov.unshift(() => { halftone(decay(u, hit, 3) * .9); focusLines(W * .3, H * .32, .8 * decay(u, hit, 3), { color: 'rgba(255,255,255,' }); });
+  FR.ov.push(() => onoma('CRASH!', W * .45, H * .42, FR.t - u + hit, { size: 170, rot: -.15, c1: '#ffffff', c2: '#ffb347' }));
+  if (u >= 3.0) { zoomPunch(.1 * decay(u, 3.0, 5)); FR.ov.unshift(() => focusLines(W / 2, H * .38, .35, { color: 'rgba(40,20,10,' })); } };
+ANIME[22] = ({ u }) => { if (u > 2.6) { zoomPunch(.12 * decay(u, 2.6, 5)); impact(u, 2.6, [1, .85, .3], .07); FR.ov.unshift(() => focusLines(W / 2, H * .36, .3 + .5 * decay(u, 2.6, 3), { color: 'rgba(255,225,140,' })); } };
+ANIME[23] = ({ u }) => { FR.ov.unshift(() => { const g = ov.createRadialGradient(W / 2, H / 2, W * .3, W / 2, H / 2, H * .8); g.addColorStop(0, 'rgba(160,20,30,0)'); g.addColorStop(1, 'rgba(160,20,30,.38)'); ov.fillStyle = g; ov.fillRect(0, 0, W, H); focusLines(W / 2, H * .45, .18, { color: 'rgba(10,0,10,' }); }); };
+ANIME[24] = ({ u }) => { const hit = 3.3;
+  if (u > 1.9 && u < hit) FR.ov.unshift(() => { const [x, y] = proj(stone.position.toArray()); focusLines(x, y, .55, { color: 'rgba(255,240,200,', inner: .2 }); });
+  impact(u, hit, [1, .8, .35]); FR.shake = .06 * decay(u, hit, 6);
+  if (u >= hit) FR.ov.unshift(() => halftone(decay(u, hit, 3) * .8));
+  FR.ov.push(() => onoma('TÓC!', W * .55, H * .3, FR.t - u + hit, { size: 160, rot: .1 })); };
+ANIME[25] = ({ u }) => { const t0 = .8; FR.shake = .04 * decay(u, t0, 6); FR.ov.push(() => onoma('PLOFT!', W * .5, H * .3, FR.t - u + t0, { size: 140, rot: -.08, c1: '#ffffff', c2: '#9fd0ff' })); };
+ANIME[26] = ({ u }) => {
+  if (u < 2.2) FR.ov.unshift(() => { const g = ov.createRadialGradient(W / 2, H / 2, W * .25, W / 2, H / 2, H * .75); g.addColorStop(0, 'rgba(150,10,20,0)'); g.addColorStop(1, 'rgba(150,10,20,.4)'); ov.fillStyle = g; ov.fillRect(0, 0, W, H); focusLines(W / 2, H * .25, .4, { color: 'rgba(20,0,0,' }); });
+  impact(u, 2.2, [1, .85, .3]); zoomPunch(.12 * decay(u, 2.2, 4));
+  if (u >= 2.2) FR.ov.unshift(() => { const [x, y] = proj(stone.position.toArray()); focusLines(x, y, .35 + .5 * decay(u, 2.2, 2), { color: 'rgba(255,225,140,', inner: .22 }); halftone(.35, '120,70,10'); });
+  impact(u, 3.9, [1, .9, .45], .07); FR.shake = Math.max(FR.shake || 0, .02 * decay(u, 3.9, 6));
+  FR.ov.push(() => onoma('VRRRM!', W * .5, H * .2, FR.t - u + 3.9, { size: 130, rot: -.1, dur: .7 })); };
+ANIME[27] = ({ u }) => { const s = (1 - sm(0, 1.0, u)) * .5; if (s > 0) FR.ov.unshift(() => { const [x, y] = proj(stone.position.toArray()); focusLines(x, y, s, { color: 'rgba(255,225,140,' }); }); };
+ANIME[28] = ({ u }) => { impact(u, 2.3, [1, .85, .35], .07); if (u > 2.3) { zoomPunch(.08 * decay(u, 2.3, 4)); FR.ov.unshift(() => focusLines(W * .5, H * .3, .45 * decay(u, 2.3, 1.5) + .1, { color: 'rgba(255,225,140,' })); } };
+
 // ---------------- render ----------------
 window.TOTAL = TL.total;
 window.renderAt = (t) => {
@@ -957,6 +1032,8 @@ window.renderAt = (t) => {
   const post = () => { scene.updateMatrixWorld(true); for (const k in CH) billboard(CH[k], camera); HANDS.forEach(h => { if (h.visible) faceCam(h, camera); }); };
   SH[sh.id]({ u, d: sh.dur, t }); post();
   resetFrame(); FR.t = t; SH[sh.id]({ u, d: sh.dur, t }); post();
+  if (ANIME[sh.id]) ANIME[sh.id]({ u, d: sh.dur, t });
+  if (FR.shake) { const s = FR.shake; camera.position.x += Math.sin(t * 93) * s + Math.sin(t * 151) * s * .5; camera.position.y += Math.sin(t * 71) * s; camera.rotateZ(Math.sin(t * 57) * s * .6); camera.updateMatrixWorld(); }
   const tc = FR.grade === GR.night ? 0xb0bbe8 : FR.grade === GR.cold ? 0xe6eef6 : (FR.grade.tint ? 0xffffff : 0xffffff);
   for (const k in CH) tint(CH[k], tc); HANDS.forEach(h => h.mats.forEach(m => m.color.set(tc)));
   updBokeh(t);
@@ -965,7 +1042,7 @@ window.renderAt = (t) => {
   bokeh.uniforms.focus.value = FR.focus; bokeh.uniforms.aperture.value = FR.aperture; bokeh.uniforms.maxblur.value = FR.maxblur;
   bloom.strength = FR.bloom * .55;
   const g = FR.grade; Object.assign(grade.uniforms, {}); grade.uniforms.time.value = t; grade.uniforms.vig.value = g.vig; grade.uniforms.grain.value = g.grain;
-  grade.uniforms.sat.value = g.sat; grade.uniforms.ca.value = g.ca; grade.uniforms.expo.value = g.expo; grade.uniforms.tint.value.set(...g.tint);
+  grade.uniforms.sat.value = g.sat; grade.uniforms.ca.value = g.ca; grade.uniforms.expo.value = g.expo; grade.uniforms.tint.value.set(...g.tint); grade.uniforms.inv.value = FR.inv || 0; grade.uniforms.poster.value = FR.poster || 0; grade.uniforms.pcol.value.set(...(FR.pcol || [1, .85, .3]));
   composer.render();
   ov.clearRect(0, 0, W, H);
   FR.ov.forEach(f => f());

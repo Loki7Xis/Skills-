@@ -71,6 +71,18 @@ def spin(d, f0=190, g=.13, rot0=13, rot1=24, rise=.4, stop=False, ring=True):
     pan = .25 * np.sin(rph / 4)
     return np.stack([x * (1 - np.clip(pan, 0, 1)), x * (1 + np.clip(pan, -1, 0))], 1)
 
+def boom(d=1.1, g=.8):
+    """impacto de anime: puxada de ar (reverso) + estouro grave + cauda"""
+    pre = whoosh(.28, 200, 2600, .5)[::-1] * np.linspace(0, 1, int(.28 * SR)) ** 2
+    t = tt(d); f = 38 + 70 * np.exp(-t * 18)
+    low = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 4.5)
+    crack = filt(noise(d), "band", [600, 5000]) * np.exp(-t * 22) * .6
+    out = np.zeros(len(pre) + len(t)); out[:len(pre)] += pre; out[len(pre):] += (low + crack)
+    return out * g
+def zing(d=.35, g=.25):
+    t = tt(d); f = 900 + 2600 * (t / d) ** 2
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 6) * g
+
 def hum(d, f=170, g=.12, f_end=None):
     t = tt(d); fr = np.linspace(f, f_end or f, len(t)); ph = 2 * np.pi * np.cumsum(fr) / SR
     x = (np.sin(ph) + .4 * np.sin(2 * ph) + .2 * np.sin(3 * ph)) * (1 + .25 * np.sin(2 * np.pi * 11 * t))
@@ -182,6 +194,13 @@ add(sfx, at(26, .3), thud(), .4); add(sfx, at(26, 2.2), spin(SD[26] - 2.2, 185, 
 add(sfx, s(27), spin(1.2, 185, .13, stop=True)); add(sfx, at(27, 1.6), rattle(SD[27] - 1.6, .2))
 add(sfx, at(28, 2.3), bell(520, 3), .7); add(sfx, at(28, 2.3), spin(SD[28] - 2.3, 200, .1, rise=.5)); add(sfx, at(28, 2.3), shimmer(1.3), 1.2)
 add(sfx, at(29, .4), whoosh(.6, 300, 5000, .4)); add(sfx, at(29, .4), bell(392, 4), .5)
+
+
+# impactos de anime (o "boom" começa .28 s antes, por causa da puxada de ar)
+for (sid, u, gg) in [(1, 2.45, .5), (11, 2.78, .35), (20, 2.6, .8), (22, 2.6, .35), (24, 3.3, .7), (25, .8, .5), (26, 2.2, .6), (26, 3.9, .45), (28, 2.3, .35)]:
+    add(sfx, at(sid, u) - .28, boom(g=gg))
+for (sid, u) in [(11, 1.4), (20, 3.0)]:
+    add(sfx, at(sid, u), zing(), .8)
 
 # ---------------- mix ----------------
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(B / "narration.wav"), "-ar", str(SR), "-ac", "1", str(B / "n48.wav")], check=True)
