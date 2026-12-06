@@ -634,6 +634,14 @@ SH[32] = ({ u, d }) => {
     strikes.forEach(s2 => { if (u > s2 - .7 && u < s2 - .1) { const c = proj(worldOf(ramiro().rtip).toArray()); ov.save(); ov.globalAlpha = .5; glowStroke(() => { ov.moveTo(c[0], c[1]); ov.lineTo(c[0] + 160, c[1] + 40); }, RED, 10, 20, .6); ov.restore(); txt('JÁ VI', c[0] + 120, c[1] - 80, { size: 44, color: '#ffd34a' }); } }); });
 };
 // 33 — o Ramiro voltou o tempo de novo, e de novo; cada volta ensinava mais pro Davi (+ clímax: a cabana desmonta, a luta vai pra chuva)
+// arremesso em bumerangue: a esfera sai da mão, faz a curva até o alvo e volta para a mão (fase 0..1)
+function boomerangThrow(i, ph, hand, target, side = 1, k = 1) {
+  const up = new THREE.Vector3(0, .6, 0), dir = target.clone().sub(hand), perp = new THREE.Vector3(-dir.z, 0, dir.x).normalize().multiplyScalar(1.4 * side);
+  const out = bez(hand, hand.clone().lerp(target, .5).add(perp).add(up), target), back = bez(target, hand.clone().lerp(target, .5).sub(perp).add(up.clone().multiplyScalar(.5)), hand);
+  const P = (q) => q < .45 ? out(q / .45) : back((q - .45) / .55);
+  placeSph(i, P(ph), ph * 60, 1, .85); const pts = []; for (let j = 0; j <= 14; j++) pts.push(P(Math.max(0, ph - .22 + .22 * j / 14))); SPR[i].set(pts, k);
+  return P(ph);
+}
 const REWS = [.3, 1.5, 2.6, 3.7, 7.6, 9.0, 10.3, 11.4];
 SH[33] = ({ u, d }) => {
   const rew = REWS.find(r => u >= r && u < r + .35); const outside = u > 6.3;
@@ -642,24 +650,26 @@ SH[33] = ({ u, d }) => {
   const n = REWS.filter(r => u >= r + .35).length; const speed = 1 + n * .35;   // a cada volta o Davi fica mais rápido
   if (!outside) {
     const t = u * speed; const dp = [Math.sin(t * 1.3) * .6, 0, .9 + Math.cos(t * .9) * .3], rp = [Math.sin(t * 1.3 + 2.4) * .6, 0, -.1 + Math.cos(t * .9 + 1) * .2];
-    const dAtk = Math.sin(t * 3) > .6, rHurt = dAtk && n > 1;
-    daviAt(dp, faceTo4(dp, rp), dAtk ? { rsh: [-1.6, 0, -.1], rel: [0, 0, 0], spine: [.3, 0, 0], lhip: [-.4, 0, 0] } : { lsh: [-1.0, 0, .6], rsh: [-1.0, 0, -.6], hy: .85 }, { eyes: 'squint', mouth: n > 2 ? 'smile' : 'line' });
-    ramiroAt(rp, faceTo4(rp, dp), rHurt ? HURT : { rsh: [-1.2, 0, -.2], rel: [-1.3, 0, 0] }, { eyes: n > 2 ? 'big' : 'squint', brows: n > 2 ? 'up' : 'angry', mouth: n > 1 ? 'o' : 'smile' });
-    scene.updateMatrixWorld(true); const c = worldOf(davi().spine); for (let i = 0; i < 2; i++) { const a = t * 6 + i * PI; placeSph(i, c.clone().add(new THREE.Vector3(Math.cos(a) * .5, .25 + Math.sin(a * 2) * .1, Math.sin(a) * .5)), t * 40, 1, .8);
-      const pts = []; for (let j = 0; j <= 12; j++) { const aa = a - .9 + .9 * j / 12; pts.push(c.clone().add(new THREE.Vector3(Math.cos(aa) * .5, .25 + Math.sin(aa * 2) * .1, Math.sin(aa) * .5))); } SPR[i].set(pts, 1); }
+    const per = 1.3 / speed, phs = [0, .5].map(o => ((t / (1.3) + o) % 1)); const throwing = phs.map(ph => ph < .14 || ph > .94); const hit = phs.some(ph => Math.abs(ph - .45) < .06);
+    const rHurt = hit && n > 1, rDodge = hit && n <= 1;
+    daviAt(dp, faceTo4(dp, rp), { rsh: throwing[0] ? [-1.7, 0, -.1] : [-.9, 0, -.5], rel: throwing[0] ? [0, 0, 0] : [-1.0, 0, 0], lsh: throwing[1] ? [-1.7, 0, .1] : [-.9, 0, .5], lel: throwing[1] ? [0, 0, 0] : [-1.0, 0, 0], spine: [throwing.some(x => x) ? .3 : .1, throwing[0] ? -.3 : throwing[1] ? .3 : 0, 0], hy: .88, lkn: [.3, 0, 0], rkn: [.3, 0, 0] }, { eyes: 'squint', mouth: n > 2 ? 'smile' : 'line' });
+    ramiroAt(rp, faceTo4(rp, dp), rHurt ? HURT : rDodge ? { spine: [0, 0, .5], head: [0, .5, 0] } : { rsh: [-1.2, 0, -.2], rel: [-1.3, 0, 0] }, { eyes: n > 2 ? 'big' : 'squint', brows: n > 2 ? 'up' : 'angry', mouth: n > 1 ? 'o' : 'smile' });
+    scene.updateMatrixWorld(true); const tgt = worldOf(ramiro().spine).add(new THREE.Vector3(0, .25, 0)); const pos = [boomerangThrow(0, phs[0], worldOf(davi().rtip), tgt, 1), boomerangThrow(1, phs[1], worldOf(davi().ltip), tgt, -1)];
+    const dAtk = rHurt;
     if (u > 4.8) burstShards([-1.2, 1.6, -2.6], (u - 4.8) * .7, 70);
     const a = u * .5 - .6; cam('cabinIn', [Math.sin(a) * 3.4, 1.35 + Math.sin(u) * .3, 1.4 + Math.cos(a) * 3.4], [0, 1.2, .5], { fov: 48, roll: Math.sin(u * 1.7) * .1 });
     FR.ov.push(() => { if (dAtk) { const cc = proj(worldOf(ramiro().spine).toArray()); sakuga(cc[0], cc[1], .7, 0, '#ffe8a0'); } if (u > 4.8 && u < 5.6) onoma('KRASH!', W * .45, H * .35, FR.t - u + 4.8, { size: 170, rot: -.1, c1: '#ffffff', c2: '#ffb347', dur: .8 }); if (u > 5.9) whipSmear(sm(5.9, 6.3, u), 1); });
     FR.shake = .02 + (u > 4.8 ? .07 * decay(u, 4.8, 3) : 0);
   } else { const v = u - 6.3, t = v * speed;
     const dp = [Math.sin(t * .9) * 1.4, 0, 3.5 + Math.cos(t * .7) * .8], rp = [Math.sin(t * .9 + 2.6) * 1.4, 0, 2.2 + Math.cos(t * .7 + 1) * .6];
-    put(davi(), 'cabin', dp, faceTo4(dp, rp)); pose(davi(), Math.sin(t * 3) > .5 ? { rsh: [-1.6, 0, -.1], rel: [0, 0, 0], spine: [.3, 0, 0] } : walkPose(t, 1.8, .7)); face(davi(), { brows: 'angry', mouth: 'smile' });
-    put(ramiro(), 'cabin', rp, faceTo4(rp, dp)); pose(ramiro(), Math.sin(t * 3) > .5 ? HURT : walkPose(t, 1.4, .5, { rsh: [-1.2, 0, -.2] })); face(ramiro(), { eyes: 'big', brows: 'up', mouth: 'o' });
-    scene.updateMatrixWorld(true); const c = worldOf(davi().spine); for (let i = 0; i < 2; i++) { const a = t * 6 + i * PI; placeSph(i, c.clone().add(new THREE.Vector3(Math.cos(a) * .55, .2, Math.sin(a) * .55)), t * 40, 1, .9);
-      const pts = []; for (let j = 0; j <= 12; j++) { const aa = a - .9 + .9 * j / 12; pts.push(c.clone().add(new THREE.Vector3(Math.cos(aa) * .55, .2, Math.sin(aa) * .55))); } SPR[i].set(pts, 1); }
+    const phs = [0, .5].map(o => ((t / 1.3 + o) % 1)); const throwing = phs.map(ph => ph < .14 || ph > .94); const hit = phs.some(ph => Math.abs(ph - .45) < .07);
+    put(davi(), 'cabin', dp, faceTo4(dp, rp)); pose(davi(), throwing.some(x => x) ? { rsh: throwing[0] ? [-1.7, 0, -.1] : [-.8, 0, -.5], rel: [throwing[0] ? 0 : -1.0, 0, 0], lsh: throwing[1] ? [-1.7, 0, .1] : [-.8, 0, .5], lel: [throwing[1] ? 0 : -1.0, 0, 0], spine: [.3, 0, 0], hy: .88 } : walkPose(t, 1.8, .7)); face(davi(), { brows: 'angry', mouth: 'smile' });
+    put(ramiro(), 'cabin', rp, faceTo4(rp, dp)); pose(ramiro(), hit ? HURT : walkPose(t, 1.4, .5, { rsh: [-1.2, 0, -.2] })); face(ramiro(), { eyes: 'big', brows: 'up', mouth: 'o' });
+    scene.updateMatrixWorld(true); const tgt = worldOf(ramiro().spine).add(new THREE.Vector3(0, .25, 0)); boomerangThrow(0, phs[0], worldOf(davi().rtip), tgt, 1); boomerangThrow(1, phs[1], worldOf(davi().ltip), tgt, -1);
+    FR.ov.push(() => { if (hit) { const cc = proj(tgt.toArray()); sakuga(cc[0], cc[1], .8, 0, '#ffe8a0'); } });
     const a = .8 + v * .35; cam('cabin', [Math.sin(a) * 6 + .0, 2.2 + v * .1, 3.0 + Math.cos(a) * 6], [0, 1.2, 2.8], { fov: 44 });
-    FR.ov.push(() => { [7.4, 9.8, 11.6].forEach((l, i) => lightning(T0[33] + l, W * (.3 + i * .2))); });
-    [7.4, 9.8, 11.6].forEach(l => { if (u > l && u < l + .1) FR.flash = .35; });
+    FR.ov.push(() => { [8.3, 9.6, 12.0].forEach((l, i) => lightning(T0[33] + l, W * (.3 + i * .2))); });
+    [8.3, 9.6, 12.0].forEach(l => { if (u > l && u < l + .1) FR.flash = .35; });
   }
   FR.ov.push(() => { if (rew !== undefined) onoma('TIC', W * .72, H * .26, FR.t - (u - rew), { size: 110, rot: .1, dur: .35, c1: '#ffffff', c2: '#cfd8ff' }); });
 };

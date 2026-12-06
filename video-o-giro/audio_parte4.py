@@ -85,7 +85,7 @@ for r in (.3, 1.5, 2.6, 3.7, 7.6, 9.0, 10.3, 11.4): REW(33, r, .35)
 for k in np.arange(0, 6.2, .45): add(sfx, at(33, k + .2), slap(), .6)
 add(sfx, at(33, 4.8), glassburst(), 1.2); add(sfx, at(33, 4.8), crash(1.2), .9); add(sfx, at(33, 6.0), whoosh(.6, 200, 3000, .6))
 add(sfx, at(33, 6.3), loopnoise(SD[33] - 6.3 + SD[34] + .5, 1500, 8000, .1, am=.2))  # chuva
-for l in (7.4, 9.8, 11.6): add(sfx, at(33, l), crash(1.6, low=True), .7)
+for l in (8.3, 9.6, 12.0): add(sfx, at(33, l), crash(1.6, low=True), .7)
 add(sfx, at(34, .2), whoosh(.8, 300, 3500, .5)); add(sfx, at(34, 1.0), ffwd(1.9), 1.0); add(sfx, at(34, 1.0), tick2(), 1.0)
 add(sfx, at(34, 3.0), slap(), 1.2); add(sfx, at(34, 3.0), boom(g=.8)); add(sfx, at(34, 3.2), bell(392, 4), .4)
 add(sfx, s(35), clockwall(1.56, 1, .3)); add(sfx, s(35), loopnoise(SD[35], 1500, 8000, .05, am=.2)); add(sfx, at(35, 1.56), bell(330, 3), .3)
