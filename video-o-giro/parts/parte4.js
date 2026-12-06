@@ -28,12 +28,14 @@ const spirit = makeHorse(); scene.add(spirit.g); EXTRA.push(spirit.g);
 const ramiroHand = makeHand2D(0xe2b48a, 0xe9dfc8); scene.add(ramiroHand); EXTRA.push(ramiroHand); HANDS.push(ramiroHand);
 function putHorse(set, p, heading, gait, t, k = 1, sc = 1.12) { spirit.g.visible = true; spirit.g.position.set(...wp(set, p)); spirit.g.rotation.set(0, 0, 0); spirit.g.scale.setScalar(sc); spirit.heading = heading; spirit.gait = gait; horsePose(spirit, t, gait, k); horseBillboard(spirit, camera, heading); }
 // Davi montado: sentado na sela (posição do mundo)
-let RIDE_SIDE = 1;
+let RIDE_SIDE = 1, RIDE_FAR = 1;
 function rideDavi(o = {}, f = {}) { scene.updateMatrixWorld(true); const s = spirit.saddle.getWorldPosition(new THREE.Vector3()); const D = davi();
   D.g.visible = true; const toCam = new THREE.Vector3(camera.position.x - s.x, 0, camera.position.z - s.z).normalize(); D.g.position.set(s.x + toCam.x * .08, s.y - .62, s.z + toCam.z * .08);
   // o cavaleiro sempre de três-quartos para a câmera, virado para o lado em que o cavalo corre na tela
   const camAng = Math.atan2(toCam.x, toCam.z); D.g.rotation.set(0, camAng + RIDE_SIDE * spirit.root.scale.x * .85, 0); D.base ||= D.g.scale.clone(); D.g.scale.copy(D.base);
-  pose(D, { hy: .62, lhip: [-1.35, 0, .5], rhip: [-1.35, 0, -.5], lkn: [1.6, 0, 0], rkn: [1.6, 0, 0], lsh: [-.9, 0, .2], lel: [-.9, 0, 0], rsh: [-.9, 0, -.2], rel: [-.9, 0, 0], spine: [.2, 0, 0], ...o }); face(D, { brows: 'angry', ...f }); }
+  pose(D, { hy: .62, lhip: [-.62, 0, .18], rhip: [-.62, 0, -.18], lkn: [.85, 0, 0], rkn: [.85, 0, 0], lsh: [-.9, 0, .2], lel: [-.9, 0, 0], rsh: [-.9, 0, -.2], rel: [-.9, 0, 0], spine: [.15, 0, 0], ...o }); face(D, { brows: 'angry', ...f });
+  // a perna do lado de lá fica escondida atrás do cavalo
+  const far = (spirit.root.scale.x > 0) === (RIDE_FAR > 0) ? D.rhip : D.lhip, near = far === D.rhip ? D.lhip : D.rhip; far.visible = false; near.visible = true; D.hiddenLeg = far; }
 
 // =====================================================================
 // ESFERAS DE BRONZE DO SINO (sulcos em espiral gravados pelo Davi)
@@ -284,6 +286,7 @@ const L2 = SETS.lab2;
 const LIVE = ['davi', 'monk', 'ramiro', 'kaelFull', 'apprentice'];
 const FIGHT = [21, 22, 23, 24, 25, 31, 32, 33, 34];
 window.POSTFX = ({ u, d, id }) => {
+  if (davi().hiddenLeg && !spirit.g.visible) { davi().hiddenLeg.visible = true; davi().hiddenLeg = null; }
   liveCast(LIVE);
   if (spirit.g.visible) horseBillboard(spirit, camera, spirit.heading ?? 0);
   if (FR.rays && FR.grade !== GR.night) FR.ov.unshift(() => godRays(.5));
