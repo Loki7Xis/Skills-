@@ -677,12 +677,12 @@ SH[6] = ({ u, d }) => {
 SH[7] = ({ u, d }) => {
   const s = show('hospital'); s.drawEcg(FR.t); const hit = .55;
   gownHand.visible = true; const reach = ease(u / hit);
-  gownHand.position.set(...wp('hospital', [lerp(-.7, .05, Math.min(1, reach)), 1.08, lerp(1.4, .75, Math.min(1, reach))]));
-  gownHand.rotation.set(tremor(u, .08, 1), -.9 + tremor(u, .1, 2), PI / 2 + tremor(u, .1, 3)); gownHand.scale.setScalar(.3); gownHand.curl(.6);
+  gownHand.position.set(...wp('hospital', [lerp(-.35, .08, Math.min(1, reach)), 1.12, lerp(.95, .7, Math.min(1, reach))]));
+  gownHand.rotation.set(tremor(u, .08, 1), -.9 + tremor(u, .1, 2), PI / 2 + tremor(u, .1, 3)); gownHand.scale.setScalar(.26); gownHand.curl(.6);
   const f = clamp((u - hit) / (d - hit)), slow = f * .6;
   s.cupBody.rotation.z = -easeIn(Math.min(1, slow * 3)) * 1.7; s.cup.position.set(.25 + slow * .35, 1.04 - easeIn(slow) * 2.2, .55);
-  s.drops.forEach((dr, i) => { dr.visible = u > hit + .1; const tt = Math.max(0, u - hit - .1) * .5; dr.position.set(.3 + dr.v[0] * tt, 1.15 + dr.v[1] * tt - 4.9 * tt * tt, .55 + dr.v[2] * tt); });
-  cam('hospital', [.95, 1.2, 1.55], [.25, 1.0, .55], { fov: 34, ap: .003 }); FR.grade = GR.cold; FR.dust = false;
+  s.drops.forEach((dr, i) => { dr.visible = u > hit + .45; const tt = Math.max(0, u - hit - .45) * .5; dr.position.set(.3 + dr.v[0] * tt, 1.15 + dr.v[1] * tt - 4.9 * tt * tt, .55 + dr.v[2] * tt); });
+  cam('hospital', [.85, 1.32, 1.75], [.2, 1.02, .6], { fov: 38, ap: .002 }); FR.grade = GR.cold; FR.dust = false;
 };
 // 8 — vendeu a oficina, 3 anos sem rumo (montagem)
 SH[8] = ({ u }) => {
@@ -716,14 +716,14 @@ SH[10] = ({ u, d }) => {
 };
 // 11 — joga a pedra: "Gira."
 SH[11] = ({ u, d }) => {
-  show('court'); put(davi(), 'court', [1.2, 0, 1.0], -2.2);
+  show('court'); put(davi(), 'court', [1.55, 0, 1.35], -2.2);
   if (u < 1.4) { const thr = sm(.1, .45, u); sitMonk([-1.2, 0, -.6], .9, { rsh: [lerp(-2.5, -1.2, thr), 0, -.2], rel: [lerp(-.6, -.1, thr), 0, 0] });
     pose(davi(), { lsh: [-.4, 0, .1], rsh: [-.4, 0, -.1] }); face(davi(), {});
-    const q = clamp((u - .45) / .95); const a = monkTip(); const b = v3(wp('court', [1.0, 1.3, .8]));
+    const q = clamp((u - .45) / .95); const a = monkTip(); const b = v3(wp('court', [1.35, 1.3, 1.15]));
     if (u < .45) placeStone(a, u * 40, 0); else { const p = a.clone().lerp(b, q); p.y += Math.sin(q * PI) * .6; placeStone(p, u * 20, 0); }
-    cam('court', [-2.4, 2.0, -.9], [.9, 1.3, .8], { fov: 40 });
+    cam('court', [-2.4, 2.0, -.9], [1.2, 1.3, 1.1], { fov: 40 });
   } else if (u < 2.6) { pose(davi(), { rsh: [-1.3, 0, -.1], rel: [-.9, 0, 0] }); face(davi(), { eyes: 'big', mouth: 'o', brows: 'up' });
-    cam('court', [-.9, 2.05, -.65], [1.2, 1.9, 1.0], { fov: 40 });
+    cam('court', [-.6, 2.05, -.35], [1.55, 1.9, 1.35], { fov: 40 });
     placeStone(worldOf(davi().rtip).add(new THREE.Vector3(0, .05, 0)), 0, 0); }
   else { sitMonk([-1.2, 0, -.6], .9, { rsh: [-.3, 0, -.1], rel: [-.6, 0, 0] }); face(monk(), { eyes: 'squint', mouth: u > 2.75 && u < 3.25 ? 'o' : 'line', mouthSize: .8, brows: 'oneup' });
     cam('court', [.2, 1.5, .9], [-1.2, 1.3, -.6], { fov: 34 }); }
@@ -731,19 +731,19 @@ SH[11] = ({ u, d }) => {
 };
 // 12 — tenta e a pedra cai
 SH[12] = ({ u }) => {
-  show('court'); put(davi(), 'court', [1.2, 0, 1.0], -2.6); pose(davi(), { rsh: [-2.2, 0, -.25], rel: [-.9, 0, 0] });
+  show('court'); put(davi(), 'court', [1.55, 0, 1.35], -2.6); pose(davi(), { rsh: [-2.2, 0, -.25], rel: [-.9, 0, 0] });
   face(davi(), { eyes: u > .25 ? 'big' : 'dot', brows: 'angry', mouth: u > .25 ? 'o' : 'line' });
   const tip = worldOf(davi().rtip).add(new THREE.Vector3(0, .05, 0));
   if (u < .25) placeStone(tip, u * 10, 0); else { const q = u - .25; const b = Math.abs(Math.sin(q * 9)) * Math.exp(-q * 2.5) * 1.1;
     const p = tip.clone(); p.y = Math.max(.055, tip.y * Math.exp(-q * 6) + b * .5 * (q > .15 ? 1 : 0)); p.x += q * .9; p.z += q * .5; placeStone(p, q * 25, 0); }
-  cam('court', [-.9, 1.5, -2.3], [1.1, 1.15, .9], { fov: 44 }); FR.grade = GR.gold;
+  cam('court', [-.55, 1.5, -1.95], [1.45, 1.15, 1.25], { fov: 44 }); FR.grade = GR.gold;
 };
 // 13 — anime x física (split)
 SH[13] = ({ u }) => {
-  show('court', { fx: 'sparkles', fxAt: [1.2, 1.8, 1.0] }); put(davi(), 'court', [1.2, 0, 1.0], -2.6);
+  show('court', { fx: 'sparkles', fxAt: [1.55, 1.8, 1.35] }); put(davi(), 'court', [1.55, 0, 1.35], -2.6);
   pose(davi(), { rsh: [-2.0, 0, -.3], rel: [-.7, 0, 0], lsh: [-.3, 0, .4] }); face(davi(), { eyes: 'big', mouth: 'smile', brows: 'up' });
   const tip = worldOf(davi().rtip).add(new THREE.Vector3(0, .06, 0)); placeStone(tip, u * 35, 1);
-  cam('court', [-.6, 1.9, -1.5], [1.2, 1.55, .9], { fov: 40 }); FR.grade = GR.gold; FR.bloom = .7;
+  cam('court', [-.25, 1.9, -1.15], [1.55, 1.55, 1.25], { fov: 40 }); FR.grade = GR.gold; FR.bloom = .7;
   const sp = ease((u - 2.2) / .35);
   if (u > 2.2) FR.ov.push(() => { const top = lerp(H, H / 2, sp);
     ov.fillStyle = '#0f2a3d'; ov.fillRect(0, top, W, H - top);
@@ -842,7 +842,7 @@ SH[20] = ({ u, d }) => {
     if (u < 1.5) placeStone(worldOf(davi().rtip), u * 20, 0); else if (u < hit) placeStone(P(q), u * 40, .7);
     if (u > hit) { const tt = (u - hit); s.shards.forEach(m => { m.visible = true; m.position.set(B.x - SETS.court.position.x + m.v[0] * tt, Math.max(.03, B.y + m.v[1] * tt - 4.9 * tt * tt), B.z + m.v[2] * tt); m.rotation.set(m.w[0] * tt, m.w[1] * tt, 0); });
       s.tea.visible = true; s.tea.update(0, [B.x - SETS.court.position.x, Math.max(.1, .6 - tt * 2), .2]); s.tea.position.set(0, 0, 0); }
-    cam('court', [.8, 5.4, 6.0], [-.2, .6, 1.0], { fov: 40 });
+    cam('court', [1.5, 6.4, 7.8], [1.1, .6, 1.1], { fov: 46 });
     FR.ov.push(() => { if (u > 1.5) { const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40; if (t > q) break; const p = P(t); pts.push(proj(p.toArray())); }
       if (pts.length > 1) line(pts, { color: '#ffc21a', w: 6, dash: [18, 14], glow: 10 }); }
       if (u > hit && u < hit + .25) txt('CRASH!', W / 2 - 120, 900, { size: 110, color: '#fff', scale: backOut((u - hit) / .15), stroke: 10 }); });
@@ -867,7 +867,7 @@ SH[21] = ({ u, d }) => {
 };
 // 22 — "Era mira."
 SH[22] = ({ u, d }) => {
-  show('court'); put(davi(), 'court', [1.2, 0, 1.0], -2.6); pose(davi(), { rsh: [-.9, 0, -.1], rel: [-1.1, 0, 0] }); face(davi(), { eyes: 'dot', brows: 'angry', mouth: u > 2.6 ? 'smile' : 'line' });
+  show('court'); put(davi(), 'court', [1.55, 0, 1.35], -2.6); pose(davi(), { rsh: [-.9, 0, -.1], rel: [-1.1, 0, 0] }); face(davi(), { eyes: 'dot', brows: 'angry', mouth: u > 2.6 ? 'smile' : 'line' });
   const h = worldOf(davi().head); const k = ease(u / d); const hp = [h.x - SETS.court.position.x, h.y, h.z];
   const dir = new THREE.Vector3(Math.sin(-2.6), 0, Math.cos(-2.6));
   cam('court', [hp[0] + dir.x * lerp(3.4, 2.5, k) + .15, hp[1] + .05, hp[2] + dir.z * lerp(3.4, 2.5, k)], hp, { fov: 34 });
@@ -879,7 +879,7 @@ SH[22] = ({ u, d }) => {
 SH[23] = ({ u, d }) => {
   show('court', { night: true }); FR.grade = GR.night; FR.bloom = .7; FR.dust = false;
   [CH.th1, CH.th2, CH.th3].forEach((th, i) => { const st = .3 + i * .55, q = clamp((u - st) / .6); const x = -2 + i * 2;
-    const z = lerp(-4.6, -3.0, q), y = q <= 0 ? 3.2 : (q >= 1 ? 0 : lerp(3.2, 0, q) + Math.sin(q * PI) * .8);
+    const z = lerp(-3.45, -2.6, q), y = q <= 0 ? 3.75 : (q >= 1 ? 0 : lerp(3.75, 0, q) + Math.sin(q * PI) * .5);
     put(th, 'court', [x, y, z], 0); pose(th, q < 1 && q > 0 ? { lhip: [-.8, 0, 0], rhip: [-.3, 0, 0], lkn: [1.2, 0, 0], rkn: [.8, 0, 0], lsh: [-2.4, 0, .3], rsh: [-2.4, 0, -.3] } : (q >= 1 ? { hy: .7, lhip: [-1, 0, .2], rhip: [-.6, 0, -.2], lkn: [1.6, 0, 0], rkn: [1.1, 0, 0], spine: [.4, 0, 0], lsh: [-.4, 0, .5], rsh: [-.4, 0, -.5] } : { hy: .7, lhip: [-1.2, 0, .2], rhip: [-1.2, 0, -.2], lkn: [1.8, 0, 0], rkn: [1.8, 0, 0], spine: [.5, 0, 0] }));
     face(th, { brows: 'angry', eyes: 'dot' }); });
   const k = ease(u / d); cam('court', [lerp(-1, 1, k), 7.5, 5.5], [0, .8, -2.5], { fov: 42 });
@@ -893,7 +893,7 @@ SH[24] = ({ u, d }) => {
   put(davi(), 'court', [1.6, 0, 2.2], -2.4); const thr = sm(1.6, 1.9, u); pose(davi(), { rsh: [lerp(-2.6, -.3, thr), 0, -.2], rel: [-.3, 0, 0], lsh: [-.6, 0, .4], spine: [0, thr * -.4, 0] }); face(davi(), { brows: 'angry' });
   const A = v3(wp('court', [1.3, 1.7, 1.9])), C = v3(wp('court', [-3.4, 1.6, -.2])), B = worldOf(CH.th1.ltip);
   const q = clamp((u - 1.9) / (hit - 1.9)); const P = (t) => A.clone().multiplyScalar((1 - t) ** 2).add(C.clone().multiplyScalar(2 * t * (1 - t))).add(B.clone().multiplyScalar(t * t));
-  if (u < 1.9) { placeStone(worldOf(davi().rtip), u * 30, .6); cam('court', [2.5, 2.0, 3.6], [-2.6, 1.2, -1.8], { fov: 38 }); }
+  if (u < 1.9) { placeStone(worldOf(davi().rtip), u * 30, .6); cam('court', [3.2, 2.3, 3.4], [-2.6, 1.2, -1.8], { fov: 38 }); }
   else if (!hurt) { davi().g.visible = false; const p = P(q); placeStone(p, u * 40, 1); const back = P(Math.max(0, q - .12)); const off = new THREE.Vector3(.6, .35, .9);
     camera.position.copy(back.clone().add(off)); camera.up.set(0, 1, 0); camera.lookAt(p); camera.fov = 44; camera.updateProjectionMatrix(); FR.focus = camera.position.distanceTo(p); }
   else { cam('court', [-5.0, 1.75, -.1], [-2.85, 1.45, -2.25], { fov: 40 }); stone.visible = true; stone.position.set(B.x + (u - hit) * .8, Math.max(.055, B.y - (u - hit) * 3), B.z + (u - hit)); }
@@ -904,12 +904,12 @@ SH[24] = ({ u, d }) => {
 // 25 — o segundo tropeça no primeiro
 SH[25] = ({ u }) => {
   show('court', { night: true }); FR.grade = GR.night; FR.dust = false;
-  put(CH.th1, 'court', [-1.2, 0, -1.0], PI / 2); pose(CH.th1, { hy: .25, lhip: [-1.5, 0, 0], rhip: [-1.4, 0, 0], spine: [-.3, 0, 0], lsh: [-1.8, 0, .3], lel: [-1, 0, 0] }); face(CH.th1, { eyes: 'closed', mouth: 'sad' });
+  put(CH.th1, 'court', [1.0, 0, -1.25], PI / 2); pose(CH.th1, { hy: .25, lhip: [-1.5, 0, 0], rhip: [-1.4, 0, 0], spine: [-.3, 0, 0], lsh: [-1.8, 0, .3], lel: [-1, 0, 0] }); face(CH.th1, { eyes: 'closed', mouth: 'sad' });
   const tr = .55; const q = clamp((u - tr) / .5);
-  put(CH.th2, 'court', [lerp(-4.2, -1.2, Math.min(u / tr, 1)) + q * 1.3, q > 0 ? Math.sin(q * PI) * .5 : 0, -1.0], PI / 2);
+  put(CH.th2, 'court', [lerp(-2.0, 1.0, Math.min(u / tr, 1)) + q * .9, q > 0 ? Math.sin(q * PI) * .5 : 0, -1.25], PI / 2);
   if (q <= 0) { pose(CH.th2, walkPose(u, 1.6, .7)); face(CH.th2, { brows: 'angry' }); }
   else { pose(CH.th2, { lsh: [-2.8, 0, .4], rsh: [-2.8, 0, -.4], lhip: [-.5, 0, 0], rhip: [.6, 0, 0] }); CH.th2.g.rotation.x = 0; CH.th2.g.rotation.z = -q * 1.5; face(CH.th2, { eyes: 'big', mouth: 'o' }); }
-  cam('court', [-1.5, 1.8, 4.6], [-1.6, .7, -1.0], { fov: 40 });
+  cam('court', [1.0, 1.8, 3.4], [1.1, .7, -1.25], { fov: 42 });
 };
 // 26 — o grandão agarra o pulso; mão firme pela primeira vez
 SH[26] = ({ u, d }) => {

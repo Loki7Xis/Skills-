@@ -50,6 +50,27 @@ def whoosh(d=.45, f0=300, f1=3000, g=.5):
         f = f0 + (f1 - f0) * np.sin(np.pi * i / n); y = filt(x[max(0, i - 2048): i + seg], "band", [max(60, f * .6), min(20000, f * 1.6)])
         out[i:i + seg] = y[-len(out[i:i + seg]):]
     return out * np.sin(np.pi * np.linspace(0, 1, n)) ** 2 * g
+def spin(d, f0=190, g=.13, rot0=13, rot1=24, rise=.4, stop=False, ring=True):
+    """Som do giro (original, inspirado no clima do anime): zumbido rotativo pulsante 'vvvrr' +
+    brilho metálico 'kiiin' com vibrato + sopro de ar no ritmo da rotação; acelera ao começar, cai ao parar."""
+    t = tt(d); n = len(t)
+    if stop: k = np.clip(1 - t / d, 0, 1) ** 1.3
+    else: k = np.clip(t / rise, 0, 1) ** .6
+    f = f0 * (.55 + .45 * k); rot = rot0 + (rot1 - rot0) * (k if not stop else k)
+    ph = 2 * np.pi * np.cumsum(f) / SR; rph = 2 * np.pi * np.cumsum(rot) / SR
+    puls = .55 + .45 * np.abs(np.sin(rph)) ** 3
+    body = (np.sin(ph) + .5 * np.sin(2 * ph + .3) + .28 * np.sin(3.01 * ph) + .15 * np.sin(5.02 * ph)) * puls
+    sh = np.zeros(n)
+    if ring:
+        vib = 1 + .006 * np.sin(2 * np.pi * 6.5 * t)
+        for fr, a in ((1870, .5), (2745, .32), (3620, .2)):
+            sh += a * np.sin(2 * np.pi * np.cumsum(fr * vib * (.85 + .15 * k)) / SR)
+        sh *= (.4 + .6 * np.abs(np.sin(rph * .5))) * k
+    air = filt(noise(d), "band", [900, 3200]) * (.3 + .7 * np.abs(np.sin(rph)) ** 4) * k
+    x = (body * .55 + sh * .22 + air * .35) * np.minimum(1, t / .05) * np.minimum(1, (d - t) / .12) * g
+    pan = .25 * np.sin(rph / 4)
+    return np.stack([x * (1 - np.clip(pan, 0, 1)), x * (1 + np.clip(pan, -1, 0))], 1)
+
 def hum(d, f=170, g=.12, f_end=None):
     t = tt(d); fr = np.linspace(f, f_end or f, len(t)); ph = 2 * np.pi * np.cumsum(fr) / SR
     x = (np.sin(ph) + .4 * np.sin(2 * ph) + .2 * np.sin(3 * ph)) * (1 + .25 * np.sin(2 * np.pi * 11 * t))
@@ -120,8 +141,8 @@ fo = int((TOTAL - 1.2) * SR); music[fo:] *= np.linspace(1, 0, N - fo)[:, None]
 
 # ---------------- efeitos ----------------
 for sh in TL["shots"]:
-    if sh["id"] not in (1, 4, 27): add(sfx, sh["start"] - .12, whoosh(.4, 400, 2600, .25), pan=.2)
-add(sfx, s(1), rattle(2.45, .22)); add(sfx, at(1, 2.43), whoosh(.5, 300, 4000, .5)); add(sfx, at(1, 2.45), bell(520, 3), .8); add(sfx, at(1, 2.45), hum(2.1, 170, .12))
+    if sh["id"] not in (1, 4, 27): add(sfx, sh["start"] - .12, whoosh(.4, 400, 2600, .12), pan=.2)
+add(sfx, s(1), rattle(2.45, .22)); add(sfx, at(1, 2.43), whoosh(.5, 300, 4000, .5)); add(sfx, at(1, 2.45), bell(520, 3), .8); add(sfx, at(1, 2.45), spin(2.1, 185, .12))
 for k in range(5): add(sfx, s(2) + k * .5, tick(), .8, pan=.3)
 add(sfx, at(2, 1.7), whoosh(.35, 600, 3000, .3))
 add(sfx, at(3, .55), screech(.67), .8); add(sfx, hit3, crash(1.0), 1.0)
@@ -135,31 +156,31 @@ for c0 in (.95, 1.85, 2.75):
     for k in range(3): add(sfx, at(8, c0 + .1 + k * .3), step(), pan=.1)
 add(sfx, at(8, 1.85), loopnoise(.9, 800, 7000, .25))
 add(sfx, s(9), gong(), .9); add(sfx, s(9), loopnoise(SD[9] + .5, 200, 1500, .12, am=.5))
-add(sfx, s(10), hum(SD[10], 175, .1))
+add(sfx, s(10), spin(SD[10], 185, .1))
 add(sfx, at(11, .45), whoosh(.6, 500, 3500, .45)); add(sfx, at(11, 1.15), toc(500), .6)
 for u in (.6, .95, 1.3): add(sfx, at(12, u), toc(700 - u * 100), .9)
-add(sfx, s(13), shimmer(1.9)); add(sfx, s(13), hum(SD[13], 180, .08))
+add(sfx, s(13), shimmer(1.9)); add(sfx, s(13), spin(SD[13], 190, .08))
 add(sfx, at(13, 2.2), whoosh(.4, 800, 5000, .35))
-add(sfx, s(14), hum(3.3, 220, .07)); add(sfx, at(14, 1.05), toc(1200), .5); add(sfx, at(14, 3.3), whoosh(.5, 200, 6000, .4)); add(sfx, at(14, 3.4), thud(), .6)
-add(sfx, s(15), hum(SD[15], 140, .09, 420))
+add(sfx, s(14), spin(3.3, 210, .07, ring=False)); add(sfx, at(14, 1.05), toc(1200), .5); add(sfx, at(14, 3.3), whoosh(.5, 200, 6000, .4)); add(sfx, at(14, 3.4), thud(), .6)
+add(sfx, s(15), spin(SD[15], 230, .09, rot0=8, rot1=34, rise=SD[15]))
 for u in np.arange(0, SD[15], 1 / 1.4): add(sfx, at(15, u + .02), toc(1400), .35)
-add(sfx, s(16), rattle(2.9, .14)); add(sfx, at(16, 1.4), hum(SD[16] - 1.4, 175, .1))
-add(sfx, at(17, .8), ding(), .9); add(sfx, s(17), hum(SD[17], 240, .06))
+add(sfx, s(16), rattle(2.9, .14)); add(sfx, at(16, 1.4), spin(SD[16] - 1.4, 185, .09))
+add(sfx, at(17, .8), ding(), .9); add(sfx, s(17), spin(SD[17], 240, .05, ring=False))
 for u in range(6): add(sfx, at(18, u), bell(520, 2.2), .45, pan=.35)
-add(sfx, s(18), hum(SD[18], 170, .06))
+add(sfx, s(18), spin(SD[18], 180, .05))
 for u in range(5): add(sfx, at(19, u + .0), click(), .9, pan=.2 * (-1) ** u)
 add(sfx, at(20, 1.5), whoosh(1.1, 400, 3000, .5), pan=-.3); add(sfx, at(20, 2.6), ceramic(), 1.0)
 add(sfx, s(21), loopnoise(SD[21], 300, 3000, .08, am=.6)); add(sfx, at(21, 1.2), whoosh(.5, 300, 2000, .3))
 add(sfx, at(22, 2.6), shimmer(1.0), 1.4)
 add(sfx, s(23), loopnoise(SD[23] + 14, 3500, 6500, .03, am=.3))  # grilos/noite
 for u in (.9, 1.45, 2.0): add(sfx, at(23, u), thud(), .7)
-add(sfx, at(24, 1.9), whoosh(1.4, 300, 3000, .45)); add(sfx, at(24, 1.9), hum(1.4, 190, .1))
+add(sfx, at(24, 1.9), whoosh(1.4, 300, 3000, .45)); add(sfx, at(24, 1.9), spin(1.45, 200, .11, rise=.15))
 add(sfx, at(24, 3.3), toc(800), 1.0)
 for u in (.1, .3, .5): add(sfx, at(25, u), step(), .9)
 add(sfx, at(25, 1.0), thud(), 1.0)
-add(sfx, at(26, .3), thud(), .4); add(sfx, at(26, 2.2), hum(SD[26] - 2.2, 170, .14))
-add(sfx, s(27), hum(1.1, 170, .14, 60)); add(sfx, at(27, 1.6), rattle(SD[27] - 1.6, .2))
-add(sfx, at(28, 2.3), bell(520, 3), .7); add(sfx, at(28, 2.3), shimmer(1.3), 1.2)
+add(sfx, at(26, .3), thud(), .4); add(sfx, at(26, 2.2), spin(SD[26] - 2.2, 185, .13))
+add(sfx, s(27), spin(1.2, 185, .13, stop=True)); add(sfx, at(27, 1.6), rattle(SD[27] - 1.6, .2))
+add(sfx, at(28, 2.3), bell(520, 3), .7); add(sfx, at(28, 2.3), spin(SD[28] - 2.3, 200, .1, rise=.5)); add(sfx, at(28, 2.3), shimmer(1.3), 1.2)
 add(sfx, at(29, .4), whoosh(.6, 300, 5000, .4)); add(sfx, at(29, .4), bell(392, 4), .5)
 
 # ---------------- mix ----------------
@@ -168,8 +189,9 @@ with wave.open(str(B / "n48.wav")) as w: nar = np.frombuffer(w.readframes(w.getn
 nar = np.pad(nar, (0, max(0, N - len(nar))))[:N]
 nar = filt(nar, "high", 90)
 envl = np.sqrt(filt(nar ** 2, "low", 4, 1).clip(0)); envl = envl / (envl.max() + 1e-9)
-duck = 1 - .6 * np.clip(envl * 4, 0, 1)
-mix = music * (duck[:, None] * .55) + sfx * .8 + np.stack([nar, nar], 1) * 1.0
+duck = 1 - .7 * np.clip(envl * 4, 0, 1)
+sduck = 1 - .5 * np.clip(envl * 4, 0, 1)
+mix = music * (duck[:, None] * .42) + sfx * (sduck[:, None] * .42) + np.stack([nar, nar], 1) * 1.0
 mix = np.tanh(mix * 1.2) / 1.2
 mix /= np.abs(mix).max() + 1e-9; mix *= .89
 with wave.open(str(B / "mix.wav"), "wb") as w:
