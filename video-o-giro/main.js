@@ -977,3 +977,10 @@ window.renderAt = (t) => {
   return i;
 };
 window.READY = true;
+// teste: folha de viradas (não usado no vídeo)
+window.turn = (who, a, walk = 0) => {
+  resetFrame(); FR.t = 0; show('court'); const H = CH[who]; put(H, 'court', [0, 0, 0], a);
+  pose(H, walk ? walkPose(walk, .8, .45) : {}); face(H, { eyes: 'dot' }); cam('court', [0, 1.95, 2.6], [0, 1.85, 0], { fov: 36, ap: .0001 });
+  for (let i = 0; i < 2; i++) { scene.updateMatrixWorld(true); billboard(H, camera); pose(H, walk ? walkPose(walk, .8, .45) : {}); }
+  composer.render(); ov.clearRect(0, 0, W, H);
+};
