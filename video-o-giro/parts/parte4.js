@@ -18,7 +18,7 @@ import { pegboardTex, blueprintTex, windowViewTex } from '../props2d.js';
 // PERSONAGENS
 // =====================================================================
 CH.ramiro = makeHuman({ skin: 0xe2b48a, shirt: 0x6a2a2e, sleeve: 0x6a2a2e, longSleeve: true, apron: 0x5a3a24, belt: 0x3a2418, pants: 0x2a2730, shoes: 0x2a1c14,
-  hair: 0x8a8580, beard: 0x9a948e, brow: 0x6a6460, loupe: true, age: true, placket: true, scale: [1.02, 1.04, 1.02] });
+  hairStyle: 'bald', hair: 0x8a8580, beard: 0x8a847e, brow: 0x5a5450, loupe: true, age: true, placket: true, scale: [1.02, 1.04, 1.02] });
 CH.kaelFull = makeHuman({ hood: 0x1d1a26, scarf: 0x9a1e22, shirt: 0x26222e, sleeve: 0x26222e, longSleeve: true, vest: 0x15131b, belt: 0x6a1c1c, strap: true,
   pants: 0x18161e, shoes: 0x1a1414, skin: 0xc9956e, hair: 0x9a948e, beard: 0x5a544e, brow: 0x4a443e });
 CH.apprentice = makeHuman({ skin: 0xe8b88e, shirt: 0xd9c9a8, pants: 0x4a4036, apron: 0x6a4428, hair: 0x5a3a1e, hairStyle: 'curly', scale: [.86, .86, .86] });
