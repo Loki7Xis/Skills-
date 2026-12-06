@@ -36,6 +36,20 @@ def main(src=None):
         out.append({"id": s["id"], "start": round(LEAD + st, 3) if i else 0.0, "speech": round(en - st, 3), "dur": round((en - st) + (LEAD if i == 0 else 0), 3), "capY": s.get("capY", .66), "words": ws})
     out[-1]["dur"] = round(out[-1]["dur"] + TAIL, 3)
     total = LEAD + dur + TAIL
+    # momentos de ação sem fala: extend-parteN.json {"id": {"pre": s, "post": s}} abre silêncio antes/depois da fala do plano
+    ext_f = ROOT / f"extend-parte{PART}.json"; ext = json.loads(ext_f.read_text()) if ext_f.exists() else {}
+    inserts, shift = [], 0.0
+    for sh in out:
+        e = ext.get(str(sh["id"]), {}); pre, post = float(e.get("pre", 0)), float(e.get("post", 0))
+        o_start, o_end = sh["start"], sh["start"] + sh["dur"]
+        sh["start"] = round(o_start + shift, 3); shift += pre
+        for w in sh["words"]: w["s"] = round(w["s"] + shift, 3); w["e"] = round(w["e"] + shift, 3)
+        if pre: inserts.append((o_start, pre))
+        sh["dur"] = round(sh["dur"] + pre + post, 3); sh["pre"] = pre; sh["post"] = post
+        if post: inserts.append((o_end, post)); shift += post
+    for t0, amt in sorted(inserts, reverse=True):
+        i = int(max(0, t0 - LEAD) * SR); a = np.concatenate([a[:i], np.zeros(int(amt * SR), np.float32), a[i:]])
+    total += shift
     full = np.concatenate([np.zeros(int(LEAD * SR), np.float32), a, np.zeros(int(TAIL * SR), np.float32)])
     with wave.open(str(BUILD / "narration.wav"), "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(full, -1, 1) * 32767).astype(np.int16).tobytes())

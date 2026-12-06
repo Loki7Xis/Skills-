@@ -152,7 +152,15 @@ const L = SETS.lab2;
 }
 
 const NIGHT = (o = {}) => { const s = show('court', { night: true, ...o }); FR.grade = GR_NIGHT3; FR.bloom = .9; FR.dust = false; FR.moon3 = true; return s; };
+const LIVE = ['davi', 'monk', 'kaelFull', 'kaelYoung', 'monkYoung', 'patient', 'chefe'];
+const FIGHT = [17, 18, 19, 20, 22, 23, 24];
 window.POSTFX = ({ u, d, id }) => {
+  // vida: respiração sutil e piscadas em quem está em cena
+  LIVE.forEach((k, i) => { const Hm = CH[k]; if (!Hm?.g.visible || !Hm.lastPose) return; const lp = Hm.lastPose, br = Math.sin(FR.t * 2.3 + i * 1.7);
+    const sp = lp.spine ?? [0, 0, 0], hd = lp.head ?? [0, 0, 0]; pose(Hm, { ...lp, spine: [sp[0] + br * .02, sp[1], sp[2]], head: [hd[0] + Math.sin(FR.t * 2.3 + i * 1.7 + .7) * .025, hd[1], hd[2]] }); Hm.lastPose = lp;
+    const f = Hm.f ?? {}; const bt = (FR.t + i * .83) % 3.1; if (bt < .11 && !['big', 'closed'].includes(f.eyes)) face(Hm, { ...f, eyes: 'closed' }); });
+  if (FIGHT.includes(id)) FR.shake = Math.max(FR.shake || 0, .006);
+  if (FR.bars) FR.ov.push(() => { const b = H * .055 * FR.bars; ov.fillStyle = '#000'; ov.fillRect(0, 0, W, b); ov.fillRect(0, H - b, W, b); });
   if (FR.moon3) FR.ov.unshift(() => moonBeam(.7));
   if (FR.rays && FR.grade !== GR.night && FR.grade !== GR_NIGHT3) FR.ov.unshift(() => godRays(.55));
   if (WHIPS.includes(id) && u < .14) FR.ov.push(() => whipSmear(1 - u / .14, 1));
@@ -352,31 +360,68 @@ SH[17] = ({ u, d }) => {
   FR.ov.push(() => { const a = sm(2.9, 3.2, u); if (!a) return; const m = proj(worldOf(monk().head).toArray()), l = proj(cw(LEFT_OF_MONK).add(new THREE.Vector3(0, 1.4, 0)).toArray());
     glowStroke(() => { ov.moveTo(m[0], m[1] - 40); ov.quadraticCurveTo((m[0] + l[0]) / 2, m[1] - 200, l[0], l[1]); }, RED, 8, 18, a); circle(l[0], l[1], 40, { stroke: '#ff4a3a', w: 8, a, glow: 16 }); txt('ESQUERDA', l[0], l[1] - 80, { size: 50, color: '#ff6a5a', a }); });
 };
-// 18 — o Davi entendeu e virou o olho esquerdo do mestre
+// 18 — o Davi entendeu e virou o olho esquerdo do mestre (+ ação: o Kael lança as três pedrinhas em sequência)
 SH[18] = ({ u, d }) => {
-  NIGHT(); standMonk({}, { eyes: 'dot', brows: 'sad' }); const q = sm(.2, 1.6, u);
-  const from = [-2.4, 0, 1.7]; const p = from.map((v, i) => lerp(v, LEFT_OF_MONK[i], q)); put(davi(), 'court', p, q < 1 ? Math.atan2(LEFT_OF_MONK[0] - from[0], LEFT_OF_MONK[2] - from[2]) : MRY);
-  pose(davi(), q > 0 && q < 1 ? walkPose(u, 1.3, .5) : { lsh: [-.6, 0, .4], rsh: [-.6, 0, -.4] }); face(davi(), { brows: 'angry', eyes: 'dot' });
-  cam('court', [MP[0] - 2.6, 1.9, MP[2] + 3.0], [MP[0] - .4, 1.1, MP[2] - .4], { fov: 42 });
-  FR.ov.push(() => { const a = sm(1.4, 1.7, u); if (!a) return; const h = proj(worldOf(davi().head).toArray()); ov.save(); ov.globalAlpha = a; ov.strokeStyle = '#ffd34a'; ov.lineWidth = 7; ov.shadowColor = '#ffb020'; ov.shadowBlur = 20;
-    ov.beginPath(); ov.ellipse(h[0], h[1] - 110, 46, 26, 0, 0, TAU); ov.stroke(); ov.fillStyle = '#ffd34a'; ov.beginPath(); ov.arc(h[0], h[1] - 110, 13, 0, TAU); ov.fill(); ov.restore(); auraFX(davi(), a * .8); });
+  NIGHT(); const S = 2.56;
+  if (u < S) { standMonk({}, { eyes: 'dot', brows: 'sad' }); const q = sm(.2, 1.6, u);
+    const from = [-2.4, 0, 1.7]; const p = from.map((v, i) => lerp(v, LEFT_OF_MONK[i], q)); put(davi(), 'court', p, q < 1 ? Math.atan2(LEFT_OF_MONK[0] - from[0], LEFT_OF_MONK[2] - from[2]) : MRY);
+    pose(davi(), q > 0 && q < 1 ? walkPose(u, 1.3, .5) : { lsh: [-.9, 0, .5], rsh: [-.9, 0, -.5], lkn: [.3, 0, 0], rkn: [.3, 0, 0], hy: .9 }); face(davi(), { brows: 'angry', eyes: 'dot' });
+    cam('court', [MP[0] - 2.6, 1.9, MP[2] + 3.0], [MP[0] - .4, 1.1, MP[2] - .4], { fov: 42 });
+    FR.ov.push(() => { const a = sm(1.4, 1.7, u); if (!a) return; const h = proj(worldOf(davi().head).toArray()); ov.save(); ov.globalAlpha = a; ov.strokeStyle = '#ffd34a'; ov.lineWidth = 7; ov.shadowColor = '#ffb020'; ov.shadowBlur = 20;
+      ov.beginPath(); ov.ellipse(h[0], h[1] - 110, 46, 26, 0, 0, TAU); ov.stroke(); ov.fillStyle = '#ffd34a'; ov.beginPath(); ov.arc(h[0], h[1] - 110, 13, 0, TAU); ov.fill(); ov.restore(); auraFX(davi(), a * .8); });
+  } else { const v = u - S; FR.bars = 1;
+    standKael({ rsh: [-1.4 - Math.sin(v * 18) * .3, 0, -.6], rel: [-.3, 0, 0], lsh: [-.6, 0, .6], spine: [.1, -.25, 0], lhip: [-.3, 0, 0], rkn: [.4, 0, 0] }, { mouth: 'smile', eyes: 'squint', brows: 'angry' });
+    scene.updateMatrixWorld(true); const hand = worldOf(kael().rtip).add(new THREE.Vector3(0, .1, 0)); const launch = [.15, .45, .75];
+    for (let i = 0; i < 3; i++) { const t = v - launch[i]; if (t < 0) { const a = u * 7 + i * TAU / 3; placeRed(i, hand.clone().add(new THREE.Vector3(Math.cos(a) * .28, Math.sin(a * 2) * .04, Math.sin(a) * .28)), u * 40, 1); }
+      else { const dir = new THREE.Vector3(MP[0] - KP[0] + (i - 1) * 1.6, .1 + (i - 1) * .15, MP[2] - KP[2] + (1 - i) * .8).normalize(); const p = hand.clone().add(dir.clone().multiplyScalar(t * 7)); placeRed(i, p, u * 40, 1); RR[i].set([hand.clone(), hand.clone().lerp(p, .6), p], 1); } }
+    const k = ease(v / (d - S)); cam('court', [KP[0] - 1.9 + k * .4, .6, KP[2] + 3.2 - k * .6], [KP[0], 1.45, KP[2]], { fov: 42, roll: -.14 });
+    FR.ov.push(() => launch.forEach((t0, i) => { if (v > t0 && v < t0 + .25) { const p = proj(hand.toArray()); sparkBurst(p[0], p[1], 90, 18, 1 - (v - t0) / .25, RED, 40 + i); } }));
+    launch.forEach(t0 => { if (v > t0 && v < t0 + .05) FR.flash = .25; });
+    FR.ov.unshift(() => focusLines(W / 2, H * .35, .3, { color: 'rgba(20,0,0,' }));
+  }
 };
-// 19 — "Esquerda!" Ele girou o corpo e desviou a primeira pedrinha (câmera lenta)
+// 19 — "Esquerda!" Ele girou o corpo e desviou a primeira pedrinha (+ ação: a pedrinha volta por trás; giro no ar; antebraço girando desvia a terceira)
 SH[19] = ({ u, d }) => {
-  NIGHT(); FR.bloom = 1.0; standMonk({}, { eyes: 'big', brows: 'up' });
-  const dodge = sm(1.5, 2.3, u); const D = davi();
-  put(D, 'court', LEFT_OF_MONK, MRY + dodge * 1.4); pose(D, { spine: [-dodge * .3, -dodge * .4, dodge * .2], lsh: [-1.0, 0, .9], rsh: [-.8, 0, -.9], rkn: [.4 * dodge, 0, 0] }); face(D, { mouth: u < .7 ? 'o' : 'line', brows: 'angry', mouthSize: 1.2 });
-  const slow = (x) => x < 1.4 ? x : 1.4 + (x - 1.4) * .35;   // rampa de velocidade
-  const A = cw([-3.6, 1.6, -2.6]), Bp = cw([1.2, 1.5, 2.6]); const q = clamp(slow(u) / slow(d)); const P = (t) => A.clone().lerp(Bp, t).add(new THREE.Vector3(Math.sin(t * PI) * -.4, 0, 0));
-  placeRed(0, P(q), u * 40, 1); const pts = []; for (let j = 0; j <= 16; j++) pts.push(P(Math.max(0, q - .25 + .25 * j / 16))); RR[0].set(pts, 1);
-  cam('court', [LEFT_OF_MONK[0] + 1.2, 1.6, LEFT_OF_MONK[2] + 4.4], [LEFT_OF_MONK[0] - .1, 1.15, LEFT_OF_MONK[2]], { fov: 42 });
-  FR.ov.push(() => { if (dodge > 0) { auraFX(D, dodge); const [x, y] = proj(worldOf(D.hips).toArray()); spiralFX(x, y - 80, 220, -u * 7, dodge, { w: 6, sy: .55 }); }
-    onoma('ESQUERDA!', W * .5, H * .22, FR.t - u + .08, { size: 120, rot: -.06, dur: .7, c1: '#ffffff', c2: '#ffd34a' }); });
-  if (u > 1.4 && u < 2.4) FR.ov.unshift(() => halftone(.25, '40,20,60'));
+  NIGHT(); FR.bloom = 1.0; const D = davi();
+  if (u < 3.12) { standMonk({}, { eyes: 'big', brows: 'up' });
+    const dodge = sm(1.5, 2.3, u);
+    put(D, 'court', LEFT_OF_MONK, MRY + dodge * 1.4); pose(D, { spine: [-dodge * .3, -dodge * .4, dodge * .2], lsh: [-1.0, 0, .9], rsh: [-.8, 0, -.9], rkn: [.4 * dodge, 0, 0] }); face(D, { mouth: u < .7 ? 'o' : 'line', brows: 'angry', mouthSize: 1.2 });
+    const slow = (x) => x < 1.4 ? x : 1.4 + (x - 1.4) * .35; const A = cw([-3.6, 1.6, -2.6]), Bp = cw([1.2, 1.5, 2.6]); const q = clamp(slow(u) / slow(3.4)); const P = (t) => A.clone().lerp(Bp, t).add(new THREE.Vector3(Math.sin(t * PI) * -.4, 0, 0));
+    placeRed(0, P(q), u * 40, 1); const pts = []; for (let j = 0; j <= 16; j++) pts.push(P(Math.max(0, q - .25 + .25 * j / 16))); RR[0].set(pts, 1);
+    cam('court', [LEFT_OF_MONK[0] + 1.2, 1.6, LEFT_OF_MONK[2] + 4.4], [LEFT_OF_MONK[0] - .1, 1.15, LEFT_OF_MONK[2]], { fov: 42 });
+    if (u > 1.4 && u < 2.4) { FR.bars = 1; FR.ov.unshift(() => halftone(.25, '40,20,60')); }
+    FR.ov.push(() => { if (dodge > 0) { auraFX(D, dodge * (1 - sm(2.6, 3.1, u))); const [x, y] = proj(worldOf(D.hips).toArray()); spiralFX(x, y - 80, 220, -u * 7, dodge * (1 - sm(2.6, 3.1, u)), { w: 6, sy: .55 }); }
+      onoma('ESQUERDA!', W * .5, H * .22, FR.t - u + .08, { size: 120, rot: -.06, dur: .7, c1: '#ffffff', c2: '#ffd34a' }); });
+  } else if (u < 4.3) { const v = u - 3.12, q = v / 1.18; FR.bars = 1;
+    // a pedrinha faz a curva e volta por trás: giro no ar
+    const jump = Math.sin(clamp((v - .25) / .6) * PI); put(D, 'court', [LEFT_OF_MONK[0], jump * .55, LEFT_OF_MONK[2]], MRY + 1.4 + clamp((v - .25) / .6) * TAU);
+    pose(D, jump > 0 ? { lkn: [1.6, 0, 0], rkn: [1.6, 0, 0], lhip: [-1.2, 0, 0], rhip: [-1.2, 0, 0], lsh: [-1.6, 0, 1.2], rsh: [-1.6, 0, -1.2] } : { lsh: [-1.0, 0, .9], rsh: [-.8, 0, -.9] }); face(D, { brows: 'angry', eyes: 'squint', mouth: 'line' });
+    standMonk({}, { eyes: 'dot', brows: 'up' });
+    const B = bez(cw([1.4, 1.2, 2.4]), cw([-4.5, .4, 2.6]), cw([-1.6, .45, -3.2])); placeRed(0, B(clamp(q)), u * 40, 1); const pts = []; for (let j = 0; j <= 16; j++) pts.push(B(Math.max(0, q - .3 + .3 * j / 16))); RR[0].set(pts, 1);
+    const a = -1.25 + v * .9; cam('court', [LEFT_OF_MONK[0] + Math.sin(a) * 3.6, 1.0 + jump * .3, LEFT_OF_MONK[2] + Math.cos(a) * 3.6], [LEFT_OF_MONK[0], .9 + jump * .4, LEFT_OF_MONK[2]], { fov: 44, roll: .1 });
+    FR.ov.push(() => { if (jump > 0) { const [x, y] = proj(worldOf(D.hips).toArray()); for (let i = 0; i < 3; i++) { ov.save(); ov.globalAlpha = .6 * jump; ov.strokeStyle = '#ffd34a'; ov.lineWidth = 6; ov.beginPath(); ov.ellipse(x, y - 40 + i * 40, 200, 50, 0, -v * 20 - i, -v * 20 - i + 2.4); ov.stroke(); ov.restore(); } }
+      onoma('VUSH!', W * .35, H * .3, FR.t - v + .3, { size: 110, rot: -.15, c1: '#ffffff', c2: '#ffd34a' }); });
+  } else { const v = u - 4.3, hit = .55; FR.bars = 1;
+    // a terceira pedrinha mergulha de cima: o antebraço girando desvia (faíscas)
+    put(D, 'court', LEFT_OF_MONK, MRY); pose(D, { lsh: [-2.4, 0, .5], lel: [-1.0, 0, 0], rsh: [-.6, 0, -.6], lkn: [.5, 0, 0], rkn: [.5, 0, 0], hy: .85, spine: [.15, 0, 0] }); face(D, { brows: 'angry', eyes: 'squint', mouth: v > hit ? 'o' : 'line' });
+    scene.updateMatrixWorld(true); const arm = worldOf(D.lel); const A = cw([.6, 4.2, -1.0]);
+    if (v < hit) { const q = v / hit; const p = A.clone().lerp(arm, easeIn(q)); placeRed(2, p, u * 50, 1); RR[2].set([A.clone().lerp(arm, Math.max(0, easeIn(q) - .4)), p], 1); }
+    else { const t = v - hit; const p = arm.clone().add(new THREE.Vector3(-t * 5, t * 2 - t * t * 4, -t * 3)); placeRed(2, p, u * 50, 1); RR[2].set([arm.clone(), p], 1 - t); }
+    const k = ease(v / (d - 4.3)); cam('court', [LEFT_OF_MONK[0] + LINE[0] * (3.0 - k * .4) - PERP[0] * .8, .6, LEFT_OF_MONK[2] + LINE[1] * (3.0 - k * .4) - PERP[1] * .8], [LEFT_OF_MONK[0], 1.55, LEFT_OF_MONK[2]], { fov: 40, roll: -.12, ap: .002 });
+    FR.ov.push(() => { const p = proj(arm.toArray()); spiralFX(p[0], p[1], 130, -u * 14, 1, { w: 6, sy: .6 });
+      if (v > hit) { const kk = decay(v, hit, 4); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; line([[p[0] + Math.cos(a) * 30, p[1] + Math.sin(a) * 30], [p[0] + Math.cos(a) * (80 + 160 * (1 - kk)), p[1] + Math.sin(a) * (80 + 160 * (1 - kk))]], { color: i % 2 ? '#ffd34a' : '#ff6a4a', w: 6, a: kk }); } sparkBurst(p[0], p[1], 200, 30, kk, GOLD, 50); }
+      onoma('TCHING!', W * .62, H * .3, FR.t - v + hit, { size: 130, rot: .1, c1: '#ffffff', c2: '#bfe8ff' }); });
+    impact(u, 4.3 + hit, [1, .9, .5], .06); zoomPunch(.12 * decay(v, hit, 5)); FR.shake = .05 * decay(v, hit, 6);
+  }
 };
-// 20 — a segunda ele pegou no ar, deu o giro dele com a própria mão e devolveu
+// 20 — pegou a segunda no ar, deu o giro dele e devolveu (+ ação: o Kael rebate; corpo a corpo, palma contra palma; câmera em volta)
+const MEET = [lerp(LEFT_OF_MONK[0], KP[0], .5), 0, lerp(LEFT_OF_MONK[2], KP[2], .5)];
+const faceTo = (a, b) => Math.atan2(b[0] - a[0], b[2] - a[2]);
+const LINE = (() => { const dx = KP[0] - LEFT_OF_MONK[0], dz = KP[2] - LEFT_OF_MONK[2], n = Math.hypot(dx, dz); return [dx / n, dz / n]; })();
+const PERP = [-LINE[1], LINE[0]].map(v => v * (-LINE[1] * (MP[0] - MEET[0]) + LINE[0] * (MP[2] - MEET[2]) > 0 ? -1 : 1));   // lado oposto ao monge
+const ARC0 = Math.atan2(PERP[0], PERP[1]);
 SH[20] = ({ u, d }) => {
-  NIGHT(); const grab = .66, mine = 1.74, back = 3.1;
+  NIGHT(); const grab = .66, mine = 1.74, back = 3.1, S = 4.52;
   if (u < back) { const P = closeHand(u, 0, { pos: [1.0, 3.1, 4.3] }); FR.grade = GR_NIGHT3; const pal = P();
     if (u < grab) { const from = pal.clone().add(new THREE.Vector3(-1.4, .8, -.8)); const q = clamp(u / grab); placeRed(1, from.clone().lerp(pal, easeIn(q)), u * 40, 1, 2.4); const pts = []; for (let j = 0; j <= 12; j++) pts.push(from.clone().lerp(pal, easeIn(Math.max(0, q - .4 + .4 * j / 12)))); RR[1].set(pts, 1, .12); }
     else if (u < mine) { placeRed(1, pal, u * 40 * (1 - sm(grab, mine, u) * .9), 1 - sm(mine - .4, mine, u), 2.4); }
@@ -384,10 +429,44 @@ SH[20] = ({ u, d }) => {
     FR.ov.push(() => { const [x, y] = proj(pal.toArray()); if (u > mine - .3 && u < mine + .5) { spiralWave(x, y, (u - mine + .3) / .8, 1, { R: 420, sy: .6 }); sparkBurst(x, y, 180, 30, 1, GOLD, 6); } if (u > mine) spiralFX(x, y, 160, -u * 8, sm(mine, mine + .3, u), { w: 6 }); });
     impact(u, grab, [1, .4, .3], .06); impact(u, mine, [1, .85, .3], .06); zoomPunch(.08 * decay(u, mine, 5));
     FR.ov.push(() => onoma('PLAFT!', W * .3, H * .3, FR.t - u + grab, { size: 110, rot: -.12, c1: '#ffffff', c2: '#ff9a7a' }));
-  } else { standKael({ lsh: [-1.2, 0, .9], rsh: [-1.2, 0, -.9] }, { eyes: 'big', brows: 'up', mouth: 'o' }); put(davi(), 'court', LEFT_OF_MONK, MRY); pose(davi(), { rsh: [-.4, 0, -.2], rel: [-.2, 0, 0] }); face(davi(), { brows: 'angry' }); standMonk({}, { eyes: 'dot' });
-    const A = cw([LEFT_OF_MONK[0] + .2, 1.6, LEFT_OF_MONK[2] + .1]), Bk = chest(kael()); const B = bez(A, cw([.8, 2.8, 1.8]), Bk); const q = clamp((u - back) / (d - back + .2));
-    placeStone(B(q), u * 40, 1, 1.2); const pts = []; for (let j = 0; j <= 16; j++) pts.push(B(Math.max(0, q - .35 + .35 * j / 16))); RG.set(pts, 1);
-    cam('court', [-.2, 2.6, 4.6], [.2, 1.2, -.9], { fov: 46 }); FR.ov.unshift(() => speedStreaks(-.5, .4));
+    return; }
+  standMonk({}, { eyes: 'dot', brows: 'up' }); const D = davi(), K = kael();
+  if (u < S + 1.0) { // devolução + o Kael rebate com a pedra grande
+    const clash = S + .45;
+    standKael(u < clash - .25 ? { lsh: [-.6, 0, .6], rsh: [-.6, 0, -.6] } : { rsh: [lerp(-2.6, -.4, sm(clash - .2, clash + .1, u)), 0, -.9], rel: [-.2, 0, 0], spine: [0, .4, 0] }, { eyes: u < clash - .25 ? 'big' : 'squint', brows: 'angry', mouth: u > clash ? 'smile' : 'o' });
+    put(D, 'court', LEFT_OF_MONK, MRY); pose(D, { rsh: [-.4, 0, -.2], rel: [-.2, 0, 0], lsh: [-.6, 0, .4] }); face(D, { brows: 'angry' });
+    scene.updateMatrixWorld(true); const Akp = chest(K); const A = cw([LEFT_OF_MONK[0] + .2, 1.6, LEFT_OF_MONK[2] + .1]); const B = bez(A, cw([.8, 2.8, 1.8]), Akp.clone().add(new THREE.Vector3(.35, .1, .2)));
+    const hand = worldOf(K.rtip).add(new THREE.Vector3(0, .08, 0)); bigRed.visible = true; bigRed.position.copy(hand); bigRed.ball.rotation.set(.3, u * 40, 0); bigSpiral.position.copy(hand); bigSpiral.set(.9, u * 15);
+    if (u < clash) { const q = clamp((u - back) / (clash - back)); placeStone(B(q), u * 40, 1, 1.2); const pts = []; for (let j = 0; j <= 16; j++) pts.push(B(Math.max(0, q - .35 + .35 * j / 16))); RG.set(pts, 1);
+      cam('court', [-.2, 2.6, 4.6], [.2, 1.2, -.9], { fov: 46 }); FR.ov.unshift(() => speedStreaks(-.5, .4)); }
+    else { const t = u - clash; const p0 = B(1); const p = p0.clone().add(new THREE.Vector3(-t * 4, t * 3 - t * t * 6, t * 2)); placeStone(p, u * 40, .6, 1.2); RG.set([p0, p], 1 - t * 1.5);
+      cam('court', [KP[0] - 2.4, 1.4, KP[2] + 2.6], [KP[0] + .1, 1.4, KP[2]], { fov: 40, roll: .12 }); FR.bars = 1;
+      FR.ov.push(() => { const c = proj(p0.toArray()); const kk = decay(t, 0, 3); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; line([[c[0] + Math.cos(a) * 30, c[1] + Math.sin(a) * 30], [c[0] + Math.cos(a) * (90 + 200 * (1 - kk)), c[1] + Math.sin(a) * (90 + 200 * (1 - kk))]], { color: i % 2 ? '#ffd34a' : '#ff5a3a', w: 7, a: kk }); }
+        sparkBurst(c[0], c[1], 220, 30, kk, GOLD, 60); sparkBurst(c[0], c[1], 220, 30, kk, RED, 61); onoma('CLANG!', W * .55, H * .28, FR.t - t, { size: 150, rot: -.1, c1: '#ffffff', c2: '#ffb347' }); }); }
+    impact(u, clash, [1, .6, .3], .07); FR.shake = Math.max(FR.shake || 0, .06 * decay(u, clash, 6));
+  } else if (u < S + 1.8) { // investida: os dois avançam até o meio
+    const q = easeIn(clamp((u - S - 1.0) / .8)); const kp = KP.map((v, i) => lerp(v, MEET[i] + (KP[i] - MEET[i]) * .18, q)), dp = LEFT_OF_MONK.map((v, i) => lerp(v, MEET[i] + (LEFT_OF_MONK[i] - MEET[i]) * .18, q));
+    standKael({ ...walkPose(u, 2.4, .9), rsh: [-1.6, 0, -.3], rel: [-.2, 0, 0], spine: [.35, 0, 0] }, { brows: 'angry', mouth: 'o' }, kp, faceTo(KP, MEET));
+    put(D, 'court', dp, faceTo(LEFT_OF_MONK, MEET)); pose(D, { ...walkPose(u, 2.4, .9), lsh: [-1.5, 0, .3], lel: [-.4, 0, 0], spine: [.35, 0, 0] }); face(D, { brows: 'angry', mouth: 'line' });
+    const side = [MEET[0] - PERP[0] * 7.2, 2.3, MEET[2] - PERP[1] * 7.2]; cam('court', side, [MEET[0], 1.0, MEET[2]], { fov: 50 }); monk().g.visible = false; FR.ov.unshift(() => speedStreaks(0, .8)); FR.bars = 1;
+  } else if (u < S + 3.1) { // corpo a corpo: três golpes palma contra palma, câmera girando em volta (câmera lenta)
+    const v = u - S - 1.8; const kp = MEET.map((v2, i) => MEET[i] + (KP[i] - MEET[i]) * .18), dp = MEET.map((v2, i) => MEET[i] + (LEFT_OF_MONK[i] - MEET[i]) * .18);
+    const hits = [.12, .52, .92]; const hi = hits.filter(h => v >= h).length; const ph = (v - (hits[hi - 1] ?? 0)); const strike = hi % 2;  // alterna quem ataca
+    const kAtk = (hi === 1 || hi === 3) ? 1 - sm(.0, .3, ph) * .4 : sm(0, .1, v) * .3, dAtk = hi === 2 ? 1 - sm(0, .3, ph) * .4 : .3;
+    standKael({ rsh: [lerp(-.8, -1.6, kAtk), 0, -.2], rel: [lerp(-1.4, 0, kAtk), 0, 0], lsh: [-1.2, 0, .5], lel: [-1.2, 0, 0], spine: [.2 * kAtk, .2, 0], lhip: [-.4, 0, 0], rkn: [.5, 0, 0], hy: .88 }, { brows: 'angry', mouth: hi ? 'o' : 'line', eyes: 'squint' }, kp, faceTo(KP, MEET));
+    put(D, 'court', dp, faceTo(LEFT_OF_MONK, MEET)); pose(D, { lsh: [lerp(-.8, -1.6, dAtk), 0, .2], lel: [lerp(-1.4, 0, dAtk), 0, 0], rsh: [-1.2, 0, -.5], rel: [-1.2, 0, 0], spine: [.2 * dAtk, -.2, 0], rhip: [-.4, 0, 0], lkn: [.5, 0, 0], hy: .88 }); face(D, { brows: 'angry', eyes: 'squint', mouth: 'line' });
+    const a = ARC0 + PI - .55 + v * .85; cam('court', [MEET[0] + Math.sin(a) * 3.4, 1.15 + Math.sin(v * 2) * .15, MEET[2] + Math.cos(a) * 3.4], [MEET[0], 1.3, MEET[2]], { fov: 42, roll: Math.sin(v * 2.4) * .07 }); FR.bars = 1; monk().g.visible = false;
+    scene.updateMatrixWorld(true); const contact = worldOf(K.rtip).lerp(worldOf(D.ltip), .5);
+    FR.ov.push(() => { const c = proj(contact.toArray()); hits.forEach((h, i) => { if (v >= h && v < h + .35) { const kk = 1 - (v - h) / .35; spiralWave(c[0], c[1], (v - h) / .35, 1, { col: i % 2 ? GOLD : RED, R: 380, sy: .7, rings: 2 }); sparkBurst(c[0], c[1], 160, 26, kk, GOLD, 70 + i); sparkBurst(c[0], c[1], 160, 20, kk, RED, 80 + i); } });
+      spiralFX(proj(worldOf(K.rtip).toArray())[0], proj(worldOf(K.rtip).toArray())[1], 70, -u * 12, .8, { col: RED, w: 4, sparks: false }); spiralFX(proj(worldOf(D.ltip).toArray())[0], proj(worldOf(D.ltip).toArray())[1], 70, u * 12, .8, { w: 4, sparks: false });
+      ['PÁ!', 'TCHÁ!', 'PÁ!'].forEach((s2, i) => onoma(s2, W * (.3 + i * .2), H * (.25 + (i % 2) * .08), FR.t - v + hits[i], { size: 110, rot: (i - 1) * .12, dur: .35 })); });
+    hits.forEach(h => { impact(u, S + 1.8 + h, [1, .85, .35], .05); }); FR.shake = Math.max(FR.shake || 0, .04 * Math.max(...hits.map(h => decay(v, h, 7))));
+  } else { // os dois são empurrados para trás, deslizando
+    const v = u - S - 3.1, q = easeOut(clamp(v / .5)); const kp = MEET.map((x, i) => lerp(MEET[i] + (KP[i] - MEET[i]) * .18, KP[i], q)), dp = MEET.map((x, i) => lerp(MEET[i] + (LEFT_OF_MONK[i] - MEET[i]) * .18, LEFT_OF_MONK[i], q));
+    standKael({ hy: .8, lkn: [.8, 0, 0], rkn: [.8, 0, 0], spine: [.3, 0, 0], lsh: [-.8, 0, .9], rsh: [-.8, 0, -.9] }, { brows: 'angry', mouth: 'line' }, kp, faceTo(KP, MEET));
+    put(D, 'court', dp, faceTo(LEFT_OF_MONK, MEET)); pose(D, { hy: .8, lkn: [.8, 0, 0], rkn: [.8, 0, 0], spine: [.3, 0, 0], lsh: [-.8, 0, .9], rsh: [-.8, 0, -.9] }); face(D, { brows: 'angry' });
+    cam('court', [.4, 2.8, 5.6], [0, 1.0, -.9], { fov: 48 });
+    FR.ov.push(() => { [kp, dp].forEach(pp => { const c = proj(cw([pp[0], .05, pp[2]]).toArray()); for (let i = 0; i < 8; i++) circle(c[0] + (i - 4) * 18, c[1] - i * 3, 18 + v * 60, { fill: 'rgba(200,190,170,.4)', a: Math.max(0, 1 - v * 2) }); }); });
   }
 };
 // 21 — flashback em sépia: "Ele queria curar mais rápido. E aprendeu a desligar o corpo dos outros."
@@ -403,14 +482,17 @@ SH[21] = ({ u, d }) => {
     spiralFX(p[0], p[1], 90, u * 6 * (off ? -2 : 1), .9, { col, w: 4 }); trailFX([p, [lerp(p[0], pt[0], .5), lerp(p[1], pt[1], .5) - 60], pt], .7, col, 8);
     filmFX(1); txt('ANOS ATRÁS', W / 2, 260, { size: 56, color: '#f3e2c0', a: sm(1.0, 1.3, u) }); });
 };
-// 22 — o Kael juntou tudo numa onda só
+// 22 — o Kael juntou tudo numa onda só (+ ação: o chão levanta pedrinhas, raios vermelhos, câmera recua)
 SH[22] = ({ u, d }) => {
-  NIGHT({ crack: sm(.3, 1.6, u) * .55 }); standKael({ lsh: [-1.4, 0, .6], rsh: [-1.4, 0, -.6], lel: [-.6, 0, 0], rel: [-.6, 0, 0] }, { mouth: 'o', brows: 'angry' });
-  const merge = sm(.3, 1.4, u); scene.updateMatrixWorld(true); const c = chest(kael()).add(new THREE.Vector3(0, .1, .3));
+  NIGHT({ crack: sm(.3, 1.6, u) * .55 }); standKael({ lsh: [-1.4, 0, .6], rsh: [-1.4, 0, -.6], lel: [-.6, 0, 0], rel: [-.6, 0, 0], hy: .9, lkn: [.3, 0, 0], rkn: [.3, 0, 0] }, { mouth: 'o', brows: 'angry' });
+  const merge = sm(.3, 1.4, u), after = sm(1.94, d, u); scene.updateMatrixWorld(true); const c = chest(kael()).add(new THREE.Vector3(0, .1, .3));
   orbit3(c, lerp(.35, .55, merge), u * (6 + merge * 10), 1 - merge * .6, { trail: lerp(.9, 2.6, merge), tilt: .05 });
-  cam('court', [KP[0] - .6, 1.4, KP[2] + 2.6], [KP[0], 1.45, KP[2]], { fov: 40 });
-  FR.ov.push(() => { const p = proj(c.toArray()); for (let i = 0; i < 3; i++) glowStroke(() => ov.ellipse(p[0], p[1], 150 + i * 30 + merge * 60, 60 + i * 12, -.15, 0, TAU), RED, 8 - i * 2, 22, merge * (1 - i * .25)); sparkBurst(p[0], p[1], 260, 30, merge, RED, 31); });
+  const back = easeOut(after); cam('court', [KP[0] - .6 - back * 1.4, 1.4 + back * .6, KP[2] + 2.6 + back * 2.2], [KP[0], 1.45, KP[2]], { fov: 40, roll: back * -.14 }); if (after) FR.bars = 1;
+  FR.ov.push(() => { const p = proj(c.toArray()); for (let i = 0; i < 3; i++) glowStroke(() => ov.ellipse(p[0], p[1], 150 + i * 30 + merge * 60, 60 + i * 12, -.15, 0, TAU), RED, 8 - i * 2, 22, merge * (1 - i * .25)); sparkBurst(p[0], p[1], 260, 30, merge, RED, 31);
+    const r = rng(7); for (let i = 0; i < 18; i++) { const x = p[0] + (r() - .5) * 700, y0 = H * .9 - ((u * (120 + r() * 160) + r() * 400) % 700); circle(x, y0, 4 + r() * 7, { fill: '#5a4a40', a: merge * .9 }); }
+    if (merge > .5) { const rr = rng(frameNo(FR.t)); for (let k = 0; k < 3; k++) { let x = p[0], y = p[1]; const a0 = rr() * TAU; glowStroke(() => { ov.moveTo(x, y); for (let j = 0; j < 7; j++) { x += Math.cos(a0) * 60 + (rr() - .5) * 60; y += Math.sin(a0) * 60 + (rr() - .5) * 60; ov.lineTo(x, y); } }, RED, 3, 14, merge); } } });
   FR.ov.unshift(() => focusLines(W / 2, H * .45, .35 + merge * .3, { color: 'rgba(20,0,0,' }));
+  FR.shake = .01 + .03 * merge;
 };
 // 23 — o Davi girou a pedra dele na palma, no sentido contrário, no mesmo ritmo
 SH[23] = ({ u, d }) => {
@@ -419,15 +501,23 @@ SH[23] = ({ u, d }) => {
     if (rk) { spiralFX(W * .5, H * .16, 140, -u * 9, rk, { col: RED, w: 6, sparks: false }); arrow(W * .5 - 170, H * .16, W * .5 - 170, H * .16 + 60, { color: '#ff6a5a', w: 8, a: rk }); }
     const sync = sm(2.8, 3.1, u); if (sync) { txt('MESMO RITMO', W / 2, H * .27, { size: 56, color: '#ffffff', a: sync }); const ph = u * 8; for (let i = 0; i < 2; i++) { const yy = H * .3 + i * 30; line(Array.from({ length: 60 }, (_, j) => [W * .2 + j * 11, yy + Math.sin(j * .4 + ph) * 12 * (i ? -1 : 1)]), { color: i ? '#ff6a5a' : '#ffd34a', w: 5, a: sync }); } } });
 };
-// 24 — as duas ondas se apagaram no meio
+// 24 — cabo de guerra das ondas; depois "as duas ondas se apagaram no meio"
 SH[24] = ({ u, d }) => {
-  NIGHT({ crack: .55 + sm(1.1, 1.5, u) * .45 }); const meet = 1.1; standKael({ lsh: [-1.4, 0, .6], rsh: [-1.4, 0, -.6] }, { eyes: u > meet ? 'big' : 'dot', mouth: 'o' });
-  put(davi(), 'court', LEFT_OF_MONK, MRY); pose(davi(), { rsh: [-1.5, 0, -.3], rel: [-.6, 0, 0], lsh: [-.4, 0, .3] }); face(davi(), { brows: 'angry' }); standMonk({}, { eyes: 'dot' });
-  cam('court', [.4, 2.5, 4.8], [.1, 1.2, -.9], { fov: 46 });
-  FR.ov.push(() => { const a = proj(chest(kael()).toArray()), b = proj(chest(davi()).toArray()); const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; const q = clamp(u / meet);
-    if (u < meet) { glowStroke(() => ov.ellipse(lerp(a[0], m[0], q), lerp(a[1], m[1], q), 60 + q * 100, 120 + q * 160, 0, 0, TAU), RED, 10, 24, 1); glowStroke(() => ov.ellipse(lerp(b[0], m[0], q), lerp(b[1], m[1], q), 60 + q * 100, 120 + q * 160, 0, 0, TAU), GOLD, 10, 24, 1); }
-    else { const k = (u - meet) / .5; if (k < 1) { ov.save(); ov.globalCompositeOperation = 'lighter'; const g = ov.createRadialGradient(m[0], m[1], 0, m[0], m[1], 600 * k + 50); g.addColorStop(0, `rgba(255,255,255,${1 - k})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ov.fillStyle = g; ov.fillRect(0, 0, W, H); ov.restore(); } } });
-  impact(u, meet, [1, 1, 1], .06); if (u > meet + .1) { FR.grade = { ...GR_NIGHT3, sat: .5, expo: .9 }; } FR.shake = .05 * decay(u, meet, 5);
+  const meet = 2.72; NIGHT({ crack: .55 + sm(.2, meet, u) * .45 });
+  const push = Math.sin(u * 4.2) * .25 * (1 - sm(meet - .4, meet, u)) + Math.sin(u * 9) * .06;   // o ponto de encontro vai e volta
+  standKael({ lsh: [-1.5, 0, .4], rsh: [-1.5, 0, -.4], lel: [-.2, 0, 0], rel: [-.2, 0, 0], spine: [.3 + push * .3, 0, 0], hy: .86, lkn: [.5, 0, 0], rkn: [.3, 0, 0] }, { eyes: u > meet ? 'big' : 'squint', mouth: 'o', brows: 'angry' });
+  put(davi(), 'court', LEFT_OF_MONK, MRY); pose(davi(), { rsh: [-1.5, 0, -.3], rel: [-.2, 0, 0], lsh: [-1.2, 0, .3], spine: [.3 - push * .3, 0, 0], hy: .86, lkn: [.5, 0, 0], rkn: [.3, 0, 0] }); face(davi(), { brows: 'angry', eyes: 'squint', mouth: 'line' }); standMonk({}, { eyes: 'dot' });
+  const k = ease(u / d); cam('court', [lerp(.6, .3, k), lerp(2.1, 2.5, k), lerp(4.0, 4.8, k)], [.1, 1.2, -.9], { fov: 46, roll: Math.sin(u * 1.3) * .05 });
+  if (u < meet) FR.bars = 1;
+  FR.ov.push(() => { const a = proj(chest(kael()).toArray()), b = proj(chest(davi()).toArray()); const mt = .5 + push; const m = [lerp(b[0], a[0], mt), lerp(b[1], a[1], mt)];
+    if (u < meet) { const pulse = .8 + .2 * Math.sin(u * 20);
+      glowStroke(() => { ov.moveTo(a[0], a[1]); for (let i = 1; i <= 30; i++) { const t = i / 30; ov.lineTo(lerp(a[0], m[0], t), lerp(a[1], m[1], t) + Math.sin(t * 20 + u * 30) * 14 * pulse); } }, RED, 14, 26, 1);
+      glowStroke(() => { ov.moveTo(b[0], b[1]); for (let i = 1; i <= 30; i++) { const t = i / 30; ov.lineTo(lerp(b[0], m[0], t), lerp(b[1], m[1], t) - Math.sin(t * 20 + u * 30) * 14 * pulse); } }, GOLD, 14, 26, 1);
+      spiralFX(m[0], m[1], 120 + 30 * Math.sin(u * 15), u * 10, 1, { arms: 2, w: 5, col: Math.sin(u * 4.2) > 0 ? RED : GOLD }); sparkBurst(m[0], m[1], 180, 40, 1, GOLD, 90); sparkBurst(m[0], m[1], 180, 30, 1, RED, 91);
+      const r = rng(3); for (let i = 0; i < 16; i++) { const x = m[0] + (r() - .5) * 600, y0 = H * .85 - ((u * (90 + r() * 140) + r() * 300) % 500); circle(x, y0, 4 + r() * 8, { fill: '#5a4a40', a: .85 }); } }
+    else { const kq = (u - meet) / .5; if (kq < 1) { ov.save(); ov.globalCompositeOperation = 'lighter'; const g = ov.createRadialGradient(m[0], m[1], 0, m[0], m[1], 600 * kq + 50); g.addColorStop(0, `rgba(255,255,255,${1 - kq})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ov.fillStyle = g; ov.fillRect(0, 0, W, H); ov.restore(); } } });
+  impact(u, meet, [1, 1, 1], .06); if (u > meet + .1) FR.grade = { ...GR_NIGHT3, sat: .5, expo: .9 };
+  FR.shake = u < meet ? .01 + .035 * sm(0, meet, u) : .05 * decay(u, meet, 5);
 };
 // 25 — Na real: fone que cancela ruído solta a mesma onda, invertida
 SH[25] = ({ u, d }) => {

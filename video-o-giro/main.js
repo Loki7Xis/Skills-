@@ -583,7 +583,7 @@ const CHUNKS = TL.shots.map(sh => {
   sh.words.forEach((w, i) => { cur.push(w); const next = sh.words[i + 1];
     const len = cur.map(c => c.w).join(' ').length;
     if (!next || cur.length >= 3 || /[,.:?!…”]$/.test(w.w) || len + next.w.length > 17) { out.push(cur); cur = []; } });
-  return out.map((c, i, arr) => ({ words: c, s: c[0].s, e: i + 1 < arr.length ? arr[i + 1][0].s : sh.start + sh.dur - .05, y: sh.capY }));
+  return out.map((c, i, arr) => ({ words: c, s: c[0].s, e: i + 1 < arr.length ? arr[i + 1][0].s : Math.min(sh.start + sh.dur - .05, c[c.length - 1].e + .6), y: sh.capY }));
 });
 function drawCaption(t, shotIdx) {
   const ch = CHUNKS[shotIdx].find(c => t >= c.s && t < c.e); if (!ch) return;

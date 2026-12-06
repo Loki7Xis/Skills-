@@ -11,7 +11,7 @@ section(s(27), s(30), ["Dm", "Am", "E", "Am"], padg=.9, low=True)
 section(s(30), TOTAL - .3, ["F", "G", "Am", "A"], plk=True, padg=1.0, plkg=.8)
 fo = int((TOTAL - 1.2) * SR); music[fo:] *= np.linspace(1, 0, N - fo)[:, None]
 # silêncio depois do choque das ondas (plano 24)
-q0 = int(at(24, 1.15) * SR); q1 = int(e(24) * SR); music[q0:q1] *= np.linspace(.05, .6, q1 - q0)[:, None]
+q0 = int(at(24, 2.77) * SR); q1 = int(e(24) * SR); music[q0:q1] *= np.linspace(.05, .6, q1 - q0)[:, None]
 
 def plim(): t = tt(1.2); return (np.sin(2 * np.pi * 1760 * t) + .5 * np.sin(2 * np.pi * 2637 * t)) * np.exp(-t * 4) * .25
 def redspin(d, g=.12): return spin(d, 120, g, rot0=16, rot1=30, rise=.3)   # giro do Kael: mais grave e áspero
@@ -51,7 +51,7 @@ add(sfx, at(20, .66), toc(900), .9); add(sfx, at(20, 1.74), spin(1.4, 185, .12))
 add(sfx, s(21), loopnoise(SD[21], 200, 1200, .06, am=1.5)); add(sfx, at(21, 1.0), shimmer(.8), .8); add(sfx, at(21, 3.3), hum(1.4, 90, .1))
 add(sfx, s(22), redspin(SD[22], .15)); add(sfx, s(22), crackle(SD[22]), .6)
 add(sfx, s(23), spin(SD[23], 190, .12, rise=.5)); add(sfx, at(23, 1.8), redspin(SD[23] - 1.8, .08))
-add(sfx, s(24), redspin(1.1, .1)); add(sfx, s(24), spin(1.1, 190, .1)); add(sfx, at(24, 1.1), crash(1.0), .7); add(sfx, at(24, 1.12), crackle(.9), .8)
+add(sfx, s(24), redspin(2.72, .13)); add(sfx, s(24), spin(2.72, 190, .12, rise=1.5)); add(sfx, s(24), hum(2.72, 70, .14, f_end=140)); add(sfx, s(24), crackle(2.6), .7); add(sfx, at(24, 2.72), crash(1.0), .7); add(sfx, at(24, 2.74), crackle(.9), .8)
 add(sfx, s(25), hum(SD[25], 160, .04))
 for i in range(3): add(sfx, at(26, i * .18 + .35), toc(1000 - i * 80), .8)
 add(sfx, at(26, 2.4), shimmer(1.8), .9)
@@ -61,7 +61,22 @@ for u in np.arange(2.6, 4.6, .22): add(sfx, at(29, u), step(), .6)
 add(sfx, at(29, 4.4), thud(), .5)
 add(sfx, at(30, .65), whoosh(.6, 300, 5000, .4)); add(sfx, at(30, .65), bell(392, 4), .5)
 
-for (sid, u, gg) in [(1, 1.95, .5), (3, .95, .6), (8, 3.4, .4), (10, 2.8, .7), (20, .66, .35), (20, 1.74, .4), (24, 1.1, .9), (28, .76, .45)]:
+for (sid, u, gg) in [(1, 1.95, .5), (3, .95, .6), (8, 3.4, .4), (10, 2.8, .7), (20, .66, .35), (20, 1.74, .4), (24, 2.72, .9), (28, .76, .45)]:
     add(sfx, at(sid, u) - .28, boom(g=gg))
 for (sid, u) in [(4, .96), (13, 1.22)]:
     add(sfx, at(sid, u), zing(), .7)
+
+# ---- ação estendida da luta ----
+def ting(): t = tt(1.0); return (np.sin(2 * np.pi * 2300 * t) + .6 * np.sin(2 * np.pi * 3450 * t) + .3 * np.sin(2 * np.pi * 5100 * t)) * np.exp(-t * 5) * .35 + filt(noise(1.0), "high", 4000) * np.exp(-t * 30) * .5
+def clang(): t = tt(1.4); return (np.sin(2 * np.pi * 420 * t) + .7 * np.sin(2 * np.pi * 1130 * t) + .5 * np.sin(2 * np.pi * 1870 * t)) * np.exp(-t * 3.5) * .4 + filt(noise(1.4), "band", [800, 5000]) * np.exp(-t * 20) * .6
+def slap(): t = tt(.25); return filt(noise(.25), "band", [400, 4000]) * np.exp(-t * 35) * 1.0 + np.sin(2 * np.pi * 120 * t) * np.exp(-t * 25) * .6
+def slide(d=.6): t = tt(d); return filt(noise(d), "band", [200, 1800]) * np.exp(-t * 4) * .5
+for k, t0 in enumerate((2.56 + .15, 2.56 + .45, 2.56 + .75)): add(sfx, at(18, t0), whoosh(.35, 600, 5000, .45), pan=(k - 1) * .4); add(sfx, at(18, t0), toc(1500), .3)
+add(sfx, at(19, 3.12 + .25), whoosh(.7, 300, 3500, .5)); add(sfx, at(19, 3.12 + .3), spin(.7, 200, .1)); add(sfx, at(19, 3.12 + .85), thud(), .5)
+add(sfx, at(19, 4.3 + .1), whoosh(.45, 800, 6000, .5)); add(sfx, at(19, 4.3 + .55), ting(), 1.0)
+add(sfx, at(20, 4.52 + .45), clang(), 1.0); add(sfx, at(20, 4.52 + 1.0), whoosh(.8, 200, 2500, .6)); add(sfx, at(20, 4.52 + 1.0), slide(.8), .5)
+for h in (.12, .52, .92): add(sfx, at(20, 4.52 + 1.8 + h), slap(), 1.0); add(sfx, at(20, 4.52 + 1.8 + h), zing(), .4)
+add(sfx, at(20, 4.52 + 3.1), slide(.7), .9)
+add(sfx, at(22, 1.94), whoosh(.9, 150, 1500, .5)); add(sfx, at(22, 1.0), crackle(1.8), .6)
+for (sid, u, gg) in [(19, 4.3 + .55, .5), (20, 4.52 + .45, .7), (20, 4.52 + 1.92, .45), (20, 4.52 + 2.32, .45), (20, 4.52 + 2.72, .55)]:
+    add(sfx, at(sid, u) - .28, boom(g=gg))
