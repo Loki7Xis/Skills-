@@ -765,7 +765,7 @@ SH[14] = ({ u, d }) => {
       if (u > 2.6) label3d('PIÃO', wp('science', [20, -.55, 0]), { size: 64, color: '#ffc21a', scale: backOut((u - 2.6) / .2) }); });
   } else { const s = show('science', { sub: [SETS.science.bullet] }); const q = (u - 2.9) / (d - 2.9);
     s.bul.position.set(lerp(-3.2, 3.2, q), 0, -.05); s.bul.rotation.x = u * 40;
-    cam('science', [20 + lerp(-1, 1, q), .8, 12 + 2.6], [20 + lerp(-.6, .6, q), 0, 12], { fov: 40 });
+    cam('science', [20 + lerp(-3.2, 3.2, q) - .3, .7, 12 + 2.4], [20 + lerp(-3.2, 3.2, q), 0, 12], { fov: 40 });
     FR.ov.push(() => { if (u > 3.5) label3d('BALA', wp('science', [20 + s.bul.position.x, .75, 12]), { size: 64, color: '#ffc21a', scale: backOut((u - 3.5) / .2) }); });
   }
   FR.grade = GR.sci;
