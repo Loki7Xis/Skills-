@@ -1,7 +1,7 @@
 # O GIRO: estado do projeto e onde paramos
 
 > Documento de passagem de bastão. Leia isto primeiro numa sessão nova.
-> Repositório: `loki7xis/skills-`, branch **`claude/brave-davinci-5inxjf`**, pasta **`video-o-giro/`**.
+> Repositório: `loki7xis/skills-`, branch **`claude/laughing-goodall-fdt7k8`** (continua de `claude/brave-davinci-5inxjf`), pasta **`video-o-giro/`**.
 > Última atualização: 06/12/2026.
 
 ---
@@ -10,7 +10,7 @@
 - Série de vídeos verticais (TikTok/Reels) **"O Giro"**, no formato "explicador animado": gancho "E se tu…", ação, "Na real…" com ciência verdadeira, legendas de 1 a 3 palavras com palavra-chave em amarelo, e cliffhanger para a próxima parte.
 - História original do usuário: **Davi**, relojoeiro que perde a coordenação das mãos num acidente, vaga 3 anos e encontra um **monge** que ensina o "Giro", inspirado no conceito de spin de JoJo (Steel Ball Run). JoJo aparece só como **citação falada**, sem visual nem elementos da obra.
 - **Parte 1: PRONTA.** Arquivo `o-giro-parte1-final.mp4` (1080×1920, 30 fps, 1:54).
-- **Parte 2: roteiro escrito, aguardando aprovação do usuário** (`roteiro-o-giro-parte2.md`). Nada foi produzido ainda.
+- **Parte 2: roteiro revisado (versão B: gancho "E se tu…", "girar sem pedra" cumprido no clímax, 29 planos), aguardando aprovação final do usuário** (`roteiro-o-giro-parte2.md`). Nada foi produzido ainda.
 
 ---
 
@@ -91,7 +91,7 @@ scripts/render_all.sh                    # render final (~1h30 com 4 CPUs)
 ---
 
 ## 8. Para produzir a Parte 2 (depois da aprovação)
-1. Criar `narration-parte2.json` com os 28 planos do roteiro. Gerar a narração no ElevenLabs (mesma voz e modelo, tomada única, cerca de 2.200 créditos), baixar para `assets/narracao-parte2-elevenlabs.mp3` e adaptar `tts_eleven.py` e `scripts/prepare_narration.sh` para receber o roteiro e o MP3 por parâmetro.
+1. Criar `narration-parte2.json` com os 29 planos do roteiro. Gerar a narração no ElevenLabs (mesma voz e modelo, tomada única, cerca de 2.300 créditos), baixar para `assets/narracao-parte2-elevenlabs.mp3` e adaptar `tts_eleven.py` e `scripts/prepare_narration.sh` para receber o roteiro e o MP3 por parâmetro.
 2. **Organização sugerida:** generalizar `main.js` para carregar os planos por parte (por exemplo, `parts/parte1.js` e `parts/parte2.js` com `SH`, `ANIME` e eventos de som), mantendo cenários, personagens e efeitos compartilhados.
 3. **Novos elementos:**
    - personagens: **chefe** (grande) e **Kael** (silhueta e versão completa);
