@@ -51,7 +51,9 @@ add(sfx, at(20, .66), toc(900), .9); add(sfx, at(20, 1.74), spin(1.4, 185, .12))
 add(sfx, s(21), loopnoise(SD[21], 200, 1200, .06, am=1.5)); add(sfx, at(21, 1.0), shimmer(.8), .8); add(sfx, at(21, 3.3), hum(1.4, 90, .1))
 add(sfx, s(22), redspin(SD[22], .15)); add(sfx, s(22), crackle(SD[22]), .6)
 add(sfx, s(23), spin(SD[23], 190, .12, rise=.5)); add(sfx, at(23, 1.8), redspin(SD[23] - 1.8, .08))
-add(sfx, s(24), redspin(2.72, .13)); add(sfx, s(24), spin(2.72, 190, .12, rise=1.5)); add(sfx, s(24), hum(2.72, 70, .14, f_end=140)); add(sfx, s(24), crackle(2.6), .7); add(sfx, at(24, 2.72), crash(1.0), .7); add(sfx, at(24, 2.74), crackle(.9), .8)
+add(sfx, s(24), spin(2.72, 120, .13, rot0=16, rot1=30, rise=.3, stop=True)); add(sfx, s(24), spin(2.72, 190, .12, rise=.3, stop=True)); add(sfx, s(24), hum(2.72, 140, .1, f_end=60)); add(sfx, s(24), crackle(1.3), .5)
+add(sfx, at(24, .3), toc(1400), .5); add(sfx, at(24, 2.72), bell(330, 2.5), .25)
+for k in np.arange(0, 2.7, .45): add(sfx, at(24, k), shimmer(.5), .3 * (1 - k / 2.7))
 add(sfx, s(25), hum(SD[25], 160, .04))
 for i in range(3): add(sfx, at(26, i * .18 + .35), toc(1000 - i * 80), .8)
 add(sfx, at(26, 2.4), shimmer(1.8), .9)
@@ -60,7 +62,7 @@ add(sfx, s(29), rattle(SD[29], .18)); add(sfx, at(29, 1.44), rattle(SD[29] - 1.4
 add(sfx, s(30), rattle(SD[30], .12)); add(sfx, at(30, 4.2), thud(), .4)
 add(sfx, at(34, .65), whoosh(.6, 300, 5000, .4)); add(sfx, at(34, .65), bell(392, 4), .5)
 
-for (sid, u, gg) in [(1, 1.95, .5), (3, .95, .6), (8, 3.4, .4), (10, 2.8, .7), (20, .66, .35), (20, 1.74, .4), (24, 2.72, .9), (29, .76, .45), (27, 2.12, .5)]:
+for (sid, u, gg) in [(1, 1.95, .5), (3, .95, .6), (8, 3.4, .4), (10, 2.8, .7), (20, .66, .35), (20, 1.74, .4), (24, .3, .35), (29, .76, .45), (27, 2.12, .5)]:
     add(sfx, at(sid, u) - .28, boom(g=gg))
 for (sid, u) in [(4, .96), (13, 1.22)]:
     add(sfx, at(sid, u), zing(), .7)

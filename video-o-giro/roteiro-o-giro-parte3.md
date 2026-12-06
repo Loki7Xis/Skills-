@@ -40,9 +40,9 @@
 | 19 | "A segunda ele pegou no ar, deu o giro dele com a própria mão e devolveu, que nem bumerangue." | Pega a pedrinha; o vermelho vira dourado na palma; ela volta em curva para o Kael. | "PLIM!", linhas de velocidade. |
 | 20 | "O monge contou: 'Ele queria curar mais rápido. E aprendeu a desligar o corpo dos outros.'" | Flashback em sépia: Kael jovem ao lado do monge. | Filtro antigo. |
 | 21 | "O Kael juntou tudo numa onda só." | As pedrinhas viram um anel vermelho. | Linhas escuras. |
-| 22 | "O Davi girou a pedra dele na palma, no sentido contrário, no mesmo ritmo." | Close na palma do Davi girando a pedra; espiral dourada contra espiral vermelha. | Espirais se chocando. |
-| 23 | "As duas ondas se apagaram no meio." | Choque de luz; as duas somem. | Quadro de impacto, silêncio. |
-| 24 | "Na real, fone que cancela ruído faz isso: solta a mesma onda, invertida." | Infográfico: onda + onda invertida = linha reta. | |
+| 22 | "O Kael juntou tudo numa onda só." | As três pedrinhas se juntam girando em volta da mão dele; ele lança o aglomerado. | Linhas escuras. |
+| 23 | "O Davi girou a pedra dele na palma, no sentido contrário, no mesmo ritmo." | Close na palma do Davi girando a pedra ao contrário; ele lança. | Espiral dourada × vermelha. |
+| 24 | "As duas ondas se apagaram no meio." | As pedras param no ar frente a frente, cada uma girando num sentido e soltando ondas que se cruzam no meio; o giro desacelera até parar; elas ficam imóveis e caem. | Sem feixe: só pedras, espirais e ondas. |
 | 25 | "As pedrinhas caíram. E a esquerda do monge foi voltando, aos poucos." | O branco de papel some da esquerda da tela. | |
 | 26 | "As pedrinhas caíram. E a esquerda do monge foi voltando, aos poucos." | O branco de papel some da esquerda da tela. | |
 | 27 | "Mas a onda anulada voltou pra mão de quem girou." | O resto da onda vermelha volta e entra na mão do Kael. | "ZZT!", quadro de impacto. |

@@ -486,7 +486,8 @@ SH[21] = ({ u, d }) => {
 SH[22] = ({ u, d }) => {
   NIGHT({ crack: sm(.3, 1.6, u) * .55 }); standKael({ lsh: [-1.4, 0, .6], rsh: [-1.4, 0, -.6], lel: [-.6, 0, 0], rel: [-.6, 0, 0], hy: .9, lkn: [.3, 0, 0], rkn: [.3, 0, 0] }, { mouth: 'o', brows: 'angry' });
   const merge = sm(.3, 1.4, u), after = sm(1.94, d, u); scene.updateMatrixWorld(true); const c = chest(kael()).add(new THREE.Vector3(0, .1, .3));
-  orbit3(c, lerp(.35, .55, merge), u * (6 + merge * 10), 1 - merge * .6, { trail: lerp(.9, 2.6, merge), tilt: .05 });
+  const thr = sm(2.0, 2.6, u); const cc = c.clone().lerp(cw([MEET[0], 1.45, MEET[2]]), easeIn(thr) * .6);
+  orbit3(cc, lerp(lerp(.35, .55, merge), .14, thr), u * (6 + merge * 10), 1 - merge * .6 + thr * .5, { trail: lerp(.9, 2.6, merge), tilt: .05 });
   const back = easeOut(after); cam('court', [KP[0] - .6 - back * 1.4, 1.4 + back * .6, KP[2] + 2.6 + back * 2.2], [KP[0], 1.45, KP[2]], { fov: 40, roll: back * -.14 }); if (after) FR.bars = 1;
   FR.ov.push(() => { const p = proj(c.toArray()); for (let i = 0; i < 3; i++) glowStroke(() => ov.ellipse(p[0], p[1], 150 + i * 30 + merge * 60, 60 + i * 12, -.15, 0, TAU), RED, 8 - i * 2, 22, merge * (1 - i * .25)); sparkBurst(p[0], p[1], 260, 30, merge, RED, 31);
     const r = rng(7); for (let i = 0; i < 18; i++) { const x = p[0] + (r() - .5) * 700, y0 = H * .9 - ((u * (120 + r() * 160) + r() * 400) % 700); circle(x, y0, 4 + r() * 7, { fill: '#5a4a40', a: merge * .9 }); }
@@ -496,28 +497,39 @@ SH[22] = ({ u, d }) => {
 };
 // 23 — o Davi girou a pedra dele na palma, no sentido contrário, no mesmo ritmo
 SH[23] = ({ u, d }) => {
-  NIGHT({ crack: .55 }); const P = closeHand(u, 0); FR.grade = mixGrade(GR_NIGHT3, GR.gold, .35); const pal = P(); placeStone(pal, -u * 40, 1, 2.6, 1.5);
+  NIGHT({ crack: .55 }); const P = closeHand(u, 0); FR.grade = mixGrade(GR_NIGHT3, GR.gold, .35); const pal = P(); const go = easeIn(clamp((u - 3.1) / .3)); placeStone(pal.clone().add(new THREE.Vector3(-go * 1.5, go * 1.6, -go * 1.2)), -u * 40, 1, 2.6, 1.5);
   FR.ov.push(() => { const [x, y] = proj(pal.toArray()); spiralFX(x, y, 200, u * 9, 1, { w: 7 }); const rk = sm(1.8, 2.2, u);
     if (rk) { spiralFX(W * .5, H * .16, 140, -u * 9, rk, { col: RED, w: 6, sparks: false }); arrow(W * .5 - 170, H * .16, W * .5 - 170, H * .16 + 60, { color: '#ff6a5a', w: 8, a: rk }); }
     const sync = sm(2.8, 3.1, u); if (sync) { txt('MESMO RITMO', W / 2, H * .27, { size: 56, color: '#ffffff', a: sync }); const ph = u * 8; for (let i = 0; i < 2; i++) { const yy = H * .3 + i * 30; line(Array.from({ length: 60 }, (_, j) => [W * .2 + j * 11, yy + Math.sin(j * .4 + ph) * 12 * (i ? -1 : 1)]), { color: i ? '#ff6a5a' : '#ffd34a', w: 5, a: sync }); } } });
 };
-// 24 — cabo de guerra das ondas; depois "as duas ondas se apagaram no meio"
+// 24 — as pedras param no ar, frente a frente, cada uma girando num sentido e soltando ondas; o giro vai se anulando até parar
+const spinAng = (u, w0, t0, t1) => { if (u < t0) return w0 * u; let a = w0 * t0; const n = 40, du = (Math.min(u, t1) - t0) / n; for (let i = 0; i < n; i++) a += w0 * (1 - sm(t0, t1, t0 + (i + .5) * du)) * du; return a; };
+const COLL = () => { const M = cw([MEET[0], 1.45, MEET[2]]), L = new THREE.Vector3(LINE[0], 0, LINE[1]); return { M, Kc: M.clone().add(L.clone().multiplyScalar(.3)), Dc: M.clone().add(L.clone().multiplyScalar(-.3)), L }; };
 SH[24] = ({ u, d }) => {
-  const meet = 2.72; NIGHT({ crack: .55 + sm(.2, meet, u) * .45 });
-  const push = Math.sin(u * 4.2) * .25 * (1 - sm(meet - .4, meet, u)) + Math.sin(u * 9) * .06;   // o ponto de encontro vai e volta
-  standKael({ lsh: [-1.5, 0, .4], rsh: [-1.5, 0, -.4], lel: [-.2, 0, 0], rel: [-.2, 0, 0], spine: [.3 + push * .3, 0, 0], hy: .86, lkn: [.5, 0, 0], rkn: [.3, 0, 0] }, { eyes: u > meet ? 'big' : 'squint', mouth: 'o', brows: 'angry' });
-  put(davi(), 'court', LEFT_OF_MONK, MRY); pose(davi(), { rsh: [-1.5, 0, -.3], rel: [-.2, 0, 0], lsh: [-1.2, 0, .3], spine: [.3 - push * .3, 0, 0], hy: .86, lkn: [.5, 0, 0], rkn: [.3, 0, 0] }); face(davi(), { brows: 'angry', eyes: 'squint', mouth: 'line' }); standMonk({}, { eyes: 'dot' });
-  const k = ease(u / d); cam('court', [lerp(.6, .3, k), lerp(2.1, 2.5, k), lerp(4.0, 4.8, k)], [.1, 1.2, -.9], { fov: 46, roll: Math.sin(u * 1.3) * .05 });
-  if (u < meet) FR.bars = 1;
-  FR.ov.push(() => { const a = proj(chest(kael()).toArray()), b = proj(chest(davi()).toArray()); const mt = .5 + push; const m = [lerp(b[0], a[0], mt), lerp(b[1], a[1], mt)];
-    if (u < meet) { const pulse = .8 + .2 * Math.sin(u * 20);
-      glowStroke(() => { ov.moveTo(a[0], a[1]); for (let i = 1; i <= 30; i++) { const t = i / 30; ov.lineTo(lerp(a[0], m[0], t), lerp(a[1], m[1], t) + Math.sin(t * 20 + u * 30) * 14 * pulse); } }, RED, 14, 26, 1);
-      glowStroke(() => { ov.moveTo(b[0], b[1]); for (let i = 1; i <= 30; i++) { const t = i / 30; ov.lineTo(lerp(b[0], m[0], t), lerp(b[1], m[1], t) - Math.sin(t * 20 + u * 30) * 14 * pulse); } }, GOLD, 14, 26, 1);
-      spiralFX(m[0], m[1], 120 + 30 * Math.sin(u * 15), u * 10, 1, { arms: 2, w: 5, col: Math.sin(u * 4.2) > 0 ? RED : GOLD }); sparkBurst(m[0], m[1], 180, 40, 1, GOLD, 90); sparkBurst(m[0], m[1], 180, 30, 1, RED, 91);
-      const r = rng(3); for (let i = 0; i < 16; i++) { const x = m[0] + (r() - .5) * 600, y0 = H * .85 - ((u * (90 + r() * 140) + r() * 300) % 500); circle(x, y0, 4 + r() * 8, { fill: '#5a4a40', a: .85 }); } }
-    else { const kq = (u - meet) / .5; if (kq < 1) { ov.save(); ov.globalCompositeOperation = 'lighter'; const g = ov.createRadialGradient(m[0], m[1], 0, m[0], m[1], 600 * kq + 50); g.addColorStop(0, `rgba(255,255,255,${1 - kq})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ov.fillStyle = g; ov.fillRect(0, 0, W, H); ov.restore(); } } });
-  impact(u, meet, [1, 1, 1], .06); if (u > meet + .1) FR.grade = { ...GR_NIGHT3, sat: .5, expo: .9 };
-  FR.shake = u < meet ? .01 + .035 * sm(0, meet, u) : .05 * decay(u, meet, 5);
+  const stop = 2.72, slow0 = 1.3, drop = 3.15; NIGHT({ crack: .55 + sm(.2, stop, u) * .45 });
+  const { M, Kc, Dc, L } = COLL(); const amp = 1 - sm(slow0, stop, u); const ang = spinAng(u, 26, slow0, stop);
+  const arrive = easeOut(clamp(u / .4));                        // chegam voando e travam no ar
+  const kc = Kc.clone().add(L.clone().multiplyScalar(1.4 * (1 - arrive))), dc = Dc.clone().add(L.clone().multiplyScalar(-1.4 * (1 - arrive)));
+  const fall = u > drop ? easeIn(clamp((u - drop) / .5)) : 0;
+  const tremble = (s) => new THREE.Vector3(Math.sin(u * 61 + s) * .006 * amp, Math.sin(u * 47 + s) * .006 * amp, 0);
+  for (let i = 0; i < 3; i++) { const a = ang + i * TAU / 3; const p = kc.clone().add(L.clone().multiplyScalar(Math.cos(a) * .13)).add(new THREE.Vector3(0, Math.sin(a) * .13, 0)).add(tremble(i)); p.y -= fall * 1.4; placeRed(i, p, ang * 3, .9 * amp, 1.1); }
+  const dp = dc.clone().add(tremble(9)); dp.y -= fall * 1.4; placeStone(dp, -ang * 3, 0, 1.4);
+  // personagens empurrando com as mãos estendidas
+  standKael({ lsh: [-1.5, 0, .4], rsh: [-1.5, 0, -.4], lel: [-.2, 0, 0], rel: [-.2, 0, 0], spine: [.25, 0, 0], hy: .86, lkn: [.5, 0, 0], rkn: [.3, 0, 0] }, { eyes: u > stop ? 'big' : 'squint', mouth: u > stop ? 'o' : 'line', brows: u > stop ? 'up' : 'angry' });
+  put(davi(), 'court', LEFT_OF_MONK, MRY); pose(davi(), { rsh: [-1.5, 0, -.3], rel: [-.2, 0, 0], lsh: [-1.2, 0, .3], spine: [.25, 0, 0], hy: .86, lkn: [.5, 0, 0], rkn: [.3, 0, 0] }); face(davi(), { brows: u > stop ? 'up' : 'angry', eyes: u > stop ? 'big' : 'squint', mouth: 'line' }); standMonk({}, { eyes: 'dot' });
+  if (u < slow0) { const k = ease(u / slow0); const side = [MEET[0] - PERP[0] * lerp(5.2, 4.4, k), 1.7, MEET[2] - PERP[1] * lerp(5.2, 4.4, k)]; cam('court', side, [MEET[0], 1.25, MEET[2]], { fov: 46 }); FR.bars = 1; }
+  else { const k = ease((u - slow0) / (d - slow0)); const a = Math.atan2(-PERP[0], -PERP[1]) + lerp(-.25, .2, k); const r = lerp(2.6, 2.1, k);
+    cam('court', [MEET[0] + Math.sin(a) * r, 1.5, MEET[2] + Math.cos(a) * r], [MEET[0], 1.42 - fall * .6, MEET[2]], { fov: 38, ap: .004, focus: r }); if (u < stop) FR.bars = 1; monk().g.visible = false; }
+  FR.ov.push(() => { const pk = proj(kc.toArray()), pd = proj(dc.toArray()); if (amp <= 0) return; const m = [(pk[0] + pd[0]) / 2, (pk[1] + pd[1]) / 2];
+    spiralFX(pk[0], pk[1], 120, -ang, amp * arrive, { col: RED, w: 5, arms: 3, sparks: false }); spiralFX(pd[0], pd[1], 120, ang, amp * arrive, { col: GOLD, w: 5, arms: 3, sparks: false });
+    // cada pedra solta ondas circulares; no meio elas se cruzam e se apagam
+    for (let j = 0; j < 4; j++) { const ph = ((u * 2.2 + j / 4) % 1); const R = 40 + ph * 520; const al = (1 - ph) * .75 * amp * arrive;
+      glowStroke(() => ov.arc(pk[0], pk[1], R, 0, TAU), RED, 5, 16, al); glowStroke(() => ov.arc(pd[0], pd[1], R, 0, TAU), GOLD, 5, 16, al); }
+    const flick = .6 + .4 * Math.sin(u * 40); ov.save(); ov.globalCompositeOperation = 'lighter'; const g = ov.createLinearGradient(m[0] - 30, 0, m[0] + 30, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, `rgba(255,250,235,${.55 * amp * arrive * flick})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ov.fillStyle = g; ov.fillRect(m[0] - 30, 0, 60, H); ov.restore(); sparkBurst(m[0], m[1], 90, 18, amp * arrive, GOLD, 92); sparkBurst(m[0], m[1], 90, 14, amp * arrive, RED, 93); });
+  if (u > stop) FR.grade = { ...GR_NIGHT3, sat: lerp(.92, .45, sm(stop, stop + .3, u)), expo: .92 };
+  if (u > stop && u < stop + .06) FR.flash = .25;
+  FR.shake = u < stop ? .004 + .02 * amp * arrive : 0;
 };
 // 25 — Na real: fone que cancela ruído solta a mesma onda, invertida
 SH[25] = ({ u, d }) => {
@@ -532,11 +544,12 @@ SH[25] = ({ u, d }) => {
 };
 // 26 — as pedrinhas caíram; a esquerda do monge foi voltando, aos poucos
 SH[26] = ({ u, d }) => {
-  NIGHT({ crack: 1 }); if (u < 1.2) { const fall = (i) => clamp((u - i * .18) / .35); for (let i = 0; i < 3; i++) { const p = cw([KP[0] - .8 + i * .35, lerp(1.4, .045, easeIn(fall(i))), KP[2] + .8 - i * .2]); placeRed(i, p, 0, 0, 1); }
-      cam('court', [KP[0] - .3, .45, KP[2] + 2.0], [KP[0] - .45, .25, KP[2] + .6], { fov: 40, ap: .003 });
+  NIGHT({ crack: 1 }); if (u < 1.2) { const fall = (i) => clamp((u - i * .18) / .35); for (let i = 0; i < 3; i++) { const p = cw([MEET[0] + LINE[0] * (.25 + i * .12), lerp(1.0, .045, easeIn(fall(i))), MEET[2] + LINE[1] * (.25 + i * .12) + (i - 1) * .1]); placeRed(i, p, 0, 0, 1); }
+      placeStone(cw([MEET[0] - LINE[0] * .3, lerp(1.0, .055, easeIn(fall(1))), MEET[2] - LINE[1] * .3]), 0, 0, 1);
+      cam('court', [MEET[0] - PERP[0] * 2.4, .6, MEET[2] - PERP[1] * 2.4], [MEET[0], .2, MEET[2]], { fov: 40, ap: .003 });
       FR.ov.push(() => [0, 1, 2].forEach(i => onoma('TOC', W * (.35 + i * .15), H * (.55 + i * .05), FR.t - u + i * .18 + .35, { size: 70, rot: -.1 + i * .1, dur: .35 }))); }
   else { standMonk({ head: [0, Math.sin(u * 1.5) * .2, 0] }, { eyes: 'dot', brows: 'neutral' }); const k = ease((u - 1.2) / (d - 1.2)); cam('court', [MP[0] + Math.sin(MRY) * lerp(2.4, 2.0, k), 1.7, MP[2] + Math.cos(MRY) * lerp(2.4, 2.0, k)], MONK_R, { fov: 34 });
-    for (let i = 0; i < 3; i++) placeRed(i, cw([KP[0] - .8 + i * .35, .045, KP[2] + .8 - i * .2]), 0, 0, 1);
+    for (let i = 0; i < 3; i++) placeRed(i, cw([MEET[0] + LINE[0] * (.25 + i * .12), .045, MEET[2] + LINE[1] * (.25 + i * .12) + (i - 1) * .1]), 0, 0, 1);
     FR.ov.push(() => neglectFX(W / 2 * (1 - easeOut(clamp((u - 2.3) / 1.6))), 1)); }
 };
 // 27 — mas a onda anulada voltou pra mão de quem girou
