@@ -129,13 +129,24 @@ export function makeHorse() {
     g.strokeStyle = '#4a2c18'; g.lineWidth = .012; g.beginPath(); g.moveTo(1.08, .74); g.quadraticCurveTo(.75, .95, .5, 1.12); g.stroke();
   }, .015);
   // crina (mechas sobre o pescoço) + topete
+  // crina presa na linha do pescoço: uma faixa base acompanha a crista e as mechas caem do lado de cá, por gravidade
   H.mane = grp(H.neck, [0, 0, .025]);
-  part(H.mane, 1.0, 1.15, .12, 1.0, (g) => { const r = rng(9); const L = [];
-    for (let i = 0; i < 34; i++) { const s = i / 33; const ax = .1 + s * .66, ay = .96 - s * .78; L.push([[ax + .03, ay - .03], [ax - .06, ay + .06], [ax - .15 - r() * .06, ay + .14], [ax - .22 - r() * .12, ay + .3 + r() * .12]]); }
-    locks(g, L, .085);
-    locks(g, [[[.84, .12], [.9, .14], [.95, .2], [.98, .28]], [[.82, .12], [.86, .18], [.9, .24], [.9, .32]]], .045);   // topete
-    g.fillStyle = '#c9963a'; g.beginPath(); g.arc(.32, .74, .028, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,240,200,.75)'; g.beginPath(); g.arc(.312, .732, .01, 0, TAU); g.fill();
-    g.strokeStyle = '#c9963a'; g.lineWidth = .008; g.beginPath(); g.moveTo(.32, .77); g.lineTo(.3, .86); g.stroke(); }, .03);
+  part(H.mane, 1.0, 1.15, .12, 1.0, (g) => { const r = rng(9);
+    const B = (t) => { const P0 = [.08, 1.0], P1 = [.12, .7], P2 = [.35, .32], P3 = [.72, .19]; const u = 1 - t;
+      return [0, 1].map(k => u * u * u * P0[k] + 3 * u * u * t * P1[k] + 3 * u * t * t * P2[k] + t * t * t * P3[k]); };
+    // faixa base (dá o volume grudado na crista)
+    const band = new Path2D(); for (let i = 0; i <= 40; i++) { const [x, y] = B(.03 + i / 40 * .97); i ? band.lineTo(x, y - .03) : band.moveTo(x, y - .03); }
+    for (let i = 40; i >= 0; i--) { const [x, y] = B(.03 + i / 40 * .97); band.lineTo(x - .02, y + .06); } band.closePath();
+    g.fillStyle = BLACK; g.fill(band); g.strokeStyle = 'rgba(120,90,70,.5)'; g.lineWidth = .008; g.save(); g.translate(-.004, -.012); g.stroke(band); g.restore();
+    // mechas: começam um pouco acima da crista e caem para baixo e para trás
+    const L = []; for (let i = 0; i < 42; i++) { const t = .04 + i / 41 * .94, [x, y] = B(t); const len = (.16 + .14 * Math.sin(Math.min(1, t * 1.1) * PI)) * (.8 + r() * .4), sway = .05 + r() * .05;
+      L.push([[x + .01, y - .028], [x - .01, y + len * .3], [x - sway * .7, y + len * .7], [x - sway, y + len]]); }
+    locks(g, L, .06);
+    // topete entre as orelhas, caindo sobre a testa
+    locks(g, [[[.79, .12], [.85, .12], [.9, .17], [.93, .26]], [[.8, .14], [.83, .2], [.86, .26], [.86, .33]], [[.81, .12], [.88, .14], [.93, .2], [.98, .24]]], .04);
+    // conta de bronze trançada
+    const [bx, by] = B(.45); g.strokeStyle = '#2a201c'; g.lineWidth = .02; g.beginPath(); g.moveTo(bx - .02, by + .02); g.lineTo(bx - .05, by + .16); g.stroke();
+    g.fillStyle = '#c9963a'; g.beginPath(); g.arc(bx - .05, by + .17, .026, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,240,200,.75)'; g.beginPath(); g.arc(bx - .058, by + .162, .009, 0, TAU); g.fill(); }, .03);
   H.mats = []; g.traverse(m => { if (m.isMesh) H.mats.push(m.material); });
   H.saddle = grp(body, [.12, .4, .06]);
   g.scale.setScalar(1.12);
@@ -156,7 +167,7 @@ export function horsePose(H, t, gait = 'stand', k = 1) {
   else if (gait === 'rear') { pitch = .6 * k; L.forEach((l, i) => { if (l.front) set(l, (-.8 + Math.sin(t * 9 + i) * .25) * k, -1.7 * k); else set(l, .45 * k, -.35 * k); }); neck = -.3 * k; }
   else { L.forEach(l => set(l, 0, 0)); neck = Math.sin(t * 1.2) * .03; }
   H.body.position.y = 1.47 + bob + (gait === 'rear' ? .42 * k : 0); H.body.position.x = gait === 'rear' ? -.42 * k : 0; H.body.rotation.z = pitch;
-  H.neck.rotation.z = neck; H.mane.rotation.z = Math.sin(t * 7) * .03 + (gait === 'gallop' ? .06 : 0); H.tail.rotation.z = Math.sin(t * 5) * .12 + (gait === 'gallop' ? .5 : 0);
+  H.neck.rotation.z = neck; H.mane.rotation.z = 0; H.tail.rotation.z = Math.sin(t * 5) * .12 + (gait === 'gallop' ? .5 : 0);
 }
 export function horseBillboard(H, camera, heading) {
   H.g.updateMatrixWorld(true); const p = H.g.getWorldPosition(new THREE.Vector3());

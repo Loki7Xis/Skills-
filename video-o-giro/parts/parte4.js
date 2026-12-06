@@ -12,6 +12,7 @@ import { GOLD, RED, glowStroke, spiralFX, sparkBurst, spiralWave, trailFX, auraF
 import { ribbonPair, filmFX, GR_SEPIA, whipSmear, rewindFX, rainFX, lightning, sakuga, countFX, liveCast, bars, makeVortex } from './fx.js';
 import { makeHorse, horsePose, horseBillboard } from './horse.js';
 import { gearGeo } from '../lib.js';
+import { pegboardTex, blueprintTex, windowViewTex } from '../props2d.js';
 
 // =====================================================================
 // PERSONAGENS
@@ -82,23 +83,93 @@ const cwSet = (set, p) => v3(wp(set, p));
 // CABANA: exterior (clareira) e interior (centenas de relógios)
 // =====================================================================
 { const s = newSet('cabin', [1700, 0, 0], skyGold);
-  const grass = canvasTex(512, 512, (g, w) => { g.fillStyle = '#6f8f4a'; g.fillRect(0, 0, w, w); const r = rng(4); for (let i = 0; i < 900; i++) { g.strokeStyle = ['#5a7a3a', '#8aaa52', '#4a6a30'][i % 3]; g.lineWidth = 2; const x = r() * w, y = r() * w; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - .5) * 6, y - 8 - r() * 8); g.stroke(); } }, [10, 10]);
-  plane(80, 80, toon(0xffffff, { map: grass }), { parent: s });
-  const plank = woodTex('#6a4a30', 'rgba(40,20,10,.35)', [3, 2]);
-  const cab = group(s, [0, 0, -4]); s.cab = cab;
-  box(6, 3, 5, toon(0xffffff, { map: plank }), { pos: [0, 1.5, 0], parent: cab, ol: true, olt: .03 });
-  const roofG = new THREE.CylinderGeometry(.01, 4.2, 1.8, 4, 1); mesh(roofG, toon(0x3a2a22), { pos: [0, 3.9, 0], rot: [0, PI / 4, 0], scale: [1, 1, .85], parent: cab, ol: true, olt: .03 });
-  box(.9, 2.0, .08, toon(0x3a2418), { pos: [-.8, 1.0, 2.52], parent: cab }); s.win = box(1.0, .8, .06, basic(0xffc070), { pos: [1.4, 1.7, 2.52], parent: cab, shadow: false });
-  box(6.6, .15, 1.6, toon(0x5a3a22), { pos: [0, .08, 3.2], parent: cab }); [-3, 3].forEach(x => cyl(.08, .08, 2.6, toon(0x4a2c18), { pos: [x, 1.3, 3.9], parent: cab }));
-  box(6.8, .12, 1.9, toon(0x3a2a22), { pos: [0, 2.65, 3.3], rot: [.15, 0, 0], parent: cab });
-  cyl(.25, .3, 1.6, toon(0x5a4a40), { pos: [2.0, 4.2, -.8], parent: cab }); s.smoke = makeParticles({ n: 50, size: 1.2, color: 0xcfc4b8, tex: glowTex(), box: [1.5, 6, 1.5], vel: [.3, .8, 0], wob: .3, opacity: .25, seed: 41 }); s.add(s.smoke);
-  // árvores em volta, cerca, lenha
-  const r = rng(71); for (let i = 0; i < 28; i++) { const a = r() * TAU, rr = 9 + r() * 14; tree(s, [Math.cos(a) * rr, 0, Math.sin(a) * rr - 6], 1.2 + r() * .9); }
-  for (let i = 0; i < 6; i++) cyl(.12, .12, 1.0, toon(0x8a5a32), { pos: [3.6, .12 + (i % 3) * .24, -2.6 + Math.floor(i / 3) * .25], rot: [PI / 2, 0, 0], parent: s }, 10);
+  const R = rng(71);
+  // ---------- texturas ----------
+  const grass = canvasTex(512, 512, (g, w) => { g.fillStyle = '#6f8f4a'; g.fillRect(0, 0, w, w); const r = rng(4); for (let i = 0; i < 1400; i++) { g.strokeStyle = ['#5a7a3a', '#8aaa52', '#4a6a30', '#9ab85a'][i % 4]; g.lineWidth = 2; const x = r() * w, y = r() * w; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - .5) * 6, y - 8 - r() * 10); g.stroke(); }
+    for (let i = 0; i < 40; i++) { g.fillStyle = ['#f6e05a', '#ffffff', '#f08ab0'][i % 3]; g.beginPath(); g.arc(r() * w, r() * w, 2.5, 0, TAU); g.fill(); } }, [14, 14]);
+  const logT = canvasTex(512, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#9a6a40'); gr.addColorStop(.5, '#7a4e2c'); gr.addColorStop(1, '#4a2c16'); g.fillStyle = gr; g.fillRect(0, 0, w, h); const r = rng(2);
+    for (let i = 0; i < 26; i++) { g.strokeStyle = `rgba(${r() > .5 ? '50,28,12' : '170,120,80'},.45)`; g.lineWidth = 1 + r() * 2.5; const y = r() * h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * .3, y + (r() - .5) * 10, w * .7, y + (r() - .5) * 10, w, y); g.stroke(); }
+    for (let i = 0; i < 5; i++) { g.fillStyle = 'rgba(40,20,8,.55)'; g.beginPath(); g.ellipse(r() * w, h * (.3 + r() * .4), 8, 5, 0, 0, TAU); g.fill(); } }, [2, 1]);
+  const ringT = canvasTex(128, 128, (g, w) => { g.fillStyle = '#c9965e'; g.fillRect(0, 0, w, w); for (let i = 8; i > 0; i--) { g.strokeStyle = `rgba(110,65,30,${.3 + (i % 2) * .25})`; g.lineWidth = 2; g.beginPath(); g.arc(w / 2, w / 2, i * 7, 0, TAU); g.stroke(); } g.strokeStyle = 'rgba(70,40,15,.7)'; g.lineWidth = 3; g.beginPath(); g.moveTo(w / 2, w / 2); g.lineTo(w * .9, w * .3); g.stroke(); });
+  const stoneT = canvasTex(512, 256, (g, w, h) => { g.fillStyle = '#5a554e'; g.fillRect(0, 0, w, h); const r = rng(6); for (let y = 0, row = 0; y < h; y += 42, row++) for (let x = -(row % 2) * 30; x < w; x += 60 + r() * 20) { const c = new THREE.Color(0x8a8478).multiplyScalar(.75 + r() * .45); g.fillStyle = `#${c.getHexString()}`; g.beginPath(); g.roundRect(x + 3, y + 3, 54 + r() * 14, 36, 10); g.fill(); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x + 8, y + 6, 30, 5); } }, [3, 1]);
+  const shingleT = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#2a201c'; g.fillRect(0, 0, w, h); const r = rng(8); for (let y = 0, row = 0; y < h; y += 32, row++) for (let x = -(row % 2) * 24; x < w; x += 48) { const c = new THREE.Color(0x5a3e30).multiplyScalar(.7 + r() * .5); g.fillStyle = `#${c.getHexString()}`; g.beginPath(); g.moveTo(x + 2, y); g.lineTo(x + 46, y); g.lineTo(x + 46, y + 28); g.quadraticCurveTo(x + 24, y + 36, x + 2, y + 28); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(255,230,200,.1)'; g.fillRect(x + 4, y + 2, 40, 4); if (r() < .15) { g.fillStyle = 'rgba(90,120,60,.5)'; g.beginPath(); g.arc(x + 10 + r() * 30, y + 20, 8, 0, TAU); g.fill(); } } }, [3, 2]);
+  const plank = woodTex('#6a4a30', 'rgba(40,20,10,.35)', [2, 2]);
+  plane(90, 90, toon(0xffffff, { map: grass }), { parent: s });
+  // ---------- cabana de troncos ----------
+  const cab = group(s, [0, 0, -4]); s.cab = cab; const LW = 6.2, LD = 5.2, r0 = .15, rows = 9;
+  box(LW + .6, .45, LD + .6, toon(0xffffff, { map: stoneT }), { pos: [0, .22, 0], parent: cab, ol: true, olt: .015 });
+  const logMat = toon(0xffffff, { map: logT }), endMat = toon(0xffffff, { map: ringT });
+  const holes = [[-1.25, -.35, 0, 2.15], [.75, 1.95, 1.15, 2.05], [-2.6, -1.8, 1.15, 2.05]];   // porta e janelas da frente (x0, x1, y0, y1)
+  const logX = (x0, x1, y, z) => { const L = x1 - x0; if (L < .1) return; const m = mesh(new THREE.CylinderGeometry(r0, r0, L, 14), [logMat, endMat, endMat], { pos: [(x0 + x1) / 2, y, z], rot: [0, 0, PI / 2], parent: cab, ol: true, olt: .006 }); return m; };
+  const logZ = (z0, z1, y, x) => mesh(new THREE.CylinderGeometry(r0, r0, z1 - z0, 14), [logMat, endMat, endMat], { pos: [x, y, (z0 + z1) / 2], rot: [PI / 2, 0, 0], parent: cab, ol: true, olt: .006 });
+  for (let i = 0; i < rows; i++) { const y = .6 + i * r0 * 1.85, ox = (i % 2) * r0;
+    // frente com aberturas
+    let segs = [[-LW / 2 - .3, LW / 2 + .3]]; holes.forEach(([a, b, y0, y1]) => { if (y > y0 && y < y1) segs = segs.flatMap(([p, q]) => (b <= p || a >= q) ? [[p, q]] : [[p, a], [b, q]]); });
+    segs.forEach(([p, q]) => logX(p, q, y + ox * .0, LD / 2)); logX(-LW / 2 - .3, LW / 2 + .3, y, -LD / 2);
+    logZ(-LD / 2 - .3, LD / 2 + .3, y + r0 * .9, -LW / 2); logZ(-LD / 2 - .3, LD / 2 + .3, y + r0 * .9, LW / 2); }
+  const wallTop = .6 + rows * r0 * 1.85;
+  // empenas (tábuas) nas laterais
+  const gable = new THREE.Shape(); gable.moveTo(-LD / 2 - .2, 0); gable.lineTo(LD / 2 + .2, 0); gable.lineTo(0, 1.9); gable.closePath();
+  [-LW / 2, LW / 2].forEach(x => mesh(new THREE.ExtrudeGeometry(gable, { depth: .08, bevelEnabled: false }), toon(0xffffff, { map: plank }), { pos: [x - .04, wallTop, 0], rot: [0, PI / 2, 0], parent: cab, ol: true, olt: .008 }));
+  // telhado de telhas com beiral e cumeeira
+  const slope = Math.atan2(1.9, LD / 2 + .2), rl = Math.hypot(1.9, LD / 2 + .2) + .5;
+  [-1, 1].forEach(sd => { const rp = group(cab, [0, wallTop + .95, sd * (LD / 4 + .1)]); rp.rotation.x = sd * slope;
+    box(LW + 1.2, .1, rl, toon(0xffffff, { map: shingleT }), { pos: [0, 0, 0], parent: rp, ol: true, olt: .012 }); box(LW + 1.25, .18, .12, toon(0x3a2416), { pos: [0, -.05, sd * rl / 2], parent: rp }); });
+  cyl(.12, .12, LW + 1.3, toon(0x3a2416), { pos: [0, wallTop + 1.95, 0], rot: [0, 0, PI / 2], parent: cab });
+  // chaminé de pedra
+  box(.9, wallTop + 3.0, .9, toon(0xffffff, { map: stoneT }), { pos: [LW / 2 + .5, (wallTop + 3.0) / 2, -.8], parent: cab, ol: true, olt: .015 }); box(1.1, .16, 1.1, toon(0x4a4440), { pos: [LW / 2 + .5, wallTop + 3.05, -.8], parent: cab });
+  s.smoke = makeParticles({ n: 60, size: 1.2, color: 0xcfc4b8, tex: glowTex(), box: [1.5, 7, 1.5], vel: [.3, .8, 0], wob: .3, opacity: .25, seed: 41 }); s.add(s.smoke);
+  // porta de tábuas, dobradiças, maçaneta; relógio grande sobre a porta
+  const door = group(cab, [-.8, 0, LD / 2 + .02]); box(.9, 1.9, .08, toon(0xffffff, { map: plank }), { pos: [0, 1.05, 0], parent: door, ol: true, olt: .006 });
+  [.5, 1.55].forEach(y => box(.6, .07, .02, toon(0x1a1a1a), { pos: [-.12, y, .05], parent: door })); mesh(new THREE.SphereGeometry(.04, 10, 8), toon(0xc9a24a), { pos: [.3, 1.0, .07], parent: door });
+  box(1.1, .12, .2, toon(0x3a2416), { pos: [-.8, 2.12, LD / 2 + .05], parent: cab }); [-1.3, -.3].forEach(x => box(.1, 2.1, .18, toon(0x3a2416), { pos: [x, 1.05, LD / 2 + .05], parent: cab }));
+  s.bigClock = group(cab, [-.8, 2.7, LD / 2 + .18]); cyl(.42, .42, .1, toon(0x5a3a22), { rot: [PI / 2, 0, 0], parent: s.bigClock, ol: true, olt: .008 }, 32);
+  mesh(new THREE.CircleGeometry(.36, 32), basic(0xffffff, { map: canvasTex(256, 256, (g, w) => { const c = w / 2; g.fillStyle = '#f2e8d0'; g.beginPath(); g.arc(c, c, c - 4, 0, TAU); g.fill(); g.fillStyle = '#2a1c14'; g.font = '700 30px RC'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let i = 1; i <= 12; i++) { const a = i / 12 * TAU - PI / 2; g.fillText(['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][i - 1], c + Math.cos(a) * (c - 30), c + Math.sin(a) * (c - 30)); } }) }), { pos: [0, 0, .055], parent: s.bigClock, shadow: false });
+  s.bcM = group(s.bigClock, [0, 0, .06]); box(.03, .28, .01, basic(0x1a120c), { pos: [0, .13, 0], parent: s.bcM, shadow: false }); s.bcH = group(s.bigClock, [0, 0, .065]); box(.04, .18, .01, basic(0x1a120c), { pos: [0, .08, 0], parent: s.bcH, shadow: false });
+  // janelas com moldura, vidro aceso, venezianas e floreiras
+  s.wins = [[1.35, 1.6], [-2.2, 1.6]].map(([x, y]) => { const w = group(cab, [x, y, LD / 2 + .04]); const glass = box(1.0, .8, .03, basic(0xffc070), { parent: w, shadow: false });
+    [[0, .45, 1.2, .1], [0, -.45, 1.2, .12], [-.55, 0, .1, 1.0], [.55, 0, .1, 1.0], [0, 0, .05, .8], [0, 0, 1.0, .05]].forEach(([px, py, bw, bh]) => box(bw, bh, .08, toon(0x3a2416), { pos: [px, py, .04], parent: w }));
+    [-1, 1].forEach(sd => { const sh = box(.5, .9, .04, toon(0x3a6a6a), { pos: [sd * .82, 0, .05], parent: w, ol: true, olt: .005 }); for (let k = 0; k < 5; k++) box(.44, .03, .02, toon(0x2a4a4a), { pos: [sd * .82, -.35 + k * .17, .08], parent: w }); });
+    box(1.1, .2, .26, toon(0x6a4026), { pos: [0, -.58, .14], parent: w, ol: true, olt: .005 }); for (let k = 0; k < 9; k++) mesh(new THREE.SphereGeometry(.06, 8, 6), basic([0xf05a7a, 0xf6e05a, 0xffffff, 0xb08af0][k % 4]), { pos: [-.45 + k * .11, -.42, .16], parent: w, shadow: false });
+    for (let k = 0; k < 7; k++) mesh(new THREE.SphereGeometry(.08, 8, 6), toon(0x4a7a3a), { pos: [-.4 + k * .13, -.48, .12], parent: w, shadow: false }); w.glass = glass; return w; });
+  // varanda: deck, degraus, postes, corrimão com balaústres, telhadinho
+  const porch = group(cab, [0, 0, LD / 2]); box(LW + .4, .16, 1.8, toon(0xffffff, { map: plank }), { pos: [0, .45, .9], parent: porch, ol: true, olt: .008 });
+  [0, 1].forEach(k => box(1.2, .14, .35, toon(0x5a3a22), { pos: [-.8, .15 + k * .15, 1.95 - k * .3], parent: porch }));
+  [-LW / 2, -1.6, .0, LW / 2].forEach(x => cyl(.08, .09, 2.2, toon(0x5a3a22), { pos: [x, 1.5, 1.7], parent: porch, ol: true, olt: .006 }));
+  [[-LW / 2, -1.6], [0, LW / 2]].forEach(([a, b]) => { box(b - a, .08, .1, toon(0x5a3a22), { pos: [(a + b) / 2, 1.3, 1.7], parent: porch }); for (let x = a + .18; x < b - .1; x += .2) box(.04, .7, .04, toon(0x6a4428), { pos: [x, .9, 1.7], parent: porch }); });
+  const pr = group(porch, [0, 2.65, 1.0]); pr.rotation.x = .28; box(LW + .8, .08, 2.2, toon(0xffffff, { map: shingleT }), { parent: pr, ol: true, olt: .01 });
+  // lampião, cadeira de balanço, barril, caixote, placa, sinos de engrenagem
+  s.lantern = group(porch, [-1.55, 2.2, 1.55]); cyl(.004, .004, .3, basic(0x2a1a10), { pos: [0, .15, 0], parent: s.lantern, shadow: false }); box(.18, .26, .18, toon(0x2a2a2a), { pos: [0, -.12, 0], parent: s.lantern }); s.lanternL = box(.13, .2, .13, basic(0xffc060), { pos: [0, -.12, 0], parent: s.lantern, shadow: false });
+  s.lanternG = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xffa040, transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false })); s.lanternG.scale.setScalar(1.2); s.lanternG.position.set(0, -.12, 0); s.lantern.add(s.lanternG);
+  s.lanternP = new THREE.PointLight(0xffa050, 3, 6, 1.5); s.lanternP.position.set(0, -.2, 0); s.lantern.add(s.lanternP);
+  const chair = group(porch, [1.3, .53, .9]); chair.rotation.y = -.5; box(.5, .05, .5, toon(0x6a4026), { pos: [0, .4, 0], parent: chair }); box(.5, .6, .05, toon(0x6a4026), { pos: [0, .75, -.25], parent: chair, ol: true, olt: .004 });
+  [-.22, .22].forEach(x => { mesh(new THREE.TorusGeometry(.35, .025, 6, 20, PI * .6), toon(0x4a2c18), { pos: [x, .05, 0], rot: [0, PI / 2, -PI * .8], parent: chair }); box(.04, .4, .04, toon(0x4a2c18), { pos: [x, .2, .2], parent: chair }); box(.04, .4, .04, toon(0x4a2c18), { pos: [x, .2, -.2], parent: chair }); });
+  const barrel = group(porch, [2.6, .53, 1.2]); cyl(.28, .3, .7, toon(0x7a4a28), { pos: [0, .35, 0], parent: barrel, ol: true, olt: .006 }, 18); [.1, .6].forEach(y => mesh(new THREE.TorusGeometry(.29, .015, 6, 24), toon(0x2a2a2a), { pos: [0, y, 0], rot: [PI / 2, 0, 0], parent: barrel }));
+  const crate = group(porch, [2.0, .53, .6]); box(.5, .4, .4, toon(0xffffff, { map: plank }), { pos: [0, .2, 0], parent: crate, ol: true, olt: .005 }); for (let i = 0; i < 4; i++) mesh(gearGeo(9, .06 + i * .01, .05, .01, .015), toon(0xd9b25a), { pos: [-.15 + i * .1, .42, 0], rot: [-PI / 2 + .3, 0, i], parent: crate, shadow: false });
+  const sign = group(porch, [.6, 2.25, 1.75]); [-.35, .35].forEach(x => cyl(.004, .004, .25, basic(0x2a1a10), { pos: [x, .12, 0], parent: sign, shadow: false }));
+  box(1.0, .32, .05, toon(0x5a3a22), { pos: [0, -.1, 0], parent: sign, ol: true, olt: .005 }); paintedPlane(sign, .96, .28, canvasTex(512, 150, (g, w, h) => { g.fillStyle = '#6a4428'; g.fillRect(0, 0, w, h); g.fillStyle = '#e8c878'; g.font = '900 54px RC'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('RELOJOARIA TOLEDO', w / 2, h / 2 + 4); }), [0, -.1, .03], { basic: false, alpha: false });
+  s.chime = group(porch, [-2.4, 2.3, 1.6]); for (let i = 0; i < 4; i++) { const b = group(s.chime, [(i - 1.5) * .09, 0, 0]); cyl(.003, .003, .25 + i * .05, basic(0x2a1a10), { pos: [0, -.12 - i * .025, 0], parent: b, shadow: false }); mesh(gearGeo(8, .045, .036, .008, .01), toon(0xd9b25a), { pos: [0, -.28 - i * .05, 0], parent: b }); b.ph = i; }
+  // lenha, toco com machado, cerca, caminho de pedras
+  for (let i = 0; i < 14; i++) logZ(-1.2 + 0, -.2, .15 + Math.floor(i / 5) * .26, LW / 2 + 1.1 + (i % 5) * .27 - .55).position.y = .14 + Math.floor(i / 5) * .26;
+  const stump = group(s, [4.2, 0, 1.4]); cyl(.32, .38, .45, [logMat, endMat, endMat], { pos: [0, .22, 0], parent: stump, ol: true, olt: .006 }, 16);
+  const axe = group(stump, [0, .45, 0]); axe.rotation.set(.0, .4, -.5); cyl(.025, .025, .7, toon(0x8a5a32), { pos: [0, .3, 0], parent: axe }); box(.22, .12, .02, toon(0x9aa0a8), { pos: [.08, .02, 0], parent: axe, ol: true, olt: .004 });
+  for (let z = 6, k = 0; z < 18; z += 2.4, k++) [-2.8, 1.2].forEach(x => { cyl(.06, .07, 1.1, toon(0x7a5030), { pos: [x, .55, z], parent: s }, 6); [.4, .85].forEach(y => box(.05, .07, 2.4, toon(0x8a6038), { pos: [x, y, z + 1.2], rot: [0, 0, (k % 2 - .5) * .05], parent: s })); });
+  for (let i = 0; i < 14; i++) cyl(.28 + R() * .1, .3 + R() * .1, .05, toon(0x9c958a), { pos: [-.8 + Math.sin(i * .7) * .25, .025, 1.4 + i * .9], parent: s, ol: true, olt: .006 }, 9);
+  // vegetação: arbustos, flores, pedras, pinheiros e árvores
+  for (let i = 0; i < 18; i++) { const b = group(s, [(R() > .5 ? 1 : -1) * (3.6 + R() * 6), 0, -6 + R() * 12]); for (let k = 0; k < 4; k++) mesh(new THREE.SphereGeometry(.3 + R() * .25, 10, 8), toon([0x4a7a3a, 0x5a8a42, 0x3a6a30][k % 3]), { pos: [(R() - .5) * .6, .25 + R() * .2, (R() - .5) * .5], parent: b, ol: true, olc: 0xe0f0b0, olt: .01 });
+    for (let k = 0; k < 4; k++) mesh(new THREE.SphereGeometry(.05, 6, 4), basic([0xf6e05a, 0xf08ab0, 0xffffff][k % 3]), { pos: [(R() - .5) * .7, .5 + R() * .2, (R() - .5) * .6], parent: b, shadow: false }); }
+  for (let i = 0; i < 20; i++) mesh(new THREE.DodecahedronGeometry(.18 + R() * .35), toon(0x8a857c), { pos: [(R() - .5) * 26, .08, -10 + R() * 26], scale: [1, .55, 1], parent: s, ol: true, olt: .01 });
+  for (let i = 0; i < 26; i++) { const a = R() * TAU, rr = 10 + R() * 18; const x = Math.cos(a) * rr, z = Math.sin(a) * rr - 8; if (i % 2) tree(s, [x, 0, z], 1.2 + R() * .9); else { const pn = group(s, [x, 0, z]); const hh = 3 + R() * 3; cyl(.12, .16, hh * .4, toon(0x4a2c18), { pos: [0, hh * .2, 0], parent: pn }); for (let k = 0; k < 4; k++) mesh(new THREE.ConeGeometry(hh * (.32 - k * .06), hh * .4, 9), toon([0x2f5a34, 0x3a6a3a][k % 2]), { pos: [0, hh * (.38 + k * .17), 0], parent: pn, ol: true, olc: 0xd0f0b0, olt: .02 }); } }
+  [[-40, -70, 26, 30], [20, -80, 30, 36], [60, -60, 22, 24], [-10, -110, 50, 46]].forEach(([x, z, rr, hh]) => { mesh(new THREE.ConeGeometry(rr, hh, 18), toon(0x6a7a9a), { pos: [x, hh / 2 - 3, z - 20], parent: s }); mesh(new THREE.ConeGeometry(rr * .32, hh * .3, 18), toon(0xf4f6f8), { pos: [x, hh * .86 - 3, z - 20], parent: s }); });
   s.rain = makeParticles({ n: 900, size: .1, color: 0xdfe8f0, tex: canvasTex(16, 64, (g) => { g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(7, 0, 2, 64); }), box: [14, 10, 14], vel: [-1, -16, 0], opacity: .5, seed: 52 }); s.add(s.rain);
-  s.l = lights(s, { hemi: [0xffe0c0, 0x4a5a3a, .6], dir: [0xffc88a, .8], dpos: [-12, 8, 8], box: 12 });
+  s.l = lights(s, { hemi: [0xffe0c0, 0x4a5a3a, .6], dir: [0xffc88a, .8], dpos: [-12, 8, 8], box: 14 });
   s.onShow = (o) => { const st = !!o.storm; scene.background = st ? (G.stormBg ||= gradientBg([[0, '#1a2030'], [1, '#4a5060']])) : skyGold; s.l.h.intensity = st ? .7 : 1.3; s.l.d.intensity = st ? .5 : 1.4; s.l.d.color.set(st ? 0x9fb0d0 : 0xffc88a);
-    s.rain.visible = st; if (st) s.rain.update(FR.t, [0, 4, 0]); s.smoke.update(FR.t, [2.0, 7.5, -4.8]); };
+    s.rain.visible = st; if (st) s.rain.update(FR.t, [0, 4, 0]); s.smoke.update(FR.t, [LW / 2 + .5, 8, -4.8]);
+    s.lanternP.intensity = 3 + Math.sin(FR.t * 9) * .4; s.lanternG.material.opacity = .55 + Math.sin(FR.t * 7) * .08; s.lantern.rotation.z = Math.sin(FR.t * 1.4) * (st ? .15 : .04);
+    s.chime.children.forEach(b => b.rotation.z = Math.sin(FR.t * (st ? 4 : 2) + b.ph) * (st ? .3 : .1));
+    const stop = o.clockStop ?? null; const ct = stop ?? FR.t; s.bcM.rotation.z = -ct * .6; s.bcH.rotation.z = -ct * .05; };
 }
 // INTERIOR
 const CLOCKS = [];
@@ -137,6 +208,43 @@ const CLOCKS = [];
       c.mh.rotation.z = -a * .7; c.hh.rotation.z = -a * .06; });
     s.pend.rotation.z = rate === 0 ? 0 : Math.sin(tt * PI * rate) * .3; s.lamps.forEach((L, i) => { L.l.intensity = 4 + Math.sin(FR.t * 9 + i) * .6; L.f.scale.y = 1 + Math.sin(FR.t * 15 + i) * .12; });
     s.shards.forEach(m => m.visible = false); s.lid.rotation.x = -(o.lid ?? 0) * 1.6; s.scroll.visible = !!o.scroll; };
+}
+// detalhes do interior: troncos nas paredes, tapete, prateleiras, painel de ferramentas, vitrine de relógios, lamparina, janelas, planta técnica
+{ const s = SETS.cabinIn, R = rng(303);
+  const logT = canvasTex(512, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#8a5e38'); gr.addColorStop(.5, '#6a4426'); gr.addColorStop(1, '#3a2412'); g.fillStyle = gr; g.fillRect(0, 0, w, h); const r = rng(5);
+    for (let i = 0; i < 22; i++) { g.strokeStyle = `rgba(${r() > .5 ? '40,22,10' : '160,110,70'},.4)`; g.lineWidth = 1 + r() * 2; const y = r() * h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * .3, y + 6, w * .7, y - 6, w, y); g.stroke(); } }, [3, 1]);
+  const logM = toon(0xffffff, { map: logT });
+  for (let i = 0; i < 10; i++) { const y = .16 + i * .3; mesh(new THREE.CylinderGeometry(.15, .15, 8, 12), logM, { pos: [0, y, -2.92], rot: [0, 0, PI / 2], parent: s, shadow: false });
+    [-3.92, 3.92].forEach(x => mesh(new THREE.CylinderGeometry(.15, .15, 7, 12), logM, { pos: [x, y, .5], rot: [PI / 2, 0, 0], parent: s, shadow: false })); }
+  // tapete
+  const rug = canvasTex(512, 384, (g, w, h) => { g.fillStyle = '#7a2420'; g.fillRect(0, 0, w, h); g.strokeStyle = '#d9a441'; g.lineWidth = 10; g.strokeRect(20, 20, w - 40, h - 40); g.strokeStyle = '#2a3a6a'; g.lineWidth = 16; g.strokeRect(44, 44, w - 88, h - 88);
+    g.fillStyle = '#d9a441'; for (let i = 0; i < 6; i++) { g.save(); g.translate(w / 2, h / 2); g.rotate(i / 6 * TAU); g.beginPath(); g.ellipse(50, 0, 50, 16, 0, 0, TAU); g.fill(); g.restore(); } g.fillStyle = '#2a3a6a'; g.beginPath(); g.arc(w / 2, h / 2, 26, 0, TAU); g.fill();
+    for (let x = 0; x < w; x += 12) { g.fillStyle = '#e8d8b0'; g.fillRect(x, 0, 4, 10); g.fillRect(x, h - 10, 4, 10); } });
+  mesh(new THREE.PlaneGeometry(3.4, 2.6), toon(0xffffff, { map: rug }), { pos: [0, .012, .6], rot: [-PI / 2, 0, 0], parent: s, shadow: false });
+  // prateleiras com potes, livros e engrenagens (parede esquerda, baixa)
+  [[-3.75, .7, -1.6], [-3.75, 1.05, -1.6]].forEach(([x, y, z]) => { box(.3, .04, 1.6, toon(0x5a3a22), { pos: [x, y, z], parent: s, ol: true, olt: .004 });
+    for (let k = 0; k < 7; k++) { const t = R(); if (t < .4) cyl(.05, .05, .12 + R() * .06, toon(t < .2 ? 0x6fa0b8 : 0xc9a24a, { transparent: true, opacity: .85 }), { pos: [x, y + .09, z - .7 + k * .22], parent: s }, 10);
+      else if (t < .75) box(.18, .2 + R() * .08, .05, toon([0x8a2a2a, 0x2a4a6a, 0x3a5a2a, 0x6a4a2a][k % 4]), { pos: [x, y + .12, z - .7 + k * .22], parent: s }); else mesh(gearGeo(9, .07, .055, .01, .015), toon(0xd9b25a), { pos: [x + .05, y + .1, z - .7 + k * .22], rot: [0, PI / 2, 0], parent: s }); } });
+  // painel de ferramentas e planta técnica sobre a bancada
+  paintedPlane(s, 1.6, 1.0, pegboardTex(), [1.4, 1.75, -2.75], { basic: false, alpha: false });
+  const bp = paintedPlane(s, .7, .5, blueprintTex(), [1.2, 1.0, -2.35], { basic: false, alpha: false }); bp.rotation.set(-PI / 2, 0, .15);
+  const lamp = group(s, [2.1, .99, -2.5]); cyl(.08, .1, .03, toon(0x2a2a2a), { parent: lamp }); cyl(.012, .012, .45, toon(0x2a2a2a), { pos: [0, .22, 0], rot: [0, 0, .3], parent: lamp }); s.benchL = mesh(new THREE.ConeGeometry(.1, .12, 16, 1, true), toon(0x3a6a6a, { side: THREE.DoubleSide }), { pos: [-.12, .44, 0], rot: [0, 0, 2.5], parent: lamp });
+  const bl = new THREE.PointLight(0xffd8a0, 2.2, 3, 1.5); bl.position.set(-.16, .38, 0); lamp.add(bl);
+  // vitrine de relógios de bolso (parede direita)
+  const vit = group(s, [3.6, 0, -2.2]); box(.5, 1.2, .9, toon(0x4a2a18), { pos: [0, .6, 0], parent: vit, ol: true, olt: .008 }); box(.46, .9, .86, toon(0xcfeeff, { transparent: true, opacity: .25 }), { pos: [-.02, 1.6, 0], parent: vit, shadow: false });
+  box(.5, .05, .9, toon(0x4a2a18), { pos: [0, 2.07, 0], parent: vit }); for (let k = 0; k < 9; k++) cyl(.045, .045, .015, toon(0xd9a441, { emissive: 0x3a2008, emissiveIntensity: .3 }), { pos: [-.05, 1.3 + Math.floor(k / 3) * .25, -.3 + (k % 3) * .3], rot: [0, 0, PI / 2], parent: vit }, 16);
+  // lamparina pendurada no teto
+  s.oil = group(s, [-.2, 2.6, .4]); cyl(.004, .004, .5, basic(0x2a1a10), { pos: [0, .25, 0], parent: s.oil, shadow: false }); mesh(new THREE.SphereGeometry(.1, 14, 10), toon(0xffe0a0, { transparent: true, opacity: .8, emissive: 0xffb050, emissiveIntensity: .8 }), { parent: s.oil });
+  cyl(.12, .06, .06, toon(0x3a2a1a), { pos: [0, .1, 0], parent: s.oil }); const ol = new THREE.PointLight(0xffc070, 3.5, 7, 1.4); s.oil.add(ol); s.oilL = ol;
+  const og = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xffa040, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false })); og.scale.setScalar(1.4); s.oil.add(og);
+  // banquinho, caixote, vassoura, cortinas da janela, teias de aranha nos cantos
+  const st = group(s, [.6, 0, -1.6]); cyl(.18, .18, .05, toon(0x6a4026), { pos: [0, .5, 0], parent: st }); [0, 2.1, 4.2].forEach(a => cyl(.02, .025, .5, toon(0x4a2c18), { pos: [Math.cos(a) * .12, .25, Math.sin(a) * .12], parent: st }));
+  const cr = group(s, [-3.2, 0, 1.8]); box(.6, .45, .5, toon(0x7a5232), { pos: [0, .22, 0], parent: cr, ol: true, olt: .005 }); box(.55, .4, .45, toon(0x7a5232), { pos: [0, .67, .02], rot: [0, .2, 0], parent: cr, ol: true, olt: .005 });
+  paintedPlane(s, 1.1, .9, windowViewTex(), [-3.8, 1.8, 1.9], { rotY: PI / 2, basic: true, alpha: false }); [[-3.78, 1.8, 1.25], [-3.78, 1.8, 2.55]].forEach(p => box(.04, 1.1, .35, toon(0x8a2a22), { pos: p, parent: s }));
+  [[-3.85, 3.0, -2.85], [3.85, 3.0, -2.85]].forEach(([x, y, z]) => { for (let k = 0; k < 6; k++) { const a = k / 6 * PI / 2; cyl(.002, .002, .5, basic(0xd8d8d8, { transparent: true, opacity: .5 }), { pos: [x - Math.sign(x) * Math.cos(a) * .2, y - Math.sin(a) * .2, z + .02], rot: [0, 0, a + (x > 0 ? PI / 2 : 0)], parent: s, shadow: false }); } });
+  // poeira dourada no ar
+  s.motes = makeParticles({ n: 120, size: .03, color: 0xffe0a0, box: [7, 3, 6], vel: [.03, .02, 0], wob: .2, opacity: .7, add: true, seed: 61 }); s.add(s.motes);
+  const prev = s.onShow; s.onShow = (o) => { prev(o); s.motes.update(FR.t, [0, 1.5, .5]); s.oil.rotation.z = Math.sin(FR.t * 1.1) * .04; s.oilL.intensity = 3.5 + Math.sin(FR.t * 8) * .3; };
 }
 function burstShards(center, t, n = 70) { const s = SETS.cabinIn; s.shards.slice(0, n).forEach((m, i) => { if (t < 0 || t > 1.6) return; m.visible = true;
   m.position.set(center[0] + m.v[0] * t * .6, Math.max(.03, center[1] + m.v[1] * t - 4.9 * t * t), center[2] + m.v[2] * t * .6); m.rotation.set(m.w[0] * t, m.w[1] * t, m.w[2] * t); }); }
@@ -319,7 +427,7 @@ SH[12] = ({ u, d }) => {
 SH[13] = ({ u, d }) => {
   show('cabin'); FR.grade = { ...GR.gold, tint: [1.1, .95, .85] }; const k = ease(u / d);
   putHorse('cabin', [lerp(-4, -1.6, k), 0, lerp(6, 3.6, k)], PI * .9, k < 1 ? 'walk' : 'stand', u); rideDavi({}, { brows: 'neutral', eyes: 'dot' });
-  cam('cabin', [lerp(-6.5, -5.8, k), 2.2, lerp(10, 9, k)], [0, 1.8, -3], { fov: 42 });
+  cam('cabin', [lerp(-8.5, -7.6, k), 2.6, lerp(14.5, 13.2, k)], [-.6, 2.0, -3], { fov: 44 });
   FR.ov.push(() => { for (let i = 0; i < 6; i++) { const ph = ((u * 2 + i / 6) % 1); txt(i % 2 ? 'TAC' : 'TIC', W * (.2 + (i * .13) % .6), H * (.3 + (i * .07) % .3) - ph * 60, { size: 40, color: '#ffffff', a: (1 - ph) * .5 }); } });
 };
 // 14 — lá dentro, alguém já esperava
