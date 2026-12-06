@@ -70,7 +70,7 @@ function drawHead(g, C, f, view) {
   g.save(); g.clip(head);
   // bochechas e queixo
   [-1, 1].forEach(s => { const bx = X(s * .17), by = Y(-.065); const gr = g.createRadialGradient(bx, by, 0, bx, by, .065); gr.addColorStop(0, 'rgba(240,120,105,.32)'); gr.addColorStop(1, 'rgba(240,120,105,0)'); g.fillStyle = gr; g.fillRect(bx - .07, by - .07, .14, .14); });
-  if (view !== 'back' && C.hairStyle !== 'bald') { const gr = g.createLinearGradient(0, Y(.24), 0, Y(.12)); gr.addColorStop(0, 'rgba(70,35,20,.28)'); gr.addColorStop(1, 'rgba(70,35,20,0)'); g.fillStyle = gr; g.fillRect(cx - .3, Y(.3), .6, .18); }
+  if (view !== 'back' && C.hairStyle !== 'bald') { const gr = g.createLinearGradient(0, Y(.26), 0, Y(.18)); gr.addColorStop(0, 'rgba(70,35,20,.28)'); gr.addColorStop(1, 'rgba(70,35,20,0)'); g.fillStyle = gr; g.fillRect(cx - .3, Y(.3), .6, .18); }
   if (C.age) { [0, 1, 2].forEach(k => curve(g, X(-.1 + k * .01), Y(.2 - k * .028), cx, Y(.215 - k * .028), X(.1 - k * .01), Y(.2 - k * .028), rgba(0x8a4a2a, .4), .005));
     [-1, 1].forEach(s => { [0, 1].forEach(k => line(g, [[X(s * .175), Y(.035 + k * .02)], [X(s * .21), Y(.045 + k * .03)]], rgba(0x8a4a2a, .45), .004)); curve(g, X(s * .06), Y(-.07), X(s * .085), Y(-.1), X(s * .07), Y(-.14), rgba(0x8a4a2a, .35), .005); });
     for (let i = 0; i < 6; i++) { g.fillStyle = rgba(0xb07040, .18); g.beginPath(); g.arc(X((r() - .5) * .35), Y(.12 + r() * .12), .008 + r() * .01, 0, TAU); g.fill(); } }
@@ -92,12 +92,11 @@ function drawHead(g, C, f, view) {
   const eyes = f.eyes ?? C.eyes ?? 'dot', look = (f.look ?? 0) * .018, lookY = -(f.lookY ?? 0) * .018;
   [-1, 1].forEach(s => { const x = X(s * .1), y = Y(.03);
     if (eyes === 'big') {
-      g.fillStyle = '#fbf8f2'; g.strokeStyle = '#6e625a'; g.lineWidth = .009; g.beginPath(); g.ellipse(x, y, .066, .072, 0, 0, TAU); g.fill();
-      g.save(); g.clip(pEl(x, y, .066, .072)); g.fillStyle = 'rgba(120,100,90,.18)'; g.beginPath(); g.ellipse(x, y - .04, .07, .04, 0, 0, TAU); g.fill(); g.restore(); g.stroke();
+      g.fillStyle = '#fbf8f2'; g.strokeStyle = '#6e625a'; g.lineWidth = .008; g.beginPath(); g.ellipse(x, y, .06, .064, 0, 0, TAU); g.fill();
+      g.stroke();
       const px = x + look * 1.3, py = y + lookY * 1.3;
       g.fillStyle = '#5a3a24'; g.beginPath(); g.arc(px, py, .032, 0, TAU); g.fill(); g.fillStyle = '#1a120e'; g.beginPath(); g.arc(px, py, .02, 0, TAU); g.fill();
       g.fillStyle = '#fff'; g.beginPath(); g.arc(px - .011, py - .012, .008, 0, TAU); g.fill(); g.beginPath(); g.arc(px + .01, py + .01, .0035, 0, TAU); g.fill();
-      curve(g, x - .07, y - .03, x, y - .1, x + .07, y - .03, '#2a1c14', .009);
     } else if (eyes === 'closed') { curve(g, x - .034, y - .004, x, y + .026, x + .034, y - .004, '#2a1c14', .011); line(g, [[x - .03, y + .006], [x - .042, y + .014]], '#2a1c14', .006); line(g, [[x + .03, y + .006], [x + .042, y + .014]], '#2a1c14', .006); }
     else if (eyes === 'squint') { g.fillStyle = '#1d1612'; g.beginPath(); g.ellipse(x + look, y + .006, .022, .011, 0, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + look - .007, y + .003, .003, 0, TAU); g.fill();
       curve(g, x - .04, y - .004, x, y - .022, x + .04, y - .004, '#2a1c14', .009); line(g, [[x - .03, y + .022], [x + .03, y + .022]], rgba(0x8a4a2a, .35), .004); }
@@ -106,7 +105,8 @@ function drawHead(g, C, f, view) {
   const b = f.brows ?? 'neutral';
   [-1, 1].forEach(s => { let rz = 0, dy = 0; if (b === 'angry') rz = s * .45; if (b === 'sad') rz = -s * .38; if (b === 'up') dy = -.032; if (b === 'oneup' && s > 0) { dy = -.045; rz = -.22; }
     if (C.longBrows) rz -= s * .42; const L = C.longBrows ? .1 : .074;
-    g.save(); g.translate(X(s * .105), Y(.14) + dy); g.rotate(rz);
+    if (eyes === 'big') { dy -= .022; rz *= .55; }
+    g.save(); g.translate(X(s * .105), Y(.15) + dy); g.rotate(rz);
     const br = S(p => { p.moveTo(-L, .006); p.quadraticCurveTo(-L * .2, -.03, L, .004); p.quadraticCurveTo(0, C.longBrows ? .026 : .014, -L, .006); p.closePath(); });
     g.fillStyle = css(C.brow); g.fill(br); g.save(); g.clip(br); g.strokeStyle = mul(C.brow, C.longBrows ? .8 : 1.6); g.lineWidth = .0028;
     for (let i = 0; i < 14; i++) { const t = -L + (i / 13) * 2 * L; g.beginPath(); g.moveTo(t, .01); g.lineTo(t + .012, -.012); g.stroke(); } g.restore(); g.restore(); });
@@ -131,9 +131,9 @@ function drawHead(g, C, f, view) {
   // cabelo
   if (C.hairStyle === 'curly') {
     const lobes = [];
-    for (let k = 0; k <= 13; k++) { const a = PI * (1.04 + k / 13 * .92); lobes.push([cx + Math.cos(a) * (HR + .008), cy + Math.sin(a) * (HR + .008) + (k % 2 ? .014 : 0), .074 + r() * .02]); }
-    for (let k = 0; k < 6; k++) lobes.push([X(-.16 + k * .064), Y(.17 + (k % 2) * .02), .055 + r() * .012]);
-    const cap = S(p => { p.moveTo(X(-.3), Y(.03)); p.quadraticCurveTo(X(-.22), Y(.2), cx, Y(.2)); p.quadraticCurveTo(X(.22), Y(.2), X(.3), Y(.03)); p.arc(cx, cy, HR + .035, 0, PI, true); p.closePath(); });
+    for (let k = 0; k <= 13; k++) { const a = PI * (1.06 + k / 13 * .88); lobes.push([cx + Math.cos(a) * (HR + .012), cy + Math.sin(a) * (HR + .012) + (k % 2 ? .012 : 0), .07 + r() * .018]); }
+    for (let k = 0; k < 6; k++) lobes.push([X(-.16 + k * .064), Y(.225 + (k % 2) * .015), .05 + r() * .01]);
+    const cap = S(p => { p.moveTo(X(-.3), Y(.06)); p.quadraticCurveTo(X(-.22), Y(.24), cx, Y(.245)); p.quadraticCurveTo(X(.22), Y(.24), X(.3), Y(.06)); p.arc(cx, cy, HR + .035, 0, PI, true); p.closePath(); });
     ink(g, [cap, ...lobes.map(([x, y, rr]) => pC(x, y, rr))], C.hair, [cx - .38, cy - .4, cx + .38, cy + .12], { fabric: true, cel: .24, hi: .12 });
     lobes.forEach(([x, y, rr], i) => { curve(g, x - rr * .55, y + rr * .1, x - rr * .1, y - rr * .7, x + rr * .5, y - rr * .2, rgba(0xffffff, .16), .006);
       curve(g, x - rr * .4, y + rr * .35, x + rr * .1, y + rr * .55, x + rr * .45, y + rr * .15, 'rgba(0,0,0,.25)', .005); });
