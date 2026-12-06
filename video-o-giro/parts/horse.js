@@ -1,99 +1,167 @@
-// Spirit — cavalo 2D articulado (mesmo estilo dos personagens: sem contorno escuro, fio creme no lado da luz, degradê suave).
-// Pelagem baia dourada, crina/cauda/canelas pretas, estrela branca na testa, conta de bronze na crina, manta vermelha do mosteiro.
+// Spirit — cavalo 2D articulado, desenhado com anatomia (mesmo estilo dos personagens: sem contorno escuro,
+// fio creme no lado da luz, degradê suave, volume por luz e sombra).
+// Pelagem baia dourada; crina, cauda, ponta das orelhas e canelas pretas; estrela branca na testa;
+// conta de bronze trançada na crina; manta vermelha do mosteiro sob a sela.
 // Visto de perfil: horseBillboard() vira o recorte para a câmera e espelha conforme o sentido do movimento.
 import * as THREE from 'three';
 import { canvasTex, rng } from '../lib.js';
-import { ink, line, curve, S, pCaps, pRR, pEl, pC } from '../puppet2d.js';
 
-const P = 900, PI = Math.PI, TAU = PI * 2;
-const COAT = '#d3a04a', COAT_D = '#b9853a', MANE = '#1c1613', LEG = '#231b17', HOOF = '#4a3426', BLANKET = '#9a3a22';
-function partTex(w, h, draw) { const pad = .05; const t = canvasTex(Math.ceil((w + 2 * pad) * P), Math.ceil((h + 2 * pad) * P), (g) => { g.translate(pad * P, pad * P); g.scale(P, P); draw(g); }); t.anisotropy = 8; return t; }
-function part(parent, w, h, px, py, draw, z = 0) { const pad = .05; const mat = new THREE.MeshBasicMaterial({ map: partTex(w, h, draw), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide });
+const P = 700, PI = Math.PI, TAU = PI * 2;
+const COAT = '#d6a24e', COAT_L = '#f0c878', COAT_D = '#a87430', COAT_DD = '#7a5222';
+const BLACK = '#1b1512', BLACK_L = '#3a2e28', HOOF = '#3a2a20', BLANKET = '#9a3a22';
+function partTex(w, h, draw) { const pad = .04; const t = canvasTex(Math.ceil((w + 2 * pad) * P), Math.ceil((h + 2 * pad) * P), (g) => { g.translate(pad * P, pad * P); g.scale(P, P); g.lineJoin = g.lineCap = 'round'; draw(g); }); t.anisotropy = 8; return t; }
+function part(parent, w, h, px, py, draw, z = 0) { const pad = .04; const mat = new THREE.MeshBasicMaterial({ map: partTex(w, h, draw), alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w + 2 * pad, h + 2 * pad), mat); m.position.set(w / 2 - px, -(h / 2 - py), z); m.castShadow = true; parent.add(m); return m; }
 const grp = (parent, pos) => { const g = new THREE.Group(); if (pos) g.position.set(...pos); parent.add(g); return g; };
+const path = (fn) => { const p = new Path2D(); fn(p); return p; };
 
-// perna: coxa (pelagem) + canela (preta) + casco; pivôs no ombro/quadril e no joelho/jarrete
-function leg(parent, pos, front, z) {
-  const hip = grp(parent, pos);
-  part(hip, .26, .62, .13, .04, (g) => { const th = S(p => { p.moveTo(.02, 0); p.quadraticCurveTo(.26, .05, .2, .3); p.quadraticCurveTo(.17, .5, .16, .62); p.lineTo(.08, .62); p.quadraticCurveTo(.06, .4, .02, .25); p.closePath(); }); ink(g, th, COAT, [0, 0, .26, .62], { cel: .25 }); }, z);
-  const knee = grp(hip, [0, -.58, .002]);
-  part(knee, .14, .6, .07, .02, (g) => { const sh = pRR(.035, 0, .07, .5, .03); ink(g, sh, LEG, [0, 0, .14, .5], { cel: .1, rim: true });
-    const hf = S(p => { p.moveTo(.02, .5); p.lineTo(.12, .5); p.lineTo(.135, .6); p.lineTo(.005, .6); p.closePath(); }); ink(g, hf, HOOF, [0, .5, .14, .6], { cel: .1 });
-    line(g, [[.03, .505], [.11, .505]], 'rgba(255,230,200,.25)', .006); }, z + .001);
-  return { hip, knee, front };
+// pintura de volume: preenche, clareia o topo, escurece a base, fio creme no lado da luz
+function paint(g, p, bb, base, { light = COAT_L, dark = COAT_D, rim = true, soft = .5 } = {}) {
+  const [x0, y0, x1, y1] = bb;
+  g.save(); g.fillStyle = base; g.fill(p); g.clip(p);
+  const gv = g.createLinearGradient(0, y0, 0, y1); gv.addColorStop(0, light + 'cc'); gv.addColorStop(.45, base + '00'); gv.addColorStop(1, dark + 'ee'); g.fillStyle = gv; g.fillRect(x0 - .1, y0 - .1, x1 - x0 + .2, y1 - y0 + .2);
+  g.restore();
+  if (rim) { g.save(); g.clip(p); g.strokeStyle = 'rgba(255,240,200,.75)'; g.lineWidth = .02; g.translate(-.008, -.01); g.stroke(p); g.restore(); }
+  g.save(); g.strokeStyle = 'rgba(50,30,15,.18)'; g.lineWidth = .006; g.stroke(p); g.restore();
+}
+// mancha suave (volume de músculo / sombra)
+function blob(g, clip, x, y, rx, ry, col, a, rot = 0) { g.save(); g.clip(clip); const gr = g.createRadialGradient(x, y, 0, x, y, Math.max(rx, ry)); gr.addColorStop(0, col.replace('A', a)); gr.addColorStop(1, col.replace('A', 0));
+  g.fillStyle = gr; g.translate(x, y); g.rotate(rot); g.scale(1, ry / rx); g.translate(-x, -y); g.beginPath(); g.arc(x, y, rx, 0, TAU); g.fill(); g.restore(); }
+const HI = 'rgba(255,236,190,A)', SH = 'rgba(90,50,15,A)';
+// mechas de pelo (crina/cauda): curvas grossas com degradê preto → marrom e fios de brilho
+function locks(g, list, w = .05) { list.forEach(([a, c1, c2, b], i) => {
+  const L = path(p => { p.moveTo(a[0], a[1]); p.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], b[0], b[1]); });
+  g.strokeStyle = BLACK; g.lineWidth = w * (1 - (i % 3) * .18); g.stroke(L);
+  g.strokeStyle = 'rgba(110,80,60,.55)'; g.lineWidth = w * .25; g.save(); g.translate(-.006, -.006); g.stroke(L); g.restore(); }); }
+
+// ---------- pernas ----------
+// dianteira: antebraço (pelagem, termina no joelho) + canela/boleto/quartela/casco (preto)
+function frontLeg(parent, pos, z, far) {
+  const top = grp(parent, pos);
+  part(top, .3, .56, .15, .04, (g) => { const p = path(q => { q.moveTo(.03, .02); q.quadraticCurveTo(.15, -.02, .27, .03); q.quadraticCurveTo(.25, .3, .21, .52); q.quadraticCurveTo(.15, .56, .09, .52); q.quadraticCurveTo(.06, .3, .03, .02); q.closePath(); });
+    paint(g, p, [0, 0, .3, .56], COAT); blob(g, p, .17, .16, .1, .14, HI, .35); blob(g, p, .14, .5, .1, .08, 'rgba(30,20,15,A)', .7); }, z);
+  const knee = grp(top, [0, -.5, .002]);
+  part(knee, .2, .62, .1, .03, (g) => {
+    const p = path(q => { q.moveTo(.035, .0); q.quadraticCurveTo(.1, -.03, .165, .0); q.quadraticCurveTo(.15, .08, .13, .14); q.lineTo(.125, .4); q.quadraticCurveTo(.16, .44, .155, .48); q.lineTo(.17, .53); q.lineTo(.03, .53); q.quadraticCurveTo(.045, .47, .07, .42); q.lineTo(.07, .14); q.quadraticCurveTo(.045, .08, .035, .0); q.closePath(); });
+    paint(g, p, [0, 0, .2, .53], BLACK, { light: BLACK_L, dark: '#000000', rim: true });
+    const hf = path(q => { q.moveTo(.035, .52); q.lineTo(.17, .52); q.lineTo(.19, .61); q.quadraticCurveTo(.1, .63, .015, .61); q.closePath(); }); paint(g, hf, [0, .52, .2, .62], HOOF, { light: '#6a4a36', dark: '#1a1008' });
+    g.strokeStyle = 'rgba(255,230,200,.25)'; g.lineWidth = .006; g.beginPath(); g.moveTo(.04, .53); g.lineTo(.165, .53); g.stroke(); }, z + .001);
+  if (far) [top, knee].forEach(o => o.traverse(m => { if (m.material) { m.material = m.material.clone(); m.material.color = new THREE.Color(0xa89a8a); } }));
+  return { hip: top, knee, front: true };
+}
+// traseira: gaskin (pelagem, até o jarrete) + canela/boleto/casco (preto); o jarrete fica para trás
+function hindLeg(parent, pos, z, far) {
+  const top = grp(parent, pos);
+  part(top, .36, .56, .2, .04, (g) => { const p = path(q => { q.moveTo(.05, .02); q.quadraticCurveTo(.2, -.03, .33, .05); q.quadraticCurveTo(.3, .25, .2, .5); q.quadraticCurveTo(.14, .56, .08, .5); q.quadraticCurveTo(.1, .3, .05, .02); q.closePath(); });
+    paint(g, p, [0, 0, .36, .56], COAT); blob(g, p, .2, .15, .12, .14, HI, .3); blob(g, p, .14, .48, .1, .08, 'rgba(30,20,15,A)', .7); }, z);
+  const hock = grp(top, [-.05, -.48, .002]);
+  part(hock, .22, .66, .12, .03, (g) => {
+    const p = path(q => { q.moveTo(.03, .0); q.quadraticCurveTo(.12, -.04, .19, .02); q.quadraticCurveTo(.17, .1, .14, .16); q.lineTo(.135, .44); q.quadraticCurveTo(.17, .48, .165, .52); q.lineTo(.18, .57); q.lineTo(.04, .57); q.quadraticCurveTo(.05, .5, .08, .46); q.lineTo(.08, .16); q.quadraticCurveTo(.04, .08, .03, .0); q.closePath(); });
+    paint(g, p, [0, 0, .22, .57], BLACK, { light: BLACK_L, dark: '#000000' });
+    const hf = path(q => { q.moveTo(.045, .56); q.lineTo(.18, .56); q.lineTo(.2, .65); q.quadraticCurveTo(.11, .67, .025, .65); q.closePath(); }); paint(g, hf, [0, .56, .21, .66], HOOF, { light: '#6a4a36', dark: '#1a1008' }); }, z + .001);
+  if (far) [top, hock].forEach(o => o.traverse(m => { if (m.material) { m.material = m.material.clone(); m.material.color = new THREE.Color(0xa89a8a); } }));
+  return { hip: top, knee: hock, front: false };
 }
 
 export function makeHorse() {
   const g = new THREE.Group(), H = { g, isHorse: true };
-  const root = grp(g, [0, 0, 0]); H.root = root;            // girar/espelhar
-  const body = grp(root, [0, 1.12, 0]); H.body = body;        // centro do tronco
-  // pernas de trás (lado de lá, mais escuras) e da frente
-  H.legs = [leg(body, [-.62, -.05, -.05], false, -.02), leg(body, [.55, -.06, -.05], true, -.02), leg(body, [-.7, -.06, .05], false, .02), leg(body, [.5, -.06, .05], true, .02)];
-  H.legs.slice(0, 2).forEach(L => L.hip.traverse(m => { if (m.material) { m.material = m.material.clone(); m.material.color = new THREE.Color(0xb0a090); } }));
-  // cauda
-  H.tail = grp(body, [-.92, .2, -.01]);
-  part(H.tail, .5, .95, .45, .05, (g) => { const r = rng(4); for (let i = 0; i < 26; i++) { const s = i / 26; g.strokeStyle = i % 3 ? MANE : '#3a2e28'; g.lineWidth = .03 - s * .015; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(.45, .05); g.bezierCurveTo(.3, .2 + s * .1, .2 - s * .1, .5, .08 + r() * .2, .85 + r() * .1); g.stroke(); } }, -.01);
+  const root = grp(g, [0, 0, 0]); H.root = root;
+  const body = grp(root, [0, 1.47, 0]); H.body = body;
+  // pernas do lado de lá (mais escuras, atrás) e do lado de cá
+  H.legs = [hindLeg(body, [-.78, -.36, -.06], -.03, true), frontLeg(body, [.62, -.4, -.06], -.03, true), hindLeg(body, [-.86, -.38, .06], .03, false), frontLeg(body, [.55, -.42, .06], .03, false)];
+  // cauda (atrás do corpo)
+  H.tail = grp(body, [-1.1, .2, -.02]);
+  part(H.tail, .6, 1.15, .52, .06, (g) => { const r = rng(5); const L = [];
+    for (let i = 0; i < 16; i++) { const s = i / 15; L.push([[.5, .06 + s * .04], [.36 - s * .05, .22], [.22 + (r() - .5) * .12, .6 + s * .1], [.08 + r() * .22, .95 + r() * .15]]); }
+    g.fillStyle = BLACK; g.beginPath(); g.ellipse(.48, .1, .07, .06, 0, 0, TAU); g.fill(); locks(g, L, .07); }, -.02);
   // tronco
-  part(body, 2.0, .95, 1.0, .45, (g) => {
-    const tr = S(p => { p.moveTo(.12, .35); p.bezierCurveTo(.1, .05, .5, -.02, .9, .06); p.bezierCurveTo(1.25, .12, 1.55, .02, 1.8, .12); p.bezierCurveTo(1.98, .2, 1.98, .55, 1.82, .7);
-      p.bezierCurveTo(1.6, .88, 1.3, .8, 1.0, .82); p.bezierCurveTo(.7, .86, .35, .9, .2, .72); p.bezierCurveTo(.08, .6, .1, .45, .12, .35); p.closePath(); });
-    ink(g, tr, COAT, [0, 0, 2, .95], { cel: .28, hi: .18 });
-    g.save(); g.clip(tr); g.fillStyle = 'rgba(120,70,20,.18)'; g.beginPath(); g.ellipse(1.0, .9, .9, .2, 0, 0, TAU); g.fill();
-    g.strokeStyle = 'rgba(40,20,10,.5)'; g.lineWidth = .025; g.beginPath(); g.moveTo(.2, .1); g.bezierCurveTo(.6, -.02, 1.2, .1, 1.8, .14); g.stroke(); g.restore();
-    curve(g, .32, .5, .45, .62, .4, .78, 'rgba(90,50,20,.3)', .006); curve(g, 1.62, .4, 1.7, .6, 1.62, .76, 'rgba(90,50,20,.3)', .006);
-    // manta vermelha + sela
-    const bl = pRR(.62, .02, .62, .5, .06); ink(g, bl, BLANKET, [.62, .02, 1.24, .52], { fabric: true, cel: .2 });
-    g.save(); g.clip(bl); g.fillStyle = '#d9a441'; g.fillRect(.62, .44, .62, .04); for (let x = .66; x < 1.22; x += .06) { g.beginPath(); g.arc(x, .495, .012, 0, TAU); g.fill(); } g.restore();
-    const sd = S(p => { p.moveTo(.68, .06); p.quadraticCurveTo(.93, -.06, 1.18, .06); p.lineTo(1.12, .22); p.quadraticCurveTo(.93, .14, .74, .22); p.closePath(); }); ink(g, sd, '#5a3622', [.68, -.06, 1.18, .22], { cel: .2 });
-    line(g, [[.93, .2], [.93, .7]], 'rgba(50,30,15,.8)', .02); g.fillStyle = '#c9a24a'; g.beginPath(); g.ellipse(.93, .74, .035, .05, 0, 0, TAU); g.fill();
+  part(body, 2.3, 1.12, 1.15, .5, (g) => {
+    const p = path(q => { q.moveTo(1.55, .06); q.bezierCurveTo(1.35, .1, 1.2, .2, 1.0, .19); q.bezierCurveTo(.8, .18, .66, .06, .5, .08); q.bezierCurveTo(.3, .1, .14, .2, .09, .38);
+      q.bezierCurveTo(.06, .55, .12, .72, .2, .86); q.bezierCurveTo(.26, .98, .34, 1.04, .44, 1.0); q.bezierCurveTo(.52, .92, .6, .86, .75, .87); q.bezierCurveTo(1.0, .92, 1.3, .93, 1.55, .9);
+      q.bezierCurveTo(1.65, .9, 1.72, 1.0, 1.8, 1.02); q.bezierCurveTo(1.9, 1.0, 1.98, .9, 2.06, .75); q.bezierCurveTo(2.14, .6, 2.12, .44, 2.04, .32); q.bezierCurveTo(1.94, .18, 1.75, .06, 1.55, .06); q.closePath(); });
+    paint(g, p, [0, 0, 2.3, 1.05], COAT, { soft: .6 });
+    blob(g, p, 1.78, .5, .32, .4, HI, .45, .3);            // escápula
+    blob(g, p, .45, .38, .34, .32, HI, .45);                // anca
+    blob(g, p, 1.1, .95, .7, .18, SH, .5);                  // barriga
+    blob(g, p, 1.96, .82, .16, .18, SH, .35);               // peito
+    blob(g, p, .25, .8, .18, .25, SH, .35);                 // coxa de trás
+    g.save(); g.clip(p); g.strokeStyle = 'rgba(110,65,25,.35)'; g.lineWidth = .01;
+    [[1.62, .25, 1.72, .55, 1.62, .8], [.62, .2, .75, .45, .66, .7], [1.25, .62, 1.0, .7, .75, .64]].forEach(([a, b, c, d2, e, f]) => { g.beginPath(); g.moveTo(a, b); g.quadraticCurveTo(c, d2, e, f); g.stroke(); });
+    g.strokeStyle = 'rgba(40,22,10,.55)'; g.lineWidth = .028; g.beginPath(); g.moveTo(.5, .1); g.bezierCurveTo(.8, .17, 1.2, .22, 1.55, .08); g.stroke();   // risca de mula (faixa no dorso)
+    g.restore();
+    // manta e sela
+    const bl = path(q => { q.moveTo(.95, .14); q.quadraticCurveTo(1.25, .24, 1.55, .12); q.lineTo(1.6, .62); q.quadraticCurveTo(1.27, .7, .92, .62); q.closePath(); });
+    paint(g, bl, [.92, .12, 1.6, .7], BLANKET, { light: '#c85a3a', dark: '#5a1a10' });
+    g.save(); g.clip(bl); g.fillStyle = '#d9a441'; g.fillRect(.9, .55, .75, .035); for (let x = .96; x < 1.6; x += .065) { g.beginPath(); g.arc(x, .6, .012, 0, TAU); g.fill(); }
+    g.strokeStyle = 'rgba(255,220,160,.35)'; g.lineWidth = .006; g.setLineDash([.02, .015]); g.beginPath(); g.moveTo(.97, .5); g.quadraticCurveTo(1.27, .58, 1.58, .5); g.stroke(); g.restore();
+    const sd = path(q => { q.moveTo(1.0, .1); q.quadraticCurveTo(1.05, -.02, 1.13, .06); q.quadraticCurveTo(1.27, .14, 1.42, .06); q.quadraticCurveTo(1.5, -.01, 1.52, .08); q.lineTo(1.48, .3); q.quadraticCurveTo(1.27, .36, 1.04, .3); q.closePath(); });
+    paint(g, sd, [1.0, -.02, 1.52, .36], '#6a4026', { light: '#9a6a44', dark: '#3a2010' });
+    g.strokeStyle = '#3a2416'; g.lineWidth = .022; g.beginPath(); g.moveTo(1.28, .32); g.lineTo(1.3, .88); g.stroke();   // cilha
+    g.fillStyle = '#c9a24a'; g.beginPath(); g.ellipse(1.3, .9, .035, .05, 0, 0, TAU); g.fill();                            // estribo
+    g.strokeStyle = '#c9a24a'; g.lineWidth = .012; g.beginPath(); g.arc(1.3, .9, .045, 0, PI); g.stroke();
   }, 0);
-  // pescoço + cabeça (pivô na cernelha)
-  H.neck = grp(body, [.78, .22, .01]);
-  part(H.neck, 1.05, 1.15, .1, .95, (g) => {
-    const nk = S(p => { p.moveTo(0, .95); p.bezierCurveTo(.05, .55, .3, .25, .55, .15); p.bezierCurveTo(.62, .12, .72, .1, .78, .14); p.lineTo(.62, .55); p.bezierCurveTo(.5, .7, .42, .9, .38, 1.1); p.closePath(); });
-    const hd = S(p => { p.moveTo(.55, .1); p.bezierCurveTo(.62, -.02, .75, -.02, .82, .04); p.bezierCurveTo(.92, .14, 1.0, .3, 1.02, .4); p.bezierCurveTo(1.04, .5, .95, .55, .88, .52); p.bezierCurveTo(.8, .5, .72, .45, .62, .4); p.bezierCurveTo(.55, .32, .52, .2, .55, .1); p.closePath(); });
-    ink(g, [nk, hd], COAT, [0, 0, 1.05, 1.15], { cel: .25 });
-    // focinho escuro, narina, olho, estrela branca, orelha
-    g.save(); g.clip(hd); g.fillStyle = 'rgba(60,35,20,.55)'; g.beginPath(); g.ellipse(.98, .44, .12, .1, .3, 0, TAU); g.fill(); g.restore();
-    g.fillStyle = '#1a1210'; g.beginPath(); g.ellipse(.97, .4, .022, .014, .5, 0, TAU); g.fill();
-    g.fillStyle = '#1a1210'; g.beginPath(); g.ellipse(.71, .17, .03, .022, -.2, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(.72, .164, .007, 0, TAU); g.fill();
-    g.fillStyle = '#f4efe4'; g.beginPath(); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU - PI / 2, r = k % 2 ? .018 : .042; g.lineTo(.78 + Math.cos(a) * r, .06 + Math.sin(a) * r); } g.closePath(); g.fill();
-    const ear = S(p => { p.moveTo(.6, .06); p.quadraticCurveTo(.58, -.12, .66, -.16); p.quadraticCurveTo(.7, -.06, .68, .06); p.closePath(); }); ink(g, ear, COAT_D, [.56, -.16, .7, .06], { cel: .2 });
-    curve(g, .9, .5, .96, .53, 1.0, .5, 'rgba(30,15,10,.5)', .006);
-    // rédea
-    line(g, [[.88, .38], [.6, .3], [.4, .6]], 'rgba(60,35,20,.8)', .012);
+  // pescoço + cabeça (pivô na base do pescoço)
+  H.neck = grp(body, [.62, .32, .012]);
+  part(H.neck, 1.36, 1.25, .12, 1.0, (g) => {
+    const nk = path(q => { q.moveTo(.08, 1.0); q.bezierCurveTo(.12, .7, .35, .32, .68, .2); q.bezierCurveTo(.76, .17, .84, .17, .88, .22); q.lineTo(.92, .5);
+      q.bezierCurveTo(.8, .6, .66, .8, .62, 1.2); q.bezierCurveTo(.45, 1.22, .25, 1.12, .08, 1.0); q.closePath(); });
+    const hd = path(q => { q.moveTo(.7, .17); q.bezierCurveTo(.8, .08, .9, .1, .96, .16); q.bezierCurveTo(1.06, .28, 1.18, .48, 1.27, .62); q.bezierCurveTo(1.33, .7, 1.32, .8, 1.24, .84);
+      q.bezierCurveTo(1.17, .87, 1.08, .84, 1.02, .78); q.bezierCurveTo(.96, .74, .9, .7, .82, .68); q.bezierCurveTo(.72, .66, .68, .56, .7, .44); q.bezierCurveTo(.7, .32, .68, .24, .7, .17); q.closePath(); });
+    paint(g, nk, [0, .15, 1.0, 1.22], COAT); paint(g, hd, [.66, .08, 1.34, .88], COAT);
+    blob(g, nk, .45, .7, .25, .35, HI, .35, -.6); blob(g, nk, .62, 1.0, .2, .2, SH, .35);
+    blob(g, hd, .84, .5, .13, .13, HI, .45);                                    // bochecha
+    g.save(); g.clip(hd); g.strokeStyle = 'rgba(110,65,25,.45)'; g.lineWidth = .01; g.beginPath(); g.arc(.84, .5, .13, PI * .1, PI * 1.1); g.stroke(); g.restore();
+    blob(g, hd, 1.22, .72, .14, .12, 'rgba(45,25,15,A)', .85);                 // focinho escuro
+    // ponta de nariz, narina, boca
+    g.fillStyle = '#140e0c'; g.beginPath(); g.ellipse(1.235, .675, .028, .016, .9, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(20,12,8,.7)'; g.lineWidth = .01; g.beginPath(); g.moveTo(1.12, .8); g.quadraticCurveTo(1.2, .815, 1.26, .79); g.stroke();
+    // olho com pálpebra e brilho
+    g.fillStyle = '#1a120e'; g.beginPath(); g.ellipse(.93, .3, .034, .026, -.35, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(.94, .292, .009, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(70,40,20,.8)'; g.lineWidth = .009; g.beginPath(); g.ellipse(.93, .3, .045, .034, -.35, PI * 1.05, PI * 1.9); g.stroke();
+    // estrela branca
+    g.fillStyle = '#f6f0e4'; g.beginPath(); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU - PI / 2, rr = k % 2 ? .016 : .038; g.lineTo(.97 + Math.cos(a) * rr, .2 + Math.sin(a) * rr); } g.closePath(); g.fill();
+    // orelhas (ponta preta)
+    [[.74, 0], [.8, .02]].forEach(([x, dy], i) => { const ear = path(q => { q.moveTo(x - .04, .17 + dy); q.quadraticCurveTo(x - .07, -.04 + dy, x + .01, -.08 + dy); q.quadraticCurveTo(x + .05, .04 + dy, x + .04, .18 + dy); q.closePath(); });
+      paint(g, ear, [x - .07, -.08, x + .05, .2], i ? COAT : COAT_D); g.save(); g.clip(ear); g.fillStyle = BLACK; g.fillRect(x - .1, -.1 + dy, .2, .07); g.restore(); });
+    // cabeçada / rédea
+    g.strokeStyle = '#4a2c18'; g.lineWidth = .016; g.beginPath(); g.moveTo(.78, .17); g.quadraticCurveTo(.76, .45, .86, .66); g.moveTo(.92, .52); g.lineTo(1.2, .58); g.stroke();
+    g.fillStyle = '#c9a24a'; g.beginPath(); g.arc(1.08, .74, .022, 0, TAU); g.fill();
+    g.strokeStyle = '#4a2c18'; g.lineWidth = .012; g.beginPath(); g.moveTo(1.08, .74); g.quadraticCurveTo(.75, .95, .5, 1.12); g.stroke();
   }, .015);
-  // crina (pivô junto do pescoço, ondula)
-  H.mane = grp(H.neck, [0, 0, .02]);
-  part(H.mane, .9, 1.0, .1, .95, (g) => { const r = rng(9); for (let i = 0; i < 34; i++) { const s = i / 34; const x0 = .05 + s * .6, y0 = .95 - s * .82; g.strokeStyle = i % 4 ? MANE : '#3a2e28'; g.lineWidth = .03; g.lineCap = 'round';
-      g.beginPath(); g.moveTo(x0 + .12, y0 - .02); g.bezierCurveTo(x0, y0 + .05, x0 - .12, y0 + .1, x0 - .18 - r() * .08, y0 + .2 + r() * .08); g.stroke(); }
-    g.fillStyle = '#c9963a'; g.beginPath(); g.arc(.28, .72, .028, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,240,200,.7)'; g.beginPath(); g.arc(.272, .712, .009, 0, TAU); g.fill(); }, .02);
+  // crina (mechas sobre o pescoço) + topete
+  H.mane = grp(H.neck, [0, 0, .025]);
+  part(H.mane, 1.0, 1.15, .12, 1.0, (g) => { const r = rng(9); const L = [];
+    for (let i = 0; i < 34; i++) { const s = i / 33; const ax = .1 + s * .66, ay = .96 - s * .78; L.push([[ax + .03, ay - .03], [ax - .06, ay + .06], [ax - .15 - r() * .06, ay + .14], [ax - .22 - r() * .12, ay + .3 + r() * .12]]); }
+    locks(g, L, .085);
+    locks(g, [[[.84, .12], [.9, .14], [.95, .2], [.98, .28]], [[.82, .12], [.86, .18], [.9, .24], [.9, .32]]], .045);   // topete
+    g.fillStyle = '#c9963a'; g.beginPath(); g.arc(.32, .74, .028, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,240,200,.75)'; g.beginPath(); g.arc(.312, .732, .01, 0, TAU); g.fill();
+    g.strokeStyle = '#c9963a'; g.lineWidth = .008; g.beginPath(); g.moveTo(.32, .77); g.lineTo(.3, .86); g.stroke(); }, .03);
   H.mats = []; g.traverse(m => { if (m.isMesh) H.mats.push(m.material); });
-  H.saddle = grp(body, [.07, .5, .06]);   // onde o cavaleiro senta (local do tronco)
+  H.saddle = grp(body, [.12, .4, .06]);
+  g.scale.setScalar(1.12);
   return H;
 }
 
 // pose: t = tempo, gait = 'stand' | 'walk' | 'gallop' | 'rear'
 export function horsePose(H, t, gait = 'stand', k = 1) {
   const L = H.legs; let bob = 0, pitch = 0, neck = 0;
-  if (gait === 'gallop') { const w = t * 11; const ph = [0, .45, .2, .65];   // galope: trás-esq., trás-dir., frente-esq., frente-dir.
-    L.forEach((l, i) => { const a = Math.sin(w + ph[i] * TAU); l.hip.rotation.z = (l.front ? .55 : -.5) * a * k; l.knee.rotation.z = (l.front ? -1.0 : .9) * Math.max(0, -Math.cos(w + ph[i] * TAU)) * k; });
-    bob = Math.abs(Math.sin(w)) * .12 * k; pitch = Math.sin(w + .5) * .06 * k; neck = Math.sin(w + 1.2) * .12 * k; }
-  else if (gait === 'walk') { const w = t * 4.5; const ph = [0, .5, .25, .75];
-    L.forEach((l, i) => { const a = Math.sin(w + ph[i] * TAU); l.hip.rotation.z = .25 * a * k; l.knee.rotation.z = (l.front ? -.5 : .5) * Math.max(0, -Math.cos(w + ph[i] * TAU)) * k; });
+  const set = (l, a, b) => { l.hip.rotation.z = a; l.knee.rotation.z = b; };
+  if (gait === 'gallop') { const w = t * 10; const ph = [0, .12, .45, .58];   // traseiras quase juntas, depois dianteiras
+    L.forEach((l, i) => { const c = w + ph[i % 2 ? (i === 1 ? 2 : 3) : (i === 0 ? 0 : 1)] * TAU, a = Math.sin(c), lift = Math.max(0, -Math.cos(c));
+      if (l.front) set(l, .55 * a * k, -1.25 * lift * k); else set(l, -.45 * a * k, .95 * lift * k); });
+    bob = Math.abs(Math.sin(w)) * .1 * k; pitch = Math.sin(w + .4) * .07 * k; neck = Math.sin(w + 1.2) * .1 * k; }
+  else if (gait === 'walk') { const w = t * 4.2; const ph = [0, .25, .5, .75];
+    L.forEach((l, i) => { const c = w + ph[i] * TAU, a = Math.sin(c), lift = Math.max(0, -Math.cos(c)); if (l.front) set(l, .28 * a, -.7 * lift); else set(l, -.25 * a, .55 * lift); });
     bob = Math.abs(Math.sin(w * 2)) * .02; neck = Math.sin(w * 2) * .05; }
-  else if (gait === 'rear') { pitch = .55 * k; L.forEach((l, i) => { if (l.front) { l.hip.rotation.z = (-.9 + Math.sin(t * 9 + i) * .25) * k; l.knee.rotation.z = -1.5 * k; } else { l.hip.rotation.z = .35 * k; l.knee.rotation.z = -.15 * k; } }); neck = -.25 * k; }
-  else { L.forEach(l => { l.hip.rotation.z = 0; l.knee.rotation.z = 0; }); neck = Math.sin(t * 1.2) * .03; }
-  H.body.position.y = 1.12 + bob + (gait === 'rear' ? .35 * k : 0); H.body.position.x = gait === 'rear' ? -.35 * k : 0; H.body.rotation.z = pitch;
-  H.neck.rotation.z = neck; H.mane.rotation.z = Math.sin(t * 7) * .06 + (gait === 'gallop' ? .12 : 0); H.tail.rotation.z = Math.sin(t * 5) * .15 + (gait === 'gallop' ? .45 : 0);
+  else if (gait === 'rear') { pitch = .6 * k; L.forEach((l, i) => { if (l.front) set(l, (-.8 + Math.sin(t * 9 + i) * .25) * k, -1.7 * k); else set(l, .45 * k, -.35 * k); }); neck = -.3 * k; }
+  else { L.forEach(l => set(l, 0, 0)); neck = Math.sin(t * 1.2) * .03; }
+  H.body.position.y = 1.47 + bob + (gait === 'rear' ? .42 * k : 0); H.body.position.x = gait === 'rear' ? -.42 * k : 0; H.body.rotation.z = pitch;
+  H.neck.rotation.z = neck; H.mane.rotation.z = Math.sin(t * 7) * .03 + (gait === 'gallop' ? .06 : 0); H.tail.rotation.z = Math.sin(t * 5) * .12 + (gait === 'gallop' ? .5 : 0);
 }
-// vira para a câmera; heading = ângulo (como o ry dos personagens) para onde o cavalo anda
 export function horseBillboard(H, camera, heading) {
   H.g.updateMatrixWorld(true); const p = H.g.getWorldPosition(new THREE.Vector3());
   const camAng = Math.atan2(camera.position.x - p.x, camera.position.z - p.z);
   H.root.rotation.y = camAng - H.g.rotation.y;
-  // sentido na tela: produto do rumo com a direita da câmera
   const right = new THREE.Vector3(Math.cos(camAng), 0, -Math.sin(camAng)); const hd = new THREE.Vector3(Math.sin(heading), 0, Math.cos(heading));
   H.root.scale.x = hd.dot(right) >= 0 ? 1 : -1;
 }

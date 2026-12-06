@@ -25,7 +25,7 @@ scene.add(CH.ramiro.g, CH.kaelFull.g, CH.apprentice.g);
 const ramiro = () => CH.ramiro, kael = () => CH.kaelFull;
 const spirit = makeHorse(); scene.add(spirit.g); EXTRA.push(spirit.g);
 const ramiroHand = makeHand2D(0xe2b48a, 0xe9dfc8); scene.add(ramiroHand); EXTRA.push(ramiroHand); HANDS.push(ramiroHand);
-function putHorse(set, p, heading, gait, t, k = 1, sc = 1) { spirit.g.visible = true; spirit.g.position.set(...wp(set, p)); spirit.g.rotation.set(0, 0, 0); spirit.g.scale.setScalar(sc); spirit.heading = heading; spirit.gait = gait; horsePose(spirit, t, gait, k); horseBillboard(spirit, camera, heading); }
+function putHorse(set, p, heading, gait, t, k = 1, sc = 1.12) { spirit.g.visible = true; spirit.g.position.set(...wp(set, p)); spirit.g.rotation.set(0, 0, 0); spirit.g.scale.setScalar(sc); spirit.heading = heading; spirit.gait = gait; horsePose(spirit, t, gait, k); horseBillboard(spirit, camera, heading); }
 // Davi montado: sentado na sela (posição do mundo)
 function rideDavi(o = {}, f = {}) { scene.updateMatrixWorld(true); const s = spirit.saddle.getWorldPosition(new THREE.Vector3()); const D = davi();
   D.g.visible = true; D.g.position.set(s.x, s.y - .62, s.z); D.g.rotation.set(0, spirit.heading, 0); D.base ||= D.g.scale.clone(); D.g.scale.copy(D.base);
