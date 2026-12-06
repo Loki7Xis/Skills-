@@ -1,3 +1,5 @@
 node_modules/
 voices/*.onnx
 build/
+voices/
+o-giro-parte1.mp4
