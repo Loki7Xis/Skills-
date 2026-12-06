@@ -16,10 +16,11 @@ const server = http.createServer((req, res) => {
 const port = server.address().port;
 const [mode, ...args] = process.argv.slice(2);
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
-const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+const RS = parseFloat(process.env.RS || '1');
+const page = await browser.newPage({ viewport: { width: Math.round(1080 * RS), height: Math.round(1920 * RS) }, deviceScaleFactor: 1 });
 page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.error('[page]', m.text()); });
 page.on('pageerror', e => console.error('[pageerror]', e.message));
-await page.goto(`http://localhost:${port}/index.html`);
+await page.goto(`http://localhost:${port}/index.html?s=${RS}`);
 await page.waitForFunction('window.READY === true', null, { timeout: 120000 });
 const total = await page.evaluate('window.TOTAL');
 if (mode === 'preview') {

@@ -22,13 +22,15 @@ await Promise.all([document.fonts.load('800 80px RC'), document.fonts.load('900 
 
 // ---------------- renderer + pós ----------------
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: false, preserveDrawingBuffer: true });
-renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+const RS = parseFloat(new URLSearchParams(location.search).get('s') || '1');
+renderer.setPixelRatio(1); renderer.setSize(W * RS, H * RS, false);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.NoToneMapping;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, W / H, .05, 900); scene.add(camera);
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W * RS, H * RS, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera));
+if (RS !== 1) { document.querySelectorAll('canvas').forEach(c => { c.style.width = (W * RS) + 'px'; c.style.height = (H * RS) + 'px'; }); }
 const gtao = new GTAOPass(scene, camera, W / 2, H / 2); gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = .85;
 gtao.updateGtaoMaterial({ radius: .35, distanceExponent: 1.5, thickness: 1, scale: 1, samples: 12 }); composer.addPass(gtao);
 { const orig = gtao.render.bind(gtao); const hid = [];
@@ -822,7 +824,6 @@ SH[22] = ({ u, d }) => {
   const h = worldOf(davi().head); const k = ease(u / d); const hp = [h.x - SETS.court.position.x, h.y, h.z];
   const dir = new THREE.Vector3(Math.sin(-2.6), 0, Math.cos(-2.6));
   cam('court', [hp[0] + dir.x * lerp(3.4, 2.5, k) + .15, hp[1] + .05, hp[2] + dir.z * lerp(3.4, 2.5, k)], hp, { fov: 34 });
-  if (u > 2.6) { const e = davi().face.eyes; e.forEach(E => { const wpp = worldOf(E.pup); placeStone(wpp, u * 30, 0, .01); }); }
   FR.grade = GR.gold; FR.bloom = .6;
   FR.ov.push(() => { const a = sm(2.6, 2.9, u); if (!a) return; davi().face.eyes.forEach(E => { const [x, y] = proj(worldOf(E.pup).toArray()); circle(x, y, 26, { stroke: '#ffc21a', w: 5, a, glow: 18 });
     ov.save(); ov.globalAlpha = a; ov.strokeStyle = '#ffe08a'; ov.lineWidth = 4; ov.beginPath(); for (let i = 0; i < 60; i++) { const t = i / 60, ang = t * 9 + u * 8, r = 4 + t * 22; i ? ov.lineTo(x + Math.cos(ang) * r, y + Math.sin(ang) * r) : ov.moveTo(x, y); } ov.stroke(); ov.restore(); }); });

@@ -89,7 +89,7 @@ function drawHead(g, C, f, view) {
     for (let i = 0; i < 260; i++) { const x = X((r() - .5) * .52), y = Y(-.1 - r() * .22); if (Math.abs(x - cx) < .05 && Math.abs(y - Y(-.12)) < .025) continue; g.beginPath(); g.arc(x, y, .0016 + r() * .0012, 0, TAU); g.fill(); }
     g.restore(); }
   // olhos
-  const eyes = f.eyes ?? C.eyes ?? 'dot', look = (f.look ?? 0) * .018, lookY = (f.lookY ?? 0) * .018;
+  const eyes = f.eyes ?? C.eyes ?? 'dot', look = (f.look ?? 0) * .018, lookY = -(f.lookY ?? 0) * .018;
   [-1, 1].forEach(s => { const x = X(s * .1), y = Y(.03);
     if (eyes === 'big') {
       g.fillStyle = '#fbf8f2'; g.strokeStyle = '#6e625a'; g.lineWidth = .009; g.beginPath(); g.ellipse(x, y, .066, .072, 0, 0, TAU); g.fill();
@@ -275,7 +275,7 @@ export function makeHuman(o = {}) {
   const head = group(neck, [0, .31, 0]); H.head = head;
   H.headMat = new THREE.MeshBasicMaterial({ alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide });
   const hm = new THREE.Mesh(new THREE.PlaneGeometry(.9, .9), H.headMat); hm.position.set(0, -.02, 0); hm.castShadow = true; head.add(hm);
-  H.face = { eyes: [-1, 1].map(s => ({ pup: group(head, [s * .1, .03, .01]) })) };
+  H.face = { eyes: [-1, 1].map(s => ({ pup: group(head, [s * .1, -.01, .01]) })) };
   const arm = (s) => {
     const sh = group(spine, [s * .27, .57, .03]);
     part(sh, .17, .47, .085, .05, (q) => drawUpperArm(q, C, s));
