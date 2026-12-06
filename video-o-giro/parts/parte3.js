@@ -347,7 +347,7 @@ SH[17] = ({ u, d }) => {
   NIGHT(); standKael({ rsh: [-1.3, 0, -.5], rel: [-1.2, 0, 0] }, { mouth: 'smile', eyes: 'squint', brows: 'angry' });
   standMonk({ head: [0, -.3, 0] }, { eyes: 'dot', brows: 'sad' });
   scene.updateMatrixWorld(true); orbit3(worldOf(kael().rtip).add(new THREE.Vector3(0, .12, 0)), .28, u * 6, 1);
-  const k = ease(u / d); const fx = (MP[0] - KP[0]) / 3.82, fz = (MP[2] - KP[2]) / 3.82; cam('court', [KP[0] - fx * lerp(2.7, 2.4, k) + 1.2, lerp(1.4, 1.3, k), KP[2] - fz * lerp(2.7, 2.4, k)], [MP[0], 1.2, MP[2]], { fov: 46 });
+  const k = ease(u / d); const fx = (MP[0] - KP[0]) / 3.82, fz = (MP[2] - KP[2]) / 3.82; cam('court', [KP[0] - fx * lerp(2.7, 2.4, k) - 1.1, lerp(1.4, 1.3, k), KP[2] - fz * lerp(2.7, 2.4, k)], [MP[0], 1.2, MP[2]], { fov: 46 });
   FR.ov.unshift(() => { const gr = ov.createRadialGradient(W / 2, H / 2, W * .3, W / 2, H / 2, H * .8); gr.addColorStop(0, 'rgba(160,20,30,0)'); gr.addColorStop(1, 'rgba(160,20,30,.4)'); ov.fillStyle = gr; ov.fillRect(0, 0, W, H); });
   FR.ov.push(() => { const a = sm(2.9, 3.2, u); if (!a) return; const m = proj(worldOf(monk().head).toArray()), l = proj(cw(LEFT_OF_MONK).add(new THREE.Vector3(0, 1.4, 0)).toArray());
     glowStroke(() => { ov.moveTo(m[0], m[1] - 40); ov.quadraticCurveTo((m[0] + l[0]) / 2, m[1] - 200, l[0], l[1]); }, RED, 8, 18, a); circle(l[0], l[1], 40, { stroke: '#ff4a3a', w: 8, a, glow: 16 }); txt('ESQUERDA', l[0], l[1] - 80, { size: 50, color: '#ff6a5a', a }); });
