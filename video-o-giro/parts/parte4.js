@@ -28,8 +28,11 @@ const spirit = makeHorse(); scene.add(spirit.g); EXTRA.push(spirit.g);
 const ramiroHand = makeHand2D(0xe2b48a, 0xe9dfc8); scene.add(ramiroHand); EXTRA.push(ramiroHand); HANDS.push(ramiroHand);
 function putHorse(set, p, heading, gait, t, k = 1, sc = 1.12) { spirit.g.visible = true; spirit.g.position.set(...wp(set, p)); spirit.g.rotation.set(0, 0, 0); spirit.g.scale.setScalar(sc); spirit.heading = heading; spirit.gait = gait; horsePose(spirit, t, gait, k); horseBillboard(spirit, camera, heading); }
 // Davi montado: sentado na sela (posição do mundo)
+let RIDE_SIDE = 1;
 function rideDavi(o = {}, f = {}) { scene.updateMatrixWorld(true); const s = spirit.saddle.getWorldPosition(new THREE.Vector3()); const D = davi();
-  D.g.visible = true; D.g.position.set(s.x, s.y - .62, s.z); D.g.rotation.set(0, spirit.heading, 0); D.base ||= D.g.scale.clone(); D.g.scale.copy(D.base);
+  D.g.visible = true; const toCam = new THREE.Vector3(camera.position.x - s.x, 0, camera.position.z - s.z).normalize(); D.g.position.set(s.x + toCam.x * .08, s.y - .62, s.z + toCam.z * .08);
+  // o cavaleiro sempre de três-quartos para a câmera, virado para o lado em que o cavalo corre na tela
+  const camAng = Math.atan2(toCam.x, toCam.z); D.g.rotation.set(0, camAng + RIDE_SIDE * spirit.root.scale.x * .85, 0); D.base ||= D.g.scale.clone(); D.g.scale.copy(D.base);
   pose(D, { hy: .62, lhip: [-1.35, 0, .5], rhip: [-1.35, 0, -.5], lkn: [1.6, 0, 0], rkn: [1.6, 0, 0], lsh: [-.9, 0, .2], lel: [-.9, 0, 0], rsh: [-.9, 0, -.2], rel: [-.9, 0, 0], spine: [.2, 0, 0], ...o }); face(D, { brows: 'angry', ...f }); }
 
 // =====================================================================
