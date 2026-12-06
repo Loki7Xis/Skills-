@@ -10,7 +10,7 @@
 - Série de vídeos verticais (TikTok/Reels) **"O Giro"**, no formato "explicador animado": gancho "E se tu…", ação, "Na real…" com ciência verdadeira, legendas de 1 a 3 palavras com palavra-chave em amarelo, e cliffhanger para a próxima parte.
 - História original do usuário: **Davi**, relojoeiro que perde a coordenação das mãos num acidente, vaga 3 anos e encontra um **monge** que ensina o "Giro", inspirado no conceito de spin de JoJo (Steel Ball Run). JoJo aparece só como **citação falada**, sem visual nem elementos da obra.
 - **Parte 1: PRONTA.** Arquivo `o-giro-parte1-final.mp4` (1080×1920, 30 fps, 1:54).
-- **Parte 2: roteiro revisado (versão B: gancho "E se tu…", "girar sem pedra" cumprido no clímax, 29 planos), aguardando aprovação final do usuário** (`roteiro-o-giro-parte2.md`). Nada foi produzido ainda.
+- **Parte 2: PRONTA.** Arquivo `o-giro-parte2-final.mp4` (1080×1920, 30 fps, 2:01). Planos em `parts/parte2.js`, áudio em `audio_parte2.py`, roteiro em `narration-parte2.json` (ElevenLabs, 2.054 créditos, MP3 em `assets/`).
 
 ---
 
@@ -102,6 +102,11 @@ scripts/render_all.sh                    # render final (~1h30 com 4 CPUs)
 5. Fazer uma prévia em meia resolução, revisar quadro a quadro (atravessamentos, enquadramento, sincronia) e depois rodar o render final.
 
 ---
+
+## 8b. Como a Parte 2 foi montada
+- `main.js?p=2` carrega `build/p2/timeline.json` e `parts/parte2.js` (que recebe tudo por `window.G`). A Parte 1 continua igual (`?p=1`).
+- `scripts/prepare_narration.sh 2`, `scripts/preview_part.sh 2` (prévia 15 fps) e `scripts/render_all.sh 2` (final).
+- Novidades reaproveitáveis em `parts/parte2.js`: pátio mais rico (toco, tigela com água animada, portão, lua, vaga-lumes, raios de sol) e efeitos de poder (`spiralFX`, `spiralWave`, `trailFX`, `auraFX`, dourado = cura, vermelho = machuca). Personagens novos: `CH.chefe`, `CH.kael` (silhueta via `tintFix`).
 
 ## 9. Pendências conhecidas e limitações
 - Os personagens 2D giram só no plano da imagem dentro de cada vista; as transições entre vistas são trocas secas de desenho.
