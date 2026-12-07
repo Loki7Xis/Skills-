@@ -243,13 +243,67 @@ function gait(ph, run = 0) {
   P.lean = run ? 3.2 : .6; P.hx = run ? 1.2 : 0; P.tilt = run ? .06 : 0;
   return P;
 }
-function orb(g, x, y, r, t) { // esfera girando NA MÃO (o giro nasce na mão)
-  const gr = g.createRadialGradient(x - r * .3, y - r * .3, r * .1, x, y, r); gr.addColorStop(0, '#f3c48a'); gr.addColorStop(.55, '#b8783e'); gr.addColorStop(1, '#5e3216');
-  g.fillStyle = 'rgba(255,200,90,.25)'; g.beginPath(); g.arc(x, y, r * 2.1, 0, 2 * PI); g.fill();
-  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 2 * PI); g.fill(); g.strokeStyle = 'rgba(60,30,10,.8)'; g.lineWidth = r * .1; g.stroke();
-  g.strokeStyle = 'rgba(255,240,190,.9)'; g.lineWidth = r * .1; g.beginPath();
-  for (let i = 0; i < 60; i++) { const a = t + i * .32, rr = r * 1.6 * (i / 60); g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * .55); } g.stroke();
+function orb(g, x, y, r, t) { spinBall(g, x, y, r, t * 1.0, { rings: 3, glow: 1 }); }
+// ================= EFEITOS DO GIRO (originais: bola de bronze, anéis de torção, rastro em espiral) =================
+// bola de bronze girando: gomos gravados que correm pela superfície + anéis finos de rotação em volta do eixo
+function spinBall(g, x, y, r, t, o = {}) {
+  const ax = o.axis ?? -.5, sp = o.speed ?? 14;
+  if (o.glow) { const gl = g.createRadialGradient(x, y, r * .6, x, y, r * 2.6); gl.addColorStop(0, `rgba(255,190,90,${.45 * o.glow})`); gl.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = gl; g.beginPath(); g.arc(x, y, r * 2.6, 0, 2 * PI); g.fill(); }
+  g.save(); g.translate(x, y); g.rotate(ax);
+  const gr = g.createRadialGradient(-r * .35, -r * .4, r * .08, 0, 0, r); gr.addColorStop(0, '#ffe2b0'); gr.addColorStop(.35, '#d0904e'); gr.addColorStop(.8, '#8a4f22'); gr.addColorStop(1, '#4a2410');
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, 2 * PI); g.fill();
+  g.save(); g.beginPath(); g.arc(0, 0, r * .98, 0, 2 * PI); g.clip();
+  // gomos gravados (meridianos) correndo = rotação
+  for (let i = 0; i < 8; i++) { const ph = ((i / 8 + t * sp / (2 * PI) * .25) % 1) * PI, xx = Math.cos(ph) * r;
+    g.strokeStyle = `rgba(70,32,10,${.55 * Math.sin(ph)})`; g.lineWidth = r * .06; g.beginPath(); g.ellipse(0, 0, Math.abs(xx), r, 0, -PI / 2, PI / 2, xx < 0); g.stroke(); }
+  // riscos de velocidade na superfície
+  for (let i = 0; i < 14; i++) { const yy = (i / 13 - .5) * 1.8 * r, w = Math.sqrt(Math.max(0, r * r - yy * yy)), ph = (t * sp * .7 + i * 1.7) % 2;
+    g.strokeStyle = `rgba(255,236,190,${.35 * (1 - Math.abs(ph - 1))})`; g.lineWidth = r * .035; g.beginPath(); g.moveTo(-w * .9 + ph * w * .3, yy); g.lineTo(-w * .2 + ph * w * .6, yy); g.stroke(); }
+  // faixa equatorial
+  g.strokeStyle = 'rgba(60,25,8,.7)'; g.lineWidth = r * .09; g.beginPath(); g.moveTo(-r, 0); g.lineTo(r, 0); g.stroke();
+  g.restore();
+  g.fillStyle = 'rgba(255,250,230,.85)'; g.beginPath(); g.ellipse(-r * .38, -r * .45, r * .22, r * .12, -.5, 0, 2 * PI); g.fill();
+  g.strokeStyle = '#2e1608'; g.lineWidth = Math.max(2, r * .05); g.beginPath(); g.arc(0, 0, r, 0, 2 * PI); g.stroke();
+  // anéis de rotação: elipses finas que nascem na bola e se abrem, perpendiculares ao eixo
+  for (let i = 0; i < (o.rings ?? 5); i++) { const ph = (t * 2.2 + i / (o.rings ?? 5)) % 1, rr = r * (1.05 + ph * .55);
+    g.strokeStyle = i % 2 ? `rgba(230,60,40,${.85 * (1 - ph)})` : `rgba(255,235,190,${.85 * (1 - ph)})`; g.lineWidth = r * .05 * (1 - ph * .5);
+    g.beginPath(); g.ellipse(0, (ph - .5) * r * .6, rr * .32, rr, 0, PI * .55, PI * 1.45 + ph * .3); g.stroke();
+    g.beginPath(); g.ellipse(0, (ph - .5) * r * .6, rr * .32, rr, 0, -PI * .45, PI * .45); g.stroke(); }
+  g.restore();
 }
+// marcas de vibração (traços curtos empilhados, em volta da bola)
+function vibMarks(g, x, y, r, t, n = 4) {
+  g.strokeStyle = 'rgba(150,110,230,.95)'; g.lineWidth = r * .045; g.lineCap = 'round';
+  for (let k = 0; k < n; k++) { const a = -PI * .9 + k * PI * .55 + Math.sin(t * 30 + k) * .03, cx = x + Math.cos(a) * r * 1.6, cy = y + Math.sin(a) * r * 1.6;
+    for (let j = 0; j < 3; j++) { g.beginPath(); const ox = cx + j * r * .14 * Math.cos(a + PI / 2), oy = cy + j * r * .14 * Math.sin(a + PI / 2) + Math.sin(t * 40 + j) * r * .02;
+      g.moveTo(ox - r * .12, oy); g.quadraticCurveTo(ox, oy - r * .05, ox + r * .12, oy); g.stroke(); } }
+}
+// RASTRO EM ESPIRAL: bandas grossas (creme, amarelo, laranja) torcendo em volta da trajetória; abre no lançamento e afina até a bola
+function spiralTrail(g, path, s0, s1, t, R0, fade = 1, turns = 3.2) {
+  const N = 120, bands = [['rgba(255,120,30,', 1.0, 0], ['rgba(255,200,60,', .62, .35], ['rgba(255,246,210,', .3, .7]];
+  for (let b = 0; b < 3; b++) for (let i = 0; i < N; i++) {
+    const s = s0 + (s1 - s0) * i / N, s2 = s0 + (s1 - s0) * (i + 1) / N, q = i / N;
+    const pt = (ss, qq) => { const [px, py] = path(ss), [nx, ny] = path(Math.min(1, ss + .01)); let dx = nx - px, dy = ny - py; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+      const ang = qq * turns * 2 * PI - t * 9 + b * .25, rad = R0 * (1 - qq * .85); return [px - dy * Math.cos(ang) * rad, py + dx * Math.cos(ang) * rad + Math.sin(ang) * rad * .25]; };
+    const A = pt(s, q), B = pt(s2, (i + 1) / N), w = R0 * .22 * (1 - q * .8) * bands[b][1];
+    g.strokeStyle = bands[b][0] + (Math.min(1, fade) * (.35 + .65 * q)) + ')'; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(...A); g.lineTo(...B); g.stroke(); }
+}
+// letreiro de onomatopeia (pt-BR), recortado e inclinado, com contorno grosso
+function sfx(g, txt, x, y, size, rot, t0, t, c1 = '#ffe14a', c2 = '#e0321c') {
+  const k = Math.min(1, Math.max(0, (t - t0) / .12)); if (k <= 0) return; const sc = 1 + (1 - k) * .8 + Math.sin(t * 50) * .015;
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(sc, sc); g.transform(1, 0, -.18, 1, 0, 0);
+  g.font = `900 ${size}px "Arial Black", Impact, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.strokeStyle = '#1a0a06'; g.lineWidth = size * .22; g.strokeText(txt, 0, 0);
+  g.strokeStyle = '#fff6dc'; g.lineWidth = size * .09; g.strokeText(txt, 0, 0);
+  const gr = g.createLinearGradient(0, -size / 2, 0, size / 2); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.fillText(txt, 0, 0); g.restore();
+}
+function speedLines(g, cx, cy, t, a = .5, col = '255,240,210') {
+  for (let i = 0; i < 70; i++) { const an = i * 2.39996 + Math.floor(t * 20) * .7, r0 = 380 + ((i * 97) % 260), r1 = r0 + 500 + (i % 5) * 140;
+    g.strokeStyle = `rgba(${col},${a * (.4 + (i % 3) * .2)})`; g.lineWidth = 2 + (i % 4) * 2; g.beginPath(); g.moveTo(cx + Math.cos(an) * r0, cy + Math.sin(an) * r0); g.lineTo(cx + Math.cos(an) * r1, cy + Math.sin(an) * r1); g.stroke(); }
+}
+function halftone(g, a, col = '60,20,10') { g.fillStyle = `rgba(${col},${a})`; for (let y = 0; y < 1920; y += 22) for (let x = (y / 22 % 2) * 11; x < 1080; x += 22) { const d = 1 + 6 * (y / 1920); g.beginPath(); g.arc(x, y, d, 0, 2 * PI); g.fill(); } }
+function panel(g, ang) { g.save(); g.strokeStyle = '#120806'; g.lineWidth = 34; g.translate(540, 960); g.rotate(ang); g.strokeRect(-560, -1000, 1120, 2000); g.restore(); }
+const CAPANGA = { ...DAVI, hair: '#1c1c1c', hairL: '#3a3a3a', beard: '#2a2a2a', shirt: '#7d2a24', vest: '#2a2a2a', pants: '#5a4a38', skin: '#c98a58', skinD: '#9a5e36', shoe: '#5a3a24' };
 // ---- cenário: bolicho desfocado (prateleira com garrafas e caixas coloridas)
 function bg() {
   const b = document.createElement('canvas'); b.width = 1080; b.height = 1920; const g = b.getContext('2d');
@@ -266,6 +320,49 @@ function bg() {
 }
 const MODE = window.MODE || 'sheet';
 bg(); const BG = document.createElement('canvas'); BG.width = 1080; BG.height = 1920; BG.getContext('2d').drawImage(C, 0, 0);
+if (MODE === 'fx') window.frame = (T) => {
+  const sc = T < 3.4 ? 0 : T < 6.8 ? 1 : 2, t = T - sc * 3.4; G.save();
+  if (sc === 0) { // CLOSE: a mão pega a bola e o giro nasce nela
+    G.drawImage(BG, 0, 0); const gl = G.createRadialGradient(560, 1000, 50, 560, 1000, 900); gl.addColorStop(0, 'rgba(255,170,60,.75)'); gl.addColorStop(1, 'rgba(120,40,10,.55)'); G.fillStyle = gl; G.fillRect(0, 0, 1080, 1920);
+    const spin = Math.min(1, Math.max(0, (t - .5) / .6)), sh = spin * 4 * Math.sin(t * 70);
+    G.translate(sh, sh * .6); speedLines(G, 560, 1060, t, .18 + spin * .3);
+    spinBall(G, 560, 1090, 250, t * (.2 + spin * 1.6), { rings: spin > .1 ? 5 : 0, glow: .4 + spin * .6, axis: -.35 });
+    if (spin > .2) vibMarks(G, 560, 1090, 250, t);
+    G.save(); G.translate(470, 560); G.rotate(-.55); // mão (detalhada) por cima, dedos envolvendo a bola
+    blob(G, () => { G.beginPath(); G.roundRect(-210, -330, 420, 230, 40); }, DAVI.shirt, 40, true);
+    blob(G, () => { G.beginPath(); G.roundRect(-190, -120, 380, 110, 30); }, mix(DAVI.shirt, .92), 30, false);
+    hand(G, 'open', -1, 1, -.25 + spin * .1, 72, DAVI.skin, true); G.restore();
+    sfx(G, 'ZZZIIIN', 300, 1530, 110, -.18, .9, t, '#d8c4ff', '#7a4ad8'); sfx(G, 'GIRA!', 820, 380, 120, .12, 1.3, t);
+  } else if (sc === 1) { // ARREMESSO: espiral abre no lançamento e afina até a bola
+    G.translate(540, 960); G.rotate(-.09); G.translate(-540, -960); G.drawImage(BG, -40, -40, 1160, 2000); G.fillStyle = 'rgba(30,12,6,.35)'; G.fillRect(-50, -50, 1200, 2100);
+    const sw = Math.min(1, Math.max(0, (t - .45) / .3)), e = sw * sw * (3 - 2 * sw), rel = .62;
+    const path = (s) => [400 + s * 560 - Math.sin(s * PI) * 60, 1060 - s * 900 + Math.sin(s * PI) * 40];
+    const fly = Math.min(1, Math.max(0, (t - rel) / .9));
+    speedLines(G, 900, 260, t, .15 + .3 * Math.min(1, fly * 3));
+    if (fly > 0) spiralTrail(G, path, 0, fly, t, 170, 1.4 - Math.max(0, t - 2.4));
+    person(G, 330, 1880, 1150, '34', { rsh: 2.7 - e * 4.1, rel: .5 - e * .2, lsh: -.6 + e * .9, lel: -.5, lhip: -.25, rhip: .25 + e * .1, rkn: -.2, lean: -1 + e * 4, tilt: e * .12, rorb: fly === 0, rhd: fly === 0, t, face: { brow: 1, mouth: e > .5 ? 'grit' : 'line' } });
+    if (fly > 0 && fly < 1) { const [bx, by] = path(fly); spinBall(G, bx, by, 70 * (1 - fly * .55), t * 2.5, { rings: 4, glow: 1 }); }
+    sfx(G, 'VUUUSH!', 660, 1360, 120, -.35, rel + .05, t); halftone(G, .12); panel(G, -.09);
+  } else { // IMPACTO: a bola acerta o capanga; anéis de torção no peito
+    const hit = .7, k = t < hit ? 0 : 1, flash = t > hit && t < hit + .08;
+    G.drawImage(BG, 0, 0); G.fillStyle = 'rgba(25,10,6,.4)'; G.fillRect(0, 0, 1080, 1920);
+    if (k) { G.translate(Math.sin(t * 90) * 14 * Math.max(0, 1 - (t - hit) * 2), 0); speedLines(G, 640, 900, t, .35, '255,210,150'); }
+    const back = k ? Math.min(1, (t - hit) / .5) : 0;
+    person(G, 680 + back * 120, 1820 - back * 40, 1150, '34', { flip: true, lean: -back * 7, tilt: -back * .35, hy: back * 6, lsh: -.4 - back * 1.5, rsh: .4 + back * 1.6, lel: -.3, rel: .3, rhip: back * .5, rkn: -back * .8, lhip: -.1, face: { closed: back > .2, mouth: back > .1 ? 'o' : 'line', brow: back > .1 ? -1 : 1, noLoupe: true } }, CAPANGA);
+    const chest = [680 + back * 120 - 30, 1250 - back * 30];
+    if (!k) { const p = t / hit; spinBall(G, 120 + p * (chest[0] - 120), 1100 + p * (chest[1] - 1100), 70, t * 3, { rings: 4, glow: 1 }); spiralTrail(G, (s) => [120 + s * (chest[0] - 120), 1100 + s * (chest[1] - 1100)], Math.max(0, p - .7), p, t, 90, 1, 1.6); }
+    else { const q = t - hit; // bola cravada girando no peito + ondas de torção
+      for (let i = 0; i < 6; i++) { const ph = (q * 1.6 + i / 6) % 1; G.strokeStyle = `rgba(255,${180 + i * 10},80,${.8 * (1 - ph)})`; G.lineWidth = 10 * (1 - ph) + 2;
+        G.beginPath(); for (let a = 0; a <= 2 * PI + .01; a += .1) { const rr = 70 + ph * 260 + Math.sin(a * 3 + q * 20) * 18 * ph; G.lineTo(chest[0] + Math.cos(a + ph * 3) * rr, chest[1] + Math.sin(a + ph * 3) * rr * .8); } G.stroke(); }
+      spinBall(G, chest[0], chest[1], 70, t * 3.5, { rings: 5, glow: 1.2 }); vibMarks(G, chest[0], chest[1], 70, t);
+      G.fillStyle = '#9a1c16'; for (let i = 0; i < 16; i++) { const a = i * 2.4, d = 90 + q * (300 + (i % 4) * 90); G.beginPath(); G.arc(chest[0] + Math.cos(a) * d, chest[1] + Math.sin(a) * d * .7 + q * q * 400, 6 + (i % 3) * 4, 0, 2 * PI); G.fill(); }
+      sfx(G, 'TUM!', 380, 620, 230, -.15, hit, t); sfx(G, 'CRAC', 860, 820, 110, .25, hit + .25, t, '#ffffff', '#ffb040'); }
+    halftone(G, .1); if (flash) { G.fillStyle = 'rgba(255,248,230,.85)'; G.fillRect(0, 0, 1080, 1920); }
+  }
+  G.restore();
+  G.font = 'bold 40px sans-serif'; G.textAlign = 'center'; G.fillStyle = '#ffd34a'; G.strokeStyle = '#1a0e08'; G.lineWidth = 8;
+  const lab = ['1 · PEGANDO A BOLA (CLOSE)', '2 · ARREMESSO COM ESPIRAL', '3 · IMPACTO COM TORÇÃO'][sc]; G.strokeText(lab, 540, 1860); G.fillText(lab, 540, 1860);
+};
 if (MODE === 'walk') window.frame = (t) => {
   G.drawImage(BG, 0, 0); G.fillStyle = 'rgba(20,10,6,.3)'; G.fillRect(0, 0, 1080, 1920);
   // tábuas do chão passando: dá a sensação de deslocamento
