@@ -8,7 +8,7 @@ const { THREE, PI, W, H, FR, GR, SETS, CH, EXTRA, HANDS, SH, ANIME, scene, camer
   mixGrade, newSet, show, wp, put, cam, proj, worldOf, stone, spiral, placeStone, SKIN, sciBg, skyDay, skyGold, skyNight, lights, plane, box, cyl, tree, flame,
   bigHand, txt, label3d, line, arrow, circle, T0, v3, monk, sitMonk,
   FPS, frameNo, focusLines, speedStreaks, halftone, onoma, impact, decay, zoomPunch, bokehDots } = G;
-import { BRONZE, CRIMSON, spinRings, spinSigil, swirlDust, vibMarks, vortexTrail, torsionHit, spinBallFX, GOLD, RED, glowStroke, spiralFX, sparkBurst, spiralWave, trailFX, auraFX, godRays, dizzyEyes, bez, TAU, C, closeHand, rot2cam, throwPose, bodyScrollTex, kStones } from './comum.js';
+import { BRONZE, CRIMSON, orbitSpiral, ballSpin, spinRings, spinSigil, swirlDust, vibMarks, vortexTrail, torsionHit, spinBallFX, GOLD, RED, glowStroke, spiralFX, sparkBurst, spiralWave, trailFX, auraFX, godRays, dizzyEyes, bez, TAU, C, closeHand, rot2cam, throwPose, bodyScrollTex, kStones } from './comum.js';
 import { ribbonPair, filmFX, GR_SEPIA, whipSmear, rainFX, lightning, sakuga, countFX, liveCast, bars, makeVortex, hitStop, ghostLimbs, speedBg, inkFrame, eyeStrip } from './fx.js';
 import { makeHorse, horsePose, horseBillboard } from './horse.js';
 
@@ -426,7 +426,7 @@ function stoneFly(i, a, b, q, bend = .3, wob = 0, k = 1) { const B = bez(a, a.cl
 function flySph(i, a, b, q, bend = .4, k = 1, spin = 40, trail = true) { const B = bez(a, a.clone().lerp(b, .5).add(new THREE.Vector3(0, bend, .5 * bend)), b); const qq = clamp(q); const p = B(qq); placeSph(i, p, q * spin, 1, .85);
   if (trail) { const pts = []; for (let j = 0; j <= 14; j++) pts.push(B(Math.max(0, qq - .25 + .25 * j / 14))); SPR[i].set(pts, k * (window.NOSPIN2 ? 1 : .35));
     if (!window.NOSPIN2 && qq < 1) { const vp = []; for (let j = 0; j <= 24; j++) vp.push(B(Math.max(0, qq - .55 + .55 * j / 24))); FR.ov.push(() => { const sp = vp.map(v => proj(v.toArray())), [x, y, R] = sphScreen(p);
-      let len = 0; for (let j = 1; j < sp.length; j++) len += Math.hypot(sp[j][0] - sp[j - 1][0], sp[j][1] - sp[j - 1][1]); vortexTrail(sp, k * (1 - sm(.85, 1, qq) * .5), { R0: clamp(len * .16, 45, 170), turns: clamp(len / 110, 2, 5.5) }); spinRings(x, y, Math.max(R, 10), k); spinSigil(x, y, Math.max(R, 10), k * .8); }); } } return p; }
+      let len = 0; for (let j = 1; j < sp.length; j++) len += Math.hypot(sp[j][0] - sp[j - 1][0], sp[j][1] - sp[j - 1][1]); vortexTrail(sp, k * (1 - sm(.85, 1, qq) * .5), { R0: clamp(len * .16, 45, 170), turns: clamp(len / 110, 2, 5.5), holeR: R }); spinRings(x, y, Math.max(R, 10), k); ballSpin(x, y, R, k); orbitSpiral(x, y, Math.max(R, 10), k * .7); }); } } return p; }
 const fightLive = (id) => [20, 21, 22, 23, 24, 25, 26, 30, 31, 32, 33].includes(id);
 // 20 — o Kael arrebenta a corda, gira as pedras na palma e arremessa
 SH[20] = ({ u, d }) => {

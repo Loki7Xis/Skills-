@@ -271,10 +271,10 @@ const throwPose = (u, t0) => { const wind = sm(t0 - .7, t0 - .15, u), thr = sm(t
 // =====================================================================
 const BRONZE = ['#fffbe8', '#ffd25a', '#ff7a18'], CRIMSON = ['#fff0e8', '#ff5a3a', '#b0101a'];
 let GLW = null;
-function glow(draw, blur = 14, a = 1) { // desenha numa camada à parte e cola desfocada com 'lighter'
+function glow(draw, blur = 14, a = 1, hole = null) { // desenha numa camada à parte e cola desfocada com 'lighter'
   const c = ov.canvas; if (!GLW || GLW.width !== c.width) { GLW = document.createElement('canvas'); GLW.width = c.width; GLW.height = c.height; }
   const g = GLW.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, GLW.width, GLW.height); g.setTransform(ov.getTransform()); g.lineCap = g.lineJoin = 'round';
-  draw(g); ov.save(); ov.setTransform(1, 0, 0, 1, 0, 0); ov.globalCompositeOperation = 'lighter'; ov.globalAlpha = a;
+  draw(g); if (hole) { g.globalCompositeOperation = 'destination-out'; const hg = g.createRadialGradient(hole[0], hole[1], hole[2] * .7, hole[0], hole[1], hole[2] * 1.15); hg.addColorStop(0, 'rgba(0,0,0,1)'); hg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = hg; g.beginPath(); g.arc(hole[0], hole[1], hole[2] * 1.15, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over'; } ov.save(); ov.setTransform(1, 0, 0, 1, 0, 0); ov.globalCompositeOperation = 'lighter'; ov.globalAlpha = a;
   ov.filter = `blur(${blur * c.width / W}px)`; ov.drawImage(GLW, 0, 0); ov.filter = 'none'; ov.globalAlpha = a * .8; ov.drawImage(GLW, 0, 0); ov.restore(); }
 const rgbaH = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
 // anéis de rotação: elipses que nascem na bola e se abrem ao longo do eixo, metade de trás mais fraca
@@ -286,7 +286,7 @@ function spinRings(x, y, R, a = 1, { axis = -.5, n = 6, speed = 2.6, col = BRONZ
       g.beginPath(); g.ellipse(off, 0, rr * .26, rr, 0, -PI * .46, PI * .46); g.stroke();
       g.globalAlpha = .4; g.beginPath(); g.ellipse(off, 0, rr * .26, rr, 0, PI * .58, PI * 1.42); g.stroke(); g.globalAlpha = 1; }
     g.restore(); };
-  glow(g => rings(g, false), 10, 1); rings(ov, true);
+  glow(g => rings(g, false), 10, 1, [x, y, R]); rings(ov, true);
   // riscos de velocidade colados na borda (giro)
   ov.save(); ov.strokeStyle = rgbaH(col[0], a * .8); ov.lineCap = 'round'; ov.lineWidth = Math.max(1, R * .06);
   for (let i = 0; i < 7; i++) { const a0 = FR.t * 16 + i * .9; ov.beginPath(); ov.arc(x, y, R * 1.04, a0, a0 + .45); ov.stroke(); } ov.restore(); }
@@ -308,12 +308,12 @@ function swirlDust(x, y, R, a = 1, col = BRONZE, n = 26) {
     ov.globalAlpha = a * Math.sin(ph * PI) * .9; ov.fillStyle = i % 3 ? col[1] : col[0]; ov.beginPath(); ov.arc(px, py, Math.max(1.2, R * .07 * (1.2 - ph)), 0, TAU); ov.fill(); }
   ov.restore(); }
 // rastro em vórtice: pts em tela, do lançamento até a bola
-function vortexTrail(pts, a = 1, { R0 = 80, turns = 3.2, col = BRONZE, spin = 9 } = {}) {
+function vortexTrail(pts, a = 1, { R0 = 80, turns = 3.2, col = BRONZE, spin = 9, holeR = 0 } = {}) {
   if (pts.length < 2 || a <= 0) return; const N = 110, P = (q) => { const f = q * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(f)), t = f - i; return [lerp(pts[i][0], pts[i + 1][0], t), lerp(pts[i][1], pts[i + 1][1], t)]; };
   const pt = (q, ph) => { const [px, py] = P(q), [nx, ny] = P(Math.min(1, q + .01)); let dx = nx - px, dy = ny - py; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
     const an = q * turns * TAU - FR.t * spin + ph, rad = R0 * (1 - q * .85); return [px - dy * Math.cos(an) * rad + dx * Math.sin(an) * rad * .95, py + dx * Math.cos(an) * rad + dy * Math.sin(an) * rad * .95]; };
   const band = (g, ph, wk, c, al) => { for (let i = 0; i < N; i++) { const q0 = i / N, A = pt(q0, ph), B = pt((i + 1) / N, ph); g.globalAlpha = al * (.15 + .85 * q0) ; g.strokeStyle = c; g.lineWidth = R0 * .42 * wk * (1 - q0 * .6) + 2; g.beginPath(); g.moveTo(...A); g.lineTo(...B); g.stroke(); } g.globalAlpha = 1; };
-  glow(g => { band(g, 0, 1.6, col[2], a); band(g, 1.2, 1.1, col[2], a * .7); }, 16);
+  const e = pts[pts.length - 1]; glow(g => { band(g, 0, 1.6, col[2], a); band(g, 1.2, 1.1, col[2], a * .7); }, 16, 1, holeR ? [e[0], e[1], holeR] : null);
   ov.save(); ov.lineCap = 'round'; band(ov, 0, .75, col[1], a); band(ov, 0, .3, col[0], a); band(ov, 1.2, .45, col[1], a * .8); band(ov, 1.2, .16, col[0], a * .8); ov.restore();
   // centelhas soltas ao longo do vórtice
   const r = rng(frameNo(FR.t) + 9); ov.save(); ov.globalCompositeOperation = 'lighter'; for (let i = 0; i < 22; i++) { const q = r(), [px, py] = pt(q, r() * 6); ov.globalAlpha = a * q * (.5 + r() * .5); ov.fillStyle = col[0]; ov.beginPath(); ov.arc(px + (r() - .5) * 20, py + (r() - .5) * 20, 1.5 + r() * 3.5, 0, TAU); ov.fill(); } ov.restore(); }
@@ -329,8 +329,23 @@ function torsionHit(x, y, k, a = 1, { R = 460, col = BRONZE, drops = true } = {}
   for (let i = 0; i < 26; i++) { const an = r() * TAU, d0 = 30 + k * R * .6, d1 = d0 + 70 + r() * 160 * (1 - k); ov.lineWidth = 2 + r() * 6 * (1 - k); ov.beginPath(); ov.moveTo(x + Math.cos(an) * d0, y + Math.sin(an) * d0); ov.lineTo(x + Math.cos(an + .12) * d1, y + Math.sin(an + .12) * d1); ov.stroke(); }
   if (drops) { ov.fillStyle = `rgba(150,25,20,${a * (1 - k * .6)})`; for (let i = 0; i < 14; i++) { const an = r() * TAU, d = 40 + k * (220 + r() * 220); ov.beginPath(); ov.arc(x + Math.cos(an) * d, y + Math.sin(an) * d * .8 + k * k * 260, 4 + r() * 7, 0, TAU); ov.fill(); } }
   ov.restore(); }
-// pacote: bola girando forte
-function spinBallFX(x, y, R, a = 1, opt = {}) { if (a <= 0) return; const col = opt.col ?? BRONZE;
-  ov.save(); ov.globalCompositeOperation = 'lighter'; const g = ov.createRadialGradient(x, y, R * .4, x, y, R * 3.4); g.addColorStop(0, rgbaH(col[1], .45 * a)); g.addColorStop(1, rgbaH(col[2], 0)); ov.fillStyle = g; ov.fillRect(x - R * 3.4, y - R * 3.4, R * 6.8, R * 6.8); ov.restore();
-  swirlDust(x, y, R, a * .9, col); spinSigil(x, y, R * .85, a * (R > 60 ? .55 : .85), col); spinRings(x, y, R, a, { ...opt, col }); if (opt.vib !== false) vibMarks(x, y, R, a * .85); }
-export { BRONZE, CRIMSON, spinRings, spinSigil, swirlDust, vibMarks, vortexTrail, torsionHit, spinBallFX, chefHand, parchment, logSpiral, bodyScrollTex, kaelScrollTex, shellTex, drawSunflower, sunflowerTex, spoonTex, ivyTex, herbTex, drawWater, waterTex, PAINTED, kStones, kSpirals, groundStone, GOLD, RED, glowStroke, spiralFX, sparkBurst, spiralWave, trailFX, auraFX, godRays, birds, dizzyEyes, bez, trailOf, cw, hideStone, TAU, C, wt, closeHand, rot2cam, throwPose };
+// espiral orbital: braços luminosos que nascem rente à borda da bola e se abrem para fora (nunca cobrem a bola)
+function orbitSpiral(x, y, R, a = 1, col = BRONZE, axis = -.5) {
+  if (a <= 0) return; const draw = (g, w, c, al) => { g.strokeStyle = c; g.globalAlpha = al; for (let k = 0; k < 2; k++) { g.lineWidth = w; g.beginPath();
+      for (let i = 0; i <= 60; i++) { const s = i / 60, an = s * 1.5 * TAU - FR.t * 9 + k * PI, rr = R * (1.25 + s * 1.6); const px = Math.cos(an) * rr, py = Math.sin(an) * rr * .62;
+        const X = x + px * Math.cos(axis) - py * Math.sin(axis), Y = y + px * Math.sin(axis) + py * Math.cos(axis); i ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.stroke(); } g.globalAlpha = 1; };
+  glow(g => { g.save(); g.beginPath(); g.rect(x - R * 6, y - R * 6, R * 12, R * 12); g.arc(x, y, R * 1.05, 0, TAU, true); g.clip('evenodd'); draw(g, R * .16, col[2], a); g.restore(); }, 10, .85, [x, y, R]);
+  ov.save(); ov.beginPath(); ov.rect(x - R * 6, y - R * 6, R * 12, R * 12); ov.arc(x, y, R * 1.05, 0, TAU, true); ov.clip('evenodd'); ov.lineCap = 'round'; draw(ov, Math.max(1.2, R * .06), col[1], a * .9); draw(ov, Math.max(1, R * .024), col[0], a); ov.restore(); }
+// a bola GIRANDO: faixas claras que correm pela superfície (recortadas dentro da bola) + brilho especular fixo
+function ballSpin(x, y, R, a = 1, axis = -.5, speed = 18) {
+  if (a <= 0 || R < 4) return; ov.save(); ov.beginPath(); ov.arc(x, y, R * .97, 0, TAU); ov.clip(); ov.translate(x, y); ov.rotate(axis);
+  for (let i = 0; i < 4; i++) { const ph = ((FR.t * speed / TAU + i / 4) % 1), xx = Math.cos(ph * PI) * R; const al = a * .5 * Math.sin(ph * PI);
+    ov.strokeStyle = `rgba(255,236,190,${al})`; ov.lineWidth = Math.max(1, R * .07); ov.beginPath(); ov.ellipse(0, 0, Math.abs(xx), R, 0, -PI / 2, PI / 2, xx < 0); ov.stroke();
+    ov.strokeStyle = `rgba(60,25,8,${al * .8})`; ov.lineWidth = Math.max(1, R * .04); ov.beginPath(); ov.ellipse(0, 0, Math.abs(xx) * .8, R, 0, -PI / 2, PI / 2, xx < 0); ov.stroke(); }
+  ov.restore(); ov.save(); ov.fillStyle = `rgba(255,252,235,${a * .75})`; ov.beginPath(); ov.ellipse(x - R * .35, y - R * .42, R * .2, R * .1, -.6, 0, TAU); ov.fill(); ov.restore(); }
+// pacote: bola girando forte — tudo EM VOLTA da bola; a bola continua à vista, girando
+function spinBallFX(x, y, R, a = 1, opt = {}) { if (a <= 0) return; const col = opt.col ?? BRONZE, ax = opt.axis ?? -.5;
+  ov.save(); ov.beginPath(); ov.rect(x - R * 4, y - R * 4, R * 8, R * 8); ov.arc(x, y, R * 1.02, 0, TAU, true); ov.clip('evenodd'); ov.globalCompositeOperation = 'lighter';
+  const g = ov.createRadialGradient(x, y, R, x, y, R * 3.4); g.addColorStop(0, rgbaH(col[1], .4 * a)); g.addColorStop(1, rgbaH(col[2], 0)); ov.fillStyle = g; ov.fillRect(x - R * 3.4, y - R * 3.4, R * 6.8, R * 6.8); ov.restore();
+  ballSpin(x, y, R, a, ax); swirlDust(x, y, R, a * .9, col); orbitSpiral(x, y, R, a * .8, col, ax); spinRings(x, y, R, a, { ...opt, col }); if (opt.vib !== false) vibMarks(x, y, R, a * .85); }
+export { BRONZE, CRIMSON, orbitSpiral, ballSpin, spinRings, spinSigil, swirlDust, vibMarks, vortexTrail, torsionHit, spinBallFX, chefHand, parchment, logSpiral, bodyScrollTex, kaelScrollTex, shellTex, drawSunflower, sunflowerTex, spoonTex, ivyTex, herbTex, drawWater, waterTex, PAINTED, kStones, kSpirals, groundStone, GOLD, RED, glowStroke, spiralFX, sparkBurst, spiralWave, trailFX, auraFX, godRays, birds, dizzyEyes, bez, trailOf, cw, hideStone, TAU, C, wt, closeHand, rot2cam, throwPose };
