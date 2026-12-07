@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{position:absolute;left:0;top:0}</style>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+</head><body><canvas id="gl" width="1080" height="1920"></canvas><canvas id="ov" width="1080" height="1920"></canvas>
+<script type="module">
+// Ficha do Davi no modelo da série: ANTES (puppet2d.js) x DEPOIS (puppet2d-refinado.js)
+import * as THREE from 'three';
+import * as OLD from '../puppet2d.js';
+import * as NEW from '../puppet2d-refinado.js';
+const W = 1080, H = 1920, R = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true });
+R.setSize(W, H, false); R.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(11, W / H, 1, 200);
+cam.position.set(0, 0, 46); cam.lookAt(0, 0, 0);
+const bg = document.createElement('canvas'); bg.width = 4; bg.height = 256; const bx = bg.getContext('2d'), gr = bx.createLinearGradient(0, 0, 0, 256);
+gr.addColorStop(0, '#6a3c24'); gr.addColorStop(.5, '#8f5a36'); gr.addColorStop(1, '#3c2216'); bx.fillStyle = gr; bx.fillRect(0, 0, 4, 256);
+scene.background = new THREE.CanvasTexture(bg); scene.background.colorSpace = THREE.SRGBColorSpace;
+const SKIN = 0xf7c193;
+const opts = { placket: true, skin: SKIN, shirt: 0xd6cfc0, sleeve: 0xd6cfc0, longSleeve: true, vest: 0x6b4a32, pants: 0x3e3c46, hair: 0x352416, hairStyle: 'curly', longHair: true, beard: 0x6a4a32, loupe: true, belt: 0x3a2a1c, laces: true };
+const views = [['FRENTE', 0], ['3/4', -.8], ['PERFIL', -1.57], ['COSTAS', Math.PI]];
+const all = [];
+[[OLD, 1.66], [NEW, -1.18]].forEach(([M, y]) => views.forEach(([n, a], i) => {
+  const D = M.makeHuman(opts); D.g.position.set(-1.82 + i * 1.213, y, 0); D.g.rotation.y = a; scene.add(D.g);
+  M.pose(D, { lsh: [0, 0, .12], rsh: [0, 0, -.12] }); M.face(D, {}); all.push([M, D]);
+}));
+// close dos sapatos e da mão (só o modelo refinado)
+all.forEach(([M, D]) => M.billboard(D, cam)); all.forEach(([M, D]) => M.billboard(D, cam));
+R.setScissorTest(true);
+const vp = (x, y, w, h) => { R.setViewport(x, H - y - h, w, h); R.setScissor(x, H - y - h, w, h); };
+vp(0, 0, W, H); R.render(scene, cam);
+// closes: sapato e mão (antes x refinado), na vista de frente e de perfil
+const P = new THREE.Vector3(), cell = (D, obj, x, y, w, h, size) => { obj.getWorldPosition(P); const c = new THREE.PerspectiveCamera(4, w / h, 1, 100); const d = size / (2 * Math.tan(2 * Math.PI / 180)); c.position.set(P.x, P.y, d); c.lookAt(P.x, P.y, 0); vp(x, y, w, h); R.setClearColor(0x2a160c); R.clear(); R.render(scene, c); };
+const D = (row, i) => all[row * 4 + i][1];
+cell(D(0, 0), D(0, 0).shoes[1], 40, 1310, 240, 250, .42); cell(D(1, 0), D(1, 0).shoes[1], 290, 1310, 240, 250, .42);
+cell(D(0, 2), D(0, 2).shoes[0], 550, 1310, 240, 250, .42); cell(D(1, 2), D(1, 2).shoes[0], 800, 1310, 240, 250, .42);
+cell(D(0, 0), D(0, 0).rwr, 40, 1620, 240, 250, .4); cell(D(1, 0), D(1, 0).rwr, 290, 1620, 240, 250, .4);
+cell(D(0, 1), D(0, 1).lwr, 550, 1620, 240, 250, .4); cell(D(1, 1), D(1, 1).lwr, 800, 1620, 240, 250, .4);
+const o = document.getElementById('ov').getContext('2d'); o.textAlign = 'center'; o.lineJoin = 'round';
+const txt = (s, x, y, sz = 40, c = '#ffd34a') => { o.font = `900 ${sz}px sans-serif`; o.strokeStyle = '#1a0e08'; o.lineWidth = sz * .2; o.strokeText(s, x, y); o.fillStyle = c; o.fillText(s, x, y); };
+txt('DAVI · MODELO DA SÉRIE', 540, 56, 50);
+txt('ANTES', 540, 108, 34, '#ffffff'); txt('REFINADO', 540, 722, 34, '#ffffff');
+o.strokeStyle = 'rgba(255,211,74,.6)'; o.lineWidth = 4; o.beginPath(); o.moveTo(60, 680); o.lineTo(1020, 680); o.stroke();
+views.forEach(([n], i) => { const x = 540 + (-1.82 + i * 1.213) * 216.7; txt(n, x, 648, 28); txt(n, x, 1262, 28); });
+o.strokeStyle = '#ffd34a'; o.lineWidth = 3; [[40, 1310], [290, 1310], [550, 1310], [800, 1310], [40, 1620], [290, 1620], [550, 1620], [800, 1620]].forEach(([x, y]) => o.strokeRect(x, y, 240, 250));
+[[160, 'ANTES'], [410, 'REFINADO'], [670, 'ANTES'], [920, 'REFINADO']].forEach(([x, s]) => { txt(s, x, 1550, 22, '#fff'); txt(s, x, 1860, 22, '#fff'); });
+txt('SAPATO · FRENTE', 285, 1298, 26); txt('SAPATO · PERFIL', 795, 1298, 26); txt('MÃO · FRENTE', 285, 1608, 26); txt('MÃO · 3/4', 795, 1608, 26);
+window.READY = true;
+</script></body></html>
