@@ -10,6 +10,7 @@ import type { CartItem } from '../types'
 import { itemImage, itemTitle } from './ConfigSummary'
 import { Intro } from './Intro'
 import { BrandSeal, Logo } from './ui'
+import { sizeLabel } from '../data/options'
 
 const NAV = [
   { to: '/modelos', label: 'Modelos' },
@@ -276,7 +277,7 @@ function AddedToBag() {
           {img && <img src={img} alt="" className="h-20 w-20 shrink-0 bg-cream object-cover" />}
           <div>
             <p className="font-serif text-xl text-ink">{itemTitle(item)}</p>
-            <p className="mt-1 text-[13px] text-mocha">{item.type === 'personalizada' ? `Nº ${item.config.size} · personalizada` : `Nº ${item.size} · pronta-entrega`}</p>
+            <p className="mt-1 text-[13px] text-mocha">{item.type === 'personalizada' ? `Tam. ${sizeLabel(item.config.size)} · personalizada` : `Tam. ${sizeLabel(item.size)} · pronta-entrega`}</p>
             <p className="mt-1 text-[14px] text-ink">{money(item.unitPrice)}</p>
           </div>
         </div>

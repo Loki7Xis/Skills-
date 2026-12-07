@@ -1,10 +1,10 @@
 import type { SandalModel } from '../types'
-import { SIZES } from './options'
+import { pairOf, SIZES } from './options'
 
 // Catálogo baseado nas fotos reais do ateliê. Preços DEMONSTRATIVOS.
 // Cada modelo define geometria, opções permitidas e a "assinatura" que preserva sua identidade no 3D.
 
-const allSizes = (unavailable: number[] = []) => SIZES.map((size) => ({ size, available: !unavailable.includes(size) }))
+const allSizes = (unavailable: number[] = []) => SIZES.map((size) => ({ size, available: !unavailable.map(pairOf).includes(size) }))
 
 const LIGHT_BASES = ['off-white', 'areia', 'nude', 'rosa-bebe', 'rosa-cha', 'terracota', 'caramelo', 'grafite', 'preto']
 const ALL_STRAPS = ['cetim-branco', 'cetim-champagne', 'cetim-ouro', 'cetim-rose', 'cetim-rose-gold', 'cetim-malva', 'cetim-bronze', 'cetim-prata', 'cetim-preto']

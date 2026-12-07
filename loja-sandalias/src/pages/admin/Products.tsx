@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { BASE_MODELS, collections, models } from '../../data/models'
 import { readyProducts } from '../../data/catalog'
-import { baseColors, materials, SIZES, stoneColors, strapColors } from '../../data/options'
+import { baseColors, materials, sizeLabel, SIZES, stoneColors, strapColors } from '../../data/options'
 import { OPT_IMG, optImg, PhotoChoices } from '../../components/PhotoChoices'
 import { BASE_CABEDAIS, CABEDAIS, getCabedal, type Cabedal } from '../../montage/cabedais'
 import { ornamentImage } from '../../montage/engine'
@@ -139,7 +139,7 @@ function ModelList({ onEdit, flash }: { onEdit: (m: SandalModel) => void; flash:
                 {!catalogRepo.isBase(m.id) && <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[10.5px] text-gold-deep">novo</span>}
               </p>
               <p className="truncate text-[12px] text-mocha">
-                {collections[m.collection]}, a partir de {money(startingPrice(m.id))}, nº {m.sizes.filter((x) => x.available).map((x) => x.size).join(' ') || 'nenhum'}
+                {collections[m.collection]}, a partir de {money(startingPrice(m.id))}, tam. {m.sizes.filter((x) => x.available).map((x) => sizeLabel(x.size)).join(', ') || 'nenhum'}
               </p>
             </div>
             <Link to={`/personalizar/${m.id}`} className="hidden text-[12px] text-mocha hover:text-ink md:block">Ver na loja</Link>
@@ -185,7 +185,7 @@ function ReadyList({ onEdit, flash }: { onEdit: (p: ReadyProduct) => void; flash
               <div className="min-w-0 flex-1">
                 <p className="text-[14.5px] text-ink">{p.name}</p>
                 <p className="truncate text-[12px] text-mocha">
-                  {money(p.price)}, {p.stock.filter((s) => s.qty > 0).map((s) => `nº ${s.size} (${s.qty})`).join(', ') || 'sem estoque'}
+                  {money(p.price)}, {p.stock.filter((s) => s.qty > 0).map((s) => `${sizeLabel(s.size)} (${s.qty})`).join(', ') || 'sem estoque'}
                 </p>
               </div>
               <span className={`hidden whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] sm:inline ${total === 0 ? 'bg-red-50 text-red-800' : total <= 2 ? 'bg-amber-50 text-amber-800' : 'bg-cream text-mocha'}`}>
@@ -372,7 +372,7 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
     const price = Number(f.basePrice.replace(/\./g, '').replace(',', '.'))
     if (!f.name.trim()) return setError('Dê um nome ao modelo.')
     if (!price || price <= 0) return setError('Informe o preço-base, por exemplo 59,90.')
-    if (!f.sizes.length) return setError('Marque pelo menos uma numeração disponível.')
+    if (!f.sizes.length) return setError('Marque pelo menos um tamanho disponível.')
     const image = f.image || start.images[0] || ''
     let photo = image
     try {
@@ -452,7 +452,7 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
         </Field>
       </div>
       <div>
-        <span className="label">Numerações disponíveis</span>
+        <span className="label">Tamanhos disponíveis</span>
         <div className="mt-2 flex flex-wrap gap-2">
           {SIZES.map((s) => {
             const on = f.sizes.includes(s)
@@ -462,9 +462,9 @@ function ModelEditor({ model, onClose, flash }: { model: SandalModel | 'novo'; o
                 type="button"
                 aria-pressed={on}
                 onClick={() => set('sizes', on ? f.sizes.filter((x) => x !== s) : [...f.sizes, s].sort())}
-                className={`h-10 w-12 border text-[14px] transition ${on ? 'border-espresso bg-espresso text-ivory' : 'border-linen text-mocha hover:border-espresso'}`}
+                className={`h-10 rounded-md border px-3 text-[14px] transition ${on ? 'border-espresso bg-espresso text-ivory' : 'border-linen text-mocha hover:border-espresso'}`}
               >
-                {s}
+                {sizeLabel(s)} BR
               </button>
             )
           })}
@@ -704,17 +704,17 @@ function ReadyEditor({ product, onClose, flash }: { product: ReadyProduct | 'nov
         <input id="r-price" inputMode="decimal" className="field max-w-[160px]" value={f.price} onChange={(e) => set('price', e.target.value)} placeholder="89,90" />
       </Field>
       <div>
-        <span className="label">Estoque por numeração</span>
-        <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-7">
+        <span className="label">Estoque por tamanho</span>
+        <div className="mt-2 grid grid-cols-4 gap-2">
           {SIZES.map((s) => (
             <label key={s} className="flex flex-col items-center gap-1 border border-linen py-2 focus-within:border-espresso">
-              <span className="text-[12px] text-mocha">{s}</span>
+              <span className="text-[12px] text-mocha">{sizeLabel(s)}</span>
               <input
                 type="number"
                 min={0}
                 max={99}
                 inputMode="numeric"
-                aria-label={`Estoque do número ${s}`}
+                aria-label={`Estoque do tamanho ${sizeLabel(s)}`}
                 value={f.stock[s]}
                 onChange={(e) => set('stock', { ...f.stock, [s]: Number(e.target.value) })}
                 className="w-12 border-0 bg-transparent p-0 text-center text-[16px] text-ink focus:outline-none focus:ring-0"

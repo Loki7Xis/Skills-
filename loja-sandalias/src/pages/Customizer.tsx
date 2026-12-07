@@ -7,7 +7,7 @@ import { ProductionNote, Swatch } from '../components/ui'
 import { operation } from '../config/brand'
 import { inspirations } from '../data/catalog'
 import { collections, getModel, models } from '../data/models'
-import { baseColors, findColor, materials, stoneColors, strapColors } from '../data/options'
+import { baseColors, findColor, materials, sizeLabel, stoneColors, strapColors } from '../data/options'
 import { money, priceBreakdown, priceOf } from '../lib/pricing'
 import { isMaterialOn, isModelOn, useSettings } from '../lib/settings'
 import { CABEDAIS, getCabedal } from '../montage/cabedais'
@@ -18,7 +18,7 @@ import type { MontageChoice, SandalConfig, SandalModel } from '../types'
 
 const STEPS = [
   { id: 'modelo', label: 'Modelo' },
-  { id: 'numeracao', label: 'Numeração' },
+  { id: 'numeracao', label: 'Tamanho' },
   { id: 'base', label: 'Base' },
   { id: 'tiras', label: 'Tiras' },
   { id: 'cabedal', label: 'Cabedal' },
@@ -169,7 +169,7 @@ function Editor({ model }: { model: SandalModel }) {
   }
   const next = () => {
     if (step === 'numeracao' && !config.size) {
-      setError('Escolha a numeração para continuar.')
+      setError('Escolha o tamanho para continuar.')
       return
     }
     if (idx < steps.length - 1) go(steps[idx + 1].id)
@@ -178,7 +178,7 @@ function Editor({ model }: { model: SandalModel }) {
 
   const addToCart = () => {
     if (!config.size) {
-      setError('Escolha a numeração antes de adicionar à sacola.')
+      setError('Escolha o tamanho antes de adicionar à sacola.')
       go('numeracao')
       return
     }
@@ -249,7 +249,7 @@ function Editor({ model }: { model: SandalModel }) {
               <button
                 key={s.id}
                 data-active={s.id === step}
-                onClick={() => (s.id === 'modelo' || i <= idx || config.size ? go(s.id) : setError('Escolha a numeração primeiro.'))}
+                onClick={() => (s.id === 'modelo' || i <= idx || config.size ? go(s.id) : setError('Escolha o tamanho primeiro.'))}
                 className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] transition ${
                   s.id === step ? 'bg-espresso text-ivory' : i < idx ? 'text-espresso hover:bg-cream' : 'text-taupe hover:bg-cream'
                 }`}
@@ -527,25 +527,30 @@ function StepModel({ model }: { model: SandalModel }) {
 function StepSize({ model, value, onChange }: { model: SandalModel; value: number | null; onChange: (v: number) => void }) {
   return (
     <div>
-      <p className="text-[14px] leading-relaxed text-mocha">Selecione a numeração. Tamanhos indisponíveis para este modelo aparecem esmaecidos.</p>
-      <div className="mt-6 grid grid-cols-4 gap-2.5 sm:grid-cols-7 lg:grid-cols-4">
+      <p className="text-[17px] text-ink">
+        Tamanho: <strong className="font-semibold">{value ? `${sizeLabel(value)} BR` : 'Escolha'}</strong>
+      </p>
+      <div className="mt-3 grid grid-cols-4 gap-2">
         {model.sizes.map((s) => (
           <button
             key={s.size}
+            type="button"
+            aria-pressed={value === s.size}
             disabled={!s.available}
             onClick={() => onChange(s.size)}
-            className={`relative h-14 border text-[17px] transition disabled:cursor-not-allowed ${
-              value === s.size ? 'border-espresso bg-espresso text-ivory' : 'border-linen text-ink hover:border-espresso'
-            } disabled:border-sand disabled:text-linen`}
+            className={`relative h-12 whitespace-nowrap rounded-md border px-1 text-[15px] transition disabled:cursor-not-allowed ${
+              value === s.size ? 'border-espresso bg-espresso text-ivory' : 'border-linen bg-white text-ink hover:border-espresso'
+            } disabled:border-sand disabled:bg-transparent disabled:text-linen`}
           >
-            {s.size}
-            {!s.available && <span className="absolute inset-x-3 top-1/2 h-px -rotate-[20deg] bg-linen" />}
+            {sizeLabel(s.size)} BR
+            {!s.available && <span className="absolute inset-x-3 top-1/2 h-px -rotate-[12deg] bg-linen" />}
           </button>
         ))}
       </div>
+      <p className="mt-3 text-[12.5px] text-mocha">Tamanhos indisponíveis para este modelo aparecem esmaecidos.</p>
       <div className="mt-6 bg-cream/70 p-4 text-[12.5px] leading-relaxed text-mocha">
         <p className="text-ink">Guia rápido</p>
-        Meça o pé do calcanhar ao dedão e some 1 cm. 22,5 cm → 35 · 23,5 cm → 36 · 24 cm → 37 · 25 cm → 38 · 25,5 cm → 39.
+        Escolha o par que tem o número que você calça: quem calça 36 escolhe 35-36, quem calça 37 escolhe 37-38.
       </div>
     </div>
   )
@@ -583,7 +588,7 @@ function StepReview({
   const cab = getCabedal(m.cabedal)
   const rows: { label: string; value: string; hex?: string; step: StepId }[] = [
     { label: 'Modelo', value: model.name, step: 'modelo' },
-    { label: 'Numeração', value: config.size ? String(config.size) : 'Escolher', step: 'numeracao' },
+    { label: 'Tamanho', value: config.size ? sizeLabel(config.size) : 'Escolher', step: 'numeracao' },
     { label: 'Base', value: `${SHAPES.find((s) => s.id === m.formato)?.name} ${findColor(baseColors, config.baseColor).name.toLowerCase()}${m.sola === 'estrelas' ? ', com estrelas' : ''}`, hex: findColor(baseColors, config.baseColor).hex, step: 'base' },
     { label: 'Tiras', value: `${findColor(strapColors, config.strapColor).name}, ${FINISHES.find((f) => f.id === m.acab)?.name.toLowerCase()}`, hex: findColor(strapColors, config.strapColor).hex, step: 'tiras' },
     ...(cab ? [{ label: 'Cabedal', value: cab.name, step: 'cabedal' as StepId }] : []),

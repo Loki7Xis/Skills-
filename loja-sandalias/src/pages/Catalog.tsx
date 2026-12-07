@@ -18,7 +18,7 @@ export default function Catalog() {
           <p className="eyebrow animate-fade-up">Sob encomenda</p>
           <h1 className="animate-fade-up delay-1 mt-4 text-[44px] leading-tight sm:text-[60px]">Modelos para personalizar</h1>
           <p className="animate-fade-up delay-2 mt-4 max-w-xl text-[15px] leading-relaxed text-mocha">
-            Cada modelo é uma base com identidade própria. Escolha a numeração, as cores, um cabedal pronto ou as pedras e enfeites, vendo a foto de cada opção.
+            Cada modelo é uma base com identidade própria. Escolha o tamanho, as cores, um cabedal pronto ou as pedras e enfeites, vendo a foto de cada opção.
           </p>
         </div>
         <div className="animate-fade-up delay-3 max-w-sm">

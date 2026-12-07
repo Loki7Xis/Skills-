@@ -129,7 +129,7 @@ export default function OrderDetail() {
                           <td className="py-2.5 text-ink">
                             <span className="flex items-center gap-2">
                               {r.hex && <span className="h-4 w-4 shrink-0 rounded-full ring-1 ring-black/10" style={{ background: r.hex }} />}
-                              <span className={r.label === 'Numeração' ? 'font-serif text-[22px] leading-none' : ''}>{r.value}</span>
+                              <span className={r.label === 'Tamanho' ? 'font-serif text-[22px] leading-none' : ''}>{r.value}</span>
                             </span>
                           </td>
                         </tr>

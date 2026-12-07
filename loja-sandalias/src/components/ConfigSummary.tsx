@@ -1,6 +1,6 @@
 import { getReady } from '../data/catalog'
 import { getModel } from '../data/models'
-import { baseColors, decorationStyles, findColor, materials, positions, stoneColors, strapColors } from '../data/options'
+import { baseColors, decorationStyles, findColor, materials, positions, sizeLabel, stoneColors, strapColors } from '../data/options'
 import type { CartItem, SandalConfig } from '../types'
 import { getCabedal } from '../montage/cabedais'
 import { CHAINS, FINISHES, getOrnament, getStone } from '../montage/options'
@@ -13,7 +13,7 @@ export function configRows(config: SandalConfig) {
     const cab = getCabedal(m.cabedal)
     return [
       { label: 'Modelo', value: model?.name ?? config.modelId },
-      { label: 'Numeração', value: config.size ? String(config.size) : '—' },
+      { label: 'Tamanho', value: sizeLabel(config.size) },
       { label: 'Formato', value: m.formato === 'sandalia' ? 'Sandália com tira no calcanhar' : 'Chinelo' },
       { label: 'Cor da base', value: findColor(baseColors, config.baseColor).name + (m.sola === 'estrelas' ? ', sola com estrelas' : ''), hex: findColor(baseColors, config.baseColor).hex },
       { label: 'Tiras', value: `${findColor(strapColors, config.strapColor).name}, ${FINISHES.find((f) => f.id === m.acab)?.name.toLowerCase()}`, hex: findColor(strapColors, config.strapColor).hex },
@@ -34,7 +34,7 @@ export function configRows(config: SandalConfig) {
   }
   return [
     { label: 'Modelo', value: model?.name ?? config.modelId },
-    { label: 'Numeração', value: config.size ? String(config.size) : '—' },
+    { label: 'Tamanho', value: sizeLabel(config.size) },
     { label: 'Cor da base', value: findColor(baseColors, config.baseColor).name, hex: findColor(baseColors, config.baseColor).hex },
     { label: 'Cor das tiras', value: findColor(strapColors, config.strapColor).name, hex: findColor(strapColors, config.strapColor).hex },
     { label: 'Tom das pedras', value: findColor(stoneColors, config.stoneColor).name, hex: findColor(stoneColors, config.stoneColor).hex },
@@ -79,7 +79,7 @@ export function ReadySummary({ item }: { item: Extract<CartItem, { type: 'pronta
     <dl className="grid gap-y-1.5 text-[12.5px]">
       {[
         ['Tipo', 'Pronta-entrega'],
-        ['Numeração', String(item.size)],
+        ['Tamanho', sizeLabel(item.size)],
         ['Cor', p.color],
         ['Decoração', p.decoration],
       ].map(([k, v]) => (

@@ -8,6 +8,7 @@ import { useSold } from '../lib/orders'
 import { money } from '../lib/pricing'
 import { writeJSON } from '../lib/storage'
 import { cart, useCart } from '../store/cart'
+import { sizeLabel } from '../data/options'
 
 // ——— Pronta-entrega ———
 export function ReadyMade() {
@@ -20,7 +21,7 @@ export function ReadyMade() {
       <h1 className="animate-fade-up delay-1 mt-4 text-[44px] leading-tight sm:text-[60px]">Prontas para você</h1>
       <div className="animate-fade-up delay-2 mt-4 flex max-w-2xl items-start gap-3 text-[15px] leading-relaxed text-mocha">
         <PackageCheck className="mt-1 h-5 w-5 shrink-0 text-gold" strokeWidth={1.3} />
-        <p>Peças já bordadas, em estoque. Não passam pela fila de produção: são separadas e despachadas em até 1 dia útil. Quantidades limitadas por numeração.</p>
+        <p>Peças já bordadas, em estoque. Não passam pela fila de produção: são separadas e despachadas em até 1 dia útil. Quantidades limitadas por tamanho.</p>
       </div>
       <div className="mt-14 grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
         {readyProducts.map((p, i) => {
@@ -69,14 +70,14 @@ function ReadyCard({ product: p, inCart }: { product: (typeof readyProducts)[num
               key={s.size}
               disabled={!avail}
               onClick={() => setSize(s.size)}
-              className={`h-10 min-w-[48px] border px-3 text-[14px] transition ${size === s.size ? 'border-espresso bg-espresso text-ivory' : 'border-linen hover:border-espresso'} disabled:border-sand disabled:text-linen disabled:line-through`}
+              className={`h-10 rounded-md border px-3 text-[14px] transition ${size === s.size ? 'border-espresso bg-espresso text-ivory' : 'border-linen hover:border-espresso'} disabled:border-sand disabled:text-linen disabled:line-through`}
             >
-              {s.size}
+              {sizeLabel(s.size)} BR
             </button>
           )
         })}
       </div>
-      <p className="mt-2 text-[12px] text-mocha">{size ? `${left} ${left === 1 ? 'unidade disponível' : 'unidades disponíveis'} no nº ${size}` : 'Esgotado'}</p>
+      <p className="mt-2 text-[12px] text-mocha">{size ? `${left} ${left === 1 ? 'unidade disponível' : 'unidades disponíveis'} no tamanho ${sizeLabel(size)}` : 'Esgotado'}</p>
       <button
         disabled={!size || left <= 0}
         onClick={() => size && cart.add({ type: 'pronta-entrega', productId: p.id, size, unitPrice: p.price, qty: 1 })}

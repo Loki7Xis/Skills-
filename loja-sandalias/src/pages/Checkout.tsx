@@ -8,6 +8,7 @@ import { cardAvailable, isRemote, pixOrder, startPayment } from '../lib/remote'
 import { cartSubtotal, money, shippingFor } from '../lib/pricing'
 import { cart, useCart } from '../store/cart'
 import type { Address, Customer } from '../types'
+import { sizeLabel } from '../data/options'
 
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ')
 
@@ -270,7 +271,7 @@ export default function Checkout() {
                   <div className="flex-1 text-[13px]">
                     <p className="font-serif text-[17px] leading-tight text-ink">{itemTitle(it)}</p>
                     <p className="text-mocha">
-                      Nº {it.type === 'personalizada' ? it.config.size : it.size} · {it.qty}x
+                      Tam. {sizeLabel(it.type === 'personalizada' ? it.config.size : it.size)} · {it.qty}x
                     </p>
                   </div>
                   <p className="text-[13px]">{money(it.unitPrice * it.qty)}</p>

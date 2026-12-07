@@ -76,6 +76,11 @@ npm run build && cp supabase/config.producao.js dist/config.js && (cd dist && zi
 - **Estoque da pronta-entrega:** o gatilho `orders_stock_on_paid` baixa o estoque (no `store_state.catalog.ready`) uma única vez quando o pedido sai de "recebido" (`orders.stock_applied`). `ready_sold()` agora conta só reservas sem pagamento dos últimos 2 dias.
 - **Aviso de pedido novo:** no painel (sininho, faixa, título da aba e aviso do navegador) e por e-mail pela função `aviso-pedido` (`orders.notified_at`, RPC `admin_emails` só para o servidor). O e-mail só liga com o secret `RESEND_API_KEY`: passo a passo em `supabase/AVISOS.md`.
 
+### Tamanhos em pares (07/12/2026)
+- A cliente escolhe **33-34, 35-36, 37-38 ou 39-40 BR**. Cada par é guardado pelo primeiro número (`SIZES = [33, 35, 37, 39]` em `src/data/options.ts`); `sizeLabel()` mostra "35-36" e `pairOf()` leva números avulsos antigos (36, 38…) para o par.
+- `lib/catalog.ts` converte na hora tamanhos e estoques antigos; o estoque da pronta-entrega no banco já foi convertido para pares (o gatilho de baixa compara o número exato).
+- O servidor escreve "tam. 35-36" no e-mail de aviso e no Mercado Pago.
+
 ### Motor da montagem de fotos (base das fotos das opções)
 - **Código**: `src/montage/`.
   - `engine.ts`: motor em canvas. Pinta a foto da base mantendo a textura e posiciona acabamento, pedras, corrente e enfeites pelo eixo medido de cada tira.

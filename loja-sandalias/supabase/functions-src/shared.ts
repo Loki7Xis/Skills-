@@ -83,7 +83,10 @@ export async function reprice(order: OrderRow) {
   return { items, subtotal, shipping, total: round(subtotal + shipping), models, ready }
 }
 
+/** Numeração em pares: 35 → "35-36" (36 também vira 35-36). */
+const pairLabel = (n: number | null) => (n ? `${n % 2 ? n : n - 1}-${(n % 2 ? n : n - 1) + 1}` : '?')
+
 export const itemTitle = (it: CartItem, models: ModelLite[], ready: ReadyLite[]) =>
   it.type === 'personalizada'
-    ? `Sandália ${models.find((m) => m.id === it.config.modelId)?.name ?? 'personalizada'} nº ${it.config.size}`
-    : `${ready.find((p) => p.id === it.productId)?.name ?? 'Sandália'} nº ${it.size} (pronta-entrega)`
+    ? `Sandália ${models.find((m) => m.id === it.config.modelId)?.name ?? 'personalizada'} tam. ${pairLabel(it.config.size)}`
+    : `${ready.find((p) => p.id === it.productId)?.name ?? 'Sandália'} tam. ${pairLabel(it.size)} (pronta-entrega)`

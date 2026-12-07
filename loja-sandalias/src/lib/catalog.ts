@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { archivedReady, BASE_READY, readyProducts } from '../data/catalog'
 import { archivedModels, BASE_MODELS, models } from '../data/models'
 import { archivedCabedais, BASE_CABEDAIS, CABEDAIS, type Cabedal } from '../montage/cabedais'
+import { pairOf, SIZES } from '../data/options'
 import type { ReadyProduct, SandalModel } from '../types'
 import { isRemote, loadState, saveState, uploadPhoto, watchState } from './remote'
 import { createStore, uid } from './storage'
@@ -28,6 +29,16 @@ interface CatalogState {
 
 const store = createStore<CatalogState>('catalog', () => ({ edits: {}, removed: [], custom: [], trash: [], ready: null, readyTrash: [] }))
 
+/** Numeração em pares: dados antigos com número avulso (36, 38…) passam para o par (35-36, 37-38…). */
+const pairSizes = (sizes: SandalModel['sizes']) => SIZES.map((size) => ({ size, available: sizes.some((s) => pairOf(s.size) === size && s.available) }))
+function pairStock(p: ReadyProduct): ReadyProduct {
+  if (p.stock.every((s) => s.size === pairOf(s.size))) return p
+  const qty = new Map<number, number>()
+  for (const s of p.stock) qty.set(pairOf(s.size), (qty.get(pairOf(s.size)) ?? 0) + s.qty)
+  return { ...p, stock: [...qty].sort((a, b) => a[0] - b[0]).map(([size, q]) => ({ size, qty: q })) }
+}
+const pairModel = (m: SandalModel): SandalModel => ({ ...m, sizes: pairSizes(m.sizes) })
+
 /** Recalcula as listas vivas (mutadas no lugar para que getModel e afins enxerguem). */
 function apply() {
   const s = store.get()
@@ -35,9 +46,9 @@ function apply() {
     ...BASE_MODELS.filter((m) => !s.removed.includes(m.id)).map((m) => ({ ...m, ...(s.edits[m.id] ?? {}) })),
     ...s.custom.map((m) => ({ ...m, ...(s.edits[m.id] ?? {}) })),
   ]
-  models.splice(0, models.length, ...live)
+  models.splice(0, models.length, ...live.map(pairModel))
   archivedModels.splice(0, archivedModels.length, ...s.trash, ...BASE_MODELS.filter((m) => s.removed.includes(m.id)))
-  readyProducts.splice(0, readyProducts.length, ...(s.ready ?? BASE_READY))
+  readyProducts.splice(0, readyProducts.length, ...(s.ready ?? BASE_READY).map(pairStock))
   archivedReady.splice(0, archivedReady.length, ...s.readyTrash)
   CABEDAIS.splice(0, CABEDAIS.length, ...(s.cabedais ?? BASE_CABEDAIS))
   archivedCabedais.splice(0, archivedCabedais.length, ...(s.cabedaisTrash ?? []))

@@ -1,5 +1,5 @@
 import { getModel } from '../../data/models'
-import { materials } from '../../data/options'
+import { materials, sizeLabel } from '../../data/options'
 import { getReady } from '../../data/catalog'
 import type { CartItem, Order, OrderStatus } from '../../types'
 
@@ -20,10 +20,10 @@ export function itemLine(it: CartItem) {
   if (it.type === 'personalizada') {
     const m = getModel(it.config.modelId)
     const mats = it.config.materials.map((id) => materials.find((x) => x.id === id)?.name).join(', ')
-    return `${m?.name ?? ''} — nº ${it.config.size} — ${mats || 'sem aplicações'}${it.qty > 1 ? ` (${it.qty} pares)` : ''}`
+    return `${m?.name ?? ''} — tam. ${sizeLabel(it.config.size)} — ${mats || 'sem aplicações'}${it.qty > 1 ? ` (${it.qty} pares)` : ''}`
   }
   const p = getReady(it.productId)
-  return `${p?.name ?? ''} — nº ${it.size} — pronta-entrega${it.qty > 1 ? ` (${it.qty})` : ''}`
+  return `${p?.name ?? ''} — tam. ${sizeLabel(it.size)} — pronta-entrega${it.qty > 1 ? ` (${it.qty})` : ''}`
 }
 
 export function daysLeft(o: Order) {

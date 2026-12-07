@@ -9,7 +9,7 @@ import { CABEDAIS } from '../montage/cabedais'
 import { brand, operation } from '../config/brand'
 import { comingSoon, inspirations, readyProducts } from '../data/catalog'
 import { getModel, models } from '../data/models'
-import { materials } from '../data/options'
+import { materials, sizeLabel } from '../data/options'
 import { money } from '../lib/pricing'
 import { isModelOn, useSettings } from '../lib/settings'
 
@@ -298,7 +298,7 @@ export default function Home() {
         <div className="mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { icon: Palette, t: 'Escolha o modelo', d: 'Cada modelo nasce de uma peça real do ateliê, com identidade própria.' },
-            { icon: Gem, t: 'Personalize', d: 'Numeração, cores, materiais, estilo e posição — vendo a foto de cada opção.' },
+            { icon: Gem, t: 'Personalize', d: 'Tamanho, cores, cabedal, pedras e enfeites, vendo a foto de cada opção.' },
             { icon: Hand, t: 'Bordamos à mão', d: `Sua sandália é montada especialmente para você em até ${operation.productionDays} dias.` },
             { icon: Package, t: 'Receba em casa', d: 'Embalada com cuidado e enviada para todo o Brasil.' },
           ].map((s, i) => (
@@ -405,7 +405,7 @@ export default function Home() {
                 <img src={p.image} alt="" loading="lazy" className="h-20 w-16 object-cover" />
                 <div className="flex-1">
                   <p className="font-serif text-xl text-ink">{p.name}</p>
-                  <p className="text-[12px] text-mocha">Nº {p.stock.filter((s) => s.qty > 0).map((s) => s.size).join(', ') || 'esgotado'}</p>
+                  <p className="text-[12px] text-mocha">Tam. {p.stock.filter((s) => s.qty > 0).map((s) => sizeLabel(s.size)).join(', ') || 'esgotado'}</p>
                 </div>
                 <p className="text-[14px] text-ink">{money(p.price)}</p>
                 <ArrowRight className="h-4 w-4 -translate-x-2 text-gold opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />

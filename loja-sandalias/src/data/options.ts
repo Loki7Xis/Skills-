@@ -70,4 +70,9 @@ export const positions: PositionOption[] = [
   { id: 'placa', name: 'Placa frontal', description: 'Bordado completo sobre a placa da sandália.', price: 0 },
 ]
 
-export const SIZES = [34, 35, 36, 37, 38, 39, 40]
+/** Numeração em pares (como as rasteiras de borracha): cada número representa o par que começa nele. */
+export const SIZES = [33, 35, 37, 39]
+/** Par da numeração: 36 → 35 (35-36). Pedidos e estoques antigos com número avulso caem no par certo. */
+export const pairOf = (n: number) => (n % 2 ? n : n - 1)
+/** Texto da numeração: 35 → "35-36". */
+export const sizeLabel = (n: number | null | undefined) => (n ? `${pairOf(n)}-${pairOf(n) + 1}` : '—')
