@@ -105,6 +105,10 @@ scripts/render_all.sh                    # render final (~1h30 com 4 CPUs)
 
 - **Parte 3: PRONTA.** `o-giro-parte3-final.mp4` (1080×1920, 30 fps, 2:01). Planos em `parts/parte3.js`, base comum em `parts/comum.js`, áudio em `audio_parte3.py`, narração `narration-parte3.json` (1.942 créditos). Luta estendida com `extend-parte3.json` (momentos de ação sem fala).
 
+- **Parte 4 "Seis Segundos": PRONTA.** `o-giro-parte4-final.mp4` (1080×1920, 30 fps, 2:48). Planos em `parts/parte4.js`, cavalo em `parts/horse.js`, efeitos em `parts/fx.js`, áudio em `audio_parte4.py`, ação sem fala em `extend-parte4.json`. Luta refeita para ser legível (lado a lado, batidas claras, golpe final em sequência: herói, arremesso, close da esfera girando, coroa, impacto).
+- **Parte 3 refeita sem órbitas** (pedras na palma e arremessos; "Na real" do frisbee).
+- **Regras do usuário:** esferas/pedras são ARREMESSADAS (nunca flutuam orbitando o corpo); Ramiro é careca; Davi a cavalo sempre de três-quartos para a câmera, uma perna no estribo; lutas legíveis, com batidas claras e cenas de impacto.
+
 ## 8b. Como a Parte 2 foi montada
 - `main.js?p=2` carrega `build/p2/timeline.json` e `parts/parte2.js` (que recebe tudo por `window.G`). A Parte 1 continua igual (`?p=1`).
 - `scripts/prepare_narration.sh 2`, `scripts/preview_part.sh 2` (prévia 15 fps) e `scripts/render_all.sh 2` (final).
