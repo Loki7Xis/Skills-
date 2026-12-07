@@ -1,138 +1,159 @@
 # O GIRO: estado do projeto e onde paramos
 
-> Documento de passagem de bastão. Leia isto primeiro numa sessão nova.
-> Repositório: `loki7xis/skills-`, branch **`claude/laughing-goodall-fdt7k8`** (continua de `claude/brave-davinci-5inxjf`), pasta **`video-o-giro/`**.
-> Última atualização: 06/12/2026.
+> Documento de passagem de bastão. **Leia isto primeiro numa sessão nova.**
+> Repositório: `loki7xis/skills-`, branch **`claude/laughing-goodall-fdt7k8`** (continua a antiga `claude/brave-davinci-5inxjf`), pasta **`video-o-giro/`**.
+> Última atualização: 07/12/2026.
 
 ---
 
 ## 1. Resumo em 30 segundos
-- Série de vídeos verticais (TikTok/Reels) **"O Giro"**, no formato "explicador animado": gancho "E se tu…", ação, "Na real…" com ciência verdadeira, legendas de 1 a 3 palavras com palavra-chave em amarelo, e cliffhanger para a próxima parte.
-- História original do usuário: **Davi**, relojoeiro que perde a coordenação das mãos num acidente, vaga 3 anos e encontra um **monge** que ensina o "Giro", inspirado no conceito de spin de JoJo (Steel Ball Run). JoJo aparece só como **citação falada**, sem visual nem elementos da obra.
-- **Parte 1: PRONTA.** Arquivo `o-giro-parte1-final.mp4` (1080×1920, 30 fps, 1:54).
-- **Parte 2: PRONTA.** Arquivo `o-giro-parte2-final.mp4` (1080×1920, 30 fps, 2:01). Planos em `parts/parte2.js`, áudio em `audio_parte2.py`, roteiro em `narration-parte2.json` (ElevenLabs, 2.054 créditos, MP3 em `assets/`).
+
+- Série de vídeos verticais (TikTok/Reels) **"O Giro"**, no formato "explicador animado": gancho "E se tu…", ação, "Na real…" com ciência verdadeira, "Isso existe", legendas de 1 a 3 palavras com palavra-chave em amarelo, e cliffhanger + CTA para a próxima parte.
+- História original do usuário: **Davi**, relojoeiro que perde a coordenação das mãos num acidente, encontra um **monge** que ensina o **Giro** (inspirado no conceito de spin de JoJo / Steel Ball Run). JoJo aparece **só como citação falada** ("Que nem o Gyro, de JoJo", "Que nem o Wekapipo, de JoJo"), nunca em visual, nome de técnica, objeto ou personagem.
+- **Partes 1, 2, 3 e 4 estão PRONTAS** (ver seção 2). A próxima é a **Parte 5**.
 
 ---
 
-## 2. Onde paramos (próximo passo)
-1. **O usuário precisa aprovar o roteiro da Parte 2** (`roteiro-o-giro-parte2.md`). A versão atual já incorpora o guia de Spin que ele enviou: "o Giro nasceu pra curar", o giro passa para o que toca (ondas em espiral), a pedra volta para a mão (bumerangue) e a espiral áurea (girassol). Mitologia própria: "Giro que cura" × "Giro que machuca"; vilão **Kael**.
-2. Depois da aprovação, produzir a Parte 2 (ver seção 8).
+## 2. Situação de cada parte
+
+| Parte | Arquivo final | Duração | Resumo |
+|---|---|---|---|
+| 1 | `o-giro-parte1-final.mp4` | 1:54 | Acidente, monge, a pedra que gira na palma segura o tremor; "a pedra era só a rodinha". |
+| 2 | `o-giro-parte2-final.mp4` | 2:01 | "O Giro nasceu pra curar"; giro passa pro que toca (água em espiral); bumerangue; girassol 137,5°; cadeia cinética; tontura; o chefe gira até a parede só com o toque; pergaminho com espiral e o nome **Kael**. |
+| 3 | `o-giro-parte3-final.mp4` | 2:19 | **Refeita sem órbitas.** Kael desce do muro; regra "o giro nasce na mão de quem gira"; frisbee; pedra grande solta 3 pedrinhas (inspirado no Wekapipo) e o monge perde a metade esquerda do mundo (heminegligência); Davi vira o "olho esquerdo"; luta estendida; as pedras se anulam paradas no ar; a onda volta pra mão do Kael; **Kael rouba o pergaminho do Giro que cura e foge**; CTA "o Davi vai atrás dele?". |
+| 4 | `o-giro-parte4-final.mp4` | 2:48 | **"Seis Segundos".** O sino vira duas esferas de bronze; Davi grava sulcos; cavalo **Spirit**; 5 km de serra; cabana de relógios; vilão **Ramiro Toledo, o Relojoeiro Reverso** (volta 6 s; fraqueza: quem volta junto lembra, parece déjà vu); luta legível em 4 atos; golpe final cinematográfico; relógios param; Kael amarrado; "o mestre dele para o tempo inteiro"; Olho do Redemoinho no horizonte. |
+
+Prévias e versões intermediárias (`*-previa.mp4`, `*-luta-previa.mp4`) estão no `.gitignore`.
 
 ---
 
-## 3. Preferências e decisões do usuário (importante)
-- Comunicação em **português**. Narração em português com "tu" gaúcho ("bah", "guri"), no estilo do canal de referência.
-- **Visual: personagens 2D detalhados dentro de cenários 3D** (hipótese 2.5D). O usuário pediu explicitamente para **não mudar o aspecto 2D**.
-- **Estilo de referência** (2º vídeo de referência, do mesmo canal): sem contorno escuro, fio creme no lado da luz, sombreamento suave, rosto mínimo, cabelo como massa sólida com um arco de brilho, árvores de discos em 3 verdes, chão de lajotas poligonais, tom dourado levemente dessaturado, vinheta e vazamento de luz laranja. Detalhes em `ANALISE-ESTILO.md`.
-- **Ação com cara de anime**: linhas de foco e de velocidade, quadros de impacto (invertido e posterizado), tremor, soco de zoom, retícula de mangá, onomatopeias ("CRASH!", "TÓC!", "PLOFT!", "VRRRM!").
-- **Narração no ElevenLabs** (autorizada pelo usuário): voz **Wesley Bessa** (`voice_id WFSxKvz27RguNRD3Phoq`), modelo **eleven_v4**, uma tomada só para o texto inteiro, `generations_count=1`. A Parte 1 custou 1.905 créditos.
-- Efeitos sonoros **abaixo** da narração (com ducking). Som do giro original, inspirado no clima do anime.
-- O usuário pergunta "cadê o vídeo?" com frequência: **mande prévias e o vídeo final assim que ficarem prontos**, e informe o tempo estimado de render.
-- Não use nomes, personagens, objetos ou visuais de JoJo nem do canal de referência (@rmhkaiser). Mantenha a mitologia própria.
+## 3. Preferências e regras do usuário (IMPORTANTE)
+
+**Comunicação e narração**
+- Comunicação em **português**. Narração com "tu" gaúcho ("bah", "guri"), no estilo do canal de referência.
+- O usuário pergunta **"cadê?"** com frequência: mande prévias assim que ficarem prontas e informe o tempo estimado de render.
+- **Sempre aprovar o roteiro antes de produzir.** Para lutas, mandar **storyboard** (quadros por batida) antes do render (proposta pendente, ver seção 9).
+
+**Visual**
+- Personagens **2D detalhados** dentro de cenários 3D (2.5D). **Não mudar o aspecto 2D** (o usuário perguntou sobre cavalo 3D: decidimos manter 2D por coerência).
+- Estilo do 2º vídeo de referência: sem contorno escuro, fio creme no lado da luz, degradê suave, rosto mínimo, cabelo como massa sólida, árvores de discos, lajotas, tom dourado dessaturado, vinheta. Detalhes em `ANALISE-ESTILO.md`.
+- **Detalhes em tudo:** cenários ricos (o usuário pediu explicitamente), melhorar a cada vídeo.
+- Linguagem de anime: linhas de foco e velocidade, quadros de impacto, tremor, soco de zoom, retícula, onomatopeias.
+
+**Regras de mitologia e encenação (definidas pelo usuário)**
+1. **O giro nasce na mão de quem gira.** O portador precisa tocar e girar o objeto com a própria mão (como o Gyro com as esferas). Vale para todos.
+2. **Esferas e pedras são ARREMESSADAS.** Nunca ficam flutuando ou orbitando em volta do corpo (Davi e Kael). No máximo giram **na palma**.
+3. **Choque de giros:** sem feixe de energia. As pedras param no ar, cada uma girando num sentido, soltando ondas, até a rotação parar porque se anulam.
+4. **Ramiro é careca** em todas as cenas.
+5. **Davi a cavalo:** sempre de três-quartos para a câmera (rosto visível), uma perna até o estribo, a outra escondida atrás do cavalo.
+6. **Lutas épicas, mas legíveis:** batidas claras (começo, meio, resultado), pausa no impacto, os dois lado a lado na tela, e cenas de impacto (ex.: arremesso → close da esfera girando → quadro de impacto).
+7. Poderes dos vilões **inspirados** em vilões de JoJo, mas com nome, visual e mitologia próprios, e sempre dentro das regras do Giro.
+
+**Originalidade:** sem nomes, visuais, roupas, técnicas ou objetos da obra (nada de esferas de aço; as do Davi são de **bronze do sino**). O cavalo Spirit **não copia** o personagem do filme da imagem que o usuário enviou: só a pelagem baia (cor real de cavalo), com marcas próprias (estrela branca na testa, conta de bronze na crina, manta vermelha do mosteiro).
 
 ---
 
-## 4. Arquivos do projeto (`video-o-giro/`)
+## 4. Mitologia acumulada
+
+- **Giro que cura** (dourado) × **Giro que machuca** (vermelho).
+- **Monge**: mestre do Davi e do Kael (Kael foi o primeiro aluno).
+- **Kael**: aprendeu o Giro que cura e inventou o que machuca; a mão dele treme por causa do próprio poder ("o Giro que machuca, machuca quem usa"); roubou o **pergaminho do Giro que cura** (Parte 3) e foi capturado pelo Ramiro (Parte 4).
+- **O pergaminho**: na frente, diagramas do corpo (cura); **no verso, o mapa de como os Olhos do Redemoinho se movem** (seguem a espiral áurea, 137,5°) até o **Olho Grande**.
+- **Olho do Redemoinho** (inspirado nas Devil's Palms, **sem partes de cadáver nem relíquias**: o usuário vetou "pedras/partes"): o último giro do Primeiro Mestre entrou na terra e nunca parou; abre "olhos" na serra onde vento, areia e folhas giram e o tempo se embaralha. Quem se perde e **sobrevive** sai com um poder moldado pela maior ferida e uma **cicatriz em espiral**.
+- **Ordem da Quinta Espiral** (selo: espiral com cinco pedras): os vilões que ensinaram o Giro que machuca ao Kael. Propostos (habilidades inspiradas em vilões de JoJo, tudo adaptado ao Giro):
+  1. **Ômega**, o líder: gira no ritmo do "piscar" do cérebro de quem olha e o mundo congela para a vítima (efeito estroboscópico). Fraqueza: quem fecha os olhos não congela. (O Kael avisou: "o mestre dele para o tempo inteiro".)
+  2. **Sirene**: deixa um giro escondido no que toca; explode quando outro encosta (volantes de inércia). Fraqueza: precisa ter tocado antes.
+  3. **Ramiro Toledo, o Relojoeiro Reverso** (JÁ USADO na Parte 4): poder "Seis Segundos".
+  4. **Profeta**: lê o bamboleio do que gira e vê 10 s do futuro (precessão). Fraqueza: giro perfeito, sem bamboleio, é invisível.
+  5. **Chuva**: trava gotas de chuva girando e anda sobre elas (gota tem forma de pão de hambúrguer). Fraqueza: só funciona com chuva.
+- **Spirit**: cavalo dado pelo monge (Parte 4).
+- **Esferas do Sino**: o sino do mosteiro (o que os ladrões tentaram roubar na Parte 1 e que marcou o ritmo do treino) derretido em duas esferas de bronze, com sulcos em espiral gravados pelo Davi.
+
+---
+
+## 5. Narração (ElevenLabs)
+
+- Voz **Wesley Bessa** (`voice_id` `WFSxKvz27RguNRD3Phoq`), modelo **eleven_v4**, **uma tomada só** para o texto inteiro, `generations_count=1`. Use o mesmo flow (`a3XZGulf9Ao6zmu0g7j5`) se quiser manter tudo junto.
+- Créditos gastos: Parte 1 ≈ 1.905; Parte 2 = 2.054; Parte 3 = 1.942 + 301 (final novo) + 306 (falas sem órbita); Parte 4 = 2.303.
+- MP3s em `assets/` (`narracao-parteN-elevenlabs.mp3` é sempre a versão em uso; `-v1`, `-v2`, `-final-novo`, `-palma-novo` são versões/tomadas anteriores guardadas).
+- **Trocar só algumas falas** (sem pagar o texto todo): gerar só as falas novas numa tomada, achar os cortes com faster-whisper (converter antes para WAV 16 kHz, o `av` local não abre MP3 direto), emendar com ffmpeg `atrim`/`concat` (ver como foi feito nas Partes 3 e 4 no histórico do git).
+- Números por extenso no campo `say` do JSON (ex.: "mil oitocentos e setenta e oito"); "déjà vu" → `say` "dejavú"; JoJo → "Jôjô".
+
+---
+
+## 6. Arquivos do projeto (`video-o-giro/`)
+
 | Arquivo | Função |
 |---|---|
-| `narration.json` | Roteiro da Parte 1: texto de cada plano (29), palavras-chave e posição da legenda. |
-| `tts.py` | Narração antiga (Piper TTS) e funções de alinhamento (`align`, `norm`) usadas pelo `tts_eleven.py`. |
-| `tts_eleven.py` | **Narração atual:** alinha o áudio do ElevenLabs palavra a palavra (faster-whisper + difflib) e gera `build/timeline.json` e `build/narration.wav`. |
-| `assets/narracao-parte1-elevenlabs.mp3` | MP3 original do ElevenLabs da Parte 1 (guardado para não precisar pagar de novo). |
-| `main.js` | Cenas, 29 planos (`SH[n]`), câmera, cenários 3D, pós-produção, legendas, camada de anime (`ANIME[n]`) e `renderAt(t)`. |
-| `lib.js` | Materiais toon, contorno, partículas, árvores, utilitários, personagem 3D antigo (não usado). |
-| `puppet2d.js` | **Personagens 2D:** recortes vetoriais articulados, folha de viradas (frente, 3/4, perfil, costas), rosto pintado, poses adaptadas a cada vista, mão 2D dos closes. |
-| `props2d.js` | Cenas 2D pintadas com paralaxe (montanha dia e noite, fachada, estrada, chuva) e objetos 2D detalhados (pergaminho, plantas de engrenagem, quadro de ferramentas, relógios, painel médico, prancheta, bonsai, boneco de treino). |
-| `audio.py` | Trilha e efeitos sintetizados: `spin()` (som do giro), `boom()`, `zing()`, mixagem com ducking. Gera `build/mix.wav`. |
-| `render.mjs` | Renderiza com Playwright e Chromium: `preview t1 t2…` (JPEGs) ou `video fps início fim saída.mp4`. `RS=0.5` gera meia resolução. `PREV=pasta` define a saída das prévias. |
-| `scripts/prepare_narration.sh` | Do MP3 da narração para a timeline e o mix. |
-| `scripts/render_all.sh` | Render completo em 3 partes paralelas, montagem com áudio (-14 LUFS) e compressão final em duas passadas. |
-| `index.html` | Página que o renderizador abre (canvas 3D e canvas de sobreposição). |
-| `ANALISE-ESTILO.md` | Análise do estilo de referência e o que foi aplicado. |
-| `roteiro-o-giro-parte2.md` | **Roteiro da Parte 2** (aguardando aprovação). |
-| `../roteiro-o-giro-parte1.md` | Roteiro original da Parte 1 (na raiz do repositório). |
-| `o-giro-parte1-final.mp4` | **Vídeo final da Parte 1.** |
+| `narration.json`, `narration-parte2.json`, `-parte3.json`, `-parte4.json` | Roteiro por plano (texto, palavras-chave, `capY`, `say`). |
+| `extend-parteN.json` | **Momentos de ação sem fala**: `{"id": {"pre": s, "post": s}}` abre silêncio antes/depois da fala de um plano (o `tts_eleven.py` insere silêncio e ajusta a timeline). Usado nas Partes 3 e 4. |
+| `tts_eleven.py` | Alinha o áudio do ElevenLabs palavra a palavra e gera `build/[pN/]timeline.json` + `narration.wav`. Lê `PART`. |
+| `audio.py` | Funções de som sintetizado (giro, impactos, sino, chuva…) + mixagem com ducking. Com `PART>1` executa `audio_parteN.py`. |
+| `audio_parte2.py`, `audio_parte3.py`, `audio_parte4.py` | Trilha e efeitos de cada parte (`at(plano, u)` = segundos dentro do plano). |
+| `main.js` | Motor: renderer, pós-produção, cenários base (pátio, oficina, hospital, ciência, estrada, montanha, pintura), personagens base, legendas, camada de anime, `renderAt(t)`. Parte 1 vive aqui; `?p=N` carrega `parts/parteN.js` via `window.G`. |
+| `parts/comum.js` | Base das Partes 2+: pátio rico, chefe, Kael (silhueta), laboratório `lab2`, efeitos de poder (`spiralFX`, `spiralWave`, `trailFX`, `auraFX`, `godRays`, `dizzyEyes`, cores `GOLD`/`RED`). |
+| `parts/fx.js` | Efeitos da Parte 4+: `Ribbon` (rastro 3D), `filmFX` (sépia), `whipSmear`, **`rewindFX`** (fita VHS), `rainFX`, `lightning`, `sakuga`, `countFX`, `liveCast` (respiração e piscadas), `bars` (barras de cinema), `makeVortex`. |
+| `parts/horse.js` | **Spirit**, cavalo 2D articulado com anatomia (`makeHorse`, `horsePose` stand/walk/gallop/rear, `horseBillboard`). |
+| `parts/parte2.js`, `parte3.js`, `parte4.js` | Planos (`SH[n]`) e cenas próprias de cada parte. A Parte 3 tem cópias locais dos efeitos que depois foram para `fx.js`. |
+| `puppet2d.js`, `props2d.js`, `lib.js` | Personagens 2D (`makeHuman` com opções skin, shirt, hair, `hairStyle:'bald'`, beard, loupe, apron, hood, scarf…), objetos pintados, utilitários. |
+| `render.mjs` | Render com Playwright/Chromium. `preview t1 t2…` (JPEGs em `PREV`) ou `video fps início fim saída.mp4`. `RS=0.5` = meia resolução; `PART=N`. **Recarrega a página a cada 250 quadros** (sem isso o Chromium caía depois de ~1.000 quadros). |
+| `scripts/prepare_narration.sh N` | MP3 → timeline → mix. |
+| `scripts/preview_part.sh N` | Prévia meia resolução 15 fps com som (`o-giro-parteN-previa.mp4`). |
+| `scripts/render_all.sh N` | Render final em 3 processos paralelos + montagem (-14 LUFS) + 2 passadas → `o-giro-parteN-final.mp4`. |
+| `roteiro-o-giro-parte2.md`, `-parte3.md`, `-parte4.md` | Roteiros com checagem científica e notas de originalidade. |
+| `ANALISE-ESTILO.md` | Análise do estilo de referência. |
 
-Fora do git (pasta `build/`, `node_modules/`, `voices/`): tudo é regenerável pelos passos abaixo.
+Fora do git (`build/`, `node_modules/`, `voices/`): tudo é regenerável.
 
 ---
 
-## 5. Como rodar do zero (sessão nova)
+## 7. Como rodar do zero (sessão nova)
+
 ```bash
 cd video-o-giro
-npm i                                    # three + fonte Roboto Condensed
-pip install faster-whisper scipy numpy   # alinhamento e áudio
-# (opcional, só para a narração antiga) pip install piper-tts + modelo pt_BR-faber-medium em voices/
-scripts/prepare_narration.sh             # narração → build/timeline.json + build/mix.wav
-RS=0.5 PREV=build/prev node render.mjs preview 10 40 80   # prévias rápidas
-scripts/render_all.sh                    # render final (~1h30 com 4 CPUs)
+npm i                                     # three + fonte Roboto Condensed
+pip install faster-whisper scipy numpy    # alinhamento e áudio
+scripts/prepare_narration.sh 4            # (ou 1, 2, 3) narração → timeline + mix
+PART=4 RS=0.5 PREV=build/p4/prev node render.mjs preview 80 95 140   # quadros de teste
+scripts/preview_part.sh 4                 # prévia em vídeo (~25 min)
+scripts/render_all.sh 4                   # render final (~1h30 a 1h45 com 4 CPUs)
 ```
-- O Chromium do Playwright já vem no ambiente; use `createRequire` (como em `render.mjs`).
-- Render: cerca de 3 s por quadro em resolução cheia, por processo. Uma prévia em meia resolução e 15 fps leva cerca de 10 min.
-- **Não rode duas renderizações ao mesmo tempo:** elas dividem a CPU.
+
+- Uma prévia de um quadro em meia resolução leva ~0,6 s; render final ~2,3 s por quadro por processo.
+- **Não rode dois renders ao mesmo tempo.**
+- **Se um trecho travar** ("Target crashed" no `build/pN/parts/log_x.txt`): conte os quadros salvos (`ffprobe -count_frames`), renderize só o que falta (`node render.mjs video 30 início fim parte_x2.mp4`, com início = quadro/30) e monte a lista do concat na ordem certa. Foi assim que as Partes 3 e 4 foram salvas antes do recarregamento automático.
+- Arquivos finais passam de 50 MB (aviso do GitHub; limite 100 MB). **Pendente: passar a usar Git LFS ou comprimir mais.**
 
 ---
 
-## 6. Como o pipeline funciona
-1. **Narração:** tomada única no ElevenLabs → `silenceremove` (pausas acima de 0,3 s viram 0,2 s) → `atempo 1.12` → `tts_eleven.py` alinha as palavras do roteiro com o áudio → `timeline.json` (início e fim de cada plano e de cada palavra).
-2. **Cenas:** `renderAt(t)` acha o plano, roda `SH[id]` duas vezes (a primeira posiciona a câmera e vira os bonecos 2D para ela; a segunda recalcula), aplica `ANIME[id]`, tremor, pós-produção (desfoque de fundo, GTAO, bloom, grade de cor com inversão e posterização) e desenha a sobreposição (infográficos, efeitos de anime, legendas).
-3. **Momentos presos a palavras:** vários planos têm tempos fixos (por exemplo, o plano 1 vira a mão firme em `u = 2.45`, em "e um monge"; o plano 20 quebra o bule em `hit = 2.6`). **Se a narração mudar, reajuste esses tempos** e os eventos de som em `audio.py` (`at(id, u)`).
-4. **Áudio:** `audio.py` sintetiza a trilha por seções, os efeitos e o giro, faz ducking de música e efeitos sob a voz e gera `mix.wav`. A normalização a -14 LUFS acontece na montagem.
+## 8. Como o pipeline funciona
+
+1. **Narração:** tomada única → `silenceremove` → `atempo 1.12` → `tts_eleven.py` alinha palavras → aplica `extend-parteN.json` → `timeline.json`.
+2. **Cenas:** `renderAt(t)` acha o plano, roda `SH[id]` duas vezes (a 1ª posiciona a câmera e vira os bonecos 2D), aplica `ANIME[id]`, `window.POSTFX` (respiração/piscadas, rebobinada, chuva, barras), tremor, pós-produção e sobreposição (legendas por último).
+3. **Momentos presos a palavras:** os planos usam tempos fixos (`u` em segundos dentro do plano). **Se a narração ou o `extend` mudar, reajuste esses tempos e os eventos em `audio_parteN.py`.**
+4. **Áudio:** `audio.py` + `audio_parteN.py` → `mix.wav`; normalização na montagem.
+
+**Lições de enquadramento (recorrentes!):** câmeras ficam perto demais com facilidade (personagens 2D são grandes); paredes/colunas/árvores/morros tapam a câmera; sempre gerar folha de contato com 1 quadro por plano (meia resolução) e revisar antes da prévia em vídeo. Coordenadas de objetos filhos de um cenário (`C.add`) são **locais** (usar `C.worldToLocal`).
 
 ---
 
-## 7. Sistema de personagens 2D (resumo técnico)
-- `makeHuman(opções)`, com as opções: `skin, shirt, sleeve, pants, shoes, hair, hairStyle('curly'|'bald'), longSleeve, vest, apron, belt, loupe, placket, laces, monk, age, sideHair, longBrows, brow, skirt, scarf, hood, strap, print, beard, scale`.
-- Vistas: `billboard(H, camera)` escolhe frente, 3/4, perfil ou costas pelo ângulo e espelha conforme o lado. As poses (`pose`) usam a convenção 3D antiga e são convertidas por vista (no perfil, braços e pernas balançam para frente e para trás).
-- `face(H, {eyes:'dot'|'big'|'squint'|'closed', brows:'neutral'|'angry'|'sad'|'up'|'oneup', mouth:'line'|'o'|'smile'|'sad'})`.
-- Teste de viradas: `window.turn('davi', ângulo, walk)` no `main.js`.
-- Personagens: `CH.davi` (viajante com colete), `CH.daviShop` (avental), `CH.daviGown` (hospital), `CH.monk`, `CH.th1/th2/th3` (ladrões).
+## 9. Próximos passos / pendências
+
+1. **Decisão pendente do usuário sobre lutas** (última pergunta da sessão): aplicar as melhorias abaixo **(A) refazendo a luta da Parte 4 mais uma vez** ou **(B) a partir da Parte 5**. Melhorias propostas (recomendadas: grupo 1 inteiro + fundo que troca + quadros de mangá + ricochete + storyboard):
+   - **Clareza:** antecipação de ~0,25 s antes de cada golpe; "congelar no contato" (3 a 4 quadros) em todos os golpes; lados fixos (Davi à esquerda) inclusive nos closes, plano aberto antes dos closes; código de cor (dourado = Davi, vermelho = vilão) e ícone de relógio contando as rebobinadas.
+   - **Anime:** membros fantasma no golpe rápido; fundo abstrato de linhas de velocidade no golpe forte; quadros de mangá (tela dividida em painéis); close só nos olhos; quadro de impacto em traço preto e branco.
+   - **Cenário e física:** ricochete da esfera na parede acertando por trás; cenário reagindo (pêndulo cortado, gotas paradas no ar, poças, chão rachando).
+   - **Som:** cortes no tempo da música; silêncio antes do golpe final e grave no contato; som próprio por tipo de golpe.
+   - **Processo:** **storyboard** de cada luta (um quadro por batida + uma linha) para aprovação antes do render.
+2. **Parte 5:** escrever roteiro (aprovar antes). Gancho natural: o mapa no verso do pergaminho, o Olho do Redemoinho que se abriu, Kael como aliado relutante, próximo vilão da Ordem (Ômega fica para o final; candidatos: Sirene, Profeta, Chuva).
+3. **Pendente opcional:** no fim da **Parte 2**, as pedras do Kael ainda giram *em volta* da mão (e a narração diz isso). Corrigir só se o usuário pedir (regra 2).
+4. **Git LFS** para os vídeos.
 
 ---
 
-## 8. Para produzir a Parte 2 (depois da aprovação)
-1. Criar `narration-parte2.json` com os 29 planos do roteiro. Gerar a narração no ElevenLabs (mesma voz e modelo, tomada única, cerca de 2.300 créditos), baixar para `assets/narracao-parte2-elevenlabs.mp3` e adaptar `tts_eleven.py` e `scripts/prepare_narration.sh` para receber o roteiro e o MP3 por parâmetro.
-2. **Organização sugerida:** generalizar `main.js` para carregar os planos por parte (por exemplo, `parts/parte1.js` e `parts/parte2.js` com `SH`, `ANIME` e eventos de som), mantendo cenários, personagens e efeitos compartilhados.
-3. **Novos elementos:**
-   - personagens: **chefe** (grande) e **Kael** (silhueta e versão completa);
-   - objetos e cenas: tigela d'água com ondas em espiral, toco de treino, bumerangue, girassol formando sementes (137,5°), concha espiral, ouvido interno, cérebro com trilhas, colher estabilizadora, pergaminho com espiral e nome "Kael";
-   - pedra que volta para a mão;
-   - plano final noturno com "3.".
-4. **Sons novos:** "plim" (pedra voltando), "tchibum", tontura (rotação desacelerando), mais o giro, os impactos e a trilha que já existem.
-5. Fazer uma prévia em meia resolução, revisar quadro a quadro (atravessamentos, enquadramento, sincronia) e depois rodar o render final.
+## 10. Histórico resumido
 
----
-
-- **Parte 3: PRONTA.** `o-giro-parte3-final.mp4` (1080×1920, 30 fps, 2:01). Planos em `parts/parte3.js`, base comum em `parts/comum.js`, áudio em `audio_parte3.py`, narração `narration-parte3.json` (1.942 créditos). Luta estendida com `extend-parte3.json` (momentos de ação sem fala).
-
-- **Parte 4 "Seis Segundos": PRONTA.** `o-giro-parte4-final.mp4` (1080×1920, 30 fps, 2:48). Planos em `parts/parte4.js`, cavalo em `parts/horse.js`, efeitos em `parts/fx.js`, áudio em `audio_parte4.py`, ação sem fala em `extend-parte4.json`. Luta refeita para ser legível (lado a lado, batidas claras, golpe final em sequência: herói, arremesso, close da esfera girando, coroa, impacto).
-- **Parte 3 refeita sem órbitas** (pedras na palma e arremessos; "Na real" do frisbee).
-- **Regras do usuário:** esferas/pedras são ARREMESSADAS (nunca flutuam orbitando o corpo); Ramiro é careca; Davi a cavalo sempre de três-quartos para a câmera, uma perna no estribo; lutas legíveis, com batidas claras e cenas de impacto.
-
-## 8b. Como a Parte 2 foi montada
-- `main.js?p=2` carrega `build/p2/timeline.json` e `parts/parte2.js` (que recebe tudo por `window.G`). A Parte 1 continua igual (`?p=1`).
-- `scripts/prepare_narration.sh 2`, `scripts/preview_part.sh 2` (prévia 15 fps) e `scripts/render_all.sh 2` (final).
-- Novidades reaproveitáveis em `parts/parte2.js`: pátio mais rico (toco, tigela com água animada, portão, lua, vaga-lumes, raios de sol) e efeitos de poder (`spiralFX`, `spiralWave`, `trailFX`, `auraFX`, dourado = cura, vermelho = machuca). Personagens novos: `CH.chefe`, `CH.kael` (silhueta via `tintFix`).
-
-## 8c. Novidades da Parte 3 (reaproveitar nas próximas)
-- `extend-parteN.json` abre segundos de ação sem fala antes/depois da fala de um plano (o tts_eleven.py insere silêncio e ajusta a timeline).
-- Rastros 3D (`Ribbon`), efeito "metade esquerda em papel" (`neglectFX`), vertigo, flashback sépia (`filmFX`), transições em chicote (`WHIPS`), barras de cinema (`FR.bars`), respiração e piscadas automáticas (`LIVE` no POSTFX).
-- `render.mjs` recarrega a página a cada 400 quadros: sem isso o Chromium caía depois de ~1.000 quadros.
-
-## 9. Pendências conhecidas e limitações
-- Os personagens 2D giram só no plano da imagem dentro de cada vista; as transições entre vistas são trocas secas de desenho.
-- O vídeo final tem cerca de 51 MB, um pouco acima do limite de aviso do GitHub (50 MB). Para próximas versões, convém comprimir mais ou usar Git LFS.
-- Os sons sintetizados (giro, impactos) foram validados por medição de volume, não ouvidos.
-- Arquivos antigos e intermediários (`o-giro-parte1-v*.mp4`, `o-giro-previa.mp4`, `o-giro-parte1.mp4`) estão no `.gitignore` e só existem localmente.
-
----
-
-## 10. Histórico resumido das iterações da Parte 1
-1. Análise dos 4 vídeos de referência → roteiro → 1ª versão 3D (TTS Piper).
-2. Ajustes de luz e cor → personagem 3D redesenhado → hipótese 2.5D (personagens 2D no 3D).
-3. 2D detalhado e cenas 2D com paralaxe → correção de olhos e bandeirinhas flutuando.
-4. Estilo do 2º vídeo de referência (sem contorno escuro, árvores de discos, lajotas).
-5. Folha de viradas 2D (frente, 3/4, perfil, costas).
-6. Narração ElevenLabs e juntas mais lisas.
-7. Efeitos mais baixos, som do giro, correção de atravessamentos e enquadramentos.
-8. Linguagem de ação de anime → **versão final** (`o-giro-parte1-final.mp4`).
+- **Parte 1:** ver iterações no git (3D → 2.5D → estilo da referência → narração ElevenLabs → anime).
+- **Parte 2:** roteiro revisado (gancho, "girar sem pedra" cumprido no clímax); pátio rico; efeitos de poder dourado/vermelho.
+- **Parte 3:** poderes do Kael inspirados no Wekapipo; regra do toque; luta estendida (+10 s); final reescrito (Kael rouba o pergaminho); choque sem feixe (pedras paradas girando); **refeita sem órbitas** (pedras na palma, frisbee).
+- **Parte 4:** cavalo redesenhado com anatomia, crina presa no pescoço, Davi de frente montado; cabana de troncos detalhada; Ramiro careca; esferas sempre arremessadas (bumerangue); **luta refeita para ser legível** e golpe final cinematográfico.
