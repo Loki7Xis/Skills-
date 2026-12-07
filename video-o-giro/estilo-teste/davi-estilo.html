@@ -23,55 +23,54 @@ function blob(g, fn, col, k, rim = true) {
   g.save(); if (rim) { g.translate(-k * .5, -k * .3); fn(); g.strokeStyle = 'rgba(255,236,196,.95)'; g.lineWidth = k * 1.1; g.stroke(); }
   g.restore(); fn(); g.strokeStyle = 'rgba(52,30,22,.85)'; g.lineWidth = k * .7; g.stroke(); g.fillStyle = col; g.fill();
 }
+const PR = { hipY: 50, shY: 79, headY: 90.5, r: 7.8, thigh: 24, shin: 23, up: 16.5, fore: 15, sw: 12.6, hw: 8.8, hipOff: 4.6, legW: 7.6, armW: 5.2, neckW: 3.6 };
 // ---- personagem: x,y = pés no chão; H = altura; view: 'front' | '34' | 'side'; p = pose
 function person(g0, x, y, H, view, p = {}, L = DAVI) {
   const lay = document.createElement('canvas'); lay.width = C.width; lay.height = C.height; const g = lay.getContext('2d');
   const u = H / 100, k = u * .9, f = view === 'side' ? 1 : view === '34' ? .82 : 1, fd = p.flip ? -1 : 1;
   const X = (v) => x + v * u * fd, Y = (v) => y - v * u;
   const lean = p.lean || 0;
-  const hip = [X(lean * .2), Y(47 + (p.hy || 0))], sh = [X(lean), Y(74 + (p.hy || 0))];
-  const hw = view === 'side' ? 3.5 : 7 * f, sw = view === 'side' ? 4.5 : 10.5 * f;
+  const hip = [X(lean * .2), Y(PR.hipY + (p.hy || 0))], sh = [X(lean), Y(PR.shY + (p.hy || 0))];
+  const hw = view === 'side' ? 4.2 : PR.hw * f, sw = view === 'side' ? 5.2 : PR.sw * f;
   const limb = (o, a1, a2, l1, l2) => { const e = [o[0] + dir(a1 * fd)[0] * l1 * u, o[1] + dir(a1 * fd)[1] * l1 * u]; const w = [e[0] + dir((a1 + a2) * fd)[0] * l2 * u, e[1] + dir((a1 + a2) * fd)[1] * l2 * u]; return [o, e, w]; };
   // pernas
   const legs = [['l', -1], ['r', 1]].map(([s, sg]) => {
-    const o = [hip[0] + sg * (view === 'side' ? 1 : 5 * f) * u * fd, hip[1]];
+    const o = [hip[0] + sg * (view === 'side' ? 1 : PR.hipOff * f) * u * fd, hip[1]];
     const a = p[s + 'hip'] ?? (view === 'side' ? 0 : -sg * .04), kn = p[s + 'kn'] ?? 0;
-    return { s, sg, pts: limb(o, a, kn, 22, 22) };
+    return { s, sg, pts: limb(o, a, kn, PR.thigh, PR.shin) };
   });
   const arms = [['l', -1], ['r', 1]].map(([s, sg]) => {
-    const o = [sh[0] + sg * (view === 'side' ? 0 : (sw - 2.6)) * u * fd, sh[1] + 2.2 * u];
+    const o = [sh[0] + sg * (view === 'side' ? 0 : (sw - 2.4)) * u * fd, sh[1] + 2.4 * u];
     const a = p[s + 'sh'] ?? (view === 'side' ? 0 : -sg * .1), el = p[s + 'el'] ?? (view === 'side' ? .25 : sg * .08);
-    return { s, sg, pts: limb(o, a, el, 15, 14) };
+    return { s, sg, pts: limb(o, a, el, PR.up, PR.fore) };
   });
   const back = view === 'front' ? null : (p.flip ? 'r' : 'l');
   const drawLeg = (L1) => {
     const [o, e, w] = L1.pts; const fwd = view === 'front' ? 0 : 1;
     const fa = (p[L1.s + 'ft'] || 0) * fd, far = view !== 'front' && L1.s === back;
     shoe(g, w, fa, view, fd, u, k, far);
-    tube(g, [o, e, [w[0] - (w[0] - e[0]) * .06, w[1] - (w[1] - e[1]) * .06]], 8.6 * u, far ? '#2c3040' : L.pants, k, 'butt');
+    tube(g, [o, e, [w[0] - (w[0] - e[0]) * .06, w[1] - (w[1] - e[1]) * .06]], PR.legW * u, far ? '#2c3040' : L.pants, k, 'butt');
     // barra da calça: um pouco mais larga, dobrada, cobrindo a boca do sapato
     const sa = Math.atan2(w[0] - e[0], w[1] - e[1]);
     g.save(); g.translate(w[0] - (w[0] - e[0]) * .03, w[1] - (w[1] - e[1]) * .03); g.rotate(-sa);
-    blob(g, () => { g.beginPath(); g.moveTo(-4.4 * u, -1.6 * u); g.lineTo(4.4 * u, -1.6 * u); g.lineTo(4.8 * u, .5 * u); g.quadraticCurveTo(0, .9 * u, -4.8 * u, .5 * u); g.closePath(); }, far ? '#262a38' : mix(L.pants, .88), k * .8, false);
-    g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = u * .4; g.setLineDash([u * .8, u * .7]); g.beginPath(); g.moveTo(-4.4 * u, -.7 * u); g.lineTo(4.4 * u, -.7 * u); g.stroke(); g.setLineDash([]);
+    blob(g, () => { g.beginPath(); g.moveTo(-3.8 * u, -1.5 * u); g.lineTo(3.8 * u, -1.5 * u); g.lineTo(4.2 * u, .5 * u); g.quadraticCurveTo(0, .9 * u, -4.2 * u, .5 * u); g.closePath(); }, far ? '#262a38' : mix(L.pants, .88), k * .8, false);
+    g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = u * .4; g.setLineDash([u * .8, u * .7]); g.beginPath(); g.moveTo(-3.8 * u, -.7 * u); g.lineTo(3.8 * u, -.7 * u); g.stroke(); g.setLineDash([]);
     g.restore();
   };
   const drawArm = (A, front) => {
     const [o, e, w] = A.pts;
-    tube(g, [o, e, w], 6.4 * u, view !== 'front' && A.s === back ? '#c4b9a4' : L.shirt, k);
+    tube(g, [o, e, w], PR.armW * u, view !== 'front' && A.s === back ? '#c4b9a4' : L.shirt, k);
     g.strokeStyle = 'rgba(80,60,40,.35)'; g.lineWidth = u * .6; g.beginPath(); // dobra do cotovelo
     g.arc(e[0], e[1], 2.2 * u, 0, PI * .6); g.stroke();
     const ha = Math.atan2(w[0] - e[0], w[1] - e[1]), farA = view !== 'front' && A.s === back;
     g.save(); g.translate(w[0], w[1]); g.rotate(-ha);
     const ts = (view === 'front' ? -A.sg : 1) * (p.flip ? -1 : 1); // lado do polegar
-    blob(g, () => { g.beginPath(); g.ellipse(ts * 1.9 * u, 1.4 * u, .9 * u, 1.7 * u, ts * -.5, 0, 2 * PI); }, mix(L.skin, .92), k * .7, false);
-    blob(g, () => { g.beginPath(); g.moveTo(-2.3 * u, 0); g.lineTo(2.3 * u, 0); g.quadraticCurveTo(2.8 * u, 3.4 * u, 1.6 * u, 4.6 * u); g.quadraticCurveTo(0, 5.4 * u, -1.6 * u, 4.6 * u); g.quadraticCurveTo(-2.8 * u, 3.4 * u, -2.3 * u, 0); g.closePath(); }, farA ? mix(L.skin, .85) : L.skin, k * .8);
-    g.strokeStyle = 'rgba(120,60,30,.5)'; g.lineWidth = u * .4; for (let i = -1; i <= 1; i += 2) { g.beginPath(); g.moveTo(i * .8 * u, 3.2 * u); g.lineTo(i * .8 * u, 4.6 * u); g.stroke(); }
+    hand(g, p[A.s + 'hand'] || (p[A.s + 'orb'] ? 'open' : 'relax'), ts, view === 'front' ? 1 : view === '34' ? .7 : .38, view === 'front' ? 0 : ts * .5, u, farA ? mix(L.skin, .85) : L.skin);
     // punho da manga
     blob(g, () => { g.beginPath(); g.roundRect(-3.6 * u, -2.6 * u, 7.2 * u, 2.4 * u, u * .8); }, farA ? '#b5aa96' : mix(L.shirt, .93), k * .7, false);
     g.fillStyle = 'rgba(60,40,30,.6)'; g.beginPath(); g.arc(ts * 2.2 * u, -1.4 * u, .45 * u, 0, 2 * PI); g.fill();
     g.restore();
-    if (p[A.s + 'orb']) orb(g, w[0], w[1] + 1.5 * u, u * 5, p.t || 0);
+    if (p[A.s + 'orb']) { const dl = Math.hypot(w[0] - e[0], w[1] - e[1]); orb(g, w[0] + (w[0] - e[0]) / dl * 6.5 * u, w[1] + (w[1] - e[1]) / dl * 6.5 * u, u * 4.2, p.t || 0); }
   };
   // camada de trás
   if (back) { drawArm(arms.find(a => a.s === back)); }
@@ -95,8 +94,8 @@ function person(g0, x, y, H, view, p = {}, L = DAVI) {
   g.fillStyle = '#c9a24a'; g.fillRect(hip[0] + (vx - 1.6) * u, hip[1] - 1 * u, 3.2 * u, 3 * u);
   g.restore();
   // pescoço + cabeça
-  const hc = [sh[0] + lean * .3 * u + (p.hx || 0) * u * fd, Y(86 + (p.hy || 0))], r = 10.5 * u, tilt = (p.tilt || 0) * fd;
-  tube(g, [[sh[0], sh[1] + 1.5 * u], [hc[0], hc[1] + 8 * u]], 4.2 * u, L.skinD, k);
+  const hc = [sh[0] + lean * .3 * u + (p.hx || 0) * u * fd, Y(PR.headY + (p.hy || 0))], r = PR.r * u, tilt = (p.tilt || 0) * fd;
+  tube(g, [[sh[0], sh[1] + 1.5 * u], [hc[0], hc[1] + PR.r * .75 * u]], PR.neckW * u, L.skinD, k);
   const fo = view === 'front' ? 0 : view === '34' ? .38 : .78; // deslocamento dos traços do rosto
   g.save(); g.translate(hc[0], hc[1]); g.rotate(tilt); g.scale(fd, 1);
   const H0 = (fn, col, rim) => blob(g, fn, col, k, rim);
@@ -170,7 +169,7 @@ function mix(h, kk) { const n = parseInt(h.slice(1), 16); const c = [n >> 16, n 
 function shoe(g, w, fa, view, fd, u, k, far) {
   const up = far ? '#c2b6a2' : '#eadfca', sole = far ? '#5a4a3a' : '#7a6450', dk = 'rgba(90,64,40,.55)';
   g.save(); g.translate(w[0], w[1] - .6 * u); g.rotate(fa); g.scale(view === 'front' ? 1 : fd * (view === '34' ? .82 : 1), 1);
-  const U = (x) => x * u * 1.2;
+  const U = (x) => x * u * 1.05;
   if (view === 'front') {
     blob(g, () => { g.beginPath(); g.moveTo(U(-3.9), U(2.2)); g.quadraticCurveTo(U(-4.2), U(3.4), U(-3), U(3.5)); g.lineTo(U(3), U(3.5)); g.quadraticCurveTo(U(4.2), U(3.4), U(3.9), U(2.2)); g.closePath(); }, sole, k * .8);
     blob(g, () => { g.beginPath(); g.moveTo(U(-2.3), U(-.6)); g.quadraticCurveTo(U(-4), U(.2), U(-3.9), U(2.3)); g.lineTo(U(3.9), U(2.3)); g.quadraticCurveTo(U(4), U(.2), U(2.3), U(-.6)); g.closePath(); }, up, k);
@@ -192,6 +191,34 @@ function shoe(g, w, fa, view, fd, u, k, far) {
   }
   g.restore();
 }
+// MÃO: palma + 4 dedos com 2 falanges, polegar opositor, unhas e dobras; tipos relax | open | fist
+function hand(g, kind, ts, spread, curl, u, sk) {
+  const dk = 'rgba(52,30,22,.85)', U = (v) => v * u;
+  const fingers = [[1.15, 3.2], [.38, 3.6], [-.38, 3.35], [-1.1, 2.7]].map(([dx, l], i) => {
+    const bx = ts * dx * Math.max(spread, .3), by = 3.5 - Math.abs(dx) * .25;
+    let a1 = kind === 'open' ? ts * dx * .22 : ts * dx * .05, a2 = a1 + (kind === 'open' ? -curl * .3 : curl * (.5 + i * .08));
+    const m = [bx + Math.sin(a1) * l * .55, by + Math.cos(a1) * l * .55], t = [m[0] + Math.sin(a2) * l * .45, m[1] + Math.cos(a2) * l * .45];
+    return { pts: [[bx, by - .4], m, t], w: i === 3 ? .82 : .95, a2 };
+  });
+  const thumb = kind === 'fist' ? [[ts * 1.7, 1.4], [ts * .9, 2.5], [-ts * .1, 2.7]] : [[ts * 1.6, 1.1], [ts * 2.3, 2.4], [ts * 2.5 + curl * .6, 3.7]];
+  const line = (pts) => { g.beginPath(); g.moveTo(U(pts[0][0]), U(pts[0][1])); pts.slice(1).forEach(q => g.lineTo(U(q[0]), U(q[1]))); };
+  g.lineCap = g.lineJoin = 'round';
+  const palm = () => { g.beginPath(); g.moveTo(U(-1.55), U(-.2)); g.lineTo(U(1.55), U(-.2)); g.quadraticCurveTo(U(2.05), U(1.6), U(1.85), U(3.4)); g.quadraticCurveTo(U(0), U(4), U(-1.85), U(3.4)); g.quadraticCurveTo(U(-2.05), U(1.6), U(-1.55), U(-.2)); g.closePath(); };
+  if (kind === 'fist') {
+    blob(g, palm, sk, u * .6, false);
+    for (let i = 0; i < 4; i++) { const xx = ts * (1.2 - i * .8) * Math.max(spread, .45); g.beginPath(); g.ellipse(U(xx), U(3.6), U(.55), U(.75), 0, 0, 2 * PI); g.fillStyle = sk; g.fill(); g.strokeStyle = dk; g.lineWidth = U(.32); g.stroke(); }
+    line(thumb); g.strokeStyle = dk; g.lineWidth = U(1.5); g.stroke(); line(thumb); g.strokeStyle = sk; g.lineWidth = U(1.1); g.stroke();
+    return;
+  }
+  // contornos primeiro, palma por cima, recheio dos dedos por último: silhueta única
+  [thumb, ...fingers.map(f => f.pts)].forEach((pts, i) => { line(pts); g.strokeStyle = dk; g.lineWidth = U((i ? fingers[i - 1].w : 1.15) + .5); g.stroke(); });
+  blob(g, palm, sk, u * .6, false);
+  [thumb, ...fingers.map(f => f.pts)].forEach((pts, i) => { line(pts); g.strokeStyle = sk; g.lineWidth = U(i ? fingers[i - 1].w : 1.15); g.stroke(); });
+  g.strokeStyle = 'rgba(120,60,30,.45)'; g.lineWidth = U(.18);
+  fingers.forEach(f => { const m = f.pts[1]; g.beginPath(); g.moveTo(U(m[0] - .3), U(m[1])); g.lineTo(U(m[0] + .3), U(m[1])); g.stroke(); }); // dobras das falanges
+  if (spread > .5) { g.fillStyle = 'rgba(255,232,214,.75)'; fingers.forEach(f => { const t = f.pts[2]; g.beginPath(); g.ellipse(U(t[0] - Math.sin(f.a2) * .35), U(t[1] - Math.cos(f.a2) * .35), U(.28), U(.36), -f.a2, 0, 2 * PI); g.fill(); }); }
+  g.strokeStyle = 'rgba(120,60,30,.3)'; g.lineWidth = U(.2); g.beginPath(); g.moveTo(U(ts * 1.2), U(.6)); g.quadraticCurveTo(U(ts * .4), U(1.6), U(ts * .6), U(2.8)); g.stroke(); // tendão/volume do dorso
+}
 function gait(ph, run = 0) {
   const A = run ? .78 : .42, P = {};
   let drop = 0;
@@ -201,10 +228,10 @@ function gait(ph, run = 0) {
     const kb = run ? .2 + 1.65 * Math.pow(sw, 1.2) + .25 * Math.max(0, -Math.sin(f)) : .06 + .8 * Math.pow(sw, 1.6);
     P[sd + 'hip'] = a; P[sd + 'kn'] = -kb;
     P[sd + 'ft'] = -.5 * Math.max(0, -Math.sin(f)) * (1 - sw) - (run ? .3 : .15) * sw + .15 * Math.max(0, Math.sin(f)) * (1 - sw);
-    drop = Math.max(drop, 22 * Math.cos(a) + 22 * Math.cos(a - kb));
-    const am = run ? .9 : .38; P[sd + 'sh'] = -am * Math.sin(f) * .9 + (run ? .1 : 0); P[sd + 'el'] = run ? 1.5 + .2 * Math.sin(f) : .25 + .18 * Math.max(0, -Math.sin(f));
+    drop = Math.max(drop, PR.thigh * Math.cos(a) + PR.shin * Math.cos(a - kb));
+    const am = run ? .9 : .38; P[sd + 'sh'] = -am * Math.sin(f) * .9 + (run ? .1 : 0); P[sd + 'hand'] = run ? 'fist' : 'relax'; P[sd + 'el'] = run ? 1.5 + .2 * Math.sin(f) : .25 + .18 * Math.max(0, -Math.sin(f));
   });
-  P.hy = drop - 44 + (run ? 2.5 * Math.abs(Math.cos(ph * 4 * PI)) : 0);
+  P.hy = drop - PR.thigh - PR.shin + (run ? 2.5 * Math.abs(Math.cos(ph * 4 * PI)) : 0);
   P.lean = run ? 3.2 : .6; P.hx = run ? 1.2 : 0; P.tilt = run ? .06 : 0;
   return P;
 }
@@ -238,7 +265,7 @@ if (MODE === 'walk') window.frame = (t) => {
   person(G, 520, 820, 640, 'side', { ...gait(t / 1.1), face: {} });
   person(G, 560, 1740, 640, 'side', { ...gait(t / .62, 1), face: { brow: 1, mouth: 'grit' } });
   G.font = 'bold 44px sans-serif'; G.textAlign = 'center'; G.fillStyle = '#ffd34a'; G.strokeStyle = '#1a0e08'; G.lineWidth = 8;
-  [['ANDANDO', 540, 910], ['CORRENDO', 540, 1860], ['DAVI · PERNAS EM MOVIMENTO (TESTE 3)', 540, 90]].forEach(([s, x, y]) => { G.strokeText(s, x, y); G.fillText(s, x, y); });
+  [['ANDANDO', 540, 910], ['CORRENDO', 540, 1860], ['DAVI · PERNAS EM MOVIMENTO (TESTE 4)', 540, 90]].forEach(([s, x, y]) => { G.strokeText(s, x, y); G.fillText(s, x, y); });
 };
 if (MODE === 'sheet') {
   G.fillStyle = 'rgba(20,10,6,.35)'; G.fillRect(0, 0, 1080, 1920);
@@ -248,12 +275,12 @@ if (MODE === 'sheet') {
   person(G, 420, 1800, 860, '34', { rsh: 2.5, rel: .55, rorb: true, t: 1.3, lsh: -.5, lel: -.6, lhip: -.18, rhip: .2, rkn: .1, lean: 1.5, face: { brow: 1, mouth: 'grit' } });
   // close dos sapatos
   G.save(); G.beginPath(); G.roundRect(640, 1000, 410, 620, 30); G.fillStyle = 'rgba(30,16,10,.55)'; G.fill(); G.strokeStyle = '#ffd34a'; G.lineWidth = 4; G.stroke(); G.clip();
-  person(G, 800, 1530, 1300, 'side', { lhip: -.17, rhip: .17, lft: -.17, rft: -.17, face: {} }); G.restore();
-  G.font = 'bold 36px sans-serif'; G.fillStyle = '#ffd34a'; G.strokeStyle = '#1a0e08'; G.lineWidth = 8; G.textAlign = 'center'; G.strokeText('SAPATO', 845, 1670); G.fillText('SAPATO', 845, 1670);
+  G.fillStyle = 'rgba(0,0,0,.001)'; [['relax', 720, 1150, 1], ['open', 940, 1150, 1], ['fist', 720, 1420, 1], ['relax', 940, 1420, .38]].forEach(([kd, hx, hy, sp]) => { G.save(); G.translate(hx, hy - 90); hand(G, kd, 1, sp, sp < .5 ? .5 : 0, 36, DAVI.skin); G.restore(); }); G.restore();
+  G.font = 'bold 36px sans-serif'; G.fillStyle = '#ffd34a'; G.strokeStyle = '#1a0e08'; G.lineWidth = 8; G.textAlign = 'center'; G.strokeText('MÃOS', 845, 1670); G.fillText('MÃOS', 845, 1670);
   if (0) person(G, 840, 1800, 640, '34', { hy: -20, lhip: -1.2, lkn: 1.2, rhip: .15, rkn: 1.35, lean: -4, hx: -3, tilt: -.3, rsh: -.5, rel: -1.7, lsh: -.15, lel: -.35, face: { hurt: true, mouth: 'o', brow: -1, noLoupe: true } });
   G.font = 'bold 40px sans-serif'; G.fillStyle = '#ffd34a'; G.strokeStyle = '#1a0e08'; G.lineWidth = 8;
   [['FRENTE', 200, 880], ['3/4', 540, 880], ['PERFIL', 880, 880], ['GIRO NA MÃO', 420, 1870]].forEach(([s, x, y]) => { G.textAlign = 'center'; G.strokeText(s, x, y); G.fillText(s, x, y); });
-  G.font = 'bold 54px sans-serif'; G.strokeText('DAVI · ESTILO NOVO (TESTE 3)', 540, 90); G.fillText('DAVI · ESTILO NOVO (TESTE 3)', 540, 90);
+  G.font = 'bold 54px sans-serif'; G.strokeText('DAVI · ESTILO NOVO (TESTE 4)', 540, 90); G.fillText('DAVI · ESTILO NOVO (TESTE 4)', 540, 90);
 }
 window.READY = true;
 </script></body></html>
