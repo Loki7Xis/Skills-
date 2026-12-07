@@ -3,15 +3,17 @@ section(0, s(3), ["Am", "G", "F", "E"], padg=.85, low=True)
 section(s(3), s(8), ["F", "C", "G", "Am"], plk=True, padg=.9)
 section(s(8), s(13), ["Am", "F", "C", "G"], plk=True, drums=1.0)
 section(s(13), s(21), ["Dm", "Am", "E", "Am"], padg=.9, low=True)
-section(s(21), s(26), ["Am", "G", "F", "E"], drums=2.2, padg=.95, low=True)
+section(s(21), at(24, 2.1), ["Am", "G", "F", "E"], drums=2.2, padg=.95, low=True)
+section(at(24, 2.1), at(24, 4.6), ["F", "E"], drums=2.2, padg=.95, low=True)
+section(at(24, 4.6), s(26), ["Dm", "E", "Am", "E"], drums=2.4, padg=.95, low=True)
 section(s(26), s(31), ["F", "C", "G", "Am"], plk=True, padg=.8)
 section(s(31), s(35), ["Am", "G", "F", "E"], drums=2.4, padg=1.0, low=True)
 section(s(35), s(38), ["Dm", "Am", "E", "Am"], padg=.8, low=True)
 section(s(38), TOTAL - .3, ["F", "G", "Am", "A"], plk=True, padg=1.0, plkg=.8)
 fo = int((TOTAL - 1.2) * SR); music[fo:] *= np.linspace(1, 0, N - fo)[:, None]
 # silêncio total quando os relógios param e depois do golpe final
-for (a0, a1) in [(at(34, 6.55), at(34, 6.55) + 2.5), (at(35, 1.56), e(35))]:
-    i0, i1 = int(a0 * SR), int(a1 * SR); music[i0:i1] *= .05
+for (a0, a1, g0) in [(s(34), at(34, 2.6), .12), (at(34, 6.8), at(34, 7.1) + 2.5, .03), (at(35, 1.56), e(35), .05)]:
+    i0, i1 = int(a0 * SR), int(a1 * SR); music[i0:i1] *= g0
 
 def tick2(): t = tt(.05); return (np.sin(2 * np.pi * 2600 * t) * np.exp(-t * 160) + filt(noise(.05), "high", 3000) * np.exp(-t * 200) * .5) * .5
 def rewind(d=.8):  # fita rebobinando: chiado + glissando subindo e pulsando
@@ -61,40 +63,68 @@ add(sfx, at(15, 1.3), hum(1.6, 90, .08)); add(sfx, at(16, 0), whoosh(.4, 800, 50
 add(sfx, s(17), loopnoise(SD[17], 200, 2500, .25, am=1.5)); add(sfx, s(17), filt(noise(SD[17]), "high", 2000) * .1, .5)
 add(sfx, s(18), loopnoise(SD[18] + SD[19], 100, 1200, .14, am=.8)); add(sfx, s(18), whoosh(SD[18], 200, 600, .3))
 add(sfx, s(19), whoosh(SD[19], 150, 900, .25)); add(sfx, s(20), loopnoise(SD[20], 100, 1200, .12, am=.8)); add(sfx, at(20, 2.4), spin(3.0, 120, .1, rot0=16, rot1=28)); REW(20, 4.62, .5); add(sfx, at(20, 4.72), boom(g=.45))
-# luta (nova coreografia, batidas claras)
-add(sfx, s(21), clockwall(SD[21] + SD[22] + SD[23] + SD[24] + SD[25] + SD[26], 1, .1)); add(sfx, at(21, .55), whoosh(.6, 400, 4000, .6)); add(sfx, at(21, .55), spin(1.0, 200, .1))
-REW(22, .2, .95); add(sfx, at(22, 1.25), whoosh(.35, 1200, 6000, .5))
-add(sfx, at(23, .45), whoosh(1.0, 300, 3000, .5)); add(sfx, at(23, .5), spin(1.6, 200, .1)); add(sfx, at(23, 2.0), glassburst(), .8)
-add(sfx, at(23, 2.1), whoosh(.3, 800, 5000, .5)); add(sfx, at(23, 2.4), slap(), 1.3); add(sfx, at(23, 2.4), boom(g=.7)); add(sfx, at(23, 3.5), glassburst(), 1.0); add(sfx, at(23, 3.5), thud(), .9)
-add(sfx, at(23, 4.7), loopnoise(1.5, 300, 1200, .05))
-# 24: três trocas
-add(sfx, at(24, .3), whoosh(.5, 500, 4000, .5)); REW(24, 1.1, .8); add(sfx, at(24, 2.2), whoosh(.35, 600, 5000, .5)); add(sfx, at(24, 2.55), slap(), 1.2); add(sfx, at(24, 2.55), boom(g=.5))
-add(sfx, at(24, 3.4 + .3), whoosh(.6, 400, 4000, .5)); add(sfx, at(24, 3.4 + .9), thud(), 1.0); add(sfx, at(24, 3.4 + .9), boom(g=.45)); REW(24, 3.4 + 1.4, .8); add(sfx, at(24, 3.4 + 2.45), whoosh(.6, 400, 4000, .5)); add(sfx, at(24, 3.4 + 3.0), glassburst(), .9)
-for k in np.arange(0, 2.2, .45): add(sfx, at(24, 6.8 + k), step(), .6)
-add(sfx, at(24, 6.8 + .5), whoosh(.6, 400, 4000, .5)); add(sfx, at(24, 6.8 + 1.2), toc(900), 1.0); add(sfx, at(24, 6.8 + 1.8), whoosh(.6, 400, 4000, .4)); add(sfx, at(24, 6.8 + 2.5), slap(), 1.3); add(sfx, at(24, 6.8 + 2.5), boom(g=.6)); add(sfx, at(24, 6.8 + 2.7), thud(), .8)
+# ===== LUTA v2 (storyboard aprovado): som por tipo de golpe =====
+def ting(): t = tt(.9); return (np.sin(2 * np.pi * 2900 * t) + .6 * np.sin(2 * np.pi * 4350 * t) + .3 * np.sin(2 * np.pi * 6100 * t)) * np.exp(-t * 6) * .3 + filt(noise(.9), "high", 5000) * np.exp(-t * 40) * .3
+def tum(): t = tt(.6); return np.sin(2 * np.pi * 95 * t) * np.exp(-t * 12) * .9 + (np.sin(2 * np.pi * 760 * t) + .5 * np.sin(2 * np.pi * 1140 * t)) * np.exp(-t * 14) * .3 + filt(noise(.6), "band", [300, 3000]) * np.exp(-t * 30) * .5
+def plaft(): t = tt(.35); return filt(noise(.35), "band", [600, 5000]) * np.exp(-t * 28) * 1.1 + np.sin(2 * np.pi * 140 * t) * np.exp(-t * 22) * .7
+def woodcrack():
+    t = tt(1.0); x = np.zeros(len(t)); r2 = np.random.default_rng(3)
+    for k in range(9):
+        i = int(r2.uniform(0, .5) * SR); c = filt(noise(.08), "band", [400, 2500]) * np.exp(-tt(.08) * 50) * r2.uniform(.4, 1); x[i:i + len(c)] += c[:len(x) - i]
+    return x + np.sin(2 * np.pi * 60 * t) * np.exp(-t * 6) * .6
+def clang(): t = tt(1.6); return (np.sin(2 * np.pi * 410 * t) + .7 * np.sin(2 * np.pi * 1030 * t) + .4 * np.sin(2 * np.pi * 1730 * t)) * np.exp(-t * 3.5) * .25
+def grave(d=2.5): t = tt(d); return np.sin(2 * np.pi * (48 + 20 * np.exp(-t * 4)) * t) * np.exp(-t * 1.6) * 1.0
+def ghostw(): return whoosh(.22, 900, 6000, .55)
+HIT = {"tum": lambda: tum(), "plaft": lambda: plaft()}
+def hitsfx(sid, u, kind, g=1.0):
+    add(sfx, at(sid, u), HIT[kind](), 1.2 * g); add(sfx, at(sid, u) - .25, boom(g=.35 * g))
+add(sfx, s(21), clockwall(SD[21] + SD[22] + SD[23] + SD[24] + SD[25] + SD[26], 1, .1))
+# 21: antecipação (giro subindo nas palmas) e arremesso
+add(sfx, at(21, .05), spin(.6, 170, .08, rise=.8)); add(sfx, at(21, .6), whoosh(.6, 400, 4000, .6)); add(sfx, at(21, .6), spin(1.4, 200, .1))
+# 22: Tic congela → rebobinada → o Ramiro aparece do lado
+add(sfx, at(22, .03), tick2(), 1.4); add(sfx, at(22, .35), rewind(.9), 1.0); add(sfx, at(22, 1.35), ghostw(), .9)
+# 23: painéis (3 batidas) → ricochete → palma → voo → pêndulo
+for k, uu in enumerate((0, .6, 1.1)): add(sfx, at(23, uu), toc(700 + 200 * k), .8); add(sfx, at(23, uu), kick(), .4)
+add(sfx, at(23, .45), spin(1.9, 200, .1)); add(sfx, at(23, 1.25), whoosh(.4, 600, 4000, .5)); add(sfx, at(23, 2.4), ting(), 1.1); add(sfx, at(23, 2.4), glassburst(), .6)
+add(sfx, at(23, 2.55), whoosh(.4, 700, 5000, .5)); add(sfx, at(23, 3.05), hum(.4, 110, .08, f_end=220)); add(sfx, at(23, 3.3), ghostw(), .8)
+hitsfx(23, 3.45, "plaft"); add(sfx, at(23, 3.6), whoosh(.8, 300, 2000, .5)); add(sfx, at(23, 4.6), glassburst(), 1.0); add(sfx, at(23, 4.6), thud(), 1.0); add(sfx, at(23, 4.75), clang(), .9); add(sfx, at(23, 5.25), clang(), .5)
+for uu in (5.6, 6.1, 6.5): add(sfx, at(23, uu), step(), .5)
+# 24: três trocas (soco rápido / esfera / pega no ar e devolve)
+add(sfx, at(24, .1), hum(.25, 100, .06)); add(sfx, at(24, .35), ghostw(), 1.0); add(sfx, at(24, .9), tick2(), 1.3); add(sfx, at(24, .95), rewind(.5), 1.0); add(sfx, at(24, 1.62), ghostw(), 1.0); hitsfx(24, 1.8, "plaft")
+add(sfx, at(24, 2.35), whoosh(.4, 500, 4000, .5)); add(sfx, at(24, 2.35), spin(.4, 220, .08)); hitsfx(24, 2.7, "tum"); add(sfx, at(24, 3.3), tick2(), 1.3); add(sfx, at(24, 3.35), rewind(.5), 1.0)
+add(sfx, at(24, 3.95), whoosh(.5, 500, 4000, .5)); add(sfx, at(24, 4.45), ting(), .7); add(sfx, at(24, 4.45), glassburst(), .6)
+for k in np.arange(0, 1.9, .5): add(sfx, at(24, 4.6 + k), step(), .6)
+add(sfx, at(24, 5.2), whoosh(.5, 500, 4000, .5)); add(sfx, at(24, 5.7), slap(), .7); add(sfx, at(24, 5.7), spin(1.2, 180, .1, rot0=16, rot1=26))
+add(sfx, at(24, 6.6), hum(.3, 90, .08)); add(sfx, at(24, 6.9), whoosh(.3, 600, 5000, .6)); hitsfx(24, 7.15, "plaft", 1.2); add(sfx, at(24, 7.6), woodcrack(), 1.3); add(sfx, at(24, 7.6), thud(), 1.0)
+add(sfx, at(24, 9.0), loopnoise(2.0, 200, 900, .05, am=.5))
 add(sfx, s(25), hum(SD[25], 70, .08))
 add(sfx, at(26, 1.8), shimmer(1.5), .6); add(sfx, s(27), shimmer(SD[27])); add(sfx, s(28), loopnoise(SD[28], 1500, 5000, .05, am=2))
 add(sfx, s(29), rattle(1.2, .14)); add(sfx, at(29, 1.2), shimmer(1.4), 1.0); add(sfx, at(29, 2.4), spin(1.5, 190, .08))
 add(sfx, at(30, 2.48), ding(), .6)
-for m in (1.0, 2.2, 3.4, 4.6, 5.8): add(sfx, at(31, m + .2), slap(), 1.0); add(sfx, at(31, m + .2), tick(), 1.2); add(sfx, at(31, m + .2), boom(g=.25))
-add(sfx, at(31, 6.6), thud(), 1.0); add(sfx, s(31), clockwall(SD[31] + SD[32], 1, .1))
-REW(32, .1, .8)
-for s2 in (1.6, 2.9, 4.2): add(sfx, at(32, s2 - .3), whoosh(.35, 600, 4000, .5))
-add(sfx, at(32, 4.7), whoosh(.3, 800, 5000, .5)); add(sfx, at(32, 4.95), slap(), 1.1); add(sfx, at(32, 4.95), boom(g=.4))
+for m in (.9, 2.1, 3.3, 4.5, 5.7): add(sfx, at(31, m + .1), ghostw(), .6); add(sfx, at(31, m + .3), plaft() if m in (.9, 4.5) else thud(), 1.0); add(sfx, at(31, m + .3), tick(), 1.2); add(sfx, at(31, m + .3), boom(g=.25))
+add(sfx, at(31, 6.5), thud(), 1.0); add(sfx, at(31, 6.75), shimmer(.7), .6); add(sfx, s(31), clockwall(SD[31] + SD[32], 1, .1))
+add(sfx, at(32, .03), tick2(), 1.3); add(sfx, at(32, .1), rewind(.8), 1.0)
+for s2 in (1.6, 2.9, 4.2): add(sfx, at(32, s2 - .9), shimmer(.4), .4); add(sfx, at(32, s2 - .3), whoosh(.35, 600, 4000, .5))
+add(sfx, at(32, 4.45), spin(.3, 220, .08)); add(sfx, at(32, 4.7), whoosh(.3, 800, 5000, .5)); hitsfx(32, 4.95, "tum")
 add(sfx, s(33), clockwall(7.0, 1.2, .12))
-for a, b in [(.1, .6), (1.7, 2.2), (3.2, 3.6), (3.95, 4.3), (8.6, 9.1), (10.0, 10.4)]: REW(33, a, b - a)
-for hh in (1.25, 2.85): add(sfx, at(33, hh), slap(), 1.1); add(sfx, at(33, hh), boom(g=.4))
-add(sfx, at(33, 4.6 + .5), whoosh(.3, 800, 5000, .5)); add(sfx, at(33, 4.6 + 1.0), whoosh(.3, 800, 5000, .5)); add(sfx, at(33, 4.6 + 1.6), glassburst(), 1.2); add(sfx, at(33, 4.6 + 1.6), crash(1.2), .9); add(sfx, at(33, 4.6 + 1.6), boom(g=.8))
-add(sfx, at(33, 7.0), loopnoise(SD[33] - 7.0 + SD[34] + .5, 1500, 8000, .1, am=.2))  # chuva
+for a, b in [(.1, .6), (1.75, 2.2), (3.3, 3.6), (3.7, 4.0), (4.1, 4.4)]: REW(33, a, b - a)
+for hh in (1.25, 2.85): hitsfx(33, hh, "tum")
+add(sfx, at(33, 4.6 + .5), whoosh(.3, 800, 5000, .5)); add(sfx, at(33, 4.6 + .7), whoosh(.3, 900, 5000, .4)); add(sfx, at(33, 4.6 + 1.0), whoosh(.3, 800, 5000, .5)); add(sfx, at(33, 4.6 + 1.25), ting(), 1.1)
+hitsfx(33, 4.6 + 1.5, "tum", 1.2); add(sfx, at(33, 4.6 + 1.62), glassburst(), 1.2); add(sfx, at(33, 4.6 + 1.62), crash(1.2), .9); add(sfx, at(33, 4.6 + 1.62), woodcrack(), .9)
+RAIN_GAP = (at(33, 8.6 + .05 + 1.65 - 1.6), at(33, 7.0 + 2.3))   # gotas paradas no ar: a chuva some do som
+add(sfx, at(33, 7.0), loopnoise(RAIN_GAP[0] - at(33, 7.0), 1500, 8000, .1, am=.2)); add(sfx, RAIN_GAP[1], loopnoise(e(34) - RAIN_GAP[1] + .5, 1500, 8000, .1, am=.2))
+REW(33, 8.6, .8); add(sfx, RAIN_GAP[0], shimmer(.6), .7)
 for k in np.arange(0, 1.4, .45): add(sfx, at(33, 7.0 + k), step(), .5)
-for l in (8.3, 9.6, 12.0): add(sfx, at(33, l), crash(1.6, low=True), .7)
-# 34: golpe final (pre de 3 s antes da fala)
-add(sfx, s(34), hum(1.3, 110, .1, f_end=220)); add(sfx, s(34), spin(1.3, 200, .1, rise=1.0)); add(sfx, at(34, 1.3), whoosh(.8, 300, 5000, .7))
-add(sfx, at(34, 1.4), spin(2.2, 210, .13, rot0=20, rot1=34, ring=True)); add(sfx, at(34, 3.6), ffwd(1.6), 1.0); add(sfx, at(34, 3.6), tick2(), 1.2)
-add(sfx, at(34, 5.0), spin(1.5, 230, .13, rot0=24, rot1=36)); add(sfx, at(34, 6.5), slap(), 1.4); add(sfx, at(34, 6.5) - .28, boom(g=.9)); add(sfx, at(34, 6.7), bell(392, 4), .45)
+for l in (8.3, 9.9, 12.0): add(sfx, at(33, l), crash(1.6, low=True), .7)
+# 34: preparação em silêncio (só chuva), giro subindo, arremesso, coroa pra frente, segunda esfera, SILÊNCIO, contato com grave
+add(sfx, at(34, .6), spin(2.0, 170, .08, rise=1.0)); add(sfx, at(34, 2.0), hum(.6, 110, .1, f_end=220)); add(sfx, at(34, 2.6), whoosh(.8, 300, 5000, .7))
+add(sfx, at(34, 2.7), spin(1.8, 210, .13, rot0=20, rot1=34, ring=True)); add(sfx, at(34, 4.5), ffwd(1.4), 1.0); add(sfx, at(34, 4.5), tick2(), 1.2)
+add(sfx, at(34, 5.6), spin(1.15, 230, .13, rot0=24, rot1=36))
+add(sfx, at(34, 7.1), slap(), 1.4); add(sfx, at(34, 7.1), grave(), 1.0); add(sfx, at(34, 7.1) - .28, boom(g=.9)); add(sfx, at(34, 7.3), bell(392, 4), .45)
+add(sfx, at(34, 8.4), loopnoise(.5, 300, 1500, .12)); add(sfx, at(34, 8.6), thud(), .6)
 add(sfx, s(35), clockwall(1.56, 1, .3)); add(sfx, s(35), loopnoise(SD[35], 1500, 8000, .05, am=.2)); add(sfx, at(35, 1.56), bell(330, 3), .3)
 add(sfx, at(36, .15), loopnoise(.6, 300, 1500, .1)); add(sfx, s(36), loopnoise(SD[36] + SD[37], 1500, 8000, .04, am=.2))
 add(sfx, at(37, 3.2), hum(SD[37] - 3.2, 60, .12)); add(sfx, at(37, 3.2), loopnoise(SD[37] - 3.2, 100, 900, .1, am=.6))
 add(sfx, at(38, .75), whoosh(.6, 300, 5000, .4)); add(sfx, at(38, .75), bell(392, 4), .5)
-for (sid, u, gg) in [(1, 1.6, .3), (21, .55, .3)]:
+for (sid, u, gg) in [(1, 1.6, .3), (21, .6, .3)]:
     add(sfx, at(sid, u) - .28, boom(g=gg))

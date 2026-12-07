@@ -1,7 +1,7 @@
 // Efeitos reaproveitáveis (Parte 4 em diante): rastro 3D, película antiga, chicote, luar, rebobinada em fita, chuva/relâmpago,
 // quadros "sakuga" e vida automática (respiração e piscadas).
 const G = window.G;
-const { THREE, PI, W, H, FR, CH, EXTRA, scene, camera, ov, rng, clamp, lerp, sm, frameNo, speedStreaks, pose, face, makeParticles, canvasTex } = G;
+const { THREE, PI, W, H, FR, CH, EXTRA, scene, camera, ov, rng, clamp, lerp, sm, frameNo, speedStreaks, focusLines, halftone, backOut, pose, face, makeParticles, canvasTex } = G;
 const TAU = PI * 2;
 
 // fita de energia 3D que encara a câmera e some na cauda
@@ -51,8 +51,10 @@ export function rewindFX(k, t = FR.t) { if (k <= 0) return; const r = rng(frameN
   ov.save(); ov.globalAlpha = .18 * k; for (let y = 0; y < H; y += 4) { ov.fillStyle = '#000'; ov.fillRect(0, y, W, 1); } ov.restore(); }
 
 // chuva + relâmpago (sobreposição) — gotas em perspectiva e respingos no chão
-export function rainFX(a = 1, slant = .18) { const r = rng(frameNo(FR.t) % 4 + 77); ov.save(); ov.globalAlpha = a; ov.strokeStyle = 'rgba(200,215,240,.55)'; ov.lineWidth = 2;
-  for (let i = 0; i < 160; i++) { const x = r() * W * 1.2 - W * .1, y = ((r() * H + FR.t * 2600 * (.7 + r() * .6)) % (H + 200)) - 100, L = 40 + r() * 70; ov.beginPath(); ov.moveTo(x, y); ov.lineTo(x - L * slant, y + L); ov.stroke(); }
+// still > 0: as gotas param no ar (rebobinada do Ramiro na chuva): viram contas curtas e brilhantes
+export function rainFX(a = 1, slant = .18, still = 0, tt = FR.t) { const r = rng(frameNo(tt) % 4 + 77); ov.save(); ov.globalAlpha = a; ov.strokeStyle = `rgba(200,215,240,${.55 + .35 * still})`; ov.lineWidth = 2 + still * 2;
+  for (let i = 0; i < 160; i++) { const x = r() * W * 1.2 - W * .1, y = ((r() * H + tt * 2600 * (.7 + r() * .6)) % (H + 200)) - 100, L = (40 + r() * 70) * (1 - .85 * still); ov.beginPath(); ov.moveTo(x, y); ov.lineTo(x - L * slant, y + L); ov.stroke();
+    if (still > .3) { ov.fillStyle = `rgba(235,245,255,${still * .8})`; ov.beginPath(); ov.arc(x - L * slant, y + L, 3.5, 0, TAU); ov.fill(); } }
   for (let i = 0; i < 30; i++) { const x = r() * W, y = H * (.75 + r() * .25), s = r(); ov.strokeStyle = `rgba(220,230,250,${.5 * (1 - s)})`; ov.beginPath(); ov.ellipse(x, y, 6 + s * 20, 2 + s * 5, 0, 0, TAU); ov.stroke(); }
   ov.restore(); }
 export function lightning(t0, x0 = W * .6, a = 1) { const k = FR.t - t0; if (k < 0 || k > .45) return 0; const fl = k < .06 ? 1 : k < .12 ? .2 : k < .18 ? .8 : Math.max(0, 1 - (k - .18) / .27);
@@ -82,3 +84,36 @@ export function makeVortex(n = 900, color = 0xd9b07a, size = .08) {
     const ang = a * TAU + t * (2.5 + (1 - h) * 3) * speed; pos[i * 3] = Math.cos(ang) * rad; pos[i * 3 + 1] = h * Hh; pos[i * 3 + 2] = Math.sin(ang) * rad; } geo.attributes.position.needsUpdate = true; };
   return P;
 }
+
+// ================= LUTA v2: legibilidade de anime =================
+// congelar no contato: o tempo do plano para por `len` segundos em cada contato (3 a 4 quadros)
+export const hitStop = (u, hits, len = .13) => { for (const h of hits) if (u >= h && u < h + len) return h; return u; };
+// membros fantasma: cópias do trecho da tela em volta do golpe, deixadas para trás ao longo do movimento
+const ghostC = document.createElement('canvas'); ghostC.width = ghostC.height = 512; const gx = ghostC.getContext('2d');
+export function ghostLimbs(x, y, dx, dy, k, col = '255,80,60', r = 220) { if (k <= 0) return; const gw = glCanvas.width / W, gh = glCanvas.height / H;
+  gx.globalCompositeOperation = 'source-over'; gx.clearRect(0, 0, 512, 512); gx.drawImage(glCanvas, (x - r) * gw, (y - r) * gh, 2 * r * gw, 2 * r * gh, 0, 0, 512, 512);
+  gx.globalCompositeOperation = 'source-atop'; gx.fillStyle = `rgba(${col},.35)`; gx.fillRect(0, 0, 512, 512);
+  gx.globalCompositeOperation = 'destination-in'; const gr = gx.createRadialGradient(256, 256, 40, 256, 256, 250); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); gx.fillStyle = gr; gx.fillRect(0, 0, 512, 512);
+  ov.save(); for (let i = 3; i >= 1; i--) { ov.globalAlpha = k * .32 / i; ov.drawImage(ghostC, x - r - dx * i * .3, y - r - dy * i * .3, 2 * r, 2 * r); }
+  ov.globalAlpha = k * .8; ov.strokeStyle = `rgba(${col},.9)`; ov.lineCap = 'round'; for (let j = -1; j <= 1; j++) { ov.lineWidth = 10 - Math.abs(j) * 4; ov.beginPath(); ov.moveTo(x - dx + j * dy * .08, y - dy - j * dx * .08); ov.lineTo(x, y); ov.stroke(); } ov.restore(); }
+// golpe forte: o cenário some atrás dos personagens e vira linhas de velocidade (placa presa na câmera)
+const SB = { mesh: null, tex: {} };
+function speedTex(kind, v) { const key = kind + v; return SB.tex[key] ||= canvasTex(512, 910, (g, w, h) => { const gold = kind === 'gold';
+  const gr = g.createRadialGradient(w / 2, h * .45, 10, w / 2, h * .45, h * .7); gr.addColorStop(0, gold ? '#fff2c0' : '#ffd0c0'); gr.addColorStop(.25, gold ? '#e0a030' : '#c0201a'); gr.addColorStop(1, gold ? '#4a2806' : '#2a0406'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const r = rng(31 + v * 7); for (let i = 0; i < 140; i++) { const a = r() * TAU, w0 = .004 + r() * .018, r0 = 60 + r() * 140, R = h; g.fillStyle = gold ? `rgba(255,240,190,${.3 + r() * .6})` : `rgba(255,170,150,${.3 + r() * .6})`;
+    g.beginPath(); g.moveTo(w / 2 + Math.cos(a) * r0, h * .45 + Math.sin(a) * r0); g.lineTo(w / 2 + Math.cos(a - w0) * R, h * .45 + Math.sin(a - w0) * R); g.lineTo(w / 2 + Math.cos(a + w0) * R, h * .45 + Math.sin(a + w0) * R); g.fill(); } }); }
+export function speedBg(k, kind = 'red', dist = 7) { if (k <= 0) return; if (!SB.mesh) { SB.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: true, fog: false })); SB.mesh.userData.noAO = true; SB.mesh.frustumCulled = false; camera.add(SB.mesh); EXTRA.push(SB.mesh); }
+  const m = SB.mesh; m.visible = true; m.material.map = speedTex(kind, frameNo(FR.t) % 3); m.material.opacity = Math.min(1, k); m.material.needsUpdate = true;
+  const hh = 2 * dist * Math.tan(camera.fov * PI / 360); m.position.set(0, 0, -dist); m.scale.set(hh * camera.aspect * 1.1, hh * 1.1, 1); m.rotation.set(0, 0, 0); FR.focus = Math.min(FR.focus, dist * .8); }
+// quadro de impacto em traço preto e branco (mangá): posterizado em papel + linhas de foco pretas
+export function inkFrame(u, t0, len = .07, x = W / 2, y = H * .45) { if (u < t0 || u >= t0 + len) return; FR.poster = 1; FR.pcol = [.97, .95, .9]; FR.inv = 0;
+  FR.ov.push(() => { focusLines(x, y, 1, { color: 'rgba(12,8,8,', inner: .2, n: 110 }); halftone(.6, '12,8,8'); }); }
+// close só nos olhos: tarja preta em cima e embaixo, faixa horizontal no meio
+export function eyeStrip(k, cy = H * .42, hh = 300) { if (k <= 0 || window.NOSTRIP) return; const t = (cy - hh / 2) * k, b = (H - cy - hh / 2) * k; ov.fillStyle = '#07060a'; ov.fillRect(0, 0, W, t); ov.fillRect(0, H - b, W, b);
+  ov.fillStyle = 'rgba(255,255,255,.85)'; ov.fillRect(0, t - 4, W, 4); ov.fillRect(0, H - b, W, 4); }
+// contador de rebobinadas: relógio de bolso vermelho com "×n" (pula a cada Tic)
+export function rewCounter(n, since, x = W - 170, y = 330) { if (n <= 0) return; const pop = backOut(clamp(since / .18)), shake = since < .4 ? Math.sin(since * 80) * 10 * (1 - since / .4) : 0;
+  ov.save(); ov.translate(x + shake, y); ov.scale(pop, pop); ov.shadowColor = 'rgba(0,0,0,.5)'; ov.shadowBlur = 12;
+  ov.fillStyle = '#f4ead2'; ov.strokeStyle = '#b02a20'; ov.lineWidth = 10; ov.beginPath(); ov.arc(-70, 0, 46, 0, TAU); ov.fill(); ov.stroke(); ov.shadowBlur = 0;
+  ov.fillStyle = '#b02a20'; ov.fillRect(-78, -66, 16, 14); ov.strokeStyle = '#2a1410'; ov.lineWidth = 6; ov.lineCap = 'round'; const a = -since * 12; ov.beginPath(); ov.moveTo(-70, 0); ov.lineTo(-70 + Math.sin(a) * 34, -Math.cos(a) * 34); ov.stroke(); ov.beginPath(); ov.moveTo(-70, 0); ov.lineTo(-70 + 20, -8); ov.stroke();
+  ov.font = '900 76px RC'; ov.textAlign = 'left'; ov.textBaseline = 'middle'; ov.lineJoin = 'round'; ov.lineWidth = 12; ov.strokeStyle = '#1a0806'; ov.strokeText('×' + n, -10, 4); ov.fillStyle = '#ff5a44'; ov.fillText('×' + n, -10, 4); ov.restore(); }

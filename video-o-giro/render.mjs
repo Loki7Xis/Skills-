@@ -22,6 +22,8 @@ page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') co
 page.on('pageerror', e => console.error('[pageerror]', e.message));
 await page.goto(`http://localhost:${port}/index.html?s=${RS}&p=${process.env.PART || 1}`);
 await page.waitForFunction('window.READY === true', null, { timeout: 120000 });
+if (process.env.PROBE) await page.evaluate('window.PROBE = true');
+if (process.env.NOFX) await page.evaluate('window.NOPANEL = window.NOSTRIP = true');
 const total = await page.evaluate('window.TOTAL');
 if (mode === 'preview') {
   fs.mkdirSync(path.join(ROOT, (process.env.PREV || 'build/preview')), { recursive: true });

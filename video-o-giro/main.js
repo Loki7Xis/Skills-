@@ -1041,7 +1041,20 @@ if (PART !== 1) {
 
 // ---------------- render ----------------
 window.TOTAL = TL.total;
-window.renderAt = (t) => {
+// PAINÉIS DE MANGÁ: um plano pode pedir FR.panels = [{ poly: [[x,y]...], at: tempo absoluto | null (ao vivo), cy, zoom, ox }]
+// o quadro ao vivo e os painéis anteriores (renderizados no instante pedido e guardados) são montados numa página
+const PCACHE = new Map(), glEl = document.getElementById('gl');
+function snapFrame(dst) { const c = dst || document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(glEl, 0, 0, W, H); g.drawImage(ov.canvas, 0, 0); return c; }
+function drawPanels(P, live) {
+  const imgs = P.map(p => p.at == null ? live : (PCACHE.get(p.at.toFixed(3)) || (window.renderAt(p.at, true), PCACHE.set(p.at.toFixed(3), snapFrame()).get(p.at.toFixed(3)))));
+  ov.clearRect(0, 0, W, H); ov.fillStyle = '#f2ece0'; ov.fillRect(0, 0, W, H);
+  ov.save(); ov.globalAlpha = .08; ov.fillStyle = '#3a2a1a'; for (let y = 10; y < H; y += 18) for (let x = (y / 18 % 2) * 9; x < W; x += 18) { ov.beginPath(); ov.arc(x, y, 2.2, 0, PI * 2); ov.fill(); } ov.restore();
+  P.forEach((p, k) => { const xs = p.poly.map(q => q[0]), ys = p.poly.map(q => q[1]); const bx = Math.min(...xs), by = Math.min(...ys), bw = Math.max(...xs) - bx, bh = Math.max(...ys) - by;
+    const sw = W / (p.zoom ?? 1), shh = sw * bh / bw, sx = W / 2 - sw / 2 + (p.ox ?? 0), sy = H * (p.cy ?? .5) - shh / 2;
+    ov.save(); ov.beginPath(); p.poly.forEach((q, i) => i ? ov.lineTo(...q) : ov.moveTo(...q)); ov.closePath(); ov.clip(); ov.drawImage(imgs[k], sx, sy, sw, shh, bx, by, bw, bh); ov.restore();
+    ov.save(); ov.beginPath(); p.poly.forEach((q, i) => i ? ov.lineTo(...q) : ov.moveTo(...q)); ov.closePath(); ov.lineWidth = 12; ov.strokeStyle = '#120c08'; ov.lineJoin = 'miter'; ov.stroke(); ov.restore(); });
+}
+window.renderAt = (t, inner = false) => {
   resetFrame(); FR.t = t;
   let i = TL.shots.findIndex(s => t >= s.start && t < s.start + s.dur); if (i < 0) i = t < TL.shots[0].start ? 0 : TL.shots.length - 1;
   const sh = TL.shots[i]; const u = Math.max(0, t - sh.start);
@@ -1067,6 +1080,8 @@ window.renderAt = (t) => {
     const lg2 = ov.createRadialGradient(W * 1.0, H * .1, 0, W, H * .1, W * .6); lg2.addColorStop(0, 'rgba(255,190,110,.1)'); lg2.addColorStop(1, 'rgba(255,190,110,0)'); ov.fillStyle = lg2; ov.fillRect(0, 0, W, H); }
   if (FR.flash > 0) { ov.fillStyle = `rgba(255,255,255,${FR.flash})`; ov.fillRect(0, 0, W, H); }
   if (FR.black > 0) { ov.fillStyle = `rgba(0,0,0,${FR.black})`; ov.fillRect(0, 0, W, H); }
+  if (inner) return i;
+  if (FR.panels && !window.NOPANEL) { const P = FR.panels.filter(p => p.at == null || p.at < t); const live = snapFrame(drawPanels.live ||= document.createElement('canvas')); drawPanels(P, live); }
   if (t >= TL.shots[0].start) drawCaption(t, i);
   return i;
 };
