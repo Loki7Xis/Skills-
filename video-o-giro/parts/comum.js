@@ -264,4 +264,52 @@ const rot2cam = (m) => { m.getWorldPosition(G.V ||= new THREE.Vector3()); m.rota
 const throwPose = (u, t0) => { const wind = sm(t0 - .7, t0 - .15, u), thr = sm(t0 - .15, t0 + .08, u);
   return { rsh: [lerp(-.3, -2.8, wind) + thr * 2.4, 0, -.2], rel: [-.4, 0, 0], lsh: [-.6, 0, .4], spine: [0, thr * -.5 + wind * .2, 0], lhip: [-.2 * thr, 0, 0], rkn: [.3 * thr, 0, 0] }; };
 
-export { chefHand, parchment, logSpiral, bodyScrollTex, kaelScrollTex, shellTex, drawSunflower, sunflowerTex, spoonTex, ivyTex, herbTex, drawWater, waterTex, PAINTED, kStones, kSpirals, groundStone, GOLD, RED, glowStroke, spiralFX, sparkBurst, spiralWave, trailFX, auraFX, godRays, birds, dizzyEyes, bez, trailOf, cw, hideStone, TAU, C, wt, closeHand, rot2cam, throwPose };
+// =====================================================================
+// GIRO 2.0 — efeitos de rotação mais "mangá" (originais): anéis de rotação na bola, marcas de vibração,
+// rastro em VÓRTICE (espiral grossa que abre no lançamento e afina até a bola) e impacto com TORÇÃO.
+// =====================================================================
+const BRONZE = ['#fff4d8', '#ffc24a', '#ff6a1a'];
+// anéis finos que nascem na bola e se abrem, perpendiculares ao eixo de giro (alternando creme e vermelho)
+function spinRings(x, y, R, a = 1, { axis = -.5, n = 5, speed = 2.4, cols = ['255,240,205', '255,70,50'] } = {}) {
+  if (a <= 0 || R < 2) return; ov.save(); ov.translate(x, y); ov.rotate(axis); ov.lineCap = 'round';
+  for (let i = 0; i < n; i++) { const ph = (FR.t * speed + i / n) % 1, rr = R * (1.08 + ph * .75), al = a * (1 - ph) * .95, off = (ph - .5) * R * .7;
+    ov.strokeStyle = `rgba(${cols[i % 2]},${al})`; ov.lineWidth = Math.max(1.5, R * .09 * (1 - ph * .6));
+    ov.beginPath(); ov.ellipse(off, 0, rr * .3, rr, 0, -PI * .42, PI * .42); ov.stroke();          // arco da frente
+    ov.globalAlpha = .55; ov.beginPath(); ov.ellipse(off, 0, rr * .3, rr, 0, PI * .62, PI * 1.38); ov.stroke(); ov.globalAlpha = 1; }
+  // riscos de velocidade colados na silhueta da bola
+  ov.strokeStyle = `rgba(255,250,230,${a * .7})`; ov.lineWidth = Math.max(1, R * .05);
+  for (let i = 0; i < 6; i++) { const a0 = FR.t * 14 + i * 1.05; ov.beginPath(); ov.arc(0, 0, R * 1.02, a0, a0 + .5); ov.stroke(); }
+  ov.restore(); }
+// marcas de vibração: traços curtos empilhados em volta da bola, tremendo
+function vibMarks(x, y, R, a = 1, n = 4, col = '190,160,255') {
+  if (a <= 0) return; const r = rng(frameNo(FR.t) + 41); ov.save(); ov.strokeStyle = `rgba(${col},${a})`; ov.lineCap = 'round'; ov.lineWidth = Math.max(2, R * .07);
+  for (let k = 0; k < n; k++) { const an = -PI * .85 + k * (PI * 1.7 / Math.max(1, n - 1)) + (r() - .5) * .08, cx = x + Math.cos(an) * R * 1.9, cy = y + Math.sin(an) * R * 1.9;
+    for (let j = 0; j < 3; j++) { const ox = cx + Math.cos(an + PI / 2) * (j - 1) * R * .2, oy = cy + Math.sin(an + PI / 2) * (j - 1) * R * .2 + (r() - .5) * R * .05;
+      ov.beginPath(); ov.moveTo(ox - Math.cos(an) * R * .16, oy - Math.sin(an) * R * .16); ov.quadraticCurveTo(ox + Math.sin(an) * R * .06, oy - Math.cos(an) * R * .06, ox + Math.cos(an) * R * .16, oy + Math.sin(an) * R * .16); ov.stroke(); } }
+  ov.restore(); }
+// rastro em vórtice: pts em tela, do ponto de lançamento até a bola
+function vortexTrail(pts, a = 1, { R0 = 80, turns = 3.2, col = BRONZE, spin = 9 } = {}) {
+  if (pts.length < 2 || a <= 0) return; const N = 90, P = (q) => { const f = q * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(f)), t = f - i; return [lerp(pts[i][0], pts[i + 1][0], t), lerp(pts[i][1], pts[i + 1][1], t)]; };
+  ov.save(); ov.lineCap = 'round';
+  const bands = [[col[2], 1, 0], [col[1], .62, .3], [col[0], .3, .62]];
+  for (const [c, wk, ph] of bands) for (let i = 0; i < N; i++) { const q0 = i / N, q1 = (i + 1) / N;
+    const pt = (q) => { const [px, py] = P(q), [nx, ny] = P(Math.min(1, q + .01)); let dx = nx - px, dy = ny - py; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+      const an = q * turns * TAU - FR.t * spin + ph, rad = R0 * (1 - q * .85); return [px - dy * Math.cos(an) * rad + dx * Math.sin(an) * rad * .95, py + dx * Math.cos(an) * rad + dy * Math.sin(an) * rad * .95]; };
+    const A = pt(q0), B = pt(q1); ov.globalAlpha = a * (.25 + .75 * q0); ov.strokeStyle = c; ov.lineWidth = R0 * .4 * wk * (1 - q0 * .6) + 2;
+    if (wk === 1) { ov.shadowColor = c; ov.shadowBlur = 14; } else ov.shadowBlur = 0;
+    ov.beginPath(); ov.moveTo(...A); ov.lineTo(...B); ov.stroke(); }
+  ov.restore(); }
+// impacto com torção: anéis torcidos que se abrem, estilhaços radiais e núcleo branco
+function torsionHit(x, y, k, a = 1, { R = 460, col = BRONZE, drops = true } = {}) {
+  if (k <= 0 || k >= 1 || a <= 0) return; ov.save();
+  if (k < .12) { const g = ov.createRadialGradient(x, y, 5, x, y, R * .5); g.addColorStop(0, `rgba(255,255,240,${a})`); g.addColorStop(1, 'rgba(255,220,150,0)'); ov.fillStyle = g; ov.fillRect(x - R, y - R, R * 2, R * 2); }
+  for (let j = 0; j < 5; j++) { const q = clamp(k * 1.4 - j * .1); if (q <= 0 || q >= 1) continue; const rr = 40 + easeOut(q) * R;
+    glowStroke(() => { for (let i = 0; i <= 90; i++) { const an = i / 90 * TAU, tw = an + q * 3 + j * .5, wob = 1 + Math.sin(an * 4 - q * 12) * .1 * q; const px = x + Math.cos(tw) * rr * wob, py = y + Math.sin(tw) * rr * wob * .78; i ? ov.lineTo(px, py) : ov.moveTo(px, py); } }, col, 9 * (1 - q) + 2, 22, a * (1 - q)); }
+  const r = rng(77); ov.strokeStyle = `rgba(255,245,215,${a * (1 - k)})`; ov.lineCap = 'round';
+  for (let i = 0; i < 22; i++) { const an = r() * TAU, d0 = 30 + k * R * .6, d1 = d0 + 60 + r() * 140 * (1 - k); ov.lineWidth = 2 + r() * 6 * (1 - k); ov.beginPath(); ov.moveTo(x + Math.cos(an) * d0, y + Math.sin(an) * d0); ov.lineTo(x + Math.cos(an + .15) * d1, y + Math.sin(an + .15) * d1); ov.stroke(); }
+  if (drops) { ov.fillStyle = `rgba(150,25,20,${a * (1 - k * .6)})`; for (let i = 0; i < 14; i++) { const an = r() * TAU, d = 40 + k * (220 + r() * 220); ov.beginPath(); ov.arc(x + Math.cos(an) * d, y + Math.sin(an) * d * .8 + k * k * 260, 4 + r() * 7, 0, TAU); ov.fill(); } }
+  ov.restore(); }
+// pacote: bola girando forte (brilho + anéis + vibração + faíscas)
+function spinBallFX(x, y, R, a = 1, opt = {}) { if (a <= 0) return; ov.save(); ov.globalCompositeOperation = 'lighter'; const g = ov.createRadialGradient(x, y, R * .5, x, y, R * 3); g.addColorStop(0, `rgba(255,170,70,${.35 * a})`); g.addColorStop(1, 'rgba(255,120,40,0)'); ov.fillStyle = g; ov.fillRect(x - R * 3, y - R * 3, R * 6, R * 6); ov.restore();
+  spinRings(x, y, R, a, opt); if (opt.vib !== false) vibMarks(x, y, R, a * .9); sparkBurst(x, y, R * 2.2, 8, a * .7, BRONZE, 61); }
+export { BRONZE, spinRings, vibMarks, vortexTrail, torsionHit, spinBallFX, chefHand, parchment, logSpiral, bodyScrollTex, kaelScrollTex, shellTex, drawSunflower, sunflowerTex, spoonTex, ivyTex, herbTex, drawWater, waterTex, PAINTED, kStones, kSpirals, groundStone, GOLD, RED, glowStroke, spiralFX, sparkBurst, spiralWave, trailFX, auraFX, godRays, birds, dizzyEyes, bez, trailOf, cw, hideStone, TAU, C, wt, closeHand, rot2cam, throwPose };

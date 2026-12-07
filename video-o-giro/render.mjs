@@ -24,6 +24,7 @@ await page.goto(`http://localhost:${port}/index.html?s=${RS}&p=${process.env.PAR
 await page.waitForFunction('window.READY === true', null, { timeout: 120000 });
 if (process.env.PROBE) await page.evaluate('window.PROBE = true');
 if (process.env.NOFX) await page.evaluate('window.NOPANEL = window.NOSTRIP = true');
+if (process.env.NOSPIN2) await page.evaluate('window.NOSPIN2 = true');
 const total = await page.evaluate('window.TOTAL');
 if (mode === 'preview') {
   fs.mkdirSync(path.join(ROOT, (process.env.PREV || 'build/preview')), { recursive: true });

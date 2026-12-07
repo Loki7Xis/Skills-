@@ -8,7 +8,7 @@ const { THREE, PI, W, H, FR, GR, SETS, CH, EXTRA, HANDS, SH, ANIME, scene, camer
   mixGrade, newSet, show, wp, put, cam, proj, worldOf, stone, spiral, placeStone, SKIN, sciBg, skyDay, skyGold, skyNight, lights, plane, box, cyl, tree, flame,
   bigHand, txt, label3d, line, arrow, circle, T0, v3, monk, sitMonk,
   FPS, frameNo, focusLines, speedStreaks, halftone, onoma, impact, decay, zoomPunch, bokehDots } = G;
-import { GOLD, RED, glowStroke, spiralFX, sparkBurst, spiralWave, trailFX, auraFX, godRays, dizzyEyes, bez, TAU, C, closeHand, rot2cam, throwPose, bodyScrollTex, kStones } from './comum.js';
+import { BRONZE, spinRings, vibMarks, vortexTrail, torsionHit, spinBallFX, GOLD, RED, glowStroke, spiralFX, sparkBurst, spiralWave, trailFX, auraFX, godRays, dizzyEyes, bez, TAU, C, closeHand, rot2cam, throwPose, bodyScrollTex, kStones } from './comum.js';
 import { ribbonPair, filmFX, GR_SEPIA, whipSmear, rainFX, lightning, sakuga, countFX, liveCast, bars, makeVortex, hitStop, ghostLimbs, speedBg, inkFrame, eyeStrip } from './fx.js';
 import { makeHorse, horsePose, horseBillboard } from './horse.js';
 
@@ -49,6 +49,11 @@ const SPH = [makeSphere(), makeSphere()];
 const SPR = [ribbonPair(0xffb42a, .07), ribbonPair(0xffb42a, .07)];
 const RR = [ribbonPair(0xff3a2a, .06)];
 function placeSph(i, p, spin, sc = 1, glow = .5) { const s = SPH[i]; s.visible = true; s.position.copy(p); s.scale.setScalar(sc); s.ball.rotation.set(.4, spin, .2); s.glow.material.opacity = glow; }
+// GIRO 2.0: raio da bola em tela + anéis/vibração quando ela está girando forte (glow >= .7)
+const RIGHT = new THREE.Vector3();
+function sphScreen(p, sc = 1) { RIGHT.setFromMatrixColumn(camera.matrixWorld, 0); const c = proj(p.toArray()), e = proj(p.clone().addScaledVector(RIGHT, .06 * sc).toArray()); return [c[0], c[1], Math.hypot(e[0] - c[0], e[1] - c[1])]; }
+const _placeSph = placeSph;
+placeSph = function (i, p, spin, sc = 1, glow = .5) { _placeSph(i, p, spin, sc, glow); if (glow >= .7 && !window.NOSPIN2) { const pp = p.clone(); FR.ov.push(() => { const [x, y, R] = sphScreen(pp, sc); spinBallFX(x, y, R, clamp((glow - .6) * 2.5), { vib: R > 14 }); }); } };
 const cwSet = (set, p) => v3(wp(set, p));
 
 // =====================================================================
@@ -418,7 +423,9 @@ const VPF = [1.8, 0, 1.0], VKF = [-1.3, 0, 1.0], VDF = [-.4, 0, 1.4];   // posi�
 function stoneFly(i, a, b, q, bend = .3, wob = 0, k = 1) { const B = bez(a, a.clone().lerp(b, .5).add(new THREE.Vector3(0, bend, 0)), b); const qq = clamp(q), wv = (t) => new THREE.Vector3(Math.sin(t * 30) * wob, Math.cos(t * 23) * wob, 0);
   const p = B(qq).add(wv(qq)); const s = KST[i]; s.visible = true; s.position.copy(p); s.rotation.set(q * 20, q * 13, 0); if (i < 3) { const pts = []; for (let j = 0; j <= 12; j++) { const t = Math.max(0, qq - .2 + .2 * j / 12); pts.push(B(t).add(wv(t))); } KR[i].set(pts, k); } return { B, p }; }
 function flySph(i, a, b, q, bend = .4, k = 1, spin = 40, trail = true) { const B = bez(a, a.clone().lerp(b, .5).add(new THREE.Vector3(0, bend, .5 * bend)), b); const qq = clamp(q); const p = B(qq); placeSph(i, p, q * spin, 1, .85);
-  if (trail) { const pts = []; for (let j = 0; j <= 14; j++) pts.push(B(Math.max(0, qq - .25 + .25 * j / 14))); SPR[i].set(pts, k); } return p; }
+  if (trail) { const pts = []; for (let j = 0; j <= 14; j++) pts.push(B(Math.max(0, qq - .25 + .25 * j / 14))); SPR[i].set(pts, k * (window.NOSPIN2 ? 1 : .35));
+    if (!window.NOSPIN2 && qq < 1) { const vp = []; for (let j = 0; j <= 24; j++) vp.push(B(Math.max(0, qq - .55 + .55 * j / 24))); FR.ov.push(() => { const sp = vp.map(v => proj(v.toArray())), [x, y, R] = sphScreen(p);
+      let len = 0; for (let j = 1; j < sp.length; j++) len += Math.hypot(sp[j][0] - sp[j - 1][0], sp[j][1] - sp[j - 1][1]); vortexTrail(sp, k * (1 - sm(.85, 1, qq) * .5), { R0: clamp(len * .16, 45, 170), turns: clamp(len / 110, 2, 5.5) }); spinRings(x, y, R, k); }); } } return p; }
 const fightLive = (id) => [20, 21, 22, 23, 24, 25, 26, 30, 31, 32, 33].includes(id);
 // 20 — o Kael arrebenta a corda, gira as pedras na palma e arremessa
 SH[20] = ({ u, d }) => {
@@ -575,6 +582,9 @@ SH[33] = ({ u: u0, d }) => {
   kaelAt([VKF[0] - .7, 0, VKF[2] + .2], null, { hy: .6, lhip: [-1.4, 0, .3], rkn: [1.4, 0, 0], rsh: [-1.6, 0, -.3] }, { eyes: 'squint', mouth: 'smile' });
   scene.updateMatrixWorld(true); const hR = worldOf(davi().rtip).add(new THREE.Vector3(0, .07, 0)), ph = worldOf(prof().rtip);
   if (u < REL) placeSph(0, hR, 1.0, 1, .9); else if (u < C + .05) { const q = (u - REL) / (C - REL); const p = hR.clone().lerp(ph, q); placeSph(0, p, 1.0, 1, .95); } else placeSph(0, ph.clone().add(new THREE.Vector3(-(u - C) * .8, -(u - C) * 1.5, 0)), 1.0, 1, .5);
+  if (!window.NOSPIN2) { const hR0 = hR.clone(), ph0 = ph.clone(); FR.ov.push(() => {   // GIRO 2.0: vórtice no voo e torção no impacto
+    if (u >= REL && u < C + .05) { const [x, y, R] = sphScreen(SPH[0].position); spinRings(x, y, Math.min(R, 160), 1); vibMarks(x, y, Math.min(R, 160), .9); }
+    if (u >= C && u < C + .7) { const c = proj(ph0.toArray()); torsionHit(c[0], c[1], (u - C) / .7, 1, { R: 520 }); } }); }
   const hub = FANS[2].rot.getWorldPosition(new THREE.Vector3()); const fly = sm(C + .1, C + 1.0, u);
   if (!hurt) BOLA.set(ph.clone().add(new THREE.Vector3(0, .08, 0)), -u * 14, .5); else BOLA.set(ph.clone().lerp(hub, fly), -u * 20, lerp(.5, .25, fly), new THREE.Vector3(0, 1, 0));
   SETS[ACT].onShow({ fanStop: [null, null, hurt ? T0[33] + C + 1.0 : null] });   // o ventilador enrolado pelas boleadeiras para
