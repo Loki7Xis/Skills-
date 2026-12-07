@@ -23,7 +23,7 @@ function blob(g, fn, col, k, rim = true) {
   g.save(); if (rim) { g.translate(-k * .5, -k * .3); fn(); g.strokeStyle = 'rgba(255,236,196,.95)'; g.lineWidth = k * 1.1; g.stroke(); }
   g.restore(); fn(); g.strokeStyle = 'rgba(52,30,22,.85)'; g.lineWidth = k * .7; g.stroke(); g.fillStyle = col; g.fill();
 }
-const PR = { hipY: 50, shY: 79, headY: 90.5, r: 7.8, thigh: 24, shin: 23, up: 16.5, fore: 15, sw: 12.6, hw: 8.8, hipOff: 4.6, legW: 7.6, armW: 5.2, neckW: 3.6 };
+const PR = { hipY: 51, shY: 80, headY: 87.6, r: 8.6, thigh: 24.5, shin: 23.5, up: 16.5, fore: 15, sw: 12.6, hw: 8.8, hipOff: 4.6, legW: 7.6, armW: 5.2, neckW: 3.6 };
 // ---- personagem: x,y = pés no chão; H = altura; view: 'front' | '34' | 'side'; p = pose
 function person(g0, x, y, H, view, p = {}, L = DAVI) {
   const lay = document.createElement('canvas'); lay.width = C.width; lay.height = C.height; const g = lay.getContext('2d');
@@ -95,7 +95,9 @@ function person(g0, x, y, H, view, p = {}, L = DAVI) {
   g.restore();
   // pescoço + cabeça
   const hc = [sh[0] + lean * .3 * u + (p.hx || 0) * u * fd, Y(PR.headY + (p.hy || 0))], r = PR.r * u, tilt = (p.tilt || 0) * fd;
-  tube(g, [[sh[0], sh[1] + 1.5 * u], [hc[0], hc[1] + PR.r * .75 * u]], PR.neckW * u, L.skinD, k);
+  // sem pescoço: a cabeça assenta direto nos ombros; só a gola da camisa e uma sombra sob o queixo
+  g.fillStyle = 'rgba(60,30,20,.35)'; g.beginPath(); g.ellipse(hc[0] + (view === 'front' ? 0 : 1.5 * u * fd), sh[1] + 1.2 * u, 6 * u, 2.2 * u, 0, 0, 2 * PI); g.fill();
+  if (view !== 'side') [-1, 1].forEach(sd => blob(g, () => { const cx = hc[0] + (view === '34' ? 1.6 * u * fd : 0); g.beginPath(); g.moveTo(cx + sd * 1.2 * u, sh[1] - .6 * u); g.lineTo(cx + sd * 6.4 * u, sh[1] - 1.4 * u); g.lineTo(cx + sd * 4.2 * u, sh[1] + 3.6 * u); g.closePath(); }, L.shirt, k * .7));
   const fo = view === 'front' ? 0 : view === '34' ? .38 : .78; // deslocamento dos traços do rosto
   g.save(); g.translate(hc[0], hc[1]); g.rotate(tilt); g.scale(fd, 1);
   const H0 = (fn, col, rim) => blob(g, fn, col, k, rim);
@@ -265,7 +267,7 @@ if (MODE === 'walk') window.frame = (t) => {
   person(G, 520, 820, 640, 'side', { ...gait(t / 1.1), face: {} });
   person(G, 560, 1740, 640, 'side', { ...gait(t / .62, 1), face: { brow: 1, mouth: 'grit' } });
   G.font = 'bold 44px sans-serif'; G.textAlign = 'center'; G.fillStyle = '#ffd34a'; G.strokeStyle = '#1a0e08'; G.lineWidth = 8;
-  [['ANDANDO', 540, 910], ['CORRENDO', 540, 1860], ['DAVI · PERNAS EM MOVIMENTO (TESTE 4)', 540, 90]].forEach(([s, x, y]) => { G.strokeText(s, x, y); G.fillText(s, x, y); });
+  [['ANDANDO', 540, 910], ['CORRENDO', 540, 1860], ['DAVI · EM MOVIMENTO (TESTE 5)', 540, 90]].forEach(([s, x, y]) => { G.strokeText(s, x, y); G.fillText(s, x, y); });
 };
 if (MODE === 'sheet') {
   G.fillStyle = 'rgba(20,10,6,.35)'; G.fillRect(0, 0, 1080, 1920);
@@ -280,7 +282,7 @@ if (MODE === 'sheet') {
   if (0) person(G, 840, 1800, 640, '34', { hy: -20, lhip: -1.2, lkn: 1.2, rhip: .15, rkn: 1.35, lean: -4, hx: -3, tilt: -.3, rsh: -.5, rel: -1.7, lsh: -.15, lel: -.35, face: { hurt: true, mouth: 'o', brow: -1, noLoupe: true } });
   G.font = 'bold 40px sans-serif'; G.fillStyle = '#ffd34a'; G.strokeStyle = '#1a0e08'; G.lineWidth = 8;
   [['FRENTE', 200, 880], ['3/4', 540, 880], ['PERFIL', 880, 880], ['GIRO NA MÃO', 420, 1870]].forEach(([s, x, y]) => { G.textAlign = 'center'; G.strokeText(s, x, y); G.fillText(s, x, y); });
-  G.font = 'bold 54px sans-serif'; G.strokeText('DAVI · ESTILO NOVO (TESTE 4)', 540, 90); G.fillText('DAVI · ESTILO NOVO (TESTE 4)', 540, 90);
+  G.font = 'bold 54px sans-serif'; G.strokeText('DAVI · ESTILO NOVO (TESTE 5)', 540, 90); G.fillText('DAVI · ESTILO NOVO (TESTE 5)', 540, 90);
 }
 window.READY = true;
 </script></body></html>
