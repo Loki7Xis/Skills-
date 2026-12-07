@@ -1,7 +1,9 @@
-# O Giro, Parte 5: "O Pião Dormindo" (roteiro v2, para aprovação)
+# O Giro, Parte 5: "O Pião Dormindo" (roteiro v3, para aprovação)
 
 **Formato:** vertical 1080×1920, cerca de 3:00 (cerca de 2:30 de fala + cerca de 30 s de luta sem fala), narração ElevenLabs (mesma voz, tomada única), legendas de 1 a 3 palavras.
-**Fórmula desta parte:** gancho "E se tu…" **dentro do flashback** → o Profeta conta a própria história (como o Olho dá os poderes) → corte para o presente: ele está contando isso para o Davi e o Kael → "Na real" (precessão) → luta em atos → virada ("Na real": pião dormindo) → vitória em dupla → gancho e CTA.
+**Fórmula desta parte:** gancho "E se tu…" **dentro do flashback** → o Profeta conta a própria história (como o Olho dá os poderes) → corte para o presente, no **bolicho** dele → "Na real" (precessão) → luta em atos → virada ("Na real": pião dormindo) → o Davi acerta → **o Profeta se revela mais forte** ("Na real": a Terra gira) → **o Davi cai, à beira da morte** → gancho para a Parte 6.
+
+**O que muda na v3:** a luta contra o Profeta é o centro do episódio e se divide em duas partes (inspiração de estrutura: a luta final de Giorno contra Diavolo, sem copiar nada dela). O homem de capuz aparece **só nas lembranças**; não há ameaça dele no fim. O episódio termina com o Profeta vencendo e o Davi caído.
 **Vilão:** **o Profeta**, da Ordem da Quinta Espiral. Lê o bamboleio de tudo que gira e enxerga 10 segundos do futuro. Fraqueza: um giro perfeito, sem bamboleio, é invisível para ele.
 
 ---
@@ -66,16 +68,24 @@
 | 32 | "O Kael entendeu na hora. E fez a única coisa que sabe fazer: tremer." | **LUTA, ato 4:** o Kael arremessa tudo o que tem, torto de propósito; a visão do Profeta lota de rastros. **+4 s de ação.** | Rastros por toda a tela. |
 | 33 | "No meio daquilo tudo, uma esfera que ninguém via." | A esfera dormindo atravessa em linha reta e acerta a mão das boleadeiras. **+3 s.** | Silêncio antes, grave no contato, quadro de impacto. |
 
-### Final
+### Virada do Profeta e final (substitui os planos 34 a 37 da v2)
 
 | # | Fala | Imagem | Efeito |
 |---|---|---|---|
-| 34 | "O Profeta caiu de joelhos. E riu." | O Profeta ajoelhado, a cuia virada no chão. | |
-| 35 | "'Dez segundos, guri. Eu vi o que vem aí. O homem de capuz já sabe de ti.'" | Todos os cata-ventos do vale **param ao mesmo tempo**. | Silêncio total. |
-| 36 | **Final (ver a decisão no fim do documento)** | No horizonte, um Olho do Redemoinho e a silhueta de capuz. | Espiral escura. |
-| 37 | "Segue pra parte 6. E comenta: se tu entrasse num Olho, qual ferida ele ia achar?" | Plano noturno com "6." no céu e o Spirit no morro. | |
+| 34 | "O Profeta levantou rindo, com a mão sangrando." | O Profeta se ergue devagar; as boleadeiras enroladas no ventilador parado. | Contra-plongée, só o vento lá fora. |
+| 35 | "'Tu escondeu a esfera, guri. Mas tu não consegue esconder a ti mesmo.'" | Ele tira o chapéu e abaixa um pouco a venda; a cicatriz da testa brilha cinza-azulada. | Soco de zoom, cartela "VISTA ADIANTE · TUDO". |
+| 36 | "'Tudo gira. Até o chão que tu pisa.'" | **Visão do Profeta**: agora o chão, as paredes e o próprio Davi ganham rastros vermelhos. | A tela inteira em rastros. |
+| 37 | "Na real, é verdade: a Terra gira, e aqui no Sul tu tá indo a quase mil e quinhentos quilômetros por hora, sem sentir." | Cena científica: a Terra girando; uma seta no Rio Grande do Sul com "≈ 1.450 KM/H". | Cartela. |
+| 38 | "E quem gira junto com a Terra também bamboleia." | Infográfico: um bonequinho em cima da Terra girando, com um rastro. | |
+| 39 | "O Kael tentou de novo. Foi o primeiro a cair." | **LUTA, ato 5:** o Profeta desvia antes e acerta o Kael com a cuia arremessada; o Kael bate no balcão e não levanta. **+3 s.** | Garrafas estourando. |
+| 40 | "O Davi girou a esfera até ela dormir de novo. Mas agora o Profeta não olhava pra esfera. Olhava pro Davi." | Visão do Profeta: o buraco da esfera continua, mas o corpo do Davi tem um rastro vermelho nítido. | Tela cinza. |
+| 41 | "Antes do Davi pensar em pular, as boleadeiras já estavam lá." | As boleadeiras chegam ao ponto **antes** do Davi; ele pula exatamente pra dentro delas. **+4 s.** | Congela, quadro de impacto P&B. |
+| 42 | "A última bola acertou o peito. Bem no meio." | Close: a bola de pedra no peito do Davi; a esfera de bronze escapa da mão e rola pelo chão do bolicho. | **Grave**, silêncio. |
+| 43 | "O Davi caiu. O coração foi batendo mais devagar." | O Davi no chão de tábuas, olhando o ventilador do teto parado. A imagem perde a cor aos poucos. | Batida de coração cada vez mais lenta. |
+| 44 | "E lá no fundo, uma voz que ele conhecia: 'A pedra era só a rodinha, Davi.'" | Tudo escurece; só um brilho dourado fraco em espiral no meio da tela. | Eco da voz do monge. |
+| 45 | "O Davi tá à beira da morte. E é ali que ele vai entender o que é o giro de verdade. Segue pra parte 6." | Tela preta; o "6." aparece dourado, girando bem devagar. | |
 
-*Cerca de 470 palavras de fala (cerca de 2:30) + cerca de 30 s de luta sem fala ≈ 3:00.*
+*Cerca de 560 palavras de fala (cerca de 2:55) + cerca de 40 s de luta sem fala ≈ 3:35. A luta ficou mais longa porque agora é o centro do episódio.*
 *No campo `say` do JSON: "dez segundos", "vinte e seis mil anos", "cento e trinta e sete vírgula cinco graus", "Jôjô".*
 *As falas do Profeta (entre aspas simples) são ditas pela mesma voz do narrador, como nas falas do Kael e do Ramiro nas partes anteriores.*
 
@@ -114,15 +124,23 @@ Segue o padrão aprovado na Parte 4: antecipação antes de cada golpe, congelar
 
 ---
 
-## "Algo parecido com stands": recomendação
+## Checagem científica da v3
 
-Stand de verdade (um espírito que aparece atrás do lutador e bate por ele) é a marca de JoJo e quebra a regra "o giro nasce na mão". A alternativa própria é o **"Vulto"**: os mestres da Ordem que passaram anos num Olho giram o vento com a mão até ele **ficar de pé**, um redemoinho de poeira sem rosto com a forma da maior ferida de quem o criou. Ele some quando a mão para de girar. Liga direto com a regra nova 1 (o Olho gira a ferida).
+- **Velocidade da Terra no Sul:** a rotação dá cerca de 1.670 km/h no Equador; na latitude do Rio Grande do Sul (cerca de 30° Sul) fica 1.670 × cos 30° ≈ 1.450 km/h. ✔ ("quase mil e quinhentos")
 
-- **Final A (com o Vulto):** no horizonte, o homem de capuz ergue a mão girando; a poeira do Olho se levanta e **fica de pé**, um vulto gigante sem rosto. Fala: "E lá longe, alguém fazia o vento ficar de pé."
-- **Final B (sem o Vulto):** a silhueta no horizonte e o Olho seguinte se abrindo. Fala: "E lá longe, o Olho seguinte já estava se abrindo."
+## Ideia da Parte 6 (para combinar, não é roteiro ainda)
+
+- O Davi, à beira da morte no chão do bolicho, **reflete sobre o giro**: tudo que vive gira. A galáxia é uma espiral, o furacão gira, o girassol cresce em 137,5° (a Parte 2) e o sangue faz redemoinho dentro do coração. **Na real:** o sangue forma mesmo um vórtice dentro do ventrículo esquerdo do coração, e isso ajuda ele a bombear.
+- "A vida dele é o cosmos": o giro perfeito não vem da pedra, nem da esfera, nem da mão. Vem de seguir a **mesma espiral** que o universo segue.
+- Ele desperta o giro final, a versão dele do que o Gyro desperta em Steel Ball Run. **Cuidado com o nome:** "Golden Spin" é o nome da técnica do Gyro e não podemos usar, nem traduzido ("Giro Dourado"). Sugestões de nome próprio, ligadas à nossa mitologia:
+  - **"Giro do Girassol"** (chama de volta o 137,5° da Parte 2), minha preferida;
+  - **"Espiral Viva"**;
+  - **"Giro Sem Fim"**.
+- Com esse giro, o Davi derrota o Profeta, porque um giro que segue a espiral do universo não bamboleia: ele está em tudo, e por isso o Profeta não consegue separar o futuro dele do resto.
 
 ## Para decidir antes de produzir
 
-1. Aprovar o roteiro (ou dizer o que mudar).
-2. Final **A (Vulto)** ou **B (sem Vulto)**.
-3. Depois: narração no ElevenLabs (tomada única, cerca de 2.500 créditos) e storyboard da luta antes do render.
+1. Aprovar este roteiro v3 (ou dizer o que mudar).
+2. Escolher a voz: **X** (Alex ajustada) ou **Y** (mistura ajustada), as duas calibradas para ficar perto da voz do ElevenLabs.
+3. Escolher o nome do giro final da Parte 6.
+4. Depois: narração, storyboard da luta nova (atos 5 e 6) e prévia.
