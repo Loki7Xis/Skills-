@@ -129,6 +129,16 @@ function drawHead(g, C, f, view) {
   if (mo === 'sad') curve(g, mx - .038 * mw, my + .014, mx, my - .02, mx + .038 * mw, my + .014, MC, .009);
   if (mo === 'o') { const m = pEl(mx, my + .012, .036 * sz * mw, .052 * sz); g.fillStyle = '#4e1a34'; g.fill(m); g.save(); g.clip(m);
     g.fillStyle = '#e26c88'; g.beginPath(); g.ellipse(mx, my + .056 * sz, .032 * sz * mw, .028 * sz, 0, 0, TAU); g.fill(); g.restore(); }
+  // machucados (luta): f.hurt 1 = arranhão; 2 = + olho roxo e sangue na boca; 3 = + corte na testa, rosto inchado e sujo
+  const hu = f.hurt ?? 0;
+  if (hu > 0) { g.save(); g.clip(pC(cx, cy, HR));
+    line(g, [[X(L.fx + .1), Y(-.02)], [X(L.fx + .16), Y(-.07)]], 'rgba(170,40,40,.75)', .006); line(g, [[X(L.fx + .12), Y(-.01)], [X(L.fx + .18), Y(-.06)]], 'rgba(170,40,40,.6)', .005);
+    if (hu > 1) { const ex = X(L.eyes[0][0]); const bg = g.createRadialGradient(ex, Y(.03), .01, ex, Y(.03), .085); bg.addColorStop(0, 'rgba(90,40,110,.6)'); bg.addColorStop(1, 'rgba(90,40,110,0)'); g.fillStyle = bg; g.fillRect(ex - .09, Y(.12), .18, .18);
+      g.strokeStyle = 'rgba(150,20,20,.9)'; g.lineWidth = .009; g.lineCap = 'round'; g.beginPath(); g.moveTo(mx + .02 * mw, my + .01); g.quadraticCurveTo(mx + .03 * mw, my + .05, mx + .025 * mw, my + .09); g.stroke(); }
+    if (hu > 2) { g.strokeStyle = 'rgba(150,20,20,.85)'; g.lineWidth = .008; g.beginPath(); g.moveTo(X(L.fx - .12), Y(.2)); g.lineTo(X(L.fx - .05), Y(.16)); g.stroke(); g.lineWidth = .006; g.beginPath(); g.moveTo(X(L.fx - .1), Y(.18)); g.quadraticCurveTo(X(L.fx - .12), Y(.1), X(L.fx - .1), Y(.03)); g.stroke();
+      const sw = g.createRadialGradient(X(L.fx - .13), Y(-.06), .01, X(L.fx - .13), Y(-.06), .1); sw.addColorStop(0, 'rgba(190,80,80,.35)'); sw.addColorStop(1, 'rgba(190,80,80,0)'); g.fillStyle = sw; g.fillRect(X(L.fx - .25), Y(.05), .25, .22);
+      g.fillStyle = 'rgba(90,70,50,.18)'; const r2 = rng(3); for (let i = 0; i < 14; i++) { g.beginPath(); g.arc(cx + (r2() - .5) * .5, cy + (r2() - .3) * .4, .01 + r2() * .02, 0, TAU); g.fill(); } }
+    g.restore(); }
   if (C.scarf) { g.save(); g.clip(pC(cx, cy, HR + .006)); const sc = S(p => { p.moveTo(cx - .36, Y(-.035)); p.quadraticCurveTo(X(L.fx), Y(-.06), cx + .36, Y(-.035)); p.lineTo(cx + .36, cy + .4); p.lineTo(cx - .36, cy + .4); p.closePath(); });
     ink(g, sc, C.scarf, [cx - .3, Y(-.04), cx + .3, cy + .3], { fabric: true, rim: false, cel: 0 }); [[-.12, -.1], [.04, -.13], [.15, -.09]].forEach(([a, bq]) => curve(g, X(a + L.fx * .5), Y(-.05), X(a + .02 + L.fx * .5), Y(bq), X(a - .02 + L.fx * .5), Y(-.27), 'rgba(0,0,0,.22)', .005)); g.restore(); }
   if (C.hairStyle === 'curly') hairMass(view);
@@ -188,6 +198,10 @@ function drawTorso(q, C) {
     ink(q, pRR(.17, .47, .1, .03, .004), '#d8282a', [.17, .47, .27, .5], { rim: false, cel: .1 }); line(q, [[.215, .47], [.215, .4]], '#b8c0c6', .008);
     line(q, [[.3, .48], [.3, .4]], '#c9ccd0', .006); line(q, [[.315, .48], [.318, .41]], '#c9ccd0', .006); line(q, [[.35, .49], [.36, .4]], '#f0c040', .012);
     const pk = pRR(.15, .46, .24, .1, .012); ink(q, pk, mul(C.apron, .88), [.15, .46, .39, .56], { rim: false, cel: .15 }); stitch(q, pRR(.16, .47, .22, .08, .01)); line(q, [[.27, .46], [.27, .56]], 'rgba(255,240,210,.45)', .0035, [.012, .009]); }
+  // roupa de quem apanhou: poeira, rasgos e manchas de sangue
+  if (C.beat) { q.save(); q.clip(body); const r3 = rng(11); q.fillStyle = 'rgba(110,80,50,.28)'; for (let i = 0; i < 22; i++) { q.beginPath(); q.ellipse(.03 + r3() * .48, .15 + r3() * .7, .02 + r3() * .05, .015 + r3() * .03, r3() * 3, 0, TAU); q.fill(); }
+    [[.12, .3], [.38, .55], [.2, .7]].forEach(([x, y]) => { q.fillStyle = 'rgba(40,25,15,.75)'; q.beginPath(); q.moveTo(x, y); q.lineTo(x + .05, y + .02); q.lineTo(x + .02, y + .06); q.lineTo(x + .06, y + .09); q.lineTo(x - .01, y + .05); q.closePath(); q.fill(); });
+    q.fillStyle = 'rgba(150,25,25,.55)'; [[.3, .36, .03], [.33, .4, .015], [.16, .62, .02]].forEach(([x, y, r]) => { q.beginPath(); q.arc(x, y, r, 0, TAU); q.fill(); }); q.restore(); }
   // poncho campeiro (Profeta): cai dos ombros com listras na barra; boleadeiras penduradas na cintura
   if (C.poncho) { const po = S(p => { p.moveTo(.2, .1); p.lineTo(.34, .1); p.quadraticCurveTo(.5, .14, .545, .3); p.lineTo(.545, .74); p.quadraticCurveTo(.27, .8, -.005, .74); p.lineTo(-.005, .3); p.quadraticCurveTo(.04, .14, .2, .1); p.closePath(); });
     ink(q, po, C.poncho, [0, .1, .54, .8], { fabric: true, cel: .26 }); q.save(); q.clip(po);
@@ -374,7 +388,7 @@ export function pose(H, p = {}) {
 export function face(H, f = {}) {
   H.f = f;
   const ff = { eyes: f.eyes ?? H.C.eyes ?? 'dot', brows: f.brows ?? 'neutral', mouth: f.mouth ?? 'line',
-    look: clamp((f.look ?? 0) + (H.headTurn ?? 0) * 1.5, -1, 1), lookY: clamp((f.lookY ?? 0) - (H.headNod ?? 0) * 1.5, -1, 1), mouthSize: f.mouthSize ?? 1 };
+    look: clamp((f.look ?? 0) + (H.headTurn ?? 0) * 1.5, -1, 1), lookY: clamp((f.lookY ?? 0) - (H.headNod ?? 0) * 1.5, -1, 1), mouthSize: f.mouthSize ?? 1, hurt: f.hurt ?? 0 };
   const t = headTex(H.C, ff, H.view);
   if (H.headMat.map !== t) { H.headMat.map = t; H.headMat.needsUpdate = true; }
 }

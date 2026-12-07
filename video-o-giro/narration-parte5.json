@@ -32,8 +32,16 @@
   {"id": 31, "text": "E o Profeta ficou cego de novo.", "kw": ["cego", "novo"]},
   {"id": 32, "text": "O Kael entendeu na hora. E fez a única coisa que sabe fazer: tremer.", "kw": ["kael", "tremer"]},
   {"id": 33, "text": "No meio daquilo tudo, uma esfera que ninguém via.", "kw": ["esfera", "ninguém"]},
-  {"id": 34, "text": "O Profeta caiu de joelhos. E riu.", "kw": ["joelhos", "riu"]},
-  {"id": 35, "text": "“10 segundos, guri. Eu vi o que vem aí. O homem de capuz já sabe de ti.”", "kw": ["10", "capuz"], "say": "“Dez segundos, guri. Eu vi o que vem aí. O homem de capuz já sabe de ti.”"},
-  {"id": 36, "text": "E lá longe, alguém fazia o vento ficar de pé.", "kw": ["vento", "pé"]},
-  {"id": 37, "text": "Segue pra parte 6. E comenta: se tu entrasse num Olho, qual ferida ele ia achar?", "kw": ["6", "ferida"], "say": "Segue pra parte seis. E comenta: se tu entrasse num Olho, qual ferida ele ia achar?"}
+  {"id": 34, "text": "O Profeta levantou rindo, com a mão sangrando.", "kw": ["levantou", "sangrando"]},
+  {"id": 35, "text": "“Tu escondeu a esfera, guri. Mas tu não consegue esconder a ti mesmo.”", "kw": ["esfera", "mesmo"]},
+  {"id": 36, "text": "“Tudo gira. Até o chão que tu pisa.”", "kw": ["tudo", "chão"]},
+  {"id": 37, "text": "Na real, é verdade: a Terra gira, e aqui no Sul tu tá indo a quase 1.500 quilômetros por hora, sem sentir.", "kw": ["terra", "1.500"], "capY": 0.8, "say": "Na real, é verdade: a Terra gira, e aqui no Sul tu tá indo a quase mil e quinhentos quilômetros por hora, sem sentir."},
+  {"id": 38, "text": "E quem gira junto com a Terra também bamboleia.", "kw": ["terra", "bamboleia"], "capY": 0.8},
+  {"id": 39, "text": "O Kael tentou de novo. Foi o primeiro a cair.", "kw": ["kael", "cair"]},
+  {"id": 40, "text": "O Davi girou a esfera até ela dormir de novo. Mas agora o Profeta não olhava pra esfera. Olhava pro Davi.", "kw": ["dormir", "davi"]},
+  {"id": 41, "text": "Antes do Davi pensar em pular, as boleadeiras já estavam lá.", "kw": ["pensar", "lá"]},
+  {"id": 42, "text": "A última bola acertou o peito. Bem no meio.", "kw": ["peito", "meio"]},
+  {"id": 43, "text": "O Davi caiu. O coração foi batendo mais devagar.", "kw": ["caiu", "devagar"]},
+  {"id": 44, "text": "E lá no fundo, uma voz que ele conhecia: “A pedra era só a rodinha, Davi.”", "kw": ["voz", "rodinha"]},
+  {"id": 45, "text": "O Davi tá à beira da morte. E é ali que ele vai entender o que é o giro de verdade. Segue pra parte 6.", "kw": ["morte", "giro", "6"], "say": "O Davi tá à beira da morte. E é ali que ele vai entender o que é o giro de verdade. Segue pra parte seis."}
 ]

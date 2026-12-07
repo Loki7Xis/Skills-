@@ -6,7 +6,7 @@ const { THREE, PI, W, H, FR, GR, SETS, CH, EXTRA, HANDS, SH, ANIME, scene, camer
   mesh, group, toon, basic, glowMat, walkPose, SIT_CROSS, makeStone, makeSpiral, makeParticles, clamp, lerp, ease, easeOut, easeIn, sm, backOut, tremor,
   canvasTex, glowTex, gradientBg, woodTex, rng, makeHuman, pose, face, makeHand2D, palmPoint, paintedPlane,
   mixGrade, newSet, show, wp, put, cam, proj, worldOf, stone, spiral, placeStone, SKIN, sciBg, skyDay, skyGold, skyNight, lights, plane, box, cyl, tree, flame,
-  bigHand, txt, label3d, line, arrow, circle, T0, v3, davi, monk, sitMonk,
+  bigHand, txt, label3d, line, arrow, circle, T0, v3, monk, sitMonk,
   FPS, frameNo, focusLines, speedStreaks, halftone, onoma, impact, decay, zoomPunch, bokehDots } = G;
 import { GOLD, RED, glowStroke, spiralFX, sparkBurst, spiralWave, trailFX, auraFX, godRays, dizzyEyes, bez, TAU, C, closeHand, rot2cam, throwPose, bodyScrollTex, kStones } from './comum.js';
 import { ribbonPair, filmFX, GR_SEPIA, whipSmear, rainFX, lightning, sakuga, countFX, liveCast, bars, makeVortex, hitStop, ghostLimbs, speedBg, inkFrame, eyeStrip } from './fx.js';
@@ -28,6 +28,12 @@ CH.hooded.tintFix = 0x15151c;
 CH.ramiroYoung = makeHuman({ skin: 0xe2b48a, shirt: 0x6a2a2e, sleeve: 0x6a2a2e, longSleeve: true, apron: 0x5a3a24, pants: 0x2a2730, shoes: 0x2a1c14, hair: 0x3a2a20, hairStyle: 'curly', brow: 0x3a2a20, loupe: true });
 ['profeta', 'profYoung', 'profYoungS', 'profBoy', 'kaelFull', 'hooded', 'ramiroYoung'].forEach(k => scene.add(CH[k].g));
 const prof = () => CH.profeta, kael = () => CH.kaelFull;
+const DAVI_OPT = { placket: true, skin: SKIN, shirt: 0xd6cfc0, sleeve: 0xd6cfc0, longSleeve: true, vest: 0x6b4a32, pants: 0x3e3c46, hair: 0x352416, hairStyle: 'curly', longHair: true, beard: 0x6a4a32, loupe: true, belt: 0x3a2a1c };
+CH.daviBeat = makeHuman({ ...DAVI_OPT, beat: true }); scene.add(CH.daviBeat.g);
+const BEAT_T = () => T0[41] + 8.4;   // depois de bater no balcão: roupa rasgada e suja
+const davi = () => (FR.t >= BEAT_T() ? CH.daviBeat : CH.davi);
+const HURTLV = () => { const t = FR.t; return t < T0[25] + 5.6 ? 0 : t < T0[41] + 2.3 ? 1 : t < T0[42] + 3.1 ? 2 : 3; };
+const KHURT = () => (FR.t >= T0[39] + 3.0 ? 2 : FR.t >= T0[24] + 3.2 ? 1 : 0);
 const spirit = makeHorse(); scene.add(spirit.g); EXTRA.push(spirit.g);
 function putHorse(set, p, heading, gait, t, k = 1, sc = 1.12) { spirit.g.visible = true; spirit.g.position.set(...wp(set, p)); spirit.g.rotation.set(0, 0, 0); spirit.g.scale.setScalar(sc); spirit.heading = heading; spirit.gait = gait; horsePose(spirit, t, gait, k); horseBillboard(spirit, camera, heading); }
 
@@ -229,8 +235,8 @@ const V = (p) => cwSet(ACT, p);
 const VSIDE = (o = {}) => cam(ACT, [o.x ?? 0, o.y ?? 1.4, o.z ?? 6.6], [o.lx ?? 0, o.ly ?? 1.15, 1.0], { fov: o.fov ?? 50, roll: o.roll ?? 0, ap: .0012 });
 const VCLOSE = (p, o = {}) => { const C0 = SETS[ACT].position; cam(ACT, [p.x - C0.x + (o.dx ?? .6), p.y + (o.dy ?? .05), p.z - C0.z + (o.dz ?? 1.8)], [p.x - C0.x + (o.lx ?? 0), p.y + (o.ly ?? 0), p.z - C0.z], { fov: o.fov ?? 34, ap: .003, roll: o.roll ?? 0 }); };
 const profAt = (p, ry, o = {}, f = {}) => { put(prof(), ACT, p, ry ?? faceTo(p, VD)); pose(prof(), { lsh: [-.5, 0, .3], rsh: [-.5, 0, -.3], ...o }); face(prof(), { mouth: 'line', ...f }); };
-const daviAt = (p, ry, o = {}, f = {}) => { put(davi(), ACT, p, ry ?? faceTo(p, VP)); pose(davi(), { lsh: [-.7, 0, .4], rsh: [-.7, 0, -.4], ...o }); face(davi(), { brows: 'angry', ...f }); };
-const kaelAt = (p, ry, o = {}, f = {}) => { put(kael(), ACT, p, ry ?? faceTo(p, VP)); pose(kael(), { lsh: [-.6, 0, .4], rsh: [-.6, 0, -.4], ...o }); face(kael(), { brows: 'angry', ...f }); };
+const daviAt = (p, ry, o = {}, f = {}) => { put(davi(), ACT, p, ry ?? faceTo(p, VP)); pose(davi(), { lsh: [-.7, 0, .4], rsh: [-.7, 0, -.4], ...o }); face(davi(), { brows: 'angry', hurt: HURTLV(), ...f }); };
+const kaelAt = (p, ry, o = {}, f = {}) => { put(kael(), ACT, p, ry ?? faceTo(p, VP)); pose(kael(), { lsh: [-.6, 0, .4], rsh: [-.6, 0, -.4], ...o }); face(kael(), { brows: 'angry', hurt: KHURT(), ...f }); };
 const TIED = { lsh: [-.9, 0, .25], rsh: [-.9, 0, -.25], lel: [-1.2, 0, 0], rel: [-1.2, 0, 0] };
 function barShow(o = {}) { ACT = 'bar'; const s = show('bar', o); FR.grade = { ...GR.warm, vig: .7 }; FR.bloom = .9; FR.rays = true; return s; }
 function valeShow(o = {}) { ACT = 'vale'; const s = show('vale', o); FR.grade = o.dusk ? { ...GR.gold, tint: [1.1, .92, .9] } : { ...GR.warm, sat: 1.02 }; FR.bloom = .7; return s; }
@@ -580,42 +586,158 @@ SH[33] = ({ u: u0, d }) => {
   impact(u0, C, [1, .9, .5], .04); inkFrame(u0, C + .04, .1); zoomPunch(.14 * decay(u0, C + .13, 4)); FR.shake = .06 * decay(u0, C + .13, 5);
   FR.hits = u0 > C ? 1 : 0; FR.hitT = T0[33] + C;
 };
-// 34 — o Profeta caiu de joelhos, e riu (cuia virada na grama)
+// ================= VIRADA DO PROFETA E A SURRA (34–45): o Davi apanha até ficar à beira da morte =================
+const FAN_STOP = () => [null, null, T0[33] + 3.0];
+const bleed = (p, u, k = 1) => FR.ov.push(() => { const c = proj(p.toArray()); const r = rng(Math.floor(u * 6)); for (let i = 0; i < 3; i++) { const ph = ((u * 1.3 + i / 3) % 1); circle(c[0] + (r() - .5) * 10, c[1] + ph * 90, 5 - ph * 3, { fill: '#9a1a1a', a: (1 - ph) * k }); } });
+const groggy = (k) => { if (k <= 0) return; FR.ov.push(() => { const g = ov.createRadialGradient(W / 2, H / 2, W * .3, W / 2, H / 2, H * .7); g.addColorStop(0, 'rgba(90,0,0,0)'); g.addColorStop(1, `rgba(90,0,0,${.6 * k})`); ov.fillStyle = g; ov.fillRect(0, 0, W, H);
+  const gl = document.getElementById('gl'); ov.save(); ov.globalAlpha = .25 * k; ov.drawImage(gl, 0, 0, gl.width, gl.height, 18 * k + Math.sin(FR.t * 3) * 8, 0, W, H); ov.restore(); }); FR.grade = mixGrade(FR.grade, { sat: .55, tint: [1.08, .92, .9], vig: .85, grain: .04, ca: .02, expo: .95 }, k); };
+const LYING = { hy: .3, lhip: [-1.5, 0, .3], rhip: [-1.5, 0, -.3], spine: [-1.1, 0, 0], lsh: [-.4, 0, .9], rsh: [-.4, 0, -.9] };
+const KNEE1 = { hy: .55, lhip: [-1.4, 0, .1], rkn: [1.5, 0, 0], lkn: [1.4, 0, 0], spine: [.4, 0, 0], lsh: [-.3, 0, .4], rsh: [-.6, 0, -.4] };
+const kaelDown = () => kaelAt([VKF[0] - .7, 0, VKF[2] + .2], null, { hy: .35, spine: [-.9, 0, .4], lhip: [-1.4, 0, .3], rhip: [-1.3, 0, -.3], lsh: [-.6, 0, .8], rsh: [-.6, 0, -.8] }, { eyes: 'squint', mouth: 'line' });
+// 34 — o Profeta levanta rindo, com a mão sangrando; as boleadeiras enroladas no ventilador parado
 SH[34] = ({ u, d }) => {
-  barShow(); profAt(VPF, null, { ...KNEEL, spine: [.2 + Math.sin(u * 14) * .05, 0, 0], head: [-.2, 0, 0], lsh: [-.4, 0, .4], rsh: [-.4, 0, -.4] }, { mouth: 'smile', brows: 'up' });
-  SETS[ACT].onShow(cuiaAt(new THREE.Vector3(VPF[0] - .5, .04, VPF[2] + .4), 1.6)); scene.updateMatrixWorld(true); VCLOSE(worldOf(prof().head), { dx: -.4, dy: -.2, dz: 2.6, fov: 40, ly: -.35 });
-  FR.ov.push(() => { if (u > .6) txt('HA… HA… HA…', W * .65, H * .24, { size: 54, color: '#cfd8ff', a: sm(.6, .9, u) }); });
+  barShow({ fanStop: FAN_STOP() }); const up = sm(.3, 2.0, u); profAt(VPF, null, { ...KNEEL, hy: lerp(.5, .95, up), lkn: [1.6 * (1 - up), 0, 0], rkn: [1.5 * (1 - up), 0, 0], lhip: [-1.4 * (1 - up), 0, .1], spine: [.2 * (1 - up) + Math.sin(u * 14) * .04, 0, 0], rsh: [-.9, 0, -.3], rel: [-.6, 0, 0] }, { mouth: 'smile', brows: 'up' });
+  daviAt(VDF, null, { lsh: [-.5, 0, .3], rsh: [-1.0, 0, -.3], spine: [.2, 0, 0] }, { eyes: 'squint', mouth: 'o' }); kaelAt([VKF[0] - .7, 0, VKF[2] + .2], null, { hy: .6, lhip: [-1.4, 0, .3], rkn: [1.4, 0, 0] }, { eyes: 'squint' });
+  scene.updateMatrixWorld(true); BOLA.set(FANS[2].rot.getWorldPosition(new THREE.Vector3()), 0, .25); bleed(worldOf(prof().rtip), u);
+  cam(ACT, [VPF[0] - 1.0, .5, VPF[2] + 3.0], [VPF[0] - .2, 1.7, VPF[2]], { fov: 46, roll: .05 }); FR.ov.push(() => { if (u > 1.4) txt('HA… HA… HA…', W * .65, H * .22, { size: 54, color: '#cfd8ff', a: sm(1.4, 1.7, u) }); });
 };
-// 35 — "O homem de capuz já sabe de ti." — todos os cata-ventos param ao mesmo tempo
+// 35 — "tu não consegue esconder a ti mesmo": a cicatriz da testa acende; cartela VISTA ADIANTE · TUDO
 SH[35] = ({ u, d }) => {
-  const stopT = T0[35] + d * .55; valeShow({ stopAt: stopT }); const k = ease(u / d); cam('vale', [lerp(-1, -3, k), lerp(1.6, 3.4, k), lerp(9, 14, k)], [2.5, 3.0, -4], { fov: 54 });
-  if (FR.t > stopT && FR.t < stopT + .6) FR.ov.push(() => { ov.save(); ov.globalAlpha = 1 - (FR.t - stopT) / .6; ov.strokeStyle = '#ffffff'; ov.lineWidth = 6; for (let i = 0; i < 3; i++) { ov.beginPath(); ov.arc(W / 2, H * .4, 200 + (FR.t - stopT) * 900 + i * 60, 0, TAU); ov.stroke(); } ov.restore(); });
-  FR.grade = { ...FR.grade, sat: lerp(1, .6, sm(d * .55, d * .7, u)) };
+  barShow({ fanStop: FAN_STOP() }); profAt(VPF, null, { rsh: [-.9, 0, -.3], rel: [-.6, 0, 0], lsh: [-.6, 0, .3] }, { mouth: u > d * .5 ? 'smile' : 'line', brows: 'angry' }); daviAt(VDF, null, {}, { eyes: 'squint' }); kaelDown();
+  scene.updateMatrixWorld(true); const hd = worldOf(prof().head); VCLOSE(hd, { dx: -.5, dz: lerp(2.8, 2.1, ease(u / d)), fov: 32 }); bleed(worldOf(prof().rtip), u, .6);
+  FR.ov.push(() => { const c = proj(hd.clone().add(new THREE.Vector3(0, .2, 0)).toArray()); const k = sm(.4, 1.2, u); ov.save(); ov.globalCompositeOperation = 'lighter'; const g = ov.createRadialGradient(c[0], c[1], 5, c[0], c[1], 260); g.addColorStop(0, `rgba(170,200,255,${.8 * k})`); g.addColorStop(1, 'rgba(170,200,255,0)'); ov.fillStyle = g; ov.fillRect(c[0] - 260, c[1] - 260, 520, 520); ov.restore();
+    spiralFX(c[0], c[1], 140, -u * 6, k, { col: ['#e8f0ff', '#8aa0d8'], w: 6 });
+    if (u > d * .55) { const kk = easeOut(clamp((u - d * .55) / .3)); ov.save(); ov.translate(W / 2, H * .2); ov.scale(kk, kk); ov.fillStyle = '#1a1a2a'; ov.fillRect(-W * .44, -80, W * .88, 160); ov.strokeStyle = '#cfd8ff'; ov.lineWidth = 8; ov.strokeRect(-W * .44, -80, W * .88, 160); ov.font = '900 80px RC'; ov.textAlign = 'center'; ov.textBaseline = 'middle'; ov.fillStyle = '#ffffff'; ov.fillText('VISTA ADIANTE · TUDO', 0, 0); ov.restore(); } });
+  zoomPunch(.08 * decay(u, d * .55, 5));
 };
-// 36 — FINAL A: no horizonte, o homem de capuz ergue a mão girando; a poeira do Olho FICA DE PÉ (o Vulto)
+// 36 — "Tudo gira. Até o chão que tu pisa." visão: chão, paredes e o próprio Davi com rastros
 SH[36] = ({ u, d }) => {
-  valeShow({ dusk: true, stopAt: T0[35] + TLS[35].dur * .55 }); FR.grade = { ...GR.gold, tint: [1.08, .9, .92], vig: .75 }; FR.bloom = .9;
-  const C0 = SETS.vale.position; const hz = [-6, 0, -60]; put(CH.hooded, 'vale', [hz[0] + 2.5, 0, hz[2] + 14], 0); CH.hooded.g.scale.multiplyScalar(1.0); pose(CH.hooded, { rsh: [-2.8, 0, -.3], rel: [-.2, 0, 0] }); face(CH.hooded, {});
-  const rise = sm(d * .25, d * .85, u); VULTO.visible = true; VULTO.position.set(C0.x + hz[0], 0, C0.z + hz[2]); VULTO.update(FR.t, .15 + .85 * rise, 34);
-  daviAt([.5, 0, 6.6], PI, {}, { eyes: 'big' }); kaelAt([-2.0, 0, 6.4], PI, {}, { eyes: 'big' });
-  const k = ease(u / d); cam('vale', [lerp(-.4, -.8, k), 1.2, lerp(9.2, 9.8, k)], [-3.5, lerp(7, 13, k), -50], { fov: 50 });
-  FR.ov.push(() => { const c = proj(wp('vale', [hz[0] + 2.5, 1.9, hz[2] + 14])); spiralFX(c[0], c[1] - 20, 40, -u * 10, sm(.2, .8, u), { col: ['#2a1a2a', '#6a4a5a'], w: 3 }); focusLines(W * .4, H * .3, .3 * rise, { color: 'rgba(20,10,20,' }); });
+  barShow({ fanStop: FAN_STOP() }); profAt(VPF, null, { rsh: [-.9, 0, -.3], rel: [-.6, 0, 0] }, { mouth: 'smile' }); daviAt(VDF, null, { rsh: [-1.2, 0, -.3], rel: [-.8, 0, 0] }, { eyes: 'squint' }); kaelDown();
+  VSIDE({ x: 0, lx: 0, z: 8.6 }); vision(1); FR.visTint = true; scene.updateMatrixWorld(true);
+  FR.ov.push(() => { const k = sm(0, .8, u); for (let i = 0; i < 9; i++) { const z = -1 + i * .6; const a = proj(V([-4, .02, z]).toArray()), b = proj(V([4, .02, z]).toArray()); ov.save(); ov.globalAlpha = .55 * k; ov.strokeStyle = '#ff4a3a'; ov.lineWidth = 3; ov.setLineDash([30, 18]); ov.lineDashOffset = -FR.t * 160; ov.beginPath(); ov.moveTo(a[0], a[1]); ov.lineTo(b[0], b[1]); ov.stroke(); ov.restore(); }
+    const p0 = worldOf(davi().spine); futureTrail((t) => p0.clone().add(new THREE.Vector3(-.6 * t, .4 * Math.sin(t * 3), .5 * t)), 0, 1, k, '#ff4a3a', 14); holeAt(worldOf(davi().rtip).add(new THREE.Vector3(0, .07, 0)), 40, k); });
 };
-// 37 — CTA: parte 6
+// 37–38 — Na real: a Terra gira; no Sul, quase 1.450 km/h; quem gira junto bamboleia
 SH[37] = ({ u, d }) => {
-  show('paint', { sub: 'mtnNight' }); const k = ease(u / d); FR.grade = GR.night; FR.bloom = .7; FR.dust = false; FR.noAO = true;
-  cam('paint', [0, lerp(7.2, 6.6, k), lerp(4, 10, k)], [0, lerp(10.2, 9.8, k), -22], { fov: 40, ap: .00005 });
-  FR.ov.push(() => { const a = sm(.75, 1.05, u); if (a) { txt('6.', W / 2, 330, { size: 240, color: '#ffe6a0', a, scale: backOut((u - .75) / .3), stroke: 14 }); spiralFX(W / 2, 330, 230, u * 2, a * .5, { w: 4, arms: 2 }); } });
-  FR.black = sm(d - .7, d - .05, u);
+  const s = show('science', { sub: [EARTH] }); FR.grade = GR.sci; FR.bloom = .8; EARTH.ball.rotation.y = u * 1.2; EARTH.rotation.y = 0; cam('science', [120, -.2, 4.4], [120, -.2, 0], { fov: 40 });
+  FR.ov.push(() => { EARTH.updateMatrixWorld(true); const p = proj(EARTH.tilt.localToWorld(new THREE.Vector3(.3, -.5, .81)).toArray()); circle(p[0], p[1], 16, { fill: '#ffc21a' }); if (u > .8) { arrow(p[0] + 220, p[1] + 200, p[0] + 30, p[1] + 25, { color: '#ffc21a', w: 9 }); txt('RIO GRANDE DO SUL', W / 2, p[1] + 260, { size: 44, color: '#ffffff' }); }
+    if (u > 2.2) txt('≈ 1.450 KM/H', W / 2, H * .2, { size: 96, color: '#ffc21a', scale: backOut((u - 2.2) / .25) }); });
+};
+SH[38] = ({ u, d }) => {
+  const s = show('science', { sub: [EARTH] }); FR.grade = GR.sci; EARTH.ball.rotation.y = u * 1.2 + 7.8; cam('science', [120, .3, 4.4], [120, 0, 0], { fov: 40 });
+  FR.ov.push(() => { const c = proj(wp('science', [120, 1.02, .2])); ov.save(); ov.translate(c[0], c[1] - 40); ov.fillStyle = '#ffffff'; ov.beginPath(); ov.arc(0, -46, 14, 0, TAU); ov.fill(); ov.fillRect(-6, -32, 12, 38); ov.restore();
+    glowStroke(() => { ov.moveTo(c[0] - 10, c[1] - 60); ov.quadraticCurveTo(c[0] + 120, c[1] - 120, c[0] + 240, c[1] - 40); }, '#ff4a3a', 8, 20, .9); txt('BAMBOLEIA', W / 2, H * .2, { size: 80, color: '#ff6a50', a: sm(.5, .8, u) }); });
+};
+// 39 — o Kael tenta de novo: o Profeta desvia antes e acerta a cuia nele; o Kael bate no balcão e não levanta
+SH[39] = ({ u: u0, d }) => {
+  const C = 2.6; const u = hitStop(u0, [C], .13); barShow({ fanStop: FAN_STOP() }); const up = sm(.2, .9, u), fly = sm(C, C + .5, u);
+  const kp = [lerp(VKF[0] - .7, VKF[0], up) + lerp(0, -1.8, fly), 0, lerp(VKF[2] + .2, VKF[2], up) + lerp(0, -1.9, fly)];
+  kaelAt(kp, null, u < 1.2 ? { hy: lerp(.35, .9, up) } : u < C ? THROW(sm(1.2, 1.5, u), 0) : fly < 1 ? HURT : { ...LYING, spine: [-.7, 0, .3] }, u < C ? { eyes: 'squint', mouth: 'line' } : { eyes: 'closed', mouth: 'o', hurt: 2 });
+  const dodge = sm(1.0, 1.25, u) * (1 - sm(1.8, 2.1, u)); profAt([VPF[0], 0, VPF[2] + dodge * .4], null, u > 1.9 && u < 2.3 ? STRIKE : { spine: [0, 0, dodge * .4], rsh: [-.8, 0, -.3] }, { mouth: 'smile' });
+  daviAt(VDF, null, {}, { eyes: 'big', mouth: 'o' }); scene.updateMatrixWorld(true);
+  if (u > 1.5 && u < 2.3) stoneFly(0, worldOf(kael().rtip), V([4.3, 1.6, 1.6]), (u - 1.5) / .8, .1, .05);
+  const ph = worldOf(prof().rtip), kh = worldOf(kael().head); if (u > 2.1 && u < C) SETS.bar.onShow(cuiaAt(ph.clone().lerp(kh, (u - 2.1) / (C - 2.1)).sub(SETS.bar.position), u * 20)); else if (u >= C) SETS.bar.onShow({ fanStop: FAN_STOP(), cuia: new THREE.Vector3(VKF[0] - .9, .05, VKF[2] - .6), cuiaRot: 1.6 });
+  if (u > C + .45) barShards([-1.6, 1.2, -1.7], u - C - .45, 40);
+  VSIDE({ x: -.3, lx: -.2, z: 8.6 }); FR.ov.push(() => { onoma('TOC!', W * .3, H * .3, FR.t - u0 + C, { size: 150, c1: '#ffffff', c2: '#c9965e', dur: .7 }); onoma('CRASH!', W * .25, H * .45, FR.t - u0 + C + .6, { size: 130, c1: '#ffffff', c2: '#ffb347', dur: .8 }); if (u > C + 1.5) txt('KAEL!', W * .55, H * .24, { size: 70, color: '#ffd34a', a: sm(C + 1.5, C + 1.7, u) }); });
+  impact(u0, C, [1, .4, .3], .05); FR.shake = .05 * decay(u0, C + .13, 6) + .04 * decay(u0, C + .6, 6);
+};
+// 40 — a esfera dorme de novo; mas agora o Profeta olha pro Davi (rastro vermelho no corpo dele)
+SH[40] = ({ u, d }) => {
+  barShow({ fanStop: FAN_STOP() }); daviAt(VDF, null, { rsh: [-1.2, 0, -.3], rel: [-.8, 0, 0] }, { eyes: 'squint', mouth: 'line' }); profAt(VPF, null, { rsh: [-.9, 0, -.3], rel: [-.6, 0, 0] }, { mouth: 'smile' });
+  kaelAt([VKF[0] - 1.8, 0, VKF[2] - 1.9], null, { ...LYING, spine: [-.7, 0, .3] }, { eyes: 'closed', hurt: 2 }); scene.updateMatrixWorld(true); const h = worldOf(davi().rtip).add(new THREE.Vector3(0, .07, 0)); placeSph(0, h, 1.0, 1, .95);
+  if (u < d * .4) { VCLOSE(h, { dx: .25, dy: .1, dz: .8, fov: 30 }); FR.ov.push(() => { const c = proj(h.toArray()); ov.save(); ov.globalCompositeOperation = 'lighter'; ov.strokeStyle = 'rgba(255,210,90,.9)'; ov.lineWidth = 3; ov.beginPath(); ov.arc(c[0], c[1], 120, 0, TAU); ov.stroke(); ov.restore(); }); }
+  else { VSIDE({ x: -.2, lx: -.2, z: 8.6 }); vision(1); FR.visTint = true;
+    FR.ov.push(() => { holeAt(h, 40, 1); const sp = worldOf(davi().spine), c = proj(sp.toArray()); ov.save(); ov.strokeStyle = '#ff4a3a'; ov.lineWidth = 10; ov.shadowColor = '#ff4a3a'; ov.shadowBlur = 30; ov.beginPath(); ov.ellipse(c[0], c[1] - 40, 120, 300, 0, 0, TAU); ov.stroke(); ov.restore();
+      futureTrail((t) => sp.clone().add(new THREE.Vector3(-.9 * t, .6 * Math.sin(t * 3.2), .3 * t)), 0, 1, 1, '#ff4a3a', 14); txt('O DAVI', c[0], c[1] - 380, { size: 60, color: '#ff6a50' }); }); }
+};
+// 41 — A SURRA: as boleadeiras chegam antes do Davi; enrola as pernas, arrasta, ombro, costas no balcão; ele se levanta cada vez pior
+SH[41] = ({ u: u0, d }) => {
+  const H1 = 2.2, YANK = 4.4, H2 = 7.3, H3 = 8.4; const u = hitStop(u0, [H1, H2, H3], .13); barShow({ fanStop: FAN_STOP() });
+  const spot = V([VDF[0] - .9, .15, VDF[2] + .1]);
+  // posição do Davi: pula pro lado (cai nas boleadeiras) → no chão → arrastado até o Profeta → de pé cambaleando → voa contra o balcão
+  const jump = sm(1.6, H1, u), drag = sm(YANK, YANK + .8, u), stand = sm(5.4, 6.6, u), toBar = sm(H3, H3 + .5, u), climb = sm(9.6, 11.4, u);
+  let dp = [lerp(VDF[0], spot.x - SETS.bar.position.x, jump), 0, VDF[2]]; dp = [lerp(dp[0], .6, drag), 0, dp[2]]; dp = [lerp(dp[0], .2, toBar), 0, lerp(dp[2], -1.55, toBar)];
+  let dpose, dface = { eyes: 'squint', mouth: 'o' };
+  if (u < H1) dpose = { spine: [.3 * jump, 0, -.3 * jump], lhip: [-.5 * jump, 0, 0], rkn: [.6 * jump, 0, 0], rsh: [-1.2, 0, -.3], rel: [-.8, 0, 0] };
+  else if (u < 5.4) { dpose = u < 3.0 ? HURT : drag > 0 && drag < 1 ? { ...LYING, spine: [-1.3, 0, 0] } : KNEE1; dface = { eyes: 'closed', mouth: 'o' }; }
+  else if (u < H2) dpose = { ...KNEE1, hy: lerp(.55, .85, stand), lkn: [1.4 * (1 - stand) + .3, 0, 0], rkn: [1.5 * (1 - stand) + .3, 0, 0], spine: [.35, 0, Math.sin(u * 3) * .08], ...(u > 6.6 ? THROW(sm(6.6, 6.85, u), 0) : {}) };
+  else if (u < H3) { dpose = { ...HURT, spine: [-.4, .6, .3] }; dface = { eyes: 'closed', mouth: 'o' }; }
+  else if (u < 9.6) { dpose = toBar < 1 ? HURT : { ...LYING, spine: [-.5, 0, .1], lsh: [-.2, 0, .6], rsh: [-.2, 0, -.6] }; dface = { eyes: 'closed', mouth: 'o' }; }
+  else dpose = { ...KNEE1, hy: lerp(.4, .82, climb), spine: [.5 - climb * .2, 0, .15], lsh: [-1.6, 0, .3], lel: [-.6, 0, 0], rsh: [-.6, 0, -.6] };
+  daviAt(dp, null, dpose, dface);
+  // Profeta: gira e solta → espera → puxa a tira → gira de novo → ombro → costas
+  const pp = [lerp(VPF[0], 1.2, sm(5.0, 6.0, u)), 0, VPF[2]];
+  profAt(pp, faceTo(pp, dp), u < .8 ? SPIN_OVER(u * 12) : u < 1.1 ? STRIKE : (u > YANK - .3 && u < YANK + .5) ? { rsh: [-.8, 0, -.4], rel: [-1.5, 0, 0], spine: [-.3, 0, 0] } : (u > 5.4 && u < H3) ? (u % 1.2 < .9 ? SPIN_OVER(u * 12) : STRIKE) : { rsh: [-.6, 0, -.3], lsh: [-.6, 0, .3] }, { mouth: 'smile' });
+  kaelAt([VKF[0] - 1.8, 0, VKF[2] - 1.9], null, { ...LYING, spine: [-.7, 0, .3] }, { eyes: 'closed', hurt: 2 });
+  scene.updateMatrixWorld(true); const legs = worldOf(davi().g).add(new THREE.Vector3(0, .25, 0)), ph = worldOf(prof().rtip), sh = worldOf(davi().spine).add(new THREE.Vector3(0, .3, 0));
+  if (u < .8) BOLA.set(ph.clone().add(new THREE.Vector3(0, .08, 0)), -u * 14, .5);
+  else if (u < 1.6) { const q = (u - .8) / .8; const B = bez(ph, ph.clone().lerp(spot, .5).add(new THREE.Vector3(0, .6, 0)), spot); BOLA.set(B(q), -u * 16, .45, new THREE.Vector3(.2, 1, .3).normalize()); }
+  else if (u < H1) BOLA.set(spot, -u * 3, .42);
+  else if (u < 5.4) BOLA.set(legs, -u * 20, lerp(.35, .1, sm(H1, H1 + .4, u)));
+  else if (u < H2) { if (u % 1.2 < .9) BOLA.set(ph.clone().add(new THREE.Vector3(0, .08, 0)), -u * 14, .5); else BOLA.set(ph.clone().lerp(sh, (u % 1.2 - .9) / .3), -u * 18, .4); }
+  else if (u < H3) BOLA.set(ph.clone().lerp(sh, sm(H2 + .3, H3, u)), -u * 18, .4); else BOLA.set(sh.clone().add(new THREE.Vector3(.3, -.2, .1)), -u * 4, .3);
+  if (u < 6.8) placeSph(0, worldOf(davi().rtip).add(new THREE.Vector3(0, .07, 0)), u * 20, 1, .6); else if (u < 7.4) flySph(0, worldOf(davi().rtip), V([4.4, 1.3, -.5]), (u - 6.8) / .6, .1);
+  if (u > H3 + .4) barShards([.2, 1.3, -1.8], u - H3 - .4, 50);
+  // câmeras: aberto → close nas pernas (H1) → aberto baixo no arrasto → close de lado (H2) → aberto no balcão → close do Davi se levantando
+  const C0 = SETS.bar.position;
+  if (u0 >= H1 && u0 < H1 + .3) { VCLOSE(legs, { dx: .3, dy: .3, dz: 2.4, fov: 40 }); speedBg(1 - sm(H1 + .2, H1 + .3, u0), 'blue', 3.4); }
+  else if (u0 >= H2 && u0 < H2 + .3) { VCLOSE(sh, { dx: .4, dy: .1, dz: 2.6, fov: 40 }); speedBg(1 - sm(H2 + .2, H2 + .3, u0), 'blue', 3.6); }
+  else if (u0 >= H3 && u0 < H3 + .35) { VCLOSE(sh, { dx: -.3, dy: .2, dz: 3.0, fov: 44 }); speedBg(1 - sm(H3 + .25, H3 + .35, u0), 'blue', 4.0); }
+  else if (u > YANK - .2 && u < YANK + 1.0) cam(ACT, [.2, .7, 6.4], [.1, .6, 1.0], { fov: 46 });
+  else if (u > 9.6) { const k = sm(9.6, 11.8, u); VCLOSE(worldOf(davi().head), { dx: .5, dy: -.3, dz: lerp(2.6, 2.0, k), fov: 38, ly: -.2 }); }
+  else VSIDE({ x: 0, lx: 0, z: 8.6 });
+  groggy(sm(3.0, 4.0, u) * .4 + sm(H3, H3 + .6, u) * .5);
+  FR.ov.push(() => { onoma('ZÁS!', W * .3, H * .45, FR.t - u0 + H1 + .13, { size: 160, rot: -.1, c1: '#e0e8ff', c2: '#4a6a9a', dur: .8 }); onoma('PUXA!', W * .5, H * .3, FR.t - u0 + YANK, { size: 120, c1: '#e0e8ff', c2: '#4a6a9a', dur: .6 });
+    onoma('PÁ!', W * .55, H * .3, FR.t - u0 + H2 + .13, { size: 170, rot: .1, c1: '#e0e8ff', c2: '#4a6a9a', dur: .8 }); onoma('CRASH!', W * .4, H * .4, FR.t - u0 + H3 + .13, { size: 170, rot: -.1, c1: '#ffffff', c2: '#ffb347', dur: .9 });
+    [H1, H2, H3].forEach(h => { if (u0 > h && u0 < h + .5) { const c = proj((h === H1 ? legs : sh).toArray()); sakuga(c[0], c[1], 1 - (u0 - h) / .5, PI, '#cfd8ff'); } });
+    if (u > 9.6) { const c = proj(worldOf(davi().head).toArray()); for (let i = 0; i < 3; i++) { const ph2 = ((u * .9 + i / 3) % 1); circle(c[0] + 40, c[1] + 40 + ph2 * 120, 5, { fill: '#9a1a1a', a: 1 - ph2 }); } txt('HAH… HAH…', W * .5, H * .78, { size: 46, color: '#ffd0c0', a: .8 }); } });
+  [H1, H2, H3].forEach(h => { impact(u0, h, [.8, .85, 1], .04); inkFrame(u0, h + .04, .07); }); FR.shake = Math.max(.05 * decay(u0, H1 + .13, 6), .06 * decay(u0, H2 + .13, 6), .08 * decay(u0, H3 + .13, 5), u > 9.6 ? .012 : 0);
+};
+// 42 — a última bola no peito, bem no meio (silêncio antes; câmera lenta; a esfera rola pelo chão)
+SH[42] = ({ u: u0, d }) => {
+  const C = PRE(42) + 1.6; const u = u0 < C ? u0 : C + (u0 - C) * (u0 < C + 1.2 ? .35 : 1) - (u0 >= C + 1.2 ? 1.2 * .65 : 0); barShow({ fanStop: FAN_STOP() });
+  const fall = sm(C + .1, C + 1.8, u); const dp = [lerp(.2, -.4, fall), 0, lerp(-1.1, -.4, fall)];
+  daviAt(dp, null, u < C ? { ...KNEE1, hy: .82, spine: [.35, 0, .1], lsh: [-1.4, 0, .3], rsh: [-.5, 0, -.5] } : fall < 1 ? { ...HURT, spine: [-.9, 0, 0] } : LYING, u < C ? { eyes: 'squint', mouth: 'o' } : { eyes: 'closed', mouth: 'o' });
+  profAt([1.0, 0, -.6], null, u < C - .6 ? SPIN_OVER(u * 8) : u < C + .4 ? STRIKE : { rsh: [-.6, 0, -.3] }, { mouth: 'line' }); kaelAt([VKF[0] - 1.8, 0, VKF[2] - 1.9], null, { ...LYING, spine: [-.7, 0, .3] }, { eyes: 'closed', hurt: 2 });
+  scene.updateMatrixWorld(true); const chest = worldOf(davi().spine).add(new THREE.Vector3(0, .35, 0)), ph = worldOf(prof().rtip);
+  if (u < C - .6) BOLA.set(ph.clone().add(new THREE.Vector3(0, .08, 0)), -u * 9, .5); else if (u < C) BOLA.set(ph.clone().lerp(chest, (u - C + .6) / .6), -u * 12, .35); else BOLA.set(chest.clone().add(new THREE.Vector3(.2 * fall, -.3 * fall, 0)), -u * 3, .2);
+  if (u < C) placeSph(0, worldOf(davi().rtip).add(new THREE.Vector3(0, .07, 0)), 1, 1, .5); else { const r = sm(C, C + 2.5, u); placeSph(0, V([lerp(dp[0] + .3, 1.6, r), .06, lerp(dp[2] + .2, .9, r)]), u * 8, 1, .3); }
+  if (u0 < C) VCLOSE(chest, { dx: -.6, dy: .1, dz: 2.4, fov: 40 }); else if (u0 < C + .35) { VCLOSE(chest, { dx: .2, dy: 0, dz: 1.2, fov: 34 }); speedBg(1 - sm(C + .25, C + .35, u0), 'blue', 2.0); }
+  else if (u0 < C + 2.4) cam(ACT, [dp[0] - 1.6, .3, dp[2] + 2.2], [dp[0], .6, dp[2]], { fov: 40 }); else { const p = SPH[0].position; cam(ACT, [p.x - C0x() - .2, .15, p.z - SETS.bar.position.z + 1.0], [p.x - C0x(), .05, p.z - SETS.bar.position.z], { fov: 36 }); }
+  if (u0 < C) FR.ov.push(() => { const g = ov.createRadialGradient(W / 2, H / 2, W * .2, W / 2, H / 2, H * .6); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${.5 * sm(0, C, u0)})`); ov.fillStyle = g; ov.fillRect(0, 0, W, H); });
+  FR.ov.push(() => { onoma('TUM.', W * .5, H * .32, FR.t - u0 + C + .13, { size: 200, rot: 0, c1: '#ffffff', c2: '#9a1a1a', dur: 1.2 }); if (u0 > C && u0 < C + .6) { const c = proj(chest.toArray()); sakuga(c[0], c[1], 1 - (u0 - C) / .6, PI, '#ffffff'); } });
+  impact(u0, C, [1, 1, 1], .04); inkFrame(u0, C + .04, .1); FR.shake = .07 * decay(u0, C + .13, 4); groggy(.4 + .5 * sm(C, C + 2, u0));
+};
+const C0x = () => SETS.bar.position.x;
+// 43 — o coração vai batendo mais devagar: do chão, o Davi olha o ventilador parado; a cor vai sumindo
+SH[43] = ({ u, d }) => {
+  barShow({ fanStop: FAN_STOP() }); daviAt([-.4, 0, -.4], null, LYING, { eyes: 'squint', mouth: 'o' }); profAt([1.0, 0, -.6], null, {}, { mouth: 'line' });
+  scene.updateMatrixWorld(true); const hd = worldOf(davi().head); const k = sm(0, d, u);
+  cam(ACT, [-.4, .25, -.2], [.4, 3.2, .4], { fov: 52, roll: .25 + Math.sin(u * .7) * .05 }); BOLA.set(FANS[1].rot.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, -.3, 0)), 0, .01);
+  groggy(.7 + .3 * k); FR.grade = { ...FR.grade, sat: lerp(.5, .05, k) };
+  const beats = [0, .9, 1.9, 3.1, 4.6, 6.4]; FR.ov.push(() => { beats.forEach(b => { const ph = u - b; if (ph > 0 && ph < .35) { ov.save(); ov.globalAlpha = (1 - ph / .35) * .35; ov.fillStyle = '#5a0000'; ov.fillRect(0, 0, W, H); ov.restore(); } });
+    const by = H * .82; ov.save(); ov.strokeStyle = 'rgba(255,90,80,.85)'; ov.lineWidth = 5; ov.beginPath(); for (let x = 0; x <= W; x += 6) { const t = u - (W - x) / W * 1.6; const b = beats.find(bb => t > bb && t < bb + .25); const y = b != null ? by - Math.sin((t - b) / .25 * PI) * 70 : by; x ? ov.lineTo(x, y) : ov.moveTo(x, y); } ov.stroke(); ov.restore(); });
+  FR.black = sm(d - 1.2, d, u) * .7;
+};
+// 44 — "A pedra era só a rodinha, Davi." escuro; só uma espiral dourada fraca no meio
+SH[44] = ({ u, d }) => {
+  show('science', { sub: [] }); scene.background = G.blackBg ||= gradientBg([[0, '#000000'], [1, '#050302']]); FR.grade = { ...GR.warm, sat: .7 }; FR.dust = false; FR.noAO = true; cam('science', [0, 0, 5], [0, 0, 0]);
+  FR.ov.push(() => { ov.fillStyle = '#000'; ov.fillRect(0, 0, W, H); const a = .25 + .2 * Math.sin(u * 2); spiralFX(W / 2, H * .45, 120 + u * 10, u * 1.2, a, { w: 3, arms: 1 }); if (u > d * .45) txt('“A PEDRA ERA SÓ A RODINHA.”', W / 2, H * .62, { size: 44, color: '#d8c8a0', stroke: 0, a: .7 * sm(d * .45, d * .6, u) }); });
+};
+// 45 — CTA: o Davi tá à beira da morte… segue pra parte 6
+SH[45] = ({ u, d }) => {
+  show('science', { sub: [] }); scene.background = G.blackBg; FR.dust = false; FR.noAO = true; cam('science', [0, 0, 5], [0, 0, 0]);
+  FR.ov.push(() => { ov.fillStyle = '#000'; ov.fillRect(0, 0, W, H); const a = sm(d * .55, d * .7, u); if (a) { ov.save(); ov.translate(W / 2, H * .4); ov.rotate(u * .25); txt('6.', 0, 0, { size: 260, color: '#ffd34a', a, scale: backOut((u - d * .55) / .3), stroke: 14 }); ov.restore(); spiralFX(W / 2, H * .4, 260, u * .8, a * .5, { w: 4, arms: 2 }); } });
+  FR.black = sm(d - .6, d - .05, u);
 };
 
 // =====================================================================
 // PÓS DE CENA
 // =====================================================================
-const LIVE = ['davi', 'kaelFull', 'profeta', 'profYoung', 'profYoungS', 'profBoy', 'ramiroYoung'];
+const LIVE = ['davi', 'daviBeat', 'kaelFull', 'profeta', 'profYoung', 'profYoungS', 'profBoy', 'ramiroYoung'];
 window.POSTFX = ({ u, d, id }) => {
   liveCast(LIVE);
-  ['davi', 'kaelFull', 'profeta'].forEach(k => { CH[k].tintFix = FR.visTint ? (k === 'profeta' ? 0x3a3a44 : 0x2a2a34) : undefined; });
-  if (fightLive(id)) { FR.shake = Math.max(FR.shake || 0, .005); if (!FR.noPlacar) { const n = FR.t >= T0[33] + 2.0 ? 1 : 0; FR.ov.push(() => placar(n, FR.t - (T0[33] + 2.0))); } }
+  ['davi', 'daviBeat', 'kaelFull', 'profeta'].forEach(k => { CH[k].tintFix = FR.visTint ? (k === 'profeta' ? 0x3a3a44 : 0x2a2a34) : undefined; });
+  if (fightLive(id) || (id >= 34 && id <= 42 && id !== 37 && id !== 38)) { FR.shake = Math.max(FR.shake || 0, .005); if (!FR.noPlacar) { const n = FR.t >= T0[33] + 2.0 ? 1 : 0; FR.ov.push(() => placar(n, FR.t - (T0[33] + 2.0))); } }
   if (FR.bars) FR.ov.push(() => bars(FR.bars));
 };

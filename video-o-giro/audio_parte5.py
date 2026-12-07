@@ -1,4 +1,5 @@
 # Trilha e efeitos da Parte 5 — "O Pião Dormindo" (executado dentro de audio.py com PART=5).
+PRE = lambda i: TL["shots"][[x["id"] for x in TL["shots"]].index(i)].get("pre", 0)
 P = lambda i: TL["shots"][[x["id"] for x in TL["shots"]].index(i)].get("post", 0)
 # música: flashback triste e baixo; presente quente no bolicho; luta com tambor; final escuro
 section(0, s(11), ["Am", "F", "Dm", "E"], padg=.75, low=True)
@@ -6,10 +7,12 @@ section(s(11), s(20), ["F", "C", "G", "Am"], plk=True, padg=.85)
 section(s(20), s(26), ["Am", "G", "F", "E"], drums=2.2, padg=.95, low=True)
 section(s(26), s(32), ["Dm", "Am", "E", "Am"], padg=.8, low=True)
 section(s(32), s(34), ["Am", "G", "F", "E"], drums=2.4, padg=1.0, low=True)
-section(s(34), TOTAL - .3, ["Dm", "Bb" if "Bb" in CH else "F", "Am", "E"], padg=.9, low=True)
+section(s(34), s(41), ["Dm", "Am", "E", "Am"], padg=.9, low=True)
+section(s(41), s(43), ["Am", "G", "F", "E"], drums=2.6, padg=1.0, low=True)
+section(s(44), TOTAL - .3, ["Am", "F", "C", "G"], padg=.7, low=True)
 fo = int((TOTAL - 1.2) * SR); music[fo:] *= np.linspace(1, 0, N - fo)[:, None]
 # silêncio antes do golpe final e quando os cata-ventos param
-for (a0, a1, g0) in [(at(30, 1.0), e(31), .25), (at(33, 1.6), at(33, 2.0) + 1.6, .04), (at(35, SD[35] * .55), e(35), .1)]:
+for (a0, a1, g0) in [(at(30, 1.0), e(31), .25), (at(33, 1.6), at(33, 2.0) + 1.6, .04), (s(43), e(44), .15)]:
     i0, i1 = int(a0 * SR), int(a1 * SR); music[i0:i1] *= g0
 
 def ting(): t = tt(.9); return (np.sin(2 * np.pi * 2900 * t) + .6 * np.sin(2 * np.pi * 4350 * t)) * np.exp(-t * 6) * .3 + filt(noise(.9), "high", 5000) * np.exp(-t * 40) * .3
@@ -57,8 +60,24 @@ for i in range(6): add(sfx, at(32, 2.4 + i * .35), whoosh(.3, 700, 4500, .45), p
 add(sfx, at(32, 4.6), loopnoise(SD[32] - 4.6, 1500, 5000, .06, am=3))
 add(sfx, at(33, .3), spin(.8, 200, .08, rise=1.0)); add(sfx, at(33, 1.1), whoosh(.5, 300, 3000, .4))
 add(sfx, at(33, 2.0), tum(), 1.5); add(sfx, at(33, 2.0), grave(), 1.0); add(sfx, at(33, 2.0) - .28, boom(g=.9)); add(sfx, at(33, 2.3), leather(.8), .8); add(sfx, at(33, 3.0), thud(), .7)
-# 34–37: o riso, os cata-ventos parando, o Vulto
-add(sfx, s(34), loopnoise(SD[34], 300, 1200, .03))
-add(sfx, s(35), loopnoise(SD[35] * .55, 200, 2000, .1, am=.3)); add(sfx, s(35), creak(SD[35] * .55), 1.2); add(sfx, at(35, SD[35] * .55), bell(330, 3), .4)
-add(sfx, s(36), loopnoise(SD[36], 60, 600, .14, am=.6)); add(sfx, at(36, SD[36] * .25), hum(SD[36] * .75, 45, .14, f_end=60))
-add(sfx, at(37, .75), whoosh(.6, 300, 5000, .4)); add(sfx, at(37, .75), bell(392, 4), .5)
+# 34–45: a virada do Profeta, a surra e o coração
+def heart(): t = tt(.35); return (np.sin(2 * np.pi * 55 * t) * np.exp(-t * 18) + .6 * np.sin(2 * np.pi * 48 * np.maximum(0, t - .14)) * np.exp(-np.maximum(0, t - .14) * 18) * (t > .14)) * .9
+add(sfx, s(34), loopnoise(SD[34], 300, 1200, .03)); add(sfx, at(34, 1.4), loopnoise(1.2, 300, 1500, .05, am=6))
+add(sfx, at(35, .4), hum(SD[35] - .4, 90, .1, f_end=180)); add(sfx, at(35, SD[35] * .55), boom(g=.5))
+add(sfx, s(36), loopnoise(SD[36], 1500, 5000, .05, am=3)); add(sfx, s(37), shimmer(SD[37]), .5); add(sfx, s(38), spin(SD[38], 180, .06))
+add(sfx, at(39, 1.2), spin(.3, 220, .07)); add(sfx, at(39, 1.5), whoosh(.4, 600, 4000, .5)); add(sfx, at(39, 2.1), whoosh(.3, 800, 4000, .4)); add(sfx, at(39, 2.6), toc(500), 1.4); add(sfx, at(39, 2.6) - .25, boom(g=.4)); add(sfx, at(39, 3.05), glass(), 1.0); add(sfx, at(39, 3.05), thud(), 1.0)
+add(sfx, s(40), spin(SD[40] * .4, 190, .1, rot0=14, rot1=40)); add(sfx, at(40, SD[40] * .4), hum(SD[40] * .6, 70, .1))
+H1, YANK, H2, H3 = 2.2, 4.4, 7.3, 8.4
+add(sfx, s(41), leather(.8), 1.0); add(sfx, at(41, .8), whoosh(.8, 200, 1500, .5)); add(sfx, at(41, 1.6), whoosh(.4, 400, 3000, .4))
+add(sfx, at(41, H1), zas(), 1.4); add(sfx, at(41, H1) - .25, boom(g=.5)); add(sfx, at(41, H1 + .5), thud(), 1.2)
+add(sfx, at(41, YANK), whoosh(.6, 150, 1200, .6)); add(sfx, at(41, YANK), loopnoise(.8, 200, 1500, .12))
+add(sfx, at(41, 5.4), leather(1.8), .9); add(sfx, at(41, 6.7), whoosh(.4, 500, 4000, .4))
+add(sfx, at(41, H2), zas(), 1.5); add(sfx, at(41, H2) - .25, boom(g=.6)); add(sfx, at(41, H3), crash(1.4), 1.2); add(sfx, at(41, H3), glass(), 1.2); add(sfx, at(41, H3) - .25, boom(g=.8))
+for k in np.arange(9.6, SD[41], .9): add(sfx, at(41, k), filt(noise(.4), "band", [300, 1200]) * np.exp(-tt(.4) * 6) * .3, .8)
+C42 = PRE(42) + 1.6
+add(sfx, s(42), leather(C42 - .4), .7); add(sfx, at(42, C42), tum(), 1.6); add(sfx, at(42, C42), grave(3.0), 1.2); add(sfx, at(42, C42) - .3, boom(g=1.0)); add(sfx, at(42, C42 + 1.4), thud(), 1.0)
+for k in np.arange(C42 + 1.8, SD[42], .5): add(sfx, at(42, k), click(), .25)
+for b in (0, .9, 1.9, 3.1, 4.6, 6.4):
+    if b < SD[43] + SD[44]: add(sfx, at(43, b), heart(), 1.3 * (1 - b / 9))
+add(sfx, s(44), shimmer(SD[44]), .4)
+add(sfx, at(45, SD[45] * .55), bell(392, 4), .5)
