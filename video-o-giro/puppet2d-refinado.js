@@ -77,7 +77,13 @@ function drawHead(g, C, f, view) {
   g.save(); g.clip(head);
   { const gl = g.createRadialGradient(cx - .1, cy - .12, .02, cx - .05, cy - .05, HR * 1.25); gl.addColorStop(0, 'rgba(255,240,215,.22)'); gl.addColorStop(.6, 'rgba(255,240,215,0)'); gl.addColorStop(1, 'rgba(150,70,50,.22)'); g.fillStyle = gl; g.fillRect(cx - HR, cy - HR, HR * 2, HR * 2); }
   if (C.age && view !== 'back') { const w = view === 'side' ? .5 : view === 'q3' ? .8 : 1; [0, 1, 2].forEach(k => curve(g, X(L.fx - .09 * w + k * .01), Y(.21 - k * .026), X(L.fx), Y(.222 - k * .026), X(L.fx + .09 * w - k * .01), Y(.21 - k * .026), rgba(0xa05a38, .35), .004)); }
-  if (C.beard && view !== 'back') { const jg = g.createLinearGradient(0, Y(-.06), 0, Y(-.26)); jg.addColorStop(0, rgba(C.beard, 0)); jg.addColorStop(1, rgba(C.beard, .22)); g.fillStyle = jg; g.fillRect(X(view === 'front' ? -HR : -.05), Y(-.06), HR * 2, .3); }
+  // bochechas coradas
+  if (view !== 'back') (view === 'front' ? [-.17, .17] : view === 'q3' ? [.0, .2] : [.13]).forEach(bx => { const bl = g.createRadialGradient(X(bx), Y(-.07), .005, X(bx), Y(-.07), .07); bl.addColorStop(0, 'rgba(235,110,100,.28)'); bl.addColorStop(1, 'rgba(235,110,100,0)'); g.fillStyle = bl; g.fillRect(X(bx) - .08, Y(-.07) - .08, .16, .16); });
+  if (C.beard && view !== 'back') { const a0 = view === 'front' ? .06 : view === 'q3' ? -.02 : -.08, a1 = view === 'front' ? .94 : view === 'q3' ? .78 : .62;
+    const jaw = S(p => { p.arc(cx, cy, HR + .01, PI * a0, PI * a1); p.quadraticCurveTo(X(L.fx - .02), Y(-.2), cx + Math.cos(PI * a0) * HR, cy + Math.sin(PI * a0) * HR); p.closePath(); });
+    g.save(); g.clip(jaw); const bg2 = g.createLinearGradient(0, Y(-.1), 0, Y(-.3)); bg2.addColorStop(0, rgba(C.beard, 0)); bg2.addColorStop(.45, rgba(C.beard, .28)); bg2.addColorStop(1, rgba(C.beard, .42)); g.fillStyle = bg2; g.fillRect(cx - HR, Y(-.05), HR * 2, .3);
+    const rb = rng(C.id + 5); g.fillStyle = rgba(C.beard, .3); for (let i = 0; i < 70; i++) { g.beginPath(); g.arc(cx + (rb() - .5) * HR * 2, Y(-.16) + rb() * .14, .0025 + rb() * .002, 0, TAU); g.fill(); } g.restore();
+    const mw0 = L.mouth[1]; g.fillStyle = rgba(C.beard, .5); g.beginPath(); g.ellipse(X(L.mouth[0]), Y(-.093), .05 * mw0, .013, 0, PI, TAU); g.fill(); }
   g.restore();
   const hairHi = (a0, a1) => { g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = .016; g.lineCap = 'round'; g.beginPath(); g.arc(cx - .02, cy + .02, HR * .86, a0, a1); g.stroke(); };
   const hairMass = (v) => {
@@ -96,6 +102,10 @@ function drawHead(g, C, f, view) {
       lobes.push(pC(X(.13), Y(.23), .052), pC(X(.06), Y(.245), .05));
       lobes.push(S(p => { p.moveTo(X(.2), Y(.22)); p.arc(cx, cy, HR + .035, PI * 1.72, PI * .6, true); p.quadraticCurveTo(X(-.17), Y(-.05), X(-.07), Y(.06)); p.quadraticCurveTo(X(.02), Y(.2), X(.2), Y(.22)); p.closePath(); })); }
     ink(g, lobes, hairC, [cx - .38, cy - .4, cx + .38, cy + (v === 'back' ? .3 : .2)], { cel: 0 });
+    { const clip = new Path2D(); lobes.forEach(l => clip.addPath(l)); g.save(); g.clip(clip); const rc = rng(C.id * 3 + 9); g.lineCap = 'round';
+      for (let i = 0; i < 30; i++) { const x = cx + (rc() - .5) * .7, y = cy - .36 + rc() * (v === 'back' ? .62 : .5), rr = .016 + rc() * .014, a = rc() * TAU;
+        g.strokeStyle = i % 3 ? 'rgba(0,0,0,.2)' : 'rgba(255,225,190,.13)'; g.lineWidth = .006; g.beginPath(); g.arc(x, y, rr, a, a + PI * 1.3); g.stroke(); }
+      g.restore(); }
     hairHi(PI * (v === 'side' ? 1.12 : v === 'q3' ? 1.15 : 1.22), PI * 1.5);
   };
   if (view === 'back') {
@@ -113,18 +123,20 @@ function drawHead(g, C, f, view) {
       g.fillStyle = '#1d1612'; g.beginPath(); g.arc(x + look * 1.4 + (view === 'front' ? 0 : .012), y + lookY * 1.4, .018, 0, TAU); g.fill(); }
     else if (eyes === 'closed') curve(g, x - .032, y - .004, x, y + .022, x + .032, y - .004, '#2a1c14', .01);
     else if (eyes === 'squint') { g.fillStyle = '#1d1612'; g.beginPath(); g.ellipse(x + look, y + .006, .02, .01, 0, 0, TAU); g.fill(); curve(g, x - .036, y - .004, x, y - .02, x + .036, y - .004, '#2a1c14', .008); }
-    else { g.fillStyle = '#1d1612'; g.beginPath(); g.ellipse(x + look, y + lookY, .019, .026, 0, 0, TAU); g.fill(); }
+    else { g.fillStyle = '#1d1612'; g.beginPath(); g.ellipse(x + look, y + lookY, .021, .029, 0, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.arc(x + look + .007, y + lookY - .01, .0065, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(x + look - .007, y + lookY + .011, .0035, 0, TAU); g.fill();
+      curve(g, x - .03, y - .018, x, y - .044, x + .034, y - .022, '#2a1c14', .007); }
     g.restore();
     const b = f.brows ?? 'neutral'; const ss = view === 'front' ? s : (i === L.eyes.length - 1 ? 1 : -1);
     let rz = 0, dy = 0; if (b === 'angry') rz = ss * .42; if (b === 'sad') rz = -ss * .36; if (b === 'up') dy = -.028; if (b === 'oneup' && ss > 0) { dy = -.04; rz = -.2; }
     if (C.longBrows) rz -= ss * .42; const BL = (C.longBrows ? .095 : .062) * sx;
     if (eyes === 'big') { dy -= .022; rz *= .55; }
     g.save(); g.translate(x, Y(.145) + dy); g.rotate(rz); g.fillStyle = css(C.brow);
-    g.beginPath(); g.moveTo(-BL, .008); g.quadraticCurveTo(0, -.02, BL, .008); g.lineTo(BL * .92, .02); g.quadraticCurveTo(0, -.004, -BL * .92, .02); g.closePath(); g.fill(); g.restore(); });
-  if (view === 'front') curve(g, X(.004), Y(-.018), X(-.022), Y(-.04), X(.004), Y(-.06), rgba(0xb0603a, .7), .006);
+    g.beginPath(); g.moveTo(-BL, .01); g.quadraticCurveTo(-BL * .2, -.026, BL, .002); g.lineTo(BL * .9, .016); g.quadraticCurveTo(-BL * .2, -.006, -BL * .9, .026); g.closePath(); g.fill(); g.restore(); });
+  if (view === 'front') { g.fillStyle = rgba(0xb0603a, .22); g.beginPath(); g.ellipse(X(.0), Y(-.062), .03, .011, 0, 0, TAU); g.fill(); curve(g, X(.012), Y(-.012), X(-.02), Y(-.04), X(.004), Y(-.062), rgba(0xb0603a, .65), .006); g.fillStyle = 'rgba(255,245,230,.35)'; g.beginPath(); g.ellipse(X(-.006), Y(-.03), .007, .016, 0, 0, TAU); g.fill(); }
   if (view === 'q3') { curve(g, X(L.nose - .01), Y(-.015), X(L.nose + .03), Y(-.045), X(L.nose - .008), Y(-.06), rgba(0xb0603a, .7), .006); }
   const mo = f.mouth ?? 'line', mx = X(L.mouth[0]), my = Y(-.12), sz = (f.mouthSize ?? 1), mw = L.mouth[1], MC = '#4a1e2a';
-  if (mo === 'line') curve(g, mx - .028 * mw, my, mx, my + .004, mx + .028 * mw, my, MC, .009);
+  if (mo === 'line') { curve(g, mx - .03 * mw, my - .002, mx, my + .006, mx + .03 * mw, my - .002, MC, .009); g.fillStyle = rgba(0xb0603a, .2); g.beginPath(); g.ellipse(mx, my + .02, .02 * mw, .007, 0, 0, TAU); g.fill(); }
   if (mo === 'smile') curve(g, mx - .05 * mw, my - .014, mx, my + .036, mx + .05 * mw, my - .014, MC, .01);
   if (mo === 'sad') curve(g, mx - .038 * mw, my + .014, mx, my - .02, mx + .038 * mw, my + .014, MC, .009);
   if (mo === 'o') { const m = pEl(mx, my + .012, .036 * sz * mw, .052 * sz); g.fillStyle = '#4e1a34'; g.fill(m); g.save(); g.clip(m);
@@ -171,8 +183,7 @@ function headTex(C, f, view) {
 function drawTorso(q, C) {
   const shirt = C.shirt, W = .54, sk = css(C.skin);
   // pescoço
-  ink(q, pRR(.215, 0, .11, .19, .02), sk, [.215, 0, .325, .19], { rim: false, cel: .1 });
-  q.fillStyle = 'rgba(70,35,20,.38)'; q.beginPath(); q.ellipse(.27, .02, .072, .038, 0, 0, TAU); q.fill();
+  ink(q, pRR(.215, .07, .11, .12, .02), sk, [.215, .07, .325, .19], { rim: false, cel: .1 });
   // corpo da camisa
   const body = pRR(.01, .1, .52, .76, .15, .05);
   ink(q, body, shirt, [.01, .1, .53, .86], { fabric: true, cel: .2 });
@@ -233,6 +244,7 @@ function drawTorso(q, C) {
   ink(q, pEl(.27, .132, .1, .046), C.collar ?? mul(shirt, 1.12), [.17, .086, .37, .178], { rim: false, cel: .1, hi: .1 });
   q.fillStyle = sk; q.beginPath(); q.ellipse(.27, .125, .062, .026, 0, 0, TAU); q.fill(); q.fillStyle = 'rgba(70,35,20,.3)'; q.beginPath(); q.ellipse(.27, .118, .06, .016, 0, 0, TAU); q.fill();
   stitch(q, pEl(.27, .132, .086, .036), 'rgba(0,0,0,.25)');
+  if (C.placket) [-1, 1].forEach(sd => { const fl = S(p => { p.moveTo(.27 + sd * .012, .12); p.lineTo(.27 + sd * .1, .115); p.lineTo(.27 + sd * .045, .2); p.closePath(); }); ink(q, fl, C.collar ?? mul(shirt, 1.08), [.27 - .1, .11, .27 + .1, .2], { rim: false, cel: .1, hi: .15 }); });
 }
 function drawUpperArm(q, C, s) {
   const sleeve = C.sleeve ?? C.shirt, sk = css(C.skin);
@@ -335,7 +347,7 @@ export function makeHuman(o = {}) {
     const th = part(hp, .19, .52, .095, .03, (q) => drawThigh(q, C));
     const kn = group(hp, [0, -.46, .001]);
     part(kn, .18, .47, .09, .03, (q) => drawShin(q, C));
-    part(kn, .2, .2, .1, .1, (q) => { ink(q, pC(.1, .1, .084), C.pants, [.016, .016, .184, .184], { fabric: true, cel: 0, rim: false, ol: false }); curve(q, .04, .1, .1, .13, .16, .1, 'rgba(0,0,0,.2)', .004); }, .0015);
+    part(kn, .2, .2, .1, .1, (q) => { ink(q, pC(.1, .1, .092), C.pants, [.008, .008, .192, .192], { fabric: true, cel: 0, rim: false, ol: false }); curve(q, .06, .12, .1, .135, .14, .12, 'rgba(0,0,0,.1)', .003); }, .0015);
     const shoe = part(kn, .23, .13, .115, -.36, (q) => drawShoe(q, C), .002);
     return { hp, kn, th, shoe };
   };
@@ -347,7 +359,7 @@ export function makeHuman(o = {}) {
     [.2, .3, .38, .46, .56].forEach((x, i) => line(q, [[x + (i - 2) * .01, .05], [x + (i - 2) * .05, .6]], 'rgba(0,0,0,.2)', .005));
     q.fillStyle = 'rgba(232,200,138,.9)'; q.beginPath(); q.moveTo(.0, .54); q.quadraticCurveTo(.38, .59, .76, .54); q.lineTo(.76, .62); q.lineTo(0, .62); q.fill(); stitch(q, S(p => { p.moveTo(.02, .55); p.quadraticCurveTo(.38, .6, .74, .55); }), 'rgba(0,0,0,.3)'); q.restore(); }, .012);
   const neck = group(spine, [0, .72, .02]); H.neck = neck;
-  const head = group(neck, [0, .31, 0]); H.head = head;
+  const head = group(neck, [0, .3, 0]); H.head = head; head.scale.setScalar(.93);
   H.headMat = new THREE.MeshBasicMaterial({ alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide });
   const hm = new THREE.Mesh(new THREE.PlaneGeometry(.9, .9), H.headMat); hm.position.set(0, -.02, 0); hm.castShadow = true; head.add(hm);
   H.face = { eyes: [-1, 1].map(s => ({ pup: group(head, [s * .1, -.01, .01]) })) };
@@ -356,7 +368,7 @@ export function makeHuman(o = {}) {
     part(sh, .17, .47, .085, .05, (q) => drawUpperArm(q, C, s));
     const el = group(sh, [0, -.4, .001]);
     part(el, .15, .41, .075, .03, (q) => drawForearm(q, C, s));
-    part(el, .16, .16, .08, .08, (q) => { const c = C.longSleeve ? (C.sleeve ?? C.shirt) : C.skin, rr = C.longSleeve ? .07 : .052; ink(q, pC(.08, .08, rr), c, [.08 - rr, .08 - rr, .08 + rr, .08 + rr], { fabric: C.longSleeve, cel: 0, rim: false, ol: false });
+    part(el, .16, .16, .08, .08, (q) => { const c = C.longSleeve ? (C.sleeve ?? C.shirt) : C.skin, rr = C.longSleeve ? .077 : .056; ink(q, pC(.08, .08, rr), c, [.08 - rr, .08 - rr, .08 + rr, .08 + rr], { fabric: C.longSleeve, cel: 0, rim: false, ol: false });
       if (C.longSleeve) { curve(q, .03, .07, .06, .1, .1, .085, 'rgba(60,30,15,.28)', .004); curve(q, .05, .11, .08, .125, .12, .1, 'rgba(60,30,15,.22)', .0035); } }, .0015);
     const wr = group(el, [0, -.36, .002]);
     part(wr, .16, .18, .08, .01, (q) => drawHandSmall(q, C, s));
