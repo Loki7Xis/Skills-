@@ -65,7 +65,12 @@ export function lightning(t0, x0 = W * .6, a = 1) { const k = FR.t - t0; if (k <
 // quadro "sakuga": rabiscos de velocidade grossos em volta de um ponto (golpe)
 export function sakuga(x, y, k, ang = 0, col = '#ffffff') { if (k <= 0) return; const r = rng(frameNo(FR.t) + 13); ov.save(); ov.translate(x, y); ov.rotate(ang);
   for (let i = 0; i < 22; i++) { const a = (r() - .5) * 1.2, L = 140 + r() * 380, w = 3 + r() * 14; ov.strokeStyle = col; ov.globalAlpha = k * (.4 + r() * .6); ov.lineWidth = w; ov.lineCap = 'round';
-    ov.beginPath(); ov.moveTo(Math.cos(a) * 40, Math.sin(a) * 40); ov.lineTo(Math.cos(a) * L, Math.sin(a) * L); ov.stroke(); } ov.restore(); }
+    ov.beginPath(); ov.moveTo(Math.cos(a) * 40, Math.sin(a) * 40); ov.lineTo(Math.cos(a) * L, Math.sin(a) * L); ov.stroke(); }
+  // faíscas: estilhaços de luz que saem do contato e caem
+  const q = rng(77); ov.globalCompositeOperation = 'lighter'; const sp = (1 - k);
+  for (let i = 0; i < 34; i++) { const a = (q() - .5) * 2.6, v = 300 + q() * 700, x = Math.cos(a) * v * sp, y = Math.sin(a) * v * sp + 600 * sp * sp, L = 18 + q() * 40;
+    ov.globalAlpha = k * (.5 + q() * .5); ov.strokeStyle = i % 3 ? col : '#ffffff'; ov.lineWidth = 2 + q() * 4; ov.beginPath(); ov.moveTo(x, y); ov.lineTo(x - Math.cos(a) * L, y - Math.sin(a) * L); ov.stroke(); }
+  ov.restore(); }
 // contagem na tela (o Davi decorando os golpes)
 export function countFX(n, x, y, k = 1) { ov.save(); ov.globalAlpha = k; ov.font = '900 120px RC'; ov.textAlign = 'center'; ov.textBaseline = 'middle'; ov.lineWidth = 14; ov.strokeStyle = 'rgba(20,10,5,.85)'; ov.strokeText(String(n), x, y); ov.fillStyle = '#ffd34a'; ov.fillText(String(n), x, y); ov.restore(); }
 

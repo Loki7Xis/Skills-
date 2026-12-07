@@ -48,6 +48,8 @@ const grade = new ShaderPass({
     float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
     void main(){ vec2 d=vUv-.5; float r=dot(d,d);
       vec3 c=vec3(texture2D(tDiffuse,vUv-d*ca*r*4.).r, texture2D(tDiffuse,vUv).g, texture2D(tDiffuse,vUv+d*ca*r*4.).b);
+      vec2 px=vec2(1./1080.,1./1920.)*1.2; vec3 bl=(texture2D(tDiffuse,vUv+vec2(px.x,0.)).rgb+texture2D(tDiffuse,vUv-vec2(px.x,0.)).rgb+texture2D(tDiffuse,vUv+vec2(0.,px.y)).rgb+texture2D(tDiffuse,vUv-vec2(0.,px.y)).rgb)*.25;
+      c+= (texture2D(tDiffuse,vUv).rgb-bl)*.55;
       c*=expo; float l=dot(c,vec3(.299,.587,.114)); c=mix(vec3(l),c,sat)*tint;
       c=c*.92+.035;
       if (poster > 0.) { float L2 = dot(c, vec3(.299,.587,.114)); vec3 pc = mix(vec3(.06,.03,.05), pcol, step(.4, L2)); c = mix(c, pc, poster); }

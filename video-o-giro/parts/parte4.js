@@ -317,6 +317,12 @@ window.POSTFX = ({ u, d, id }) => {
   if (FR.rays && FR.grade !== GR.night) FR.ov.unshift(() => godRays(.5));
   if (FIGHT.includes(id)) FR.shake = Math.max(FR.shake || 0, .006);
   if (FR.rew) FR.ov.push(() => rewindFX(FR.rew));
+  // tempestade: neblina na profundidade e relâmpago iluminando o cenário 3D (não só a tela)
+  if (SETS.cabin.visible && FR.rain) { scene.fog = G.stormFog ||= new THREE.Fog(0x2c3448, 10, 46); const L = SETS.cabin.l; L.h.intensity += (FR.flash || 0) * 4; L.d.intensity += (FR.flash || 0) * 3; }
+  // interior: feixes de luz da janela e halo da lamparina (volume)
+  if (SETS.cabinIn.visible && !FR.panels && FR.grade !== GR_SEPIA) FR.ov.unshift(() => { godRays(.32); const c = proj(cwSet('cabinIn', [-.2, 2.6, .4]).toArray()); if (c[2] < 1) { ov.save(); ov.globalCompositeOperation = 'lighter';
+    const g = ov.createRadialGradient(c[0], c[1], 10, c[0], c[1], 520); g.addColorStop(0, 'rgba(255,190,110,.22)'); g.addColorStop(1, 'rgba(255,190,110,0)'); ov.fillStyle = g; ov.fillRect(c[0] - 520, c[1] - 520, 1040, 1040);
+    const g2 = ov.createLinearGradient(c[0], c[1], c[0], c[1] + 1100); g2.addColorStop(0, 'rgba(255,200,120,.12)'); g2.addColorStop(1, 'rgba(255,200,120,0)'); ov.fillStyle = g2; ov.beginPath(); ov.moveTo(c[0] - 30, c[1]); ov.lineTo(c[0] + 30, c[1]); ov.lineTo(c[0] + 420, c[1] + 1100); ov.lineTo(c[0] - 420, c[1] + 1100); ov.closePath(); ov.fill(); ov.restore(); } });
   if (FR.rain) FR.ov.push(() => rainFX(FR.rain, .18, FR.rainStill || 0, FR.rainT ?? FR.t));
   if (FIGHT.includes(id) && !FR.noCounter) FR.ov.push(drawCounter);
   if (FR.bars) FR.ov.push(() => bars(FR.bars));
