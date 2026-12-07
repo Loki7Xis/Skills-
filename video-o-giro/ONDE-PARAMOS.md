@@ -2,7 +2,7 @@
 
 > Documento de passagem de bastão. **Leia isto primeiro numa sessão nova.**
 > Repositório: `loki7xis/skills-`, branch **`claude/laughing-goodall-fdt7k8`** (continua a antiga `claude/brave-davinci-5inxjf`), pasta **`video-o-giro/`**.
-> Última atualização: 07/12/2026.
+> Última atualização: 07/12/2026 (fim da sessão da branch `claude/new-session-h2q3l4`).
 
 ---
 
@@ -137,19 +137,29 @@ scripts/render_all.sh 4                   # render final (~1h30 a 1h45 com 4 CPU
 
 ---
 
-## 9. Próximos passos / pendências
+## 9. Próximos passos / pendências (atualizado em 07/12/2026, sessão da branch `claude/new-session-h2q3l4`)
 
-1. **Decisão pendente do usuário sobre lutas** (última pergunta da sessão): aplicar as melhorias abaixo **(A) refazendo a luta da Parte 4 mais uma vez** ou **(B) a partir da Parte 5**. Melhorias propostas (recomendadas: grupo 1 inteiro + fundo que troca + quadros de mangá + ricochete + storyboard):
-   - **Clareza:** antecipação de ~0,25 s antes de cada golpe; "congelar no contato" (3 a 4 quadros) em todos os golpes; lados fixos (Davi à esquerda) inclusive nos closes, plano aberto antes dos closes; código de cor (dourado = Davi, vermelho = vilão) e ícone de relógio contando as rebobinadas.
-   - **Anime:** membros fantasma no golpe rápido; fundo abstrato de linhas de velocidade no golpe forte; quadros de mangá (tela dividida em painéis); close só nos olhos; quadro de impacto em traço preto e branco.
-   - **Cenário e física:** ricochete da esfera na parede acertando por trás; cenário reagindo (pêndulo cortado, gotas paradas no ar, poças, chão rachando).
-   - **Som:** cortes no tempo da música; silêncio antes do golpe final e grave no contato; som próprio por tipo de golpe.
-   - **Processo:** **storyboard** de cada luta (um quadro por batida + uma linha) para aprovação antes do render.
-2. **Parte 5:** escrever roteiro (aprovar antes). Gancho natural: o mapa no verso do pergaminho, o Olho do Redemoinho que se abriu, Kael como aliado relutante, próximo vilão da Ordem (Ômega fica para o final; candidatos: Sirene, Profeta, Chuva).
-3. **Pendente opcional:** no fim da **Parte 2**, as pedras do Kael ainda giram *em volta* da mão (e a narração diz isso). Corrigir só se o usuário pedir (regra 2).
-4. **Git LFS** para os vídeos.
+**Branch atual:** `claude/new-session-h2q3l4` (contém tudo da `claude/laughing-goodall-fdt7k8` mais o trabalho abaixo).
 
----
+### Parte 4: PRONTA (versão nova)
+- Luta refeita seguindo `storyboard-luta-parte4-v2.md` (aprovado): congelar no contato, painéis de mangá, fundo de linhas de velocidade, ricochetes, contador de rebobinadas, pêndulo cortado, chão rachando, chuva parada no ar, poças.
+- Gráficos melhorados (valem para todas as partes): nitidez no shader, faíscas em todo `sakuga`, feixes de luz e halo da lamparina na cabana, neblina e relâmpago iluminando o 3D na tempestade.
+- Final: `o-giro-parte4-final.mp4` (2:51).
+
+### Parte 5 "O Pião Dormindo": PRÉVIA PRONTA, falta render final
+- Roteiro aprovado: `roteiro-o-giro-parte5.md` (v3). Abre no flashback do Profeta (sépia), explica como o Olho dá os poderes, encontro e luta no **Bolicho do Profeta** (bar), o Davi acerta uma vez, o Profeta lê o próprio Davi e dá **uma surra** nele; o episódio termina com o Davi **à beira da morte** (gancho para a Parte 6). O homem de capuz só aparece nas lembranças.
+- Código: `parts/parte5.js` (37 planos do flashback/encontro + 34–45 da surra e do final). Personagens novos no boneco 2D (`puppet2d.js`): venda, chapéu, poncho, boleadeiras, cicatriz na testa (`blindfold`, `hat`, `poncho`, `bolas`, `fscar`), machucados no rosto `face(H, { hurt: 0..3 })` e roupa de quem apanhou (`beat: true`).
+- Narração atual: **Kokoro** (código aberto, local), voz `pm_alex` com tom ajustado para perto do ElevenLabs (`tts_kokoro.py`; modelos em `voices/`, baixar de github.com/thewh1teagle/kokoro-onnx releases `model-files-v1.0`). Arquivo: `assets/narracao-parte5-kokoro.mp3`. Para usar o ElevenLabs de novo: gerar o texto de `narration-parte5.json` (campo `say`), salvar em `assets/narracao-parte5-elevenlabs.mp3` e rodar `scripts/prepare_narration.sh 5` (sem `SRC`).
+- O usuário quer voltar para a voz do ElevenLabs usando **outra conta** dele (a conta atual ficou sem créditos até 05/01/2027).
+- Prévia: `o-giro-parte5-previa.mp4` (3:57). Falta: ajustes que o usuário pedir e `scripts/render_all.sh 5` (cerca de 2h15).
+- Linha do tempo sem narração (para montar cenas antes da voz): `PART=5 python3 temp_timeline.py`.
+
+### Parte 6 (ideia combinada, ainda sem roteiro)
+- O Davi, à beira da morte no chão do bolicho, reflete sobre o giro ("a vida dele é o cosmos": galáxia, furacão, girassol 137,5°, o vórtice do sangue no coração, que é real) e desperta o giro final, inspirado no Golden Spin do Gyro, **com nome próprio** (sugestões: "Giro do Girassol", "Espiral Viva", "Giro Sem Fim"; o usuário ainda não escolheu). Com ele, vence o Profeta.
+
+### Outras pendências
+- Git LFS para os vídeos (os finais passam de 50 MB).
+- No fim da Parte 2, as pedras do Kael ainda giram em volta da mão (corrigir só se o usuário pedir).
 
 ## 10. Histórico resumido
 
