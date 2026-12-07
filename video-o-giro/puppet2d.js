@@ -102,6 +102,7 @@ function drawHead(g, C, f, view) {
     if (C.hairStyle !== 'bald') hairMass('back');
     if (C.sideHair) [-1, 1].forEach(s => ink(g, pEl(X(s * .26), Y(.05), .045, .08, s * .2), C.sideHair, bb, { rim: false, cel: 0 }));
     if (C.hood) ink(g, S(p => { p.arc(cx, cy, HR + .065, PI * .8, PI * 2.2); p.closePath(); }), C.hood, [cx - .37, cy - .37, cx + .37, cy + .2], { fabric: true, cel: 0 });
+    if (C.hat) { ink(g, S(p => { p.moveTo(cx - .2, Y(.2)); p.lineTo(cx - .17, Y(.4)); p.quadraticCurveTo(cx, Y(.43), cx + .17, Y(.4)); p.lineTo(cx + .2, Y(.2)); p.closePath(); }), C.hat, [cx - .2, Y(.43), cx + .2, Y(.2)], { fabric: true, cel: .25 }); ink(g, pEl(cx, Y(.2), .4, .055), C.hat, [cx - .4, Y(.26), cx + .4, Y(.14)], { fabric: true, cel: .3 }); }
     return;
   }
   // olhos, sobrancelhas, nariz e boca conforme a vista
@@ -131,6 +132,16 @@ function drawHead(g, C, f, view) {
   if (C.scarf) { g.save(); g.clip(pC(cx, cy, HR + .006)); const sc = S(p => { p.moveTo(cx - .36, Y(-.035)); p.quadraticCurveTo(X(L.fx), Y(-.06), cx + .36, Y(-.035)); p.lineTo(cx + .36, cy + .4); p.lineTo(cx - .36, cy + .4); p.closePath(); });
     ink(g, sc, C.scarf, [cx - .3, Y(-.04), cx + .3, cy + .3], { fabric: true, rim: false, cel: 0 }); [[-.12, -.1], [.04, -.13], [.15, -.09]].forEach(([a, bq]) => curve(g, X(a + L.fx * .5), Y(-.05), X(a + .02 + L.fx * .5), Y(bq), X(a - .02 + L.fx * .5), Y(-.27), 'rgba(0,0,0,.22)', .005)); g.restore(); }
   if (C.hairStyle === 'curly') hairMass(view);
+  // Profeta: cicatriz em espiral na testa, venda com espiral bordada (cobre os olhos), chapéu campeiro de aba larga
+  if (C.fscar) { g.save(); g.strokeStyle = rgba(C.fscar, .85); g.lineWidth = .007; g.lineCap = 'round'; g.beginPath(); for (let i = 0; i <= 40; i++) { const t = i / 40, a = t * 9, rr = .004 + t * .034; const x = X(L.fx * .7) + Math.cos(a) * rr, y = Y(.2) + Math.sin(a) * rr * .8; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.restore(); }
+  if (C.blindfold) { g.save(); g.clip(pC(cx, cy, HR + .014)); const band = S(p => { p.moveTo(cx - .4, Y(.085)); p.quadraticCurveTo(X(L.fx), Y(.1), cx + .4, Y(.085)); p.lineTo(cx + .4, Y(-.035)); p.quadraticCurveTo(X(L.fx), Y(-.02), cx - .4, Y(-.035)); p.closePath(); });
+    ink(g, band, C.blindfold, [cx - .3, Y(.1), cx + .3, Y(-.04)], { fabric: true, rim: false, cel: .15 }); g.restore();
+    line(g, [[cx - .3, Y(.07)], [cx + .3, Y(.07)]], 'rgba(90,70,50,.35)', .004, [.01, .008]); line(g, [[cx - .3, Y(-.02)], [cx + .3, Y(-.02)]], 'rgba(90,70,50,.35)', .004, [.01, .008]);
+    g.save(); g.strokeStyle = 'rgba(70,90,130,.9)'; g.lineWidth = .006; g.lineCap = 'round'; g.beginPath(); for (let i = 0; i <= 50; i++) { const t = i / 50, a = t * 11, rr = .003 + t * .04; const x = X(L.fx) + Math.cos(a) * rr, y = Y(.032) + Math.sin(a) * rr * .85; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.restore();
+    if (view !== 'front') { const kx = view === 'q3' ? X(-.29) : X(-.12); ink(g, [pEl(kx, Y(.03), .03, .022), pEl(kx - .04, Y(-.03), .016, .06, .5), pEl(kx - .015, Y(-.05), .014, .06, .2)], C.blindfold, [kx - .07, Y(.06), kx + .03, Y(-.12)], { fabric: true, rim: false, cel: 0 }); } }
+  if (C.hat) { const hx = X(L.fx * .4); ink(g, S(p => { p.moveTo(hx - .2, Y(.2)); p.lineTo(hx - .17, Y(.4)); p.quadraticCurveTo(hx, Y(.43), hx + .17, Y(.4)); p.lineTo(hx + .2, Y(.2)); p.closePath(); }), C.hat, [hx - .2, Y(.43), hx + .2, Y(.2)], { fabric: true, cel: .25 });
+    ink(g, S(p => { p.moveTo(hx - .2, Y(.23)); p.lineTo(hx + .2, Y(.23)); p.lineTo(hx + .2, Y(.27)); p.lineTo(hx - .2, Y(.27)); p.closePath(); }), C.hatBand ?? 0x2a1c14, [hx - .2, Y(.27), hx + .2, Y(.23)], { rim: false, cel: 0 });
+    ink(g, pEl(hx, Y(.2), .4, .055), C.hat, [hx - .4, Y(.26), hx + .4, Y(.14)], { fabric: true, cel: .3 }); }
   if (view === 'q3') ear(X(-.215), Y(-.02), -1);
   if (view === 'side') ear(X(-.04), Y(-.02), -1);
   if (C.sideHair) { const xs = view === 'front' ? [-1, 1] : [-1]; xs.forEach(s => { const bx = view === 'front' ? s * .265 : view === 'q3' ? -.25 : -.1;
@@ -177,6 +188,14 @@ function drawTorso(q, C) {
     ink(q, pRR(.17, .47, .1, .03, .004), '#d8282a', [.17, .47, .27, .5], { rim: false, cel: .1 }); line(q, [[.215, .47], [.215, .4]], '#b8c0c6', .008);
     line(q, [[.3, .48], [.3, .4]], '#c9ccd0', .006); line(q, [[.315, .48], [.318, .41]], '#c9ccd0', .006); line(q, [[.35, .49], [.36, .4]], '#f0c040', .012);
     const pk = pRR(.15, .46, .24, .1, .012); ink(q, pk, mul(C.apron, .88), [.15, .46, .39, .56], { rim: false, cel: .15 }); stitch(q, pRR(.16, .47, .22, .08, .01)); line(q, [[.27, .46], [.27, .56]], 'rgba(255,240,210,.45)', .0035, [.012, .009]); }
+  // poncho campeiro (Profeta): cai dos ombros com listras na barra; boleadeiras penduradas na cintura
+  if (C.poncho) { const po = S(p => { p.moveTo(.2, .1); p.lineTo(.34, .1); p.quadraticCurveTo(.5, .14, .545, .3); p.lineTo(.545, .74); p.quadraticCurveTo(.27, .8, -.005, .74); p.lineTo(-.005, .3); p.quadraticCurveTo(.04, .14, .2, .1); p.closePath(); });
+    ink(q, po, C.poncho, [0, .1, .54, .8], { fabric: true, cel: .26 }); q.save(); q.clip(po);
+    [[.6, .022, C.ponchoStripe ?? 0x8a2a22], [.635, .01, 0xe8dcc0], [.655, .022, C.ponchoStripe ?? 0x8a2a22]].forEach(([y, h, c]) => { q.fillStyle = css(c); q.fillRect(0, y, .55, h); });
+    curve(q, .1, .2, .14, .45, .12, .7, 'rgba(0,0,0,.18)', .006); curve(q, .44, .2, .4, .45, .42, .7, 'rgba(0,0,0,.18)', .006); q.restore();
+    const gola = pRR(.19, .08, .16, .06, .02); ink(q, gola, mul(C.poncho, .8), [.19, .08, .35, .14], { rim: false, cel: .1 });
+    for (let i = 0; i < 14; i++) line(q, [[.02 + i * .038, .76 - Math.abs(i - 6.5) * .005], [.022 + i * .038, .8 - Math.abs(i - 6.5) * .005]], mul(C.poncho, .75), .006); }
+  if (C.bolas) { [[.08, .82], [.13, .86], [.04, .87]].forEach(([x, y]) => { line(q, [[.1, .74], [x, y]], '#6a4a2a', .006); ink(q, pC(x, y, .028), 0x7a7670, [x - .03, y - .03, x + .03, y + .03], { rim: false, hi: .4, cel: .2 }); }); }
   // monge: túnica cruzada, faixa, colar de contas
   if (C.monk) { const ul = S(p => { p.moveTo(.2, .1); p.lineTo(.34, .1); p.lineTo(.27, .34); p.closePath(); }); ink(q, ul, '#e8c88a', [.2, .1, .34, .34], { rim: false, cel: .1 });
     const tr = S(p => { p.moveTo(.08, .14); p.lineTo(.16, .12); p.lineTo(.46, .72); p.lineTo(.38, .74); p.closePath(); }); ink(q, tr, mul(C.shirt, .78), [.08, .12, .46, .74], { rim: false, cel: .15 });
@@ -335,7 +354,9 @@ export function pose(H, p = {}) {
   const sd = H.view === 'side' ? 1 : H.view === 'q3' ? .55 : 0, fr = 1 - sd, mix = (f, v) => f * fr + v * sd;
   const lsh = p.lsh ?? [0, 0, .08], rsh = p.rsh ?? [0, 0, -.08], lel = p.lel ?? [-.1, 0, 0], rel = p.rel ?? [-.1, 0, 0];
   const up = (x) => -x * .75 + Math.max(0, -x - 1.6) * .8;
-  H.lsh.rotation.set(0, 0, mix(A(lsh, 2) + up(A(lsh, 0)), -A(lsh, 0) + A(lsh, 2) * .2)); H.rsh.rotation.set(0, 0, mix(A(rsh, 2) - up(A(rsh, 0)), -A(rsh, 0) - A(rsh, 2) * .2));
+  // mistura circular: braço quase vertical dá ângulos perto de +π e -π nas duas vistas; sem isso, em 3/4 eles se anulavam e o braço caía
+  const mixA = (f, v) => { while (v - f > Math.PI) f += 2 * Math.PI; while (f - v > Math.PI) f -= 2 * Math.PI; return mix(f, v); };
+  H.lsh.rotation.set(0, 0, mixA(A(lsh, 2) + up(A(lsh, 0)), -A(lsh, 0) + A(lsh, 2) * .2)); H.rsh.rotation.set(0, 0, mixA(A(rsh, 2) - up(A(rsh, 0)), -A(rsh, 0) - A(rsh, 2) * .2));
   H.lel.rotation.set(0, 0, mix(A(lel, 2) + A(lel, 0) * .8, -A(lel, 0))); H.rel.rotation.set(0, 0, mix(A(rel, 2) - A(rel, 0) * .8, -A(rel, 0)));
   H.lwr.rotation.set(0, 0, A(p.lwr, 2)); H.rwr.rotation.set(0, 0, A(p.rwr, 2));
   const lh = p.lhip, rh = p.rhip, lk = p.lkn, rk = p.rkn;

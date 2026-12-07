@@ -103,9 +103,10 @@ export function ghostLimbs(x, y, dx, dy, k, col = '255,80,60', r = 220) { if (k 
   ov.globalAlpha = k * .8; ov.strokeStyle = `rgba(${col},.9)`; ov.lineCap = 'round'; for (let j = -1; j <= 1; j++) { ov.lineWidth = 10 - Math.abs(j) * 4; ov.beginPath(); ov.moveTo(x - dx + j * dy * .08, y - dy - j * dx * .08); ov.lineTo(x, y); ov.stroke(); } ov.restore(); }
 // golpe forte: o cenário some atrás dos personagens e vira linhas de velocidade (placa presa na câmera)
 const SB = { mesh: null, tex: {} };
-function speedTex(kind, v) { const key = kind + v; return SB.tex[key] ||= canvasTex(512, 910, (g, w, h) => { const gold = kind === 'gold';
-  const gr = g.createRadialGradient(w / 2, h * .45, 10, w / 2, h * .45, h * .7); gr.addColorStop(0, gold ? '#fff2c0' : '#ffd0c0'); gr.addColorStop(.25, gold ? '#e0a030' : '#c0201a'); gr.addColorStop(1, gold ? '#4a2806' : '#2a0406'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-  const r = rng(31 + v * 7); for (let i = 0; i < 140; i++) { const a = r() * TAU, w0 = .004 + r() * .018, r0 = 60 + r() * 140, R = h; g.fillStyle = gold ? `rgba(255,240,190,${.3 + r() * .6})` : `rgba(255,170,150,${.3 + r() * .6})`;
+const SBPAL = { gold: ['#fff2c0', '#e0a030', '#4a2806', 'rgba(255,240,190,'], red: ['#ffd0c0', '#c0201a', '#2a0406', 'rgba(255,170,150,'], blue: ['#e0e8ff', '#4a6a9a', '#0a1020', 'rgba(200,215,255,'] };
+function speedTex(kind, v) { const key = kind + v; const PL = SBPAL[kind] ?? SBPAL.red; return SB.tex[key] ||= canvasTex(512, 910, (g, w, h) => { const gold = kind === 'gold';
+  const gr = g.createRadialGradient(w / 2, h * .45, 10, w / 2, h * .45, h * .7); gr.addColorStop(0, PL[0]); gr.addColorStop(.25, PL[1]); gr.addColorStop(1, PL[2]); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const r = rng(31 + v * 7); for (let i = 0; i < 140; i++) { const a = r() * TAU, w0 = .004 + r() * .018, r0 = 60 + r() * 140, R = h; g.fillStyle = PL[3] + (.3 + r() * .6) + ')';
     g.beginPath(); g.moveTo(w / 2 + Math.cos(a) * r0, h * .45 + Math.sin(a) * r0); g.lineTo(w / 2 + Math.cos(a - w0) * R, h * .45 + Math.sin(a - w0) * R); g.lineTo(w / 2 + Math.cos(a + w0) * R, h * .45 + Math.sin(a + w0) * R); g.fill(); } }); }
 export function speedBg(k, kind = 'red', dist = 7) { if (k <= 0) return; if (!SB.mesh) { SB.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: true, fog: false })); SB.mesh.userData.noAO = true; SB.mesh.frustumCulled = false; camera.add(SB.mesh); EXTRA.push(SB.mesh); }
   const m = SB.mesh; m.visible = true; m.material.map = speedTex(kind, frameNo(FR.t) % 3); m.material.opacity = Math.min(1, k); m.material.needsUpdate = true;

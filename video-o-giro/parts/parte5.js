@@ -1,0 +1,553 @@
+// O GIRO · Parte 5 — "O Pião Dormindo". Carregado por main.js com ?p=5.
+// Novidades: o Profeta (venda, chapéu, poncho, boleadeiras), flashback em sépia, interior do Olho com memórias girando,
+// Vale dos Cata-ventos, visão do Profeta (só o que gira, com o futuro), esfera dormindo, o Vulto (vento de pé).
+const G = window.G;
+const { THREE, PI, W, H, FR, GR, SETS, CH, EXTRA, HANDS, SH, ANIME, scene, camera, ov,
+  mesh, group, toon, basic, glowMat, walkPose, SIT_CROSS, makeStone, makeSpiral, makeParticles, clamp, lerp, ease, easeOut, easeIn, sm, backOut, tremor,
+  canvasTex, glowTex, gradientBg, woodTex, rng, makeHuman, pose, face, makeHand2D, palmPoint, paintedPlane,
+  mixGrade, newSet, show, wp, put, cam, proj, worldOf, stone, spiral, placeStone, SKIN, sciBg, skyDay, skyGold, skyNight, lights, plane, box, cyl, tree, flame,
+  bigHand, txt, label3d, line, arrow, circle, T0, v3, davi, monk, sitMonk,
+  FPS, frameNo, focusLines, speedStreaks, halftone, onoma, impact, decay, zoomPunch, bokehDots } = G;
+import { GOLD, RED, glowStroke, spiralFX, sparkBurst, spiralWave, trailFX, auraFX, godRays, dizzyEyes, bez, TAU, C, closeHand, rot2cam, throwPose, bodyScrollTex, kStones } from './comum.js';
+import { ribbonPair, filmFX, GR_SEPIA, whipSmear, rainFX, lightning, sakuga, countFX, liveCast, bars, makeVortex, hitStop, ghostLimbs, speedBg, inkFrame, eyeStrip } from './fx.js';
+import { makeHorse, horsePose, horseBillboard } from './horse.js';
+
+// =====================================================================
+// PERSONAGENS
+// =====================================================================
+const PROF = { skin: 0xd8a47e, shirt: 0x46566a, sleeve: 0x46566a, longSleeve: true, poncho: 0x5a6a80, ponchoStripe: 0x8a2a22, belt: 0x3a2418, pants: 0x3a3430, shoes: 0x2a1c14,
+  hair: 0xb8b4ac, hairStyle: 'curly', longHair: true, beard: 0x9a948e, brow: 0x8a847e, blindfold: 0xe8dcc0, age: true };
+CH.profeta = makeHuman({ ...PROF, hat: 0x34343c, fscar: 0x8a5a5a, bolas: true, scale: [1.04, 1.1, 1.04] });
+CH.profYoung = makeHuman({ ...PROF, poncho: 0x6a5a48, ponchoStripe: 0x4a3a2a, hair: 0x5a4a3a, beard: 0x5a4a3a, brow: 0x4a3a2a, age: false, scale: [1.0, 1.04, 1.0] });
+CH.profYoungS = makeHuman({ ...PROF, poncho: 0x6a5a48, ponchoStripe: 0x4a3a2a, hair: 0x5a4a3a, beard: 0x5a4a3a, brow: 0x4a3a2a, age: false, fscar: 0x8a5a5a, scale: [1.0, 1.04, 1.0] });
+CH.profBoy = makeHuman({ skin: 0xd8a47e, shirt: 0xd8c8a8, sleeve: 0xd8c8a8, pants: 0x5a4a3a, shoes: 0x3a2a1a, hair: 0x4a3a2a, hairStyle: 'curly', brow: 0x4a3a2a, blindfold: 0xe8dcc0, scale: [.72, .72, .72] });
+CH.kaelFull = makeHuman({ hood: 0x1d1a26, scarf: 0x9a1e22, shirt: 0x26222e, sleeve: 0x26222e, longSleeve: true, vest: 0x15131b, belt: 0x6a1c1c, strap: true,
+  pants: 0x18161e, shoes: 0x1a1414, skin: 0xc9956e, hair: 0x9a948e, beard: 0x5a544e, brow: 0x4a443e });
+CH.hooded = makeHuman({ hood: 0x0e0e14, shirt: 0x0e0e14, sleeve: 0x0e0e14, longSleeve: true, pants: 0x0e0e14, shoes: 0x0e0e14, skin: 0x0e0e14, hair: 0x0e0e14, brow: 0x0e0e14, scale: [1.06, 1.12, 1.06] });
+CH.hooded.tintFix = 0x15151c;
+CH.ramiroYoung = makeHuman({ skin: 0xe2b48a, shirt: 0x6a2a2e, sleeve: 0x6a2a2e, longSleeve: true, apron: 0x5a3a24, pants: 0x2a2730, shoes: 0x2a1c14, hair: 0x3a2a20, hairStyle: 'curly', brow: 0x3a2a20, loupe: true });
+['profeta', 'profYoung', 'profYoungS', 'profBoy', 'kaelFull', 'hooded', 'ramiroYoung'].forEach(k => scene.add(CH[k].g));
+const prof = () => CH.profeta, kael = () => CH.kaelFull;
+const spirit = makeHorse(); scene.add(spirit.g); EXTRA.push(spirit.g);
+function putHorse(set, p, heading, gait, t, k = 1, sc = 1.12) { spirit.g.visible = true; spirit.g.position.set(...wp(set, p)); spirit.g.rotation.set(0, 0, 0); spirit.g.scale.setScalar(sc); spirit.heading = heading; spirit.gait = gait; horsePose(spirit, t, gait, k); horseBillboard(spirit, camera, heading); }
+
+// =====================================================================
+// ESFERAS DE BRONZE DO SINO
+// =====================================================================
+const bronzeTex = canvasTex(512, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#f2c46a'); gr.addColorStop(.5, '#c98a2e'); gr.addColorStop(1, '#7a4a18'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(70,35,10,.8)'; g.lineWidth = 5; for (let k = 0; k < 6; k++) { g.beginPath(); for (let x = 0; x <= w; x += 4) { const y = (x / w * 2 * h + k * h / 3) % (h * 2) - h / 2; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+  g.strokeStyle = 'rgba(255,240,190,.55)'; g.lineWidth = 2; for (let k = 0; k < 6; k++) { g.beginPath(); for (let x = 0; x <= w; x += 4) { const y = (x / w * 2 * h + k * h / 3) % (h * 2) - h / 2 + 4; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); } });
+function makeSphere(r = .06) { const g = new THREE.Group(); g.ball = mesh(new THREE.SphereGeometry(r, 32, 20), toon(0xffffff, { map: bronzeTex, emissive: 0x3a2008, emissiveIntensity: .25 }), { parent: g, ol: true, olc: 0xfff0c0, olt: r * .12 });
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xffb030, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false })); sp.scale.setScalar(r * 5); g.add(sp); g.glow = sp; scene.add(g); EXTRA.push(g); return g; }
+const SPH = [makeSphere(), makeSphere()];
+const SPR = [ribbonPair(0xffb42a, .07), ribbonPair(0xffb42a, .07)];
+const RR = [ribbonPair(0xff3a2a, .06)];
+function placeSph(i, p, spin, sc = 1, glow = .5) { const s = SPH[i]; s.visible = true; s.position.copy(p); s.scale.setScalar(sc); s.ball.rotation.set(.4, spin, .2); s.glow.material.opacity = glow; }
+const cwSet = (set, p) => v3(wp(set, p));
+
+// =====================================================================
+// GALPÃO DO FLASHBACK (chão de terra, tábuas, fardos, roda de carroça, cata-vento de brinquedo, pião)
+// =====================================================================
+{ const s = newSet('galpao', [2100, 0, 0], gradientBg([[0, '#2a1c10'], [1, '#4a3420']]));
+  const dirt = canvasTex(512, 512, (g, w) => { g.fillStyle = '#8a6a48'; g.fillRect(0, 0, w, w); const r = rng(5); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${r() > .5 ? '60,40,20' : '190,160,120'},${.15 + r() * .2})`; g.beginPath(); g.arc(r() * w, r() * w, 1 + r() * 4, 0, TAU); g.fill(); } }, [4, 4]);
+  plane(12, 12, toon(0xffffff, { map: dirt }), { parent: s });
+  const wall = toon(0xffffff, { map: woodTex('#7a5a3a', 'rgba(40,20,10,.35)', [3, 1]) });
+  box(9, 3.4, .15, wall, { pos: [0, 1.7, -3], parent: s }); box(.15, 3.4, 7, wall, { pos: [-4.2, 1.7, .5], parent: s });
+  for (let x = -4; x <= 4; x += 1.2) box(.12, 3.4, .14, toon(0x4a3020), { pos: [x, 1.7, -2.9], parent: s });
+  // porta aberta com luz entrando
+  box(1.3, 2.4, .05, toon(0xffe8b0, { emissive: 0xffd080, emissiveIntensity: 1.2 }), { pos: [2.2, 1.2, -2.92], parent: s, shadow: false });
+  // fardos de feno, roda de carroça encostada, ferramentas
+  const hay = toon(0xd8b860); [[-3.2, .3, -2.2], [-2.3, .3, -2.4], [-2.8, .9, -2.3]].forEach(p => box(.9, .6, .6, hay, { pos: p, parent: s, ol: true, olt: .006 }));
+  s.wheel = group(s, [-3.9, .75, -.2]); s.wheel.rotation.y = PI / 2; mesh(new THREE.TorusGeometry(.7, .05, 8, 32), toon(0x6a4a2a), { parent: s.wheel, ol: true, olt: .006 });
+  for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; box(.04, .68, .03, toon(0x7a5a3a), { pos: [Math.cos(a) * .34, Math.sin(a) * .34, 0], rot: [0, 0, a + PI / 2], parent: s.wheel }); }
+  cyl(.1, .1, .12, toon(0x4a3020), { rot: [PI / 2, 0, 0], parent: s.wheel });
+  // cata-vento de papel num palito
+  s.pin = group(s, [1.0, .0, -1.6]); cyl(.015, .015, 1.1, toon(0x8a6a4a), { pos: [0, .55, 0], parent: s.pin }); s.pinR = group(s.pin, [0, 1.1, .03]);
+  for (let i = 0; i < 4; i++) { const b = mesh(new THREE.ConeGeometry(.12, .2, 3), toon([0xd84a3a, 0xf0c040, 0x4a8ad8, 0x6ab84a][i]), { pos: [Math.cos(i * PI / 2) * .1, Math.sin(i * PI / 2) * .1, 0], rot: [0, 0, i * PI / 2], parent: s.pinR }); }
+  // o pião (madeira com listras) — gira no chão
+  const pt = canvasTex(256, 64, (g, w, h) => { ['#b8743a', '#e8c070', '#8a2a22', '#e8c070'].forEach((c, i) => { g.fillStyle = c; g.fillRect(0, i * h / 4, w, h / 4); }); });
+  s.top = group(s, [0, 0, .4]); s.topB = mesh(new THREE.LatheGeometry([[0, 0], [.02, .02], [.1, .1], [.13, .16], [.11, .2], [.03, .22], [.02, .3], [0, .3]].map(([x, y]) => new THREE.Vector2(x, y)), 24), toon(0xffffff, { map: pt }), { parent: s.top, ol: true, olt: .006 });
+  lights(s, { hemi: [0xffe0b0, 0x4a3020, .6], dir: [0xffd090, .9], dpos: [4, 4, -1], box: 6 });
+  s.onShow = (o) => { s.pinR.rotation.z = FR.t * (o.pinRate ?? 2); s.wheel.rotation.z = FR.t * (o.wheelRate ?? 0); const w = o.wob ?? .12; s.topB.rotation.set(Math.sin(FR.t * 3) * w, FR.t * 30, Math.cos(FR.t * 3) * w); };
+}
+
+// =====================================================================
+// OLHO DO REDEMOINHO (de fora) e INTERIOR com memórias girando
+// =====================================================================
+{ const s = newSet('eye', [1900, 0, 0], gradientBg([[0, '#3a2a40'], [.5, '#a0583a'], [1, '#e0a060']]));
+  const sand = canvasTex(512, 512, (g, w) => { g.fillStyle = '#b08a5a'; g.fillRect(0, 0, w, w); const r = rng(6); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(${r() > .5 ? '90,60,30' : '230,200,150'},.2)`; g.fillRect(r() * w, r() * w, 3, 3); } }, [12, 12]);
+  plane(200, 200, toon(0xffffff, { map: sand }), { parent: s });
+  [[-30, -60, 20, 18], [25, -70, 26, 22], [0, -100, 40, 30]].forEach(([x, z, rr, hh]) => mesh(new THREE.ConeGeometry(rr, hh, 7), toon(0x8a5a3a), { pos: [x, hh / 2, z], parent: s }));
+  s.vortex = makeVortex(1400, 0xd9b07a, .22); s.vortex.position.set(0, 0, -14); s.add(s.vortex);
+  s.leaves = makeVortex(260, 0x8a6a3a, .3); s.leaves.position.set(0, 0, -14); s.add(s.leaves);
+  s.core = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xffc070, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false })); s.core.scale.set(6, 16, 1); s.core.position.set(0, 7, -14); s.add(s.core);
+  lights(s, { hemi: [0xffc8a0, 0x4a2a20, .6], dir: [0xffa060, .8], dpos: [-10, 6, 10], box: 14 });
+  s.onShow = (o) => { s.vortex.update(FR.t, { R: o.R ?? 5, Hh: 18, speed: o.speed ?? 1 }); s.leaves.update(FR.t * 1.2, { R: (o.R ?? 5) * 1.1, Hh: 16, speed: (o.speed ?? 1) * .8 }); s.core.material.opacity = .4 + Math.sin(FR.t * 3) * .1; };
+}
+const memTex = (draw) => canvasTex(256, 256, (g, w) => { g.fillStyle = 'rgba(240,220,180,.95)'; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 6, 0, TAU); g.fill(); g.strokeStyle = '#6a4a2a'; g.lineWidth = 8; g.stroke(); g.save(); g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 12, 0, TAU); g.clip(); draw(g, w); g.restore(); });
+{ const s = newSet('eyeIn', [2200, 0, 0], gradientBg([[0, '#1a1018'], [.5, '#5a3020'], [1, '#2a1810']]));
+  s.dust = makeVortex(2600, 0xd9b07a, .09); s.dust.position.set(0, -6, 0); s.add(s.dust);
+  s.leaves = makeVortex(400, 0x9a6a3a, .16); s.leaves.position.set(0, -6, 0); s.add(s.leaves);
+  // memórias: pião, estrada escura, mãos tateando, roda, a porta de luz
+  const M = [memTex((g, w) => { g.fillStyle = '#b8743a'; g.beginPath(); g.moveTo(w / 2, w * .8); g.lineTo(w * .3, w * .45); g.lineTo(w * .7, w * .45); g.closePath(); g.fill(); g.fillRect(w * .47, w * .25, w * .06, w * .2); }),
+    memTex((g, w) => { g.fillStyle = '#1a1a24'; g.fillRect(0, 0, w, w); g.fillStyle = '#6a6a60'; g.beginPath(); g.moveTo(w * .4, w * .3); g.lineTo(w * .6, w * .3); g.lineTo(w * .95, w); g.lineTo(w * .05, w); g.closePath(); g.fill(); }),
+    memTex((g, w) => { g.fillStyle = '#d8a47e'; [[.35, .55], [.65, .55]].forEach(([x, y]) => { g.beginPath(); g.ellipse(w * x, w * y, w * .12, w * .2, 0, 0, TAU); g.fill(); for (let k = 0; k < 4; k++) g.fillRect(w * (x - .1 + k * .06), w * (y - .38), w * .04, w * .2); }); }),
+    memTex((g, w) => { g.strokeStyle = '#6a4a2a'; g.lineWidth = 10; g.beginPath(); g.arc(w / 2, w / 2, w * .3, 0, TAU); g.stroke(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; g.beginPath(); g.moveTo(w / 2, w / 2); g.lineTo(w / 2 + Math.cos(a) * w * .3, w / 2 + Math.sin(a) * w * .3); g.stroke(); } }),
+    memTex((g, w) => { g.fillStyle = '#2a1c10'; g.fillRect(0, 0, w, w); g.fillStyle = '#ffe8b0'; g.fillRect(w * .35, w * .2, w * .3, w * .6); })];
+  s.mems = []; for (let i = 0; i < 10; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: M[i % 5], transparent: true, depthWrite: false })); m.scale.setScalar(.7); s.add(m); s.mems.push(m); }
+  s.add(new THREE.HemisphereLight(0xffd0a0, 0x3a2010, 1.2));
+  s.onShow = (o) => { s.dust.update(FR.t, { R: 4.5, Hh: 14, speed: 1.4, tight: .6 }); s.leaves.update(FR.t, { R: 4, Hh: 13, speed: 1.1, tight: .6 });
+    s.mems.forEach((m, i) => { const a = FR.t * .7 + i / 10 * TAU, r = 2.2 + (i % 3) * .4; m.position.set(Math.cos(a) * r, 1.2 + Math.sin(FR.t + i) * .8 + (i % 4 - 1.5) * .5, Math.sin(a) * r); m.material.opacity = o.memA ?? 1; }); };
+}
+
+// =====================================================================
+// VALE DOS CATA-VENTOS (pampa, coxilhas, cata-ventos de metal, torre grande, banquinhos, térmica e cuia)
+// =====================================================================
+const MILLS = [];
+function windmill(parent, p, h = 5, R = 1.1, rate = 2, nb = 16) {
+  const g = group(parent, p); const steel = toon(0x8a8e94), dark = toon(0x5a5e64);
+  const legs = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; const b = h * .12;
+  legs.forEach(([x, z]) => { const m = cyl(.03, .045, h * 1.01, steel, { parent: g }, 6); m.position.set(x * b * .55, h / 2, z * b * .55); m.rotation.set(-z * .1, 0, x * .1); });
+  for (let k = 1; k < 5; k++) { const y = h * k / 5, w = b * 1.1 * (1 - k / 5 * .55); [[0, 1], [1, 0], [0, -1], [-1, 0]].forEach(([x, z]) => box(x ? .02 : w, .02, z ? .02 : w, dark, { pos: [x * w / 2, y, z * w / 2], parent: g, shadow: false })); }
+  const head = group(g, [0, h, 0]); cyl(.08, .08, .3, dark, { rot: [PI / 2, 0, 0], parent: head }); box(.04, .5, 1.3, steel, { pos: [0, .1, -.9], parent: head, ol: true, olt: .006 });
+  const rot = group(head, [0, 0, .2]); for (let i = 0; i < nb; i++) { const a = i / nb * TAU, bl = group(rot); bl.rotation.z = a; box(R * .78, .02, .16, toon(i % 2 ? 0xc8ccd2 : 0xa8acb4), { pos: [R * .55, 0, 0], rot: [.35, 0, 0], parent: bl, shadow: false }); }
+  mesh(new THREE.TorusGeometry(R * .93, .02, 6, 40), dark, { parent: rot }); cyl(.1, .1, .1, dark, { rot: [PI / 2, 0, 0], parent: rot });
+  const m = { g, rot, rate, ph: rng(MILLS.length + 3)() * TAU }; MILLS.push(m); return m;
+}
+{ const s = newSet('vale', [2300, 0, 0], gradientBg([[0, '#4a86c8'], [.6, '#9cc8e8'], [1, '#e8f0e0']]));
+  const grass = canvasTex(512, 512, (g, w) => { g.fillStyle = '#7a9a4a'; g.fillRect(0, 0, w, w); const r = rng(4); for (let i = 0; i < 1600; i++) { g.strokeStyle = ['#6a8a3a', '#8aaa52', '#5a7a30', '#a8b860'][i % 4]; g.lineWidth = 2; const x = r() * w, y = r() * w; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - .5) * 6, y - 8 - r() * 8); g.stroke(); }
+    for (let i = 0; i < 50; i++) { g.fillStyle = ['#f6e05a', '#ffffff', '#c890e0'][i % 3]; g.beginPath(); g.arc(r() * w, r() * w, 2.5, 0, TAU); g.fill(); } }, [30, 30]);
+  plane(300, 300, toon(0xffffff, { map: grass }), { parent: s });
+  [[-40, -90, 60, 8], [30, -110, 70, 11], [-90, -60, 50, 7], [80, -70, 60, 9], [0, -150, 120, 16]].forEach(([x, z, r, h]) => mesh(new THREE.SphereGeometry(1, 24, 12), toon(0x6a8a42), { pos: [x, 0, z], scale: [r, h, r * .6], parent: s, shadow: false }));
+  // cata-ventos espalhados (cada um num ritmo) e a torre grande do Profeta
+  const R = rng(17); for (let i = 0; i < 26; i++) { const a = -PI * .9 + R() * PI * .8, d = 9 + R() * 40; windmill(s, [Math.cos(a) * d, 0, Math.sin(a) * d - 4], 4 + R() * 3, .8 + R() * .5, .8 + R() * 2.5); }
+  s.big = windmill(s, [2.8, 0, -2.2], 7.5, 1.6, 1.4, 20);
+  // cerca de arame
+  for (let x = -14; x <= 14; x += 2.2) { cyl(.04, .05, 1.1, toon(0x6a5034), { pos: [x, .55, -5.5], parent: s }, 6); } [.45, .8].forEach(y => box(28, .01, .01, basic(0x5a5a5a), { pos: [0, y, -5.5], parent: s, shadow: false }));
+  // base da torre: três banquinhos, térmica, cuia com bomba
+  [[-1.6, .9], [-.6, 1.3], [1.4, 1.0]].forEach(([x, z]) => { const st = group(s, [x, 0, z]); cyl(.2, .2, .05, toon(0x7a5232), { pos: [0, .45, 0], parent: st, ol: true, olt: .005 }); [0, 2.1, 4.2].forEach(a => cyl(.02, .025, .45, toon(0x4a2c18), { pos: [Math.cos(a) * .13, .22, Math.sin(a) * .13], parent: st })); });
+  s.thermo = group(s, [1.85, 0, .7]); cyl(.09, .09, .5, toon(0xc8ccd2), { pos: [0, .25, 0], parent: s.thermo, ol: true, olt: .005 }); cyl(.06, .07, .08, toon(0x2a2a2a), { pos: [0, .54, 0], parent: s.thermo });
+  s.cuia = group(s); const cu = mesh(new THREE.SphereGeometry(.07, 16, 10, 0, TAU, 0, PI * .62), toon(0x8a5a2a), { rot: [PI, 0, 0], parent: s.cuia, ol: true, olt: .004 }); mesh(new THREE.CircleGeometry(.055, 16), toon(0x5a8a2a), { pos: [0, .045, 0], rot: [-PI / 2, 0, 0], parent: s.cuia }); cyl(.006, .006, .2, toon(0xd8d8d8), { pos: [.02, .1, 0], rot: [0, 0, -.25], parent: s.cuia });
+  // nuvens rápidas
+  s.clouds = []; for (let i = 0; i < 14; i++) { const c = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xffffff, transparent: true, opacity: .75, depthWrite: false })); c.scale.set(30 + R() * 30, 8 + R() * 6, 1); c.ph = R(); c.y = 30 + R() * 20; c.z = -120 - R() * 60; s.add(c); s.clouds.push(c); }
+  s.l = lights(s, { hemi: [0xfff4e0, 0x5a7a3a, .75], dir: [0xfff0d0, 1.1], dpos: [-8, 12, 8], box: 10 });
+  s.onShow = (o) => { const stop = o.stopAt ?? null, tt = stop != null ? Math.min(FR.t, stop) : FR.t; MILLS.forEach(m => m.rot.rotation.z = m.ph + tt * m.rate * (o.millK ?? 1));
+    s.clouds.forEach(c => c.position.set(((c.ph * 300 + FR.t * 6) % 300) - 150, c.y, c.z));
+    if (o.cuia) { s.cuia.visible = true; s.cuia.position.copy(o.cuia); s.cuia.rotation.z = o.cuiaRot ?? 0; } else s.cuia.visible = false;
+    if (o.dusk) { scene.background = G.duskBg ||= gradientBg([[0, '#1a1838'], [.5, '#8a4a5a'], [1, '#e8905a']]); s.l.h.intensity = .5; s.l.d.intensity = .6; s.l.d.color.set(0xff9a6a); } else { s.l.h.intensity = .75; s.l.d.intensity = 1.1; s.l.d.color.set(0xfff0d0); } };
+}
+// O VULTO: redemoinho de poeira que fica de pé com forma de gente (gigante, sem rosto), no horizonte do vale
+const VULTO = (() => { const n = 3200, geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); const r = rng(88);
+  const seed = Array.from({ length: n }, () => { const k = r(); let y, rad; if (k < .12) { y = .86 + r() * .12; rad = .08; } else if (k < .62) { y = .4 + r() * .46; rad = .13 + (y - .4) * .1; } else if (k < .82) { y = .02 + r() * .4; rad = .07; } else { y = .55 + r() * .28; rad = .3 - (y - .55) * .4; } return [r() * TAU, y, rad * (.6 + r() * .5), r()]; });
+  const P = new THREE.Points(geo, new THREE.PointsMaterial({ size: 1.3, color: 0x7a5a48, transparent: true, opacity: .9, depthWrite: false, map: G.glowTex() })); P.frustumCulled = false; scene.add(P); EXTRA.push(P);
+  P.update = (t, rise = 1, Hh = 40) => { for (let i = 0; i < n; i++) { const [a, y, rad, c] = seed[i]; const yy = y * rise, ang = a + t * (2 + c * 2); const R2 = rad * Hh * (1 + (1 - rise) * 2);
+    pos[i * 3] = Math.cos(ang) * R2; pos[i * 3 + 1] = yy * Hh; pos[i * 3 + 2] = Math.sin(ang) * R2 * .6; } geo.attributes.position.needsUpdate = true; }; return P; })();
+
+// =====================================================================
+// UTILITÁRIOS DE CENA
+// =====================================================================
+const TLS = Object.fromEntries(G.TL.shots.map(s => [s.id, s]));
+const POST = (id) => TLS[id].post || 0, PRE = (id) => TLS[id].pre || 0;
+const SEPIA = () => { FR.grade = GR_SEPIA; FR.ov.push(() => filmFX(.8)); FR.dust = false; };
+const KNEEL = { hy: .5, lhip: [-1.4, 0, .1], rhip: [-.2, 0, -.1], lkn: [1.6, 0, 0], rkn: [1.5, 0, 0] };
+const SIT = { hy: .62, lhip: [-1.5, 0, .15], rhip: [-1.5, 0, -.15], lkn: [1.5, 0, 0], rkn: [1.5, 0, 0] };
+const faceTo = (a, b) => Math.atan2(b[0] - a[0], b[2] - a[2]);
+const STRIKE = { rsh: [-1.6, 0, -.1], rel: [0, 0, 0], spine: [.25, -.3, 0], lsh: [-.6, 0, .5], lhip: [-.4, 0, 0], rkn: [.4, 0, 0] };
+const WIND = { rsh: [-1.0, 0, -.6], rel: [-1.6, 0, 0], spine: [-.1, .4, 0], lsh: [-1.2, 0, .3], lel: [-.4, 0, 0] };
+const HURT = { spine: [-.5, 0, .2], head: [-.4, 0, 0], lsh: [-1.8, 0, 1.0], rsh: [-1.8, 0, -1.0], hy: .85 };
+const THROW = (k, side = 0) => ({ rsh: [side !== 1 ? lerp(-2.6, -1.5, k) : -.6, 0, -.3], rel: [side !== 1 ? lerp(-1.2, 0, k) : -.8, 0, 0], lsh: [side !== 0 ? lerp(-2.6, -1.5, k) : -.6, 0, .3], lel: [side !== 0 ? lerp(-1.2, 0, k) : -.8, 0, 0], spine: [k * .3, (side === 0 ? -.3 : .3) * k, 0], lhip: [-.3 * k, 0, 0], rkn: [.3 * k, 0, 0] });
+const SPIN_OVER = (a) => ({ rsh: [-2.9, 0, -.2], rel: [-.3 + Math.sin(a) * .2, 0, 0], lsh: [-.5, 0, .3], spine: [-.05, 0, 0] });   // boleadeiras girando acima da cabeça
+// posições no vale: Kael e Davi à esquerda, Profeta à direita
+const VK = [-1.6, 0, .9], VD = [-.6, 0, 1.3], VP = [1.4, 0, 1.0];
+const V = (p) => cwSet('vale', p);
+const VSIDE = (o = {}) => cam('vale', [o.x ?? 0, o.y ?? 1.4, o.z ?? 6.6], [o.lx ?? 0, o.ly ?? 1.15, 1.0], { fov: o.fov ?? 50, roll: o.roll ?? 0, ap: .0012 });
+const VCLOSE = (p, o = {}) => { const C0 = SETS.vale.position; cam('vale', [p.x - C0.x + (o.dx ?? .6), p.y + (o.dy ?? .05), p.z - C0.z + (o.dz ?? 1.8)], [p.x - C0.x + (o.lx ?? 0), p.y + (o.ly ?? 0), p.z - C0.z], { fov: o.fov ?? 34, ap: .003, roll: o.roll ?? 0 }); };
+const profAt = (p, ry, o = {}, f = {}) => { put(prof(), 'vale', p, ry ?? faceTo(p, VD)); pose(prof(), { lsh: [-.5, 0, .3], rsh: [-.5, 0, -.3], ...o }); face(prof(), { mouth: 'line', ...f }); };
+const daviAt = (p, ry, o = {}, f = {}) => { put(davi(), 'vale', p, ry ?? faceTo(p, VP)); pose(davi(), { lsh: [-.7, 0, .4], rsh: [-.7, 0, -.4], ...o }); face(davi(), { brows: 'angry', ...f }); };
+const kaelAt = (p, ry, o = {}, f = {}) => { put(kael(), 'vale', p, ry ?? faceTo(p, VP)); pose(kael(), { lsh: [-.6, 0, .4], rsh: [-.6, 0, -.4], ...o }); face(kael(), { brows: 'angry', ...f }); };
+const TIED = { lsh: [-.9, 0, .25], rsh: [-.9, 0, -.25], lel: [-1.2, 0, 0], rel: [-1.2, 0, 0] };
+function valeShow(o = {}) { const s = show('vale', o); FR.grade = o.dusk ? { ...GR.gold, tint: [1.1, .92, .9] } : { ...GR.warm, sat: 1.02 }; FR.bloom = .7; return s; }
+// cuia na mão do Profeta (ou caída)
+const cuiaAt = (p, rot = 0) => ({ cuia: p, cuiaRot: rot });
+
+// ---------- visão do Profeta: só o que gira existe, com o rastro do futuro ----------
+function vision(k = 1) { if (k <= 0) return; FR.grade = mixGrade(FR.grade, { sat: .04, tint: [.82, .9, 1.05], vig: .85, grain: .05, ca: .01, expo: .62 }, k);
+  FR.ov.push(() => { ov.save(); ov.globalAlpha = .35 * k; ov.fillStyle = '#0a0c14'; ov.fillRect(0, 0, W, H); ov.restore();
+    ov.save(); ov.globalAlpha = k; ov.translate(W - 180, 330); ov.strokeStyle = '#cfd8ff'; ov.lineWidth = 7; ov.beginPath(); ov.ellipse(-60, 0, 46, 26, 0, 0, TAU); ov.stroke(); ov.beginPath(); ov.arc(-60, 0, 12, 0, TAU); ov.fillStyle = '#cfd8ff'; ov.fill();
+    ov.font = '900 60px RC'; ov.textBaseline = 'middle'; ov.fillStyle = FR.visBlind ? '#6a6a74' : '#ff5a44'; ov.fillText('+10s', 0, 4); ov.restore(); }); }
+function futureTrail(P, q0, q1, k = 1, col = '#ff4a3a', w = 10) { if (k <= 0) return; const pts = []; for (let i = 0; i <= 24; i++) { const p = proj(P(lerp(q0, q1, i / 24)).toArray()); if (p[2] < 1) pts.push(p); }
+  if (pts.length < 2) return; glowStroke(() => { pts.forEach((p, i) => i ? ov.lineTo(p[0], p[1]) : ov.moveTo(p[0], p[1])); }, col, w, 24, .85 * k);
+  const e = pts[pts.length - 1]; circle(e[0], e[1], 14, { fill: col, a: .9 * k }); }
+function holeAt(p, r = 70, k = 1) { const c = proj(p.toArray()); ov.save(); ov.globalAlpha = k; ov.fillStyle = '#000'; ov.beginPath(); ov.arc(c[0], c[1], r, 0, TAU); ov.fill(); ov.strokeStyle = 'rgba(200,210,230,.5)'; ov.lineWidth = 3; ov.beginPath(); ov.arc(c[0], c[1], r + 6, 0, TAU); ov.stroke(); ov.restore(); }
+
+// ---------- boleadeiras: três bolas de pedra presas por tiras de couro ----------
+const BOLA = (() => { const g = new THREE.Group(); scene.add(g); EXTRA.push(g); const m = toon(0x8a867e);
+  g.balls = [0, 1, 2].map(() => mesh(new THREE.SphereGeometry(.055, 14, 10), m, { parent: g, ol: true, olt: .006 }));
+  const lg = new THREE.BufferGeometry(); g.lp = new Float32Array(18); lg.setAttribute('position', new THREE.BufferAttribute(g.lp, 3)); g.cords = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x4a2e18 })); g.cords.frustumCulled = false; g.add(g.cords);
+  // c = centro (nó), a = ângulo, r = raio, n = normal do plano de giro
+  g.set = (c, a, r = .38, n = new THREE.Vector3(0, 1, 0)) => { g.visible = true; const u = new THREE.Vector3(1, 0, 0); if (Math.abs(n.dot(u)) > .9) u.set(0, 0, 1); const v1 = u.clone().cross(n).normalize(), v2 = n.clone().cross(v1).normalize();
+    g.balls.forEach((b, i) => { const t = a + i * TAU / 3; b.position.copy(c).addScaledVector(v1, Math.cos(t) * r).addScaledVector(v2, Math.sin(t) * r); g.lp.set([c.x, c.y, c.z, b.position.x, b.position.y, b.position.z], i * 6); });
+    g.cords.geometry.attributes.position.needsUpdate = true; g.c = c.clone(); }; return g; })();
+
+// ---------- placar ----------
+function placar(n, since = 9) { ov.save(); const x = 70, y = 300; ov.font = '900 54px RC'; ov.textBaseline = 'middle'; ov.lineJoin = 'round'; ov.lineWidth = 10; ov.strokeStyle = '#120c08'; const s = `ACERTOS: ${n}`;
+  const pop = since < .5 ? backOut(since / .2) : 1; ov.translate(x, y); ov.scale(pop, pop); ov.strokeText(s, 0, 0); ov.fillStyle = n ? '#ffd34a' : '#ffffff'; ov.fillText(s, 0, 0); ov.restore(); }
+
+// =====================================================================
+// PLANOS 1–10: FLASHBACK EM SÉPIA (o Profeta contando)
+// =====================================================================
+SH[1] = ({ u, d }) => {
+  show('galpao', { wob: .1 }); SEPIA(); const k = ease(u / d); put(CH.profBoy, 'galpao', [0, 0, -.05], 0); pose(CH.profBoy, { ...KNEEL, rsh: [-1.1, 0, -.2], rel: [-.6, 0, 0], spine: [.35, 0, 0] }); face(CH.profBoy, { mouth: 'line' });
+  cam('galpao', [lerp(1.3, .7, k), lerp(1.0, .9, k), lerp(4.2, 3.2, k)], [0, .75, .7], { fov: 40 });
+  FR.ov.push(() => { const c = proj(cwSet('galpao', [0, .2, .4]).toArray()); spiralFX(c[0], c[1], 60, u * 8, .5, { col: ['#cfd8ff', '#8aa0c8'], w: 3 }); });
+};
+SH[2] = ({ u, d }) => {
+  const c = Math.floor(u / d * 3); show('galpao', { wheelRate: c === 1 ? 1.6 : 0, pinRate: c === 0 ? 5 : 2 }); SEPIA();
+  if (c === 0) { put(CH.profBoy, 'galpao', [.75, 0, -1.2], PI * .8); pose(CH.profBoy, { rsh: [-1.6, 0, -.3], rel: [-.6, 0, 0] }); cam('galpao', [1.9, 1.0, .6], [.9, .85, -1.4], { fov: 40 }); }
+  else if (c === 1) { put(CH.profBoy, 'galpao', [-3.2, 0, .5], -PI / 2 - .3); pose(CH.profBoy, { rsh: [-1.4, 0, -.3], rel: [-.4, 0, 0] }); cam('galpao', [-1.6, 1.0, 2.2], [-3.6, .8, 0], { fov: 42 }); }
+  else { put(CH.profBoy, 'galpao', [0, 0, -.05], 0); pose(CH.profBoy, { ...KNEEL, rsh: [-1.1, 0, -.2], rel: [-.6, 0, 0], spine: [.35, 0, 0] }); cam('galpao', [.7, .8, 2.9], [0, .55, .6], { fov: 38 }); }
+  face(CH.profBoy, { mouth: c === 2 ? 'smile' : 'line' }); scene.updateMatrixWorld(true);
+  FR.ov.push(() => { const h = proj(worldOf(CH.profBoy.rtip).toArray()); sparkBurst(h[0], h[1], 70, 14, .7, ['#e8f0ff', '#9ab0d8'], 3); });
+};
+// 3 — Na real: o cérebro de quem nasce cego usa a área da visão para tato e som
+SH[3] = ({ u, d }) => {
+  const s = show('science', { sub: [SETS.science.brain] }); s.cereb.visible = false; FR.grade = GR.sci; FR.bloom = .8; FR.dust = false; const k = ease(u / d);
+  s.brain.rotation.y = lerp(1.1, 1.3, k); cam('science', [lerp(.6, .2, k), .5, lerp(5.2, 4.4, k)], [0, 0, 0], { fov: 38 });
+  FR.ov.push(() => { s.brain.updateMatrixWorld(true); const vc = proj(s.brain.localToWorld(new THREE.Vector3(-.85, .1, 0)).toArray()), pulse = .6 + .4 * Math.sin(u * 7); const on = sm(1.6, 2.2, u);
+    ov.save(); ov.globalCompositeOperation = 'lighter'; const g = ov.createRadialGradient(vc[0], vc[1], 10, vc[0], vc[1], 230); g.addColorStop(0, `rgba(255,200,80,${.7 * on * pulse})`); g.addColorStop(1, 'rgba(255,200,80,0)'); ov.fillStyle = g; ov.fillRect(vc[0] - 230, vc[1] - 230, 460, 460); ov.restore();
+    if (on) txt('ÁREA DA VISÃO', vc[0], vc[1] - 250, { size: 50, color: '#ffc21a', a: on });
+    const hx = W * .2, hy = H * .72, ex = W * .8, ey = H * .72; const a2 = sm(3.4, 3.9, u), a3 = sm(4.8, 5.3, u);
+    if (a2) { txt('✋ TATO', hx, hy, { size: 64, color: '#ffffff', a: a2 }); arrow(hx + 40, hy - 60, vc[0] - 60, vc[1] + 80, { color: '#ffc21a', w: 8 }); }
+    if (a3) { txt('👂 SOM', ex, ey, { size: 64, color: '#ffffff', a: a3 }); arrow(ex - 40, ey - 60, vc[0] + 60, vc[1] + 80, { color: '#ffc21a', w: 8 }); }
+    if (u > d - 1.8) txt('O CÉREBRO SE ADAPTA', W / 2, 300, { size: 70, color: '#ffc21a', scale: backOut((u - d + 1.8) / .25) }); });
+};
+// 4 — o moço na beira da estrada, de rosto para o sol
+SH[4] = ({ u, d }) => {
+  show('road'); SEPIA(); const k = ease(u / d); put(CH.profYoung, 'road', [2.2, 0, -3], -.3); pose(CH.profYoung, { ...SIT, head: [.25, 0, 0], lsh: [-.3, 0, .3], rsh: [-.3, 0, -.3] }); face(CH.profYoung, { mouth: 'line' });
+  cam('road', [lerp(3.6, 3.2, k), 1.0, lerp(1.0, .2, k)], [2.2, 1.1, -3], { fov: 40 }); FR.ov.unshift(() => godRays(.6));
+};
+// 5 — o homem de capuz estende a mão; no horizonte, uma espiral de poeira
+const ROADEYE = makeVortex(1200, 0xc8a070, .5); SETS.road.add(ROADEYE); ROADEYE.position.set(-6, 0, -70); EXTRA.push(ROADEYE);
+SH[5] = ({ u, d }) => {
+  show('road'); SEPIA(); const k = ease(u / d); ROADEYE.visible = true; ROADEYE.update(FR.t, { R: 5, Hh: 26, speed: 1 });
+  put(CH.profYoung, 'road', [2.2, 0, -3], -.3); pose(CH.profYoung, { ...SIT, head: [.1, -.4, 0], lsh: [-.3, 0, .3], rsh: [-.3, 0, -.3] }); face(CH.profYoung, { mouth: u > d * .6 ? 'o' : 'line' });
+  const walk = sm(0, d * .45, u); const hp = [lerp(-1.5, 1.1, walk), 0, lerp(-9, -3.4, walk)]; put(CH.hooded, 'road', hp, faceTo(hp, [2.2, 0, -3])); pose(CH.hooded, walk < 1 ? walkPose(u, .7, .35) : { rsh: [-1.4, 0, -.2], rel: [-.2, 0, 0] }); face(CH.hooded, {});
+  cam('road', [lerp(4.6, 4.0, k), 1.3, lerp(2.2, 1.6, k)], [lerp(.4, 1.6, k), 1.4, -4.5], { fov: 44 }); FR.ov.unshift(() => focusLines(W / 2, H * .4, .2 * sm(d * .5, d * .7, u), { color: 'rgba(20,10,5,' }));
+};
+// 6 — Um Olho do Redemoinho (de baixo)
+SH[6] = ({ u, d }) => { show('eye', { R: 5, speed: 1.2 }); SEPIA(); FR.grade = { ...GR_SEPIA, sat: .35 }; cam('eye', [.5, .6, 2], [0, 9, -14], { fov: 54, roll: .08 }); FR.shake = .01; zoomPunch(.06 * decay(u, .1, 4)); };
+// 7 — lá dentro tudo gira, até o que tu sente (câmera girando em volta; memórias em volta)
+SH[7] = ({ u, d }) => {
+  show('eyeIn'); FR.grade = { ...GR_SEPIA, sat: .45, expo: 1.05 }; FR.ov.push(() => filmFX(.5)); FR.dust = false;
+  put(CH.profYoung, 'eyeIn', [0, .9 + Math.sin(u * 2) * .08, 0], u * .3); pose(CH.profYoung, { lsh: [-.2, 0, 1.3], rsh: [-.2, 0, -1.3], lhip: [-.3, 0, .1], rkn: [.6, 0, 0], head: [-.25, 0, 0], hy: .95 }); face(CH.profYoung, { mouth: 'o' });
+  const a = u * .9; cam('eyeIn', [Math.sin(a) * 4.4, 2.0 + Math.sin(u) * .3, Math.cos(a) * 4.4], [0, 1.9, 0], { fov: 52, roll: Math.sin(u * .8) * .15 });
+};
+// 8 — ele gira a ferida até virar poder; a marca fica onde a ferida mora (espiral cravando na testa)
+SH[8] = ({ u, d }) => {
+  show('eyeIn', { memA: .5 }); FR.grade = { ...GR_SEPIA, sat: .5, expo: 1.08 }; FR.ov.push(() => filmFX(.4)); FR.dust = false; const hitT = d * .62, after = u > hitT;
+  const Hm = after ? CH.profYoungS : CH.profYoung; put(Hm, 'eyeIn', [0, .9, 0], 0); pose(Hm, { lsh: [-.4, 0, 1.0], rsh: [-.4, 0, -1.0], head: [after ? .3 : -.2, 0, 0], hy: .95 }); face(Hm, { mouth: after ? 'line' : 'o' });
+  scene.updateMatrixWorld(true); const hd = worldOf(Hm.head); const C0 = SETS.eyeIn.position; const k = ease(u / d);
+  cam('eyeIn', [hd.x - C0.x + .2, hd.y - C0.y + .05, hd.z - C0.z + lerp(3.4, 2.3, k)], [hd.x - C0.x, hd.y - C0.y + .05, hd.z - C0.z], { fov: 34 });
+  FR.ov.push(() => { const c = proj(hd.clone().add(new THREE.Vector3(0, .2, 0)).toArray()); const sp = sm(.4, hitT, u);
+    if (!after) spiralFX(c[0], c[1], lerp(520, 40, sp), -u * 12, sp, { col: ['#e8f0ff', '#8aa0d8'], w: 8, arms: 3 }); else { spiralWave(c[0], c[1], (u - hitT) / .6, 1 - sm(hitT + .3, hitT + .8, u), { R: 500, rings: 3 }); } });
+  if (u > hitT && u < hitT + .08) FR.flash = .9; zoomPunch(.12 * decay(u, hitT, 5)); FR.shake = .03 * decay(u, hitT, 4);
+};
+// 9 — três dias depois, saindo da poeira; cartela VISTA ADIANTE
+SH[9] = ({ u, d }) => {
+  show('eye', { R: lerp(5, 3.5, u / d), speed: 1 }); SEPIA(); const out = sm(.2, d * .55, u); put(CH.profYoungS, 'eye', [0, 0, lerp(-13, -6.5, out)], 0); pose(CH.profYoungS, out < 1 ? walkPose(u, .7, .4, { spine: [.3, 0, 0] }) : {}); face(CH.profYoungS, { mouth: 'line' });
+  cam('eye', [.5, 1.5, -2.6], [0, 1.6, -8], { fov: 40 });
+  FR.ov.push(() => { if (u > d * .55) { const k = easeOut(clamp((u - d * .55) / .3)); ov.save(); ov.translate(W / 2, H * .28); ov.scale(k, k); ov.rotate(-.05); ov.fillStyle = '#1a1a2a'; ov.fillRect(-W * .44, -90, W * .88, 180); ov.strokeStyle = '#cfd8ff'; ov.lineWidth = 8; ov.strokeRect(-W * .44, -90, W * .88, 180);
+    ov.font = '900 104px RC'; ov.textAlign = 'center'; ov.textBaseline = 'middle'; ov.fillStyle = '#ffffff'; ov.fillText('VISTA ADIANTE', 0, 0); ov.restore(); } });
+};
+// 10 — a visão: o mundo cinza; só o que gira aparece, com o rastro do futuro
+SH[10] = ({ u, d }) => {
+  valeShow(); const k = ease(u / d); cam('vale', [lerp(-4, -2, k), 2.2, 9], [2, 3.2, -6], { fov: 52 }); vision(1); FR.ov.push(() => filmFX(.25));
+  FR.ov.push(() => { MILLS.forEach(m => { const c = m.rot.getWorldPosition(new THREE.Vector3()); const p = proj(c.toArray()); if (p[2] > 1 || p[0] < -200 || p[0] > W + 200) return;
+      const e = proj(c.clone().add(new THREE.Vector3(1.2, 0, 0)).toArray()); const R2 = Math.max(20, Math.hypot(e[0] - p[0], e[1] - p[1])); const a0 = -(m.ph + FR.t * m.rate);
+      ov.save(); ov.strokeStyle = '#ff4a3a'; ov.lineWidth = 6; ov.shadowColor = '#ff4a3a'; ov.shadowBlur = 16; ov.globalAlpha = .9; ov.beginPath(); ov.arc(p[0], p[1], R2, a0, a0 - Math.min(5, m.rate * 1.2), true); ov.stroke(); ov.restore(); }); });
+  if (u > d * .55) FR.ov.push(() => { txt('O QUE VAI ACONTECER', W / 2, H * .2, { size: 58, color: '#ff6a50', a: sm(d * .55, d * .65, u) }); if (u > d * .78) txt('O QUE ESTÁ ACONTECENDO: NUNCA', W / 2, H * .26, { size: 46, color: '#cfd8ff', a: sm(d * .78, d * .86, u) }); });
+};
+
+// =====================================================================
+// PLANOS 11–19: PRESENTE (chimarrão, o mapa, os dois caminhos, a Ordem que recruta, precessão)
+// =====================================================================
+const seated = (pourK = 0, cuiaOut = false) => { profAt(VP, null, { ...SIT, rsh: [lerp(-.6, -1.2, pourK), 0, -.3], rel: [-.8, 0, 0], lsh: [-1.0, 0, .3], lel: [-1.2, 0, 0] }, { mouth: 'smile' });
+  daviAt(VD, null, { ...SIT, lsh: [-.6, 0, .3], rsh: [-.6, 0, -.3] }, { brows: 'neutral', eyes: 'dot' }); kaelAt(VK, null, { ...SIT, ...TIED }, { mouth: 'line' }); };
+SH[11] = ({ u, d }) => {
+  const pre = PRE(11); valeShow(); seated(sm(pre + .5, pre + 1.5, u) * (1 - sm(d - 1.5, d - .8, u))); scene.updateMatrixWorld(true);
+  const lh = worldOf(prof().ltip); SETS.vale.onShow({ cuia: lh.clone().sub(SETS.vale.position).add(new THREE.Vector3(0, .06, 0)) });
+  const k = ease(u / d); VSIDE({ x: lerp(.2, -.1, k), z: lerp(8.4, 7.6, k), lx: -.1 });
+  if (u < pre) { FR.flash = 1 - u / pre * .9; }    // corte seco: a cor volta de uma vez
+};
+// 12 — o mapa no verso do pergaminho: Olhos ligados pela espiral do girassol (137,5°)
+SH[12] = ({ u, d }) => {
+  valeShow(); VSIDE(); FR.ov.push(() => { ov.save(); ov.fillStyle = '#e8d8b0'; ov.fillRect(60, 260, W - 120, H - 640); ov.strokeStyle = '#6a4a2a'; ov.lineWidth = 10; ov.strokeRect(60, 260, W - 120, H - 640);
+    const cx = W / 2, cy = 260 + (H - 640) / 2, n = Math.floor(sm(0, d * .8, u) * 40); for (let i = 1; i <= n; i++) { const a = i * 137.5 * PI / 180, r = 28 * Math.sqrt(i); circle(cx + Math.cos(a) * r, cy + Math.sin(a) * r, i % 8 === 0 ? 16 : 7, { fill: i % 8 === 0 ? '#8a2a22' : '#6a4a2a' }); }
+    ov.strokeStyle = '#8a2a22'; ov.lineWidth = 5; ov.setLineDash([14, 10]); ov.beginPath(); for (let i = 8; i <= n; i += 8) { const a = i * 137.5 * PI / 180, r = 28 * Math.sqrt(i); i === 8 ? ov.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r) : ov.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } ov.stroke(); ov.setLineDash([]);
+    txt('137,5°', cx, 360, { size: 64, color: '#6a4a2a', stroke: 0 }); if (n >= 32) txt('OLHOS DO REDEMOINHO', cx, H - 470, { size: 48, color: '#8a2a22', stroke: 0 }); ov.restore(); });
+};
+// 13 — "E tu, guri? Tu não passou por Olho nenhum." (o Profeta "olha" pela venda)
+SH[13] = ({ u, d }) => { valeShow(); seated(0); scene.updateMatrixWorld(true); VCLOSE(worldOf(prof().head), { dx: -.5, dz: 1.6, fov: 30, lx: -.08 }); zoomPunch(.08 * decay(u, .15, 5)); };
+// 14 — "Tu ganhou o giro com a mão… o nosso cobra" (cicatriz → mão do Davi)
+SH[14] = ({ u, d }) => {
+  valeShow(); seated(0); scene.updateMatrixWorld(true); const half = u > d * .5;
+  if (!half) { VCLOSE(worldOf(prof().head).add(new THREE.Vector3(0, .16, 0)), { dx: -.3, dz: .9, fov: 26 }); FR.grade = { ...FR.grade, sat: .7, tint: [.9, .95, 1.08] }; }
+  else { const h = worldOf(davi().rtip); placeSph(0, h.clone().add(new THREE.Vector3(0, .06, 0)), u * 20, 1, .8); VCLOSE(h, { dx: .25, dy: .1, dz: .9, fov: 30 }); FR.ov.push(() => { const c = proj(h.toArray()); spiralFX(c[0], c[1], 110, -u * 8, .8, { w: 5 }); }); }
+};
+// 15 — flash: a mesma silhueta de capuz ao lado do Ramiro jovem, na beira de outro Olho
+SH[15] = ({ u, d }) => {
+  show('eye', { R: 4, speed: .8 }); SEPIA(); FR.grade = { ...GR_SEPIA, sat: .3 }; const k = ease(u / d);
+  put(CH.ramiroYoung, 'eye', [-.5, 0, -6], .3); pose(CH.ramiroYoung, { spine: [.2, 0, 0], head: [.2, 0, 0], lsh: [-.3, 0, .3], rsh: [-.3, 0, -.3] }); face(CH.ramiroYoung, { eyes: 'squint', brows: 'sad', mouth: 'line' });
+  put(CH.hooded, 'eye', [.6, 0, -6.2], -.4); pose(CH.hooded, { rsh: [-1.2, 0, -.6], rel: [-.3, 0, 0] }); face(CH.hooded, {});
+  cam('eye', [lerp(1.2, .6, k), 1.4, lerp(-1.5, -2.4, k)], [0, 1.4, -9], { fov: 42 });
+  FR.ov.push(() => { txt('RAMIRO', W * .3, H * .2, { size: 50, color: '#ffe8c0', a: sm(.4, .8, u) }); });
+};
+// 16 — de volta: o Profeta sorri e se levanta
+SH[16] = ({ u, d }) => {
+  valeShow(); const up = sm(d * .3, d * .8, u); profAt(VP, null, up < 1 ? { ...SIT, hy: lerp(.62, .9, up), lkn: [1.5 * (1 - up), 0, 0], rkn: [1.5 * (1 - up), 0, 0], lhip: [-1.5 * (1 - up), 0, .15], rhip: [-1.5 * (1 - up), 0, -.15] } : {}, { mouth: 'smile' });
+  daviAt(VD, null, SIT, { eyes: 'dot' }); kaelAt(VK, null, { ...SIT, ...TIED }); VSIDE({ x: .3, lx: .3 });
+};
+// 17–19 — Na real: precessão (pião inclinado; o eixo desenha um círculo; até a Terra)
+const EARTH = (() => { const g = group(SETS.science, [120, 0, 0]); const tx = canvasTex(512, 256, (q, w, h) => { q.fillStyle = '#2a6ab8'; q.fillRect(0, 0, w, h); const r = rng(3); q.fillStyle = '#5a9a4a'; for (let i = 0; i < 26; i++) { q.beginPath(); q.ellipse(r() * w, h * (.2 + r() * .6), 20 + r() * 60, 10 + r() * 30, r(), 0, TAU); q.fill(); } q.fillStyle = '#f4f8ff'; q.fillRect(0, 0, w, 16); q.fillRect(0, h - 16, w, 16); });
+  g.tilt = group(g); g.tilt.rotation.z = .41; g.ball = mesh(new THREE.SphereGeometry(1, 40, 24), toon(0xffffff, { map: tx }), { parent: g.tilt, ol: true, olt: .02 }); mesh(new THREE.CylinderGeometry(.02, .02, 3.2, 8), glowMat(0xffffff, { opacity: .9 }), { parent: g.tilt, shadow: false });
+  SETS.science.sub.push(g); return g; })();
+function precess(s, u, wob = .35, rate = 1.2) { const a = u * rate; s.topBody.rotation.set(0, 0, 0); s.topBody.rotation.order = 'YXZ'; const tilt = new THREE.Euler(Math.cos(a) * wob, 0, Math.sin(a) * wob); s.topBody.rotation.set(tilt.x, u * 40, tilt.z); s.axis.rotation.set(tilt.x, 0, tilt.z); return a; }
+SH[17] = ({ u, d }) => {
+  const s = show('science', { sub: [SETS.science.top] }); FR.grade = GR.sci; precess(s, u); s.poker.visible = false; cam('science', [22.2, 2.6, 3.4], [20, 1.2, 0], { fov: 40 });
+  FR.ov.push(() => { const top = proj(wp('science', [20, 2.2, 0])); ov.save(); ov.strokeStyle = '#ffc21a'; ov.lineWidth = 6; ov.setLineDash([12, 10]); ov.beginPath(); ov.ellipse(top[0], top[1], 150, 55, 0, 0, TAU); ov.stroke(); ov.restore();
+    if (u > 1.4) txt('PRECESSÃO', W / 2, 330, { size: 96, color: '#ffc21a', scale: backOut((u - 1.4) / .25) }); });
+};
+SH[18] = ({ u, d }) => {
+  const half = d * .5;
+  if (u < half) { const s = show('science', { sub: [SETS.science.top] }); FR.grade = GR.sci; precess(s, u); s.poker.visible = false; cam('science', [22.6, 1.5, 3.0], [20, 1.1, 0], { fov: 40 });
+    FR.ov.push(() => { const c = proj(wp('science', [20, 1.9, 0])); arrow(c[0] + 180, c[1] - 120, c[0] + 180, c[1] + 160, { color: '#ff6a4a', w: 12 }); txt('GRAVIDADE', c[0] + 180, c[1] - 170, { size: 46, color: '#ff8a6a' });
+      const g = proj(wp('science', [20, 2.25, 0])); ov.save(); ov.strokeStyle = '#ffc21a'; ov.lineWidth = 7; ov.beginPath(); ov.ellipse(g[0], g[1], 150, 50, 0, 0, TAU); ov.stroke(); ov.restore(); txt('O EIXO RODA', g[0], g[1] - 90, { size: 46, color: '#ffc21a' }); }); }
+  else { const s = show('science', { sub: [EARTH] }); FR.grade = GR.sci; FR.bloom = .8; const v = u - half; EARTH.ball.rotation.y = v * 2; EARTH.rotation.y = -v * .25;
+    cam('science', [120, .4, 4.6], [120, 0, 0], { fov: 42 }); FR.ov.push(() => { const t = proj(wp('science', [120, 1.9, 0])); ov.save(); ov.strokeStyle = '#bfe8ff'; ov.lineWidth = 5; ov.setLineDash([12, 10]); ov.beginPath(); ov.ellipse(t[0], t[1] - 20, 170, 46, 0, 0, TAU); ov.stroke(); ov.restore();
+      if (v > .6) txt('26.000 ANOS', W / 2, H * .2, { size: 84, color: '#ffc21a', scale: backOut((v - .6) / .25) }); }); }
+};
+SH[19] = ({ u, d }) => {
+  const s = show('science', { sub: [SETS.science.top] }); FR.grade = GR.sci; precess(s, u, .35); s.poker.visible = false; cam('science', [22.2, 2.6, 3.4], [20, 1.2, 0], { fov: 40 });
+  FR.ov.push(() => { const top = proj(wp('science', [20, 2.2, 0])); const k = sm(.6, 1.6, u); ov.save(); ov.strokeStyle = '#ffc21a'; ov.lineWidth = 7; ov.beginPath(); ov.ellipse(top[0], top[1], 150, 55, 0, 0, TAU * (1 - k * .6)); ov.stroke(); ov.restore();
+    if (k > .3) arrow(top[0], top[1] + 55, top[0] + 260 * k, top[1] - 120 * k, { color: '#ff4a3a', w: 12, glow: 14 }); if (u > 1.8) txt('ONDE O PIÃO VAI ESTAR', W / 2, 330, { size: 60, color: '#ff6a50' }); });
+};
+
+// =====================================================================
+// A LUTA (20–33): Davi e Kael à esquerda, Profeta à direita; dourado = Davi, vermelho = Kael, cinza-azulado = Profeta
+// =====================================================================
+const KST = [0, 1, 2, 3, 4, 5].map(() => { const g = new THREE.Group(); mesh(new THREE.DodecahedronGeometry(.045), toon(0x8a2a22, { emissive: 0x3a0806, emissiveIntensity: .4 }), { parent: g, ol: true, olt: .005 });
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xff3a2a, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false })); sp.scale.setScalar(.3); g.add(sp); scene.add(g); EXTRA.push(g); return g; });
+const KR = [ribbonPair(0xff3a2a, .05), ribbonPair(0xff3a2a, .05), ribbonPair(0xff3a2a, .05)];
+const BR = ribbonPair(0x8aa8e0, .05);
+const VPF = [1.8, 0, 1.0], VKF = [-1.3, 0, 1.0], VDF = [-.4, 0, 1.4];   // posições de luta
+function stoneFly(i, a, b, q, bend = .3, wob = 0, k = 1) { const B = bez(a, a.clone().lerp(b, .5).add(new THREE.Vector3(0, bend, 0)), b); const qq = clamp(q), wv = (t) => new THREE.Vector3(Math.sin(t * 30) * wob, Math.cos(t * 23) * wob, 0);
+  const p = B(qq).add(wv(qq)); const s = KST[i]; s.visible = true; s.position.copy(p); s.rotation.set(q * 20, q * 13, 0); if (i < 3) { const pts = []; for (let j = 0; j <= 12; j++) { const t = Math.max(0, qq - .2 + .2 * j / 12); pts.push(B(t).add(wv(t))); } KR[i].set(pts, k); } return { B, p }; }
+function flySph(i, a, b, q, bend = .4, k = 1, spin = 40, trail = true) { const B = bez(a, a.clone().lerp(b, .5).add(new THREE.Vector3(0, bend, .5 * bend)), b); const qq = clamp(q); const p = B(qq); placeSph(i, p, q * spin, 1, .85);
+  if (trail) { const pts = []; for (let j = 0; j <= 14; j++) pts.push(B(Math.max(0, qq - .25 + .25 * j / 14))); SPR[i].set(pts, k); } return p; }
+const fightLive = (id) => [20, 21, 22, 23, 24, 25, 26, 30, 31, 32, 33].includes(id);
+// 20 — o Kael arrebenta a corda, gira as pedras na palma e arremessa
+SH[20] = ({ u, d }) => {
+  valeShow(); const rip = sm(.2, .6, u), up = sm(.6, 1.3, u), ant = sm(1.5, 2.3, u), thr = sm(2.35, 2.5, u);
+  const kp = [lerp(VK[0], VKF[0], up), 0, lerp(VK[2], VKF[2], up)]; kaelAt(kp, null, up < 1 ? { ...SIT, hy: lerp(.62, .9, up), ...(rip < 1 ? TIED : { lsh: [-.5, 0, .9], rsh: [-.5, 0, -.9] }) } : u < 2.35 ? { ...THROW(-.35 * ant, 0), lsh: [-.6, 0, .3] } : THROW(thr, 0), { eyes: 'squint', mouth: 'line' });
+  profAt(VPF, null, { lsh: [-1.0, 0, .3], lel: [-1.2, 0, 0] }, { mouth: 'smile' }); daviAt(VDF, null, { lsh: [-.6, 0, .3], rsh: [-.6, 0, -.3] }, { eyes: 'big', mouth: 'o' });
+  scene.updateMatrixWorld(true); SETS.vale.onShow({ cuia: worldOf(prof().ltip).sub(SETS.vale.position).add(new THREE.Vector3(0, .06, 0)) });
+  const h = worldOf(kael().rtip); if (u < 2.5) { const s = KST[0]; s.visible = up >= 1; s.position.copy(h).add(new THREE.Vector3(0, .05, 0)); s.rotation.y = u * 30; } else stoneFly(0, h, worldOf(prof().head).add(new THREE.Vector3(-.05, .05, .3)), (u - 2.5) / .9, .1, .02);
+  VSIDE({ x: .15, lx: .15, z: 8.8 }); FR.ov.push(() => { if (rip > 0 && rip < 1) onoma('CRÉC!', W * .25, H * .4, FR.t - u + .4, { size: 110, c1: '#ffffff', c2: '#c9965e' }); if (ant > 0 && u < 2.5) { const c = proj(h.toArray()); spiralFX(c[0], c[1], 70, -u * 14, ant, { col: RED, w: 4 }); } });
+};
+// 21 — um passo pro lado, e outro, e outro (cuia na mão, sem derramar); congela no quase-acerto
+SH[21] = ({ u: u0, d }) => {
+  const PASS = [.4, 1.7, 2.9]; const u = hitStop(u0, PASS, .13); valeShow();
+  const steps = PASS.map((p, i) => sm(p - .3, p, u)); const off = steps[0] * .35 - steps[1] * .7 + steps[2] * .6; const pp = [VPF[0], 0, VPF[2] + off];
+  profAt(pp, null, { lsh: [-1.0, 0, .3], lel: [-1.2, 0, 0], spine: [0, 0, Math.sin(u * 3) * .05] }, { mouth: 'smile' });
+  const thrT = [1.05, 2.25]; const ki = thrT.filter(t => u >= t - .4).length; const ant = ki ? sm(thrT[ki - 1] - .4, thrT[ki - 1] - .1, u) : 0, thr = ki ? sm(thrT[ki - 1] - .1, thrT[ki - 1] + .05, u) : 1;
+  kaelAt(VKF, null, ki && u < thrT[ki - 1] + .3 ? (u < thrT[ki - 1] - .1 ? THROW(-.35 * ant, 0) : THROW(thr, 0)) : { lsh: [-.6, 0, .3], rsh: [-.9, 0, -.3] }, { eyes: 'squint', mouth: u > 3.5 ? 'o' : 'line' });
+  daviAt(VDF, null, {}, { eyes: 'big' }); scene.updateMatrixWorld(true); SETS.vale.onShow({ cuia: worldOf(prof().ltip).sub(SETS.vale.position).add(new THREE.Vector3(0, .06, 0)) });
+  const head = worldOf(prof().head), far = V([7, 1.8, -.5]);
+  const flights = [[0, -.5, PASS[0]], [1, thrT[0], PASS[1]], [2, thrT[1], PASS[2]]];
+  flights.forEach(([i, t0, tp]) => { if (u < t0) return; const q = (u - t0) / ((tp - t0) * 2.2); const a = i === 0 ? worldOf(kael().rtip) : worldOf(kael().rtip); if (q < 1) stoneFly(i, i === 0 ? V([-1.2, 1.4, 1.0]) : a, far.clone().add(new THREE.Vector3(0, i * .2, 0)), i === 0 ? .45 + q * .55 : q, .1, .03); });
+  if (u > 3.3) { const sip = sm(3.6, 4.2, u) * (1 - sm(5.2, 5.8, u)); pose(prof(), { lsh: [lerp(-1.0, -2.0, sip), 0, .3], lel: [lerp(-1.2, -2.2, sip), 0, 0] }); }
+  VSIDE({ x: .2, lx: .2, z: 8.8 }); FR.ov.push(() => { PASS.forEach((p, i) => { if (u0 > p && u0 < p + .5) txt(i === 0 ? 'UM PASSO' : i === 1 ? 'OUTRO' : 'OUTRO', W * .72, H * .2, { size: 54, color: '#cfd8ff', a: 1 - (u0 - p) / .5 }); }); });
+};
+// 22 — a mão do Kael treme (close) → visão do Profeta: rastros tortos, fáceis de ler
+SH[22] = ({ u, d }) => {
+  valeShow(); const half = u > d * .45; kaelAt(VKF, null, { rsh: [-1.3, 0, -.3], rel: [-.9, 0, 0] }, { eyes: 'squint' }); profAt(VPF, null, { lsh: [-1.0, 0, .3], lel: [-1.2, 0, 0] }, { mouth: 'smile' }); daviAt(VDF, null, {}, { eyes: 'dot' });
+  scene.updateMatrixWorld(true); const h = worldOf(kael().rtip).add(new THREE.Vector3(tremor(u, .02, 1), .06 + tremor(u, .02, 2), 0)); const s = KST[0]; s.visible = true; s.position.copy(h); s.rotation.y = u * 25;
+  if (!half) { VCLOSE(h, { dx: .25, dy: .08, dz: .8, fov: 30 }); FR.shake = .012; }
+  else { VSIDE({ x: -.2, lx: -.2 }); vision(sm(d * .45, d * .55, u)); FR.visTint = true;
+    FR.ov.push(() => { for (let i = 0; i < 3; i++) { const a = h.clone(), b = worldOf(prof().head).add(new THREE.Vector3(.2 * i - .2, .3 * i - .2, .3)); const B = bez(a, a.clone().lerp(b, .5).add(new THREE.Vector3(0, .4 + i * .2, 0)), b);
+      futureTrail((t) => B(t).add(new THREE.Vector3(Math.sin(t * 25 + i) * .12, Math.cos(t * 19 + i) * .12, 0)), 0, .95, 1, '#ff4a3a', 7); } txt('LIVRO ABERTO', W / 2, H * .2, { size: 60, color: '#ff6a50', a: sm(d * .6, d * .7, u) }); }); }
+};
+// 23 — as boleadeiras: girando acima da cabeça, com a mão (de baixo)
+SH[23] = ({ u, d }) => {
+  valeShow(); const spin = sm(.6, 1.2, u); profAt(VPF, null, spin > 0 ? SPIN_OVER(u * 10) : { rsh: [-.8, 0, -.3], rel: [-1.0, 0, 0], lsh: [-1.0, 0, .3], lel: [-1.2, 0, 0] }, { mouth: 'line' });
+  kaelAt(VKF, null, {}, {}); daviAt(VDF, null, {}, {}); scene.updateMatrixWorld(true); const h = worldOf(prof().rtip);
+  if (spin > 0) BOLA.set(h.clone().add(new THREE.Vector3(0, .08, 0)), -u * 14, .2 + .3 * spin); else BOLA.set(worldOf(prof().spine).add(new THREE.Vector3(-.15, -.35, .05)), 0, .08, new THREE.Vector3(0, 0, 1));
+  cam('vale', [VPF[0] - 1.2, .45, VPF[2] + 2.6], [VPF[0], 2.0, VPF[2]], { fov: 46, roll: .06 });
+  FR.ov.push(() => { if (spin > 0) { const c = proj(h.toArray()); spiralFX(c[0], c[1] - 40, 220, -u * 12, spin * .8, { col: ['#cfd8ff', '#6a8ac8'], w: 6 }); } if (u > d * .55) txt('BOLEADEIRAS', W / 2, H * .2, { size: 74, color: '#cfd8ff', scale: backOut((u - d * .55) / .25) }); });
+};
+// 24 — joga onde tu VAI estar: as boleadeiras caem num ponto vazio; o Kael desvia e pisa exatamente ali
+SH[24] = ({ u: u0, d }) => {
+  const REL = .5, C = 3.2; const u = hitStop(u0, [C], .13); valeShow(); const spot = V([VKF[0] - .7, .25, VKF[2] + .2]);
+  const step = sm(2.4, C, u); const kp = [lerp(VKF[0], VKF[0] - .7, step), 0, lerp(VKF[2], VKF[2] + .2, step)]; const fall = sm(C + .25, C + .9, u);
+  kaelAt(kp, null, u < C ? (u > 2.0 ? { ...THROW(-.3, 0), spine: [0, 0, .25] } : { lsh: [-.6, 0, .3], rsh: [-.9, 0, -.3] }) : fall < 1 ? HURT : { hy: .35, spine: [-.9, 0, .4], lhip: [-1.4, 0, .3], rhip: [-1.3, 0, -.3], lsh: [-.6, 0, .8], rsh: [-.6, 0, -.8] }, u > C ? { eyes: 'closed', mouth: 'o' } : { eyes: 'squint', mouth: u > 1.2 ? 'smile' : 'line' });
+  profAt(VPF, null, u < REL ? SPIN_OVER(u * 10) : u < REL + .4 ? STRIKE : { rsh: [-.6, 0, -.3], lsh: [-1.0, 0, .3], lel: [-1.2, 0, 0] }, { mouth: 'smile' }); daviAt(VDF, null, {}, { eyes: 'big', mouth: 'o' });
+  scene.updateMatrixWorld(true); const h = worldOf(prof().rtip); const legs = worldOf(kael().g).add(new THREE.Vector3(0, .3, 0));
+  if (u < REL) BOLA.set(h.clone().add(new THREE.Vector3(0, .08, 0)), -u * 14, .5);
+  else if (u < 1.6) { const q = (u - REL) / 1.1; const B = bez(h, h.clone().lerp(spot, .5).add(new THREE.Vector3(0, 1.0, 0)), spot); const c = B(q); BOLA.set(c, -u * 16, .5, new THREE.Vector3(.2, 1, .3).normalize()); const pts = []; for (let j = 0; j <= 10; j++) pts.push(B(Math.max(0, q - .2 + .02 * j))); BR.set(pts, 1); }
+  else if (u < C) BOLA.set(spot, -u * 2, .45 - (u - 1.6) * .05, new THREE.Vector3(0, 1, 0));   // girando devagar no chão, esperando
+  else { const w = sm(C, C + .4, u); BOLA.set(legs.lerp(spot, 0), -u * 30, lerp(.4, .1, w)); }
+  if (u0 >= C && u0 < C + .3) { VCLOSE(legs, { dx: .3, dy: .3, dz: 2.6, fov: 40 }); speedBg(1 - sm(C + .2, C + .3, u0), 'blue', 3.6); } else VSIDE({ x: 0, lx: .05, z: 9.0 });
+  FR.ov.push(() => { if (u > 1.6 && u < 2.6) txt('ERROU?', W * .3, H * .22, { size: 64, color: '#ffffff', a: sm(1.6, 1.8, u) }); onoma('ZÁS!', W * .32, H * .45, FR.t - u0 + C + .13, { size: 170, rot: -.1, c1: '#e0e8ff', c2: '#4a6a9a', dur: .9 });
+    if (u > C + 1.4 && u < C + 3.5) txt('#@$%!', W * .2, H * .32, { size: 60, color: '#ff6a50', a: sm(C + 1.4, C + 1.6, u) }); });
+  impact(u0, C, [.8, .85, 1], .04); inkFrame(u0, C + .04, .07); FR.shake = .05 * decay(u0, C + .13, 6);
+};
+// 25 — o Davi tenta: painéis (mão / pés do Profeta já se mexendo / a esfera no vazio) → por cima do chapéu → ricochete na pá → boleadeira baixa → o Davi cai → "MAIS UM?"
+const PANEL5 = [[[40, 150], [1040, 150], [1040, 640], [40, 700]], [[40, 745], [1040, 685], [1040, 1000], [40, 1040]], [[40, 1085], [1040, 1045], [1040, 1780], [40, 1780]]];
+SH[25] = ({ u: u0, d }) => {
+  const C = 5.6; const u = hitStop(u0, [C], .13); valeShow(); const PT = [.8, 1.6, 2.4];
+  const fall = sm(C + .05, C + .5, u); const pDodge = [sm(.9, 1.1, u) * (1 - sm(1.5, 1.8, u)), sm(2.7, 2.95, u) * (1 - sm(3.3, 3.6, u)), sm(4.0, 4.2, u) * (1 - sm(4.6, 4.9, u))];
+  const pp = [VPF[0], 0, VPF[2] + pDodge[0] * .45 - pDodge[2] * .4];
+  profAt(pp, null, u > 4.9 && u < 5.3 ? SPIN_OVER(u * 12) : u > 5.3 && u < 5.8 ? { ...STRIKE, rsh: [-.6, 0, -.1] } : u > 6.4 ? { rsh: [-1.4, 0, -.3], rel: [-.4, 0, 0], lsh: [-1.0, 0, .3], lel: [-1.2, 0, 0] } : { lsh: [-1.0, 0, .3], lel: [-1.2, 0, 0], spine: [pDodge[2] * .4, 0, pDodge[0] * .3], head: [pDodge[1] * .4, 0, 0] }, { mouth: 'smile' });
+  const thrT = [.45, 2.6, 3.8]; const ti = thrT.filter(t => u >= t - .3).length; const ant = ti ? sm(thrT[ti - 1] - .3, thrT[ti - 1], u) : 0;
+  daviAt([VDF[0], 0, VDF[2]], null, u > C ? (fall < 1 ? HURT : { ...SIT, hy: .35, lsh: [-.4, 0, .8], rsh: [-.4, 0, -.8] }) : ti && u < thrT[ti - 1] + .3 ? (u < thrT[ti - 1] ? THROW(-.35 * ant, ti % 2 ? 0 : 1) : THROW(1, ti % 2 ? 0 : 1)) : { lsh: [-.8, 0, .4], rsh: [-.8, 0, -.4] }, { eyes: 'squint', mouth: u > C ? 'o' : 'line' });
+  kaelAt([VKF[0] - .7, 0, VKF[2] + .2], null, { hy: .35, spine: [-.9, 0, .4], lhip: [-1.4, 0, .3], rhip: [-1.3, 0, -.3], lsh: [-.6, 0, .8], rsh: [-.6, 0, -.8] }, { eyes: 'squint', mouth: 'line' });
+  scene.updateMatrixWorld(true); const hR = worldOf(davi().rtip), hL = worldOf(davi().ltip), head = worldOf(prof().head);
+  BOLA.set(V([VKF[0] - .7, .3, VKF[2] + .2]), u, .1); // a do Kael (ainda enrolada)
+  if (u > thrT[0] && u < 2.3) flySph(0, hR, V([8, 1.5, 1.2]), (u - thrT[0]) / 1.6, .2); else if (u <= thrT[0]) placeSph(0, hR, u * 20, 1, .7);
+  if (u > thrT[1] && u < 3.6) flySph(1, hL, head.clone().add(new THREE.Vector3(.4, .55, -.3)).add(V([0, 0, 0]).sub(V([0, 0, 0]))), (u - thrT[1]) / .5 * .6, .3);
+  const blade = V([2.8 + 1.1, 7.5 * .55, -2.2 + .3]);
+  if (u > thrT[2] && u < 4.2) flySph(0, hR, blade, (u - thrT[2]) / .4, .4); else if (u >= 4.2 && u < 5.0) flySph(0, blade, V([-3, 1.4, 1.6]), (u - 4.2) / .8, .2);
+  if (u > 5.3 && u < C) { const q = (u - 5.3) / (C - 5.3); BOLA.set(worldOf(prof().rtip).lerp(worldOf(davi().g).add(new THREE.Vector3(0, .15, 0)), q), -u * 20, .45, new THREE.Vector3(0, 1, 0)); }
+  else if (u >= C) BOLA.set(worldOf(davi().g).add(new THREE.Vector3(0, .15, 0)), -u * 10, .12);
+  // câmeras
+  if (u0 < PT[2]) { FR.noPlacar = true; const T = T0[25];
+    FR.panels = [{ poly: PANEL5[0], at: u0 > PT[0] ? T + PT[0] - .02 : null }, ...(u0 > PT[0] ? [{ poly: PANEL5[1], at: u0 > PT[1] ? T + PT[1] - .02 : null }] : []), ...(u0 > PT[1] ? [{ poly: PANEL5[2], at: null }] : [])];
+    if (u0 < PT[0]) VCLOSE(hR, { dx: -.3, dy: .1, dz: 1.6, fov: 36 }); else if (u0 < PT[1]) cam('vale', [VPF[0] - .9, .35, VPF[2] + 1.6], [VPF[0], .25, VPF[2]], { fov: 36 }); else VSIDE({ x: .6, lx: .8, z: 6.0 });
+  } else if (u0 >= C && u0 < C + .3) { VCLOSE(worldOf(davi().g).add(new THREE.Vector3(0, .5, 0)), { dx: .4, dy: .3, dz: 2.6, fov: 40 }); speedBg(1 - sm(C + .2, C + .3, u0), 'blue', 3.6); }
+  else if (u0 > 6.4) cam('vale', [VDF[0] - .2, .4, VDF[2] + 1.6], [VPF[0] - .4, 1.8, VPF[2]], { fov: 46, roll: -.05 });
+  else VSIDE({ x: .2, lx: .3, y: 1.8, z: 9.0 });
+  FR.ov.push(() => { onoma('TING!', W * .8, H * .25, FR.t - u + 4.2, { size: 110, rot: .15, c1: '#ffffff', c2: '#ffd34a', dur: .5 }); onoma('ZÁS!', W * .35, H * .5, FR.t - u0 + C + .13, { size: 160, rot: -.1, c1: '#e0e8ff', c2: '#4a6a9a', dur: .8 });
+    if (u0 > 6.6) txt('MAIS UM?', W * .62, H * .24, { size: 64, color: '#cfd8ff', scale: backOut((u0 - 6.6) / .25) }); });
+  impact(u0, C, [.8, .85, 1], .04); inkFrame(u0, C + .04, .07); FR.shake = .05 * decay(u0, C + .13, 6);
+};
+// 26 — o Davi lembra (faixa dos olhos + eco do flashback) → a esfera bamboleando na palma
+SH[26] = ({ u, d }) => {
+  valeShow(); const half = u > d * .5; daviAt([VDF[0], 0, VDF[2]], null, { ...SIT, hy: .35, rsh: [-1.2, 0, -.3], rel: [-.8, 0, 0] }, { eyes: half ? 'squint' : 'dot', mouth: 'line' });
+  profAt(VPF, null, { rsh: [-1.4, 0, -.3], rel: [-.4, 0, 0], lsh: [-1.0, 0, .3], lel: [-1.2, 0, 0] }, { mouth: 'smile' }); kaelAt([VKF[0] - .7, 0, VKF[2] + .2], null, { hy: .35, spine: [-.9, 0, .4], lhip: [-1.4, 0, .3], rhip: [-1.3, 0, -.3] });
+  scene.updateMatrixWorld(true); const h = worldOf(davi().rtip).add(new THREE.Vector3(0, .07, 0));
+  if (!half) { VCLOSE(worldOf(davi().head).add(new THREE.Vector3(.2, 0, 0)), { dx: .9, dz: 1.6, fov: 34 }); FR.noPlacar = true;
+    FR.ov.push(() => { const ey = proj(worldOf(davi().head).toArray())[1] + 60; eyeStrip(sm(0, .3, u), ey, 330); ov.save(); ov.globalAlpha = .55 * sm(.5, 1.0, u); ov.fillStyle = 'rgba(120,90,50,.9)'; ov.fillRect(0, ey + 190, W, 160);
+      ov.font = '900 46px RC'; ov.textAlign = 'center'; ov.fillStyle = '#f0e0c0'; ov.fillText('“O QUE ESTÁ ACONTECENDO, NUNCA.”', W / 2, ey + 280); ov.restore(); }); }
+  else { const wob = .35; placeSph(0, h, u * 25, 1, .7); SPH[0].ball.rotation.set(Math.sin(u * 4) * wob, u * 25, Math.cos(u * 4) * wob); VCLOSE(h, { dx: .25, dy: .1, dz: .75, fov: 30 });
+    FR.ov.push(() => { const c = proj(h.toArray()); ov.save(); ov.strokeStyle = '#ffc21a'; ov.lineWidth = 5; ov.setLineDash([10, 8]); ov.beginPath(); ov.ellipse(c[0], c[1] - 120, 90, 28, 0, 0, TAU); ov.stroke(); ov.restore(); txt('BAMBOLEIO', c[0], c[1] - 190, { size: 50, color: '#ffc21a' }); }); }
+};
+// 27–28 — Na real: o pião dormindo (gira tão reto e tão rápido que parece parado)
+SH[27] = ({ u, d }) => {
+  const s = show('science', { sub: [SETS.science.top] }); FR.grade = GR.sci; precess(s, u, lerp(.3, .015, sm(0, 2, u))); s.topBody.rotation.y = u * 90; s.poker.visible = false; cam('science', [22.0, 1.5, 3.0], [20, 1.1, 0], { fov: 38 });
+  FR.ov.push(() => { if (u > 1.6) txt('PIÃO DORMINDO', W / 2, 330, { size: 92, color: '#ffc21a', scale: backOut((u - 1.6) / .25) }); });
+};
+SH[28] = ({ u, d }) => {
+  const s = show('science', { sub: [SETS.science.top] }); FR.grade = GR.sci; const k = ease(u / d); precess(s, u, lerp(.35, .01, k), lerp(1.2, .4, k)); s.topBody.rotation.y = u * lerp(20, 120, k); s.poker.visible = false; cam('science', [22.2, 2.6, 3.4], [20, 1.2, 0], { fov: 40 });
+  FR.ov.push(() => { const top = proj(wp('science', [20, 2.2, 0])); const r = lerp(150, 6, k); ov.save(); ov.strokeStyle = '#ffc21a'; ov.lineWidth = 7; ov.beginPath(); ov.ellipse(top[0], top[1], r, r * .36 + 2, 0, 0, TAU); ov.stroke(); ov.restore();
+    const rpm = Math.round(lerp(400, 4000, k) / 100) * 100; txt(`${rpm.toLocaleString('pt-BR')} RPM`, W / 2, H * .68, { size: 70, color: '#ffffff' }); txt(k > .7 ? 'PARECE PARADO' : 'MAIS RÁPIDO = MENOS BAMBOLEIO', W / 2, 330, { size: k > .7 ? 80 : 52, color: '#ffc21a' }); });
+};
+// 29 — a mão que tremeu a vida inteira → a pedra segura o tremor (raio-X, chamada da Parte 1)
+SH[29] = ({ u, d }) => {
+  const s = show('science', { sub: [SETS.science.xh, SETS.science.xstone, SETS.science.xspiral] }); const half = d * .48, calm = sm(half + .4, half + 1.4, u), amp = 1 - calm;
+  s.xh.rotation.set(tremor(u, .06 * amp, 1), tremor(u, .05 * amp, 2), tremor(u, .06 * amp, 3)); s.xh.curl(.3);
+  const on = sm(half, half + .4, u); s.xstone.visible = s.xspiral.visible = on > 0; s.xstone.scale.setScalar(on); s.xstone.ball.rotation.y = u * 30; s.xspiral.set(on, u * 15);
+  cam('science', [40, 2.1, 1.6], [40, .1, -.05], { fov: 40 }); FR.grade = u < half ? GR_SEPIA : GR.sci; FR.bloom = .65; if (u < half) FR.ov.push(() => filmFX(.7));
+  if (u > half + 1.2) FR.ov.push(() => txt('A PEDRA SEGURA O TREMOR', W / 2, 330, { size: 58, color: '#ffc21a', a: sm(half + 1.2, half + 1.5, u) }));
+};
+// 30 — o Davi girou a esfera até ela dormir (os sulcos ficam imóveis; anel dourado fino) → de pé
+SH[30] = ({ u, d }) => {
+  valeShow(); const sleep = sm(.3, 2.6, u), up = sm(d - 2.4, d - 1.2, u); const close = u < d - 2.6;
+  daviAt([VDF[0], 0, VDF[2]], null, up > 0 ? { hy: lerp(.35, .9, up), lhip: [-1.5 * (1 - up), 0, .15], rhip: [-1.5 * (1 - up), 0, -.15], lkn: [1.5 * (1 - up), 0, 0], rkn: [1.5 * (1 - up), 0, 0], rsh: [-1.2, 0, -.3], rel: [-.8, 0, 0] } : { ...SIT, hy: .35, rsh: [-1.2, 0, -.3], rel: [-.8, 0, 0] }, { eyes: 'squint', brows: 'angry', mouth: 'line' });
+  profAt(VPF, null, { rsh: [-1.4, 0, -.3], rel: [-.4, 0, 0], lsh: [-1.0, 0, .3], lel: [-1.2, 0, 0] }, { mouth: 'line', brows: up > .5 ? 'angry' : 'neutral' }); kaelAt([VKF[0] - .7, 0, VKF[2] + .2], null, { hy: .35, spine: [-.9, 0, .4], lhip: [-1.4, 0, .3], rhip: [-1.3, 0, -.3] });
+  scene.updateMatrixWorld(true); const h = worldOf(davi().rtip).add(new THREE.Vector3(0, .07, 0)); const wob = .35 * (1 - sleep); placeSph(0, h, 0, 1, .7 + sleep * .3);
+  SPH[0].ball.rotation.set(Math.sin(u * 4) * wob, sleep > .95 ? 1.0 : u * lerp(25, 140, sleep), Math.cos(u * 4) * wob);
+  if (close) VCLOSE(h, { dx: .25, dy: .1, dz: .75, fov: 30 }); else cam('vale', [VDF[0] - .3, 1.1, VDF[2] + 2.6], [VDF[0] + .3, 1.2, VDF[2]], { fov: 42 });
+  FR.ov.push(() => { const c = proj(h.toArray()); if (sleep > .6) { ov.save(); ov.globalCompositeOperation = 'lighter'; ov.strokeStyle = `rgba(255,210,90,${sleep})`; ov.lineWidth = 3; ov.beginPath(); ov.arc(c[0], c[1], close ? 120 : 34, 0, TAU); ov.stroke(); ov.restore(); }
+    if (close && u > 2.6) txt('DORMIU', W / 2, H * .22, { size: 80, color: '#ffc21a', scale: backOut((u - 2.6) / .25) }); });
+};
+// 31 — e o Profeta ficou cego de novo: buraco preto onde está a esfera; o "+10s" apaga
+SH[31] = ({ u, d }) => {
+  valeShow(); daviAt([VDF[0], 0, VDF[2]], null, { rsh: [-1.2, 0, -.3], rel: [-.8, 0, 0] }, { eyes: 'squint' }); profAt(VPF, null, { rsh: [-1.4, 0, -.3], rel: [-.4, 0, 0], lsh: [-1.0, 0, .3], lel: [-1.2, 0, 0] }, { mouth: 'o' });
+  kaelAt([VKF[0] - .7, 0, VKF[2] + .2], null, { hy: .35, spine: [-.9, 0, .4], lhip: [-1.4, 0, .3], rhip: [-1.3, 0, -.3] });
+  scene.updateMatrixWorld(true); const h = worldOf(davi().rtip).add(new THREE.Vector3(0, .07, 0)); placeSph(0, h, 1.0, 1, .9);
+  VSIDE({ x: -.2, lx: -.2 }); vision(1); FR.visTint = true; FR.visBlind = u > .4;
+  FR.ov.push(() => { MILLS.slice(-1).forEach(m => {}); holeAt(h, 70, sm(.1, .4, u)); });
+};
+// 32 — o Kael entende, acena, e treme de propósito: pedras em leque; a visão do Profeta lota; membros fantasma cinza
+SH[32] = ({ u, d }) => {
+  valeShow(); const nod = sm(.8, 1.2, u) * (1 - sm(1.4, 1.8, u)), thr = u > 2.4 && u < 5.0, vis = u > 4.6 && u < d - .2;
+  kaelAt([VKF[0] - .7, 0, VKF[2] + .2], null, u < 2.2 ? { hy: lerp(.35, .6, sm(0, .8, u)), lhip: [-1.4, 0, .3], rkn: [1.4, 0, 0], head: [nod * .4, 0, 0] } : thr ? THROW((u * 3) % 1, Math.floor(u * 3) % 2) : { hy: .6, lhip: [-1.4, 0, .3], rkn: [1.4, 0, 0] }, { eyes: 'squint', mouth: 'smile' });
+  daviAt([VDF[0], 0, VDF[2]], null, { rsh: [-1.2, 0, -.3], rel: [-.8, 0, 0], head: [nod * .4, 0, 0] }, { eyes: 'squint' }); scene.updateMatrixWorld(true); placeSph(0, worldOf(davi().rtip).add(new THREE.Vector3(0, .07, 0)), 1.0, 1, .9);
+  const dodge = vis ? Math.sin(u * 9) : 0; profAt([VPF[0], 0, VPF[2] + dodge * .15], null, { spine: [dodge * .3, 0, Math.cos(u * 7) * .3], lsh: [-1.4 + dodge, 0, .6], rsh: [-1.4 - dodge, 0, -.6] }, { mouth: 'o', brows: 'angry' });
+  const kh = worldOf(kael().rtip), tgt = worldOf(prof().spine);
+  if (thr) for (let i = 0; i < 6; i++) { const t0 = 2.4 + i * .35, q = (u - t0) / .9; if (q > 0 && q < 1) stoneFly(i, kh, tgt.clone().add(new THREE.Vector3((i % 3 - 1) * .7, (i % 2) * .8 - .2, (i % 3 - 1) * .5)), q, .3 + i * .1, .06); }
+  if (vis) { VSIDE({ x: .2, lx: .4 }); vision(1); FR.visTint = true; FR.visBlind = true; FR.ov.push(() => { const r = rng(5); for (let i = 0; i < 16; i++) { const a = kh.clone(), b = tgt.clone().add(new THREE.Vector3((r() - .5) * 2, (r() - .3) * 1.6, (r() - .5) * 1.2)); const B = bez(a, a.clone().lerp(b, .5).add(new THREE.Vector3(0, r() * 1.2, 0)), b);
+      futureTrail((t) => B(t).add(new THREE.Vector3(Math.sin(t * 20 + i) * .1, 0, 0)), 0, 1, .9, '#ff4a3a', 5); } const c = proj(worldOf(prof().rtip).toArray()); ghostLimbs(c[0], c[1], 160 * Math.sin(u * 9), 60, .9, '170,190,230'); holeAt(worldOf(davi().rtip).add(new THREE.Vector3(0, .07, 0)), 60, 1); }); }
+  else VSIDE({ x: -.2, lx: -.2 });
+  FR.ov.push(() => { if (u > .8 && u < 1.8) txt('👊', W * .32, H * .26, { size: 90, a: sm(.8, 1.0, u) }); });
+};
+// 33 — a esfera que ninguém via: arremesso dourado, linha reta sem rastro, silêncio, contato; as boleadeiras se enrolam num cata-vento que para
+SH[33] = ({ u: u0, d }) => {
+  const REL = 1.1, C = 2.0; const u = hitStop(u0, [C], .13); valeShow({ stopAt: null });
+  daviAt([VDF[0], 0, VDF[2]], null, u < REL - .1 ? THROW(-.35 * sm(.3, REL - .1, u), 0) : THROW(sm(REL - .1, REL + .05, u), 0), { eyes: 'squint', mouth: 'line' });
+  const hurt = u > C; profAt(VPF, null, hurt ? { ...HURT, rsh: [-2.2, 0, -.6] } : SPIN_OVER(u * 12), hurt ? { eyes: 'big', brows: 'up', mouth: 'o' } : { mouth: 'o', brows: 'angry' });
+  kaelAt([VKF[0] - .7, 0, VKF[2] + .2], null, { hy: .6, lhip: [-1.4, 0, .3], rkn: [1.4, 0, 0], rsh: [-1.6, 0, -.3] }, { eyes: 'squint', mouth: 'smile' });
+  scene.updateMatrixWorld(true); const hR = worldOf(davi().rtip).add(new THREE.Vector3(0, .07, 0)), ph = worldOf(prof().rtip);
+  if (u < REL) placeSph(0, hR, 1.0, 1, .9); else if (u < C + .05) { const q = (u - REL) / (C - REL); const p = hR.clone().lerp(ph, q); placeSph(0, p, 1.0, 1, .95); } else placeSph(0, ph.clone().add(new THREE.Vector3(-(u - C) * .8, -(u - C) * 1.5, 0)), 1.0, 1, .5);
+  const mill = MILLS[MILLS.length - 1]; const hub = mill.rot.getWorldPosition(new THREE.Vector3()); const fly = sm(C + .1, C + 1.0, u);
+  if (!hurt) BOLA.set(ph.clone().add(new THREE.Vector3(0, .08, 0)), -u * 14, .5); else BOLA.set(ph.clone().lerp(hub, fly), -u * 20, lerp(.5, .9, fly), new THREE.Vector3(0, 0, 1));
+  SETS.vale.onShow({ stopAt: hurt ? T0[33] + C + 1.0 : null });   // o cata-vento enrolado para (os outros seguem até o plano 35)
+  if (u > C + 1.0) { MILLS.forEach((m, i) => { if (m !== mill) m.rot.rotation.z = m.ph + FR.t * m.rate; }); }
+  if (u0 < REL) cam('vale', [VDF[0] - .7, 1.5, VDF[2] + 1.0], [VPF[0], 1.3, VPF[2]], { fov: 42 });
+  else if (u0 < C) { const p = SPH[0].position; cam('vale', [p.x - SETS.vale.position.x - .5, p.y + .1, p.z - SETS.vale.position.z + .6], [ph.x - SETS.vale.position.x, ph.y, ph.z - SETS.vale.position.z], { fov: 34 }); }
+  else if (u0 < C + .35) { VCLOSE(ph, { dx: -.3, dy: .1, dz: 2.4, fov: 40 }); speedBg(1 - sm(C + .25, C + .35, u0), 'gold', 3.0); }
+  else cam('vale', [0, 2.4, 9.5], [1.6, 2.6, -1], { fov: 52 });
+  FR.ov.push(() => { if (u0 > C && u0 < C + .5) { const c = proj(ph.toArray()); sakuga(c[0], c[1], 1 - (u0 - C) / .5, 0, '#ffe8a0'); } onoma('TUM!', W * .6, H * .3, FR.t - u0 + C + .13, { size: 190, rot: -.1, dur: .9 }); });
+  impact(u0, C, [1, .9, .5], .04); inkFrame(u0, C + .04, .1); zoomPunch(.14 * decay(u0, C + .13, 4)); FR.shake = .06 * decay(u0, C + .13, 5);
+  FR.hits = u0 > C ? 1 : 0; FR.hitT = T0[33] + C;
+};
+// 34 — o Profeta caiu de joelhos, e riu (cuia virada na grama)
+SH[34] = ({ u, d }) => {
+  valeShow({ stopAt: null }); profAt(VPF, null, { ...KNEEL, spine: [.2 + Math.sin(u * 14) * .05, 0, 0], head: [-.2, 0, 0], lsh: [-.4, 0, .4], rsh: [-.4, 0, -.4] }, { mouth: 'smile', brows: 'up' });
+  SETS.vale.onShow(cuiaAt(new THREE.Vector3(VPF[0] - .5, .04, VPF[2] + .4), 1.6)); scene.updateMatrixWorld(true); VCLOSE(worldOf(prof().head), { dx: -.4, dy: -.2, dz: 2.6, fov: 40, ly: -.35 });
+  FR.ov.push(() => { if (u > .6) txt('HA… HA… HA…', W * .65, H * .24, { size: 54, color: '#cfd8ff', a: sm(.6, .9, u) }); });
+};
+// 35 — "O homem de capuz já sabe de ti." — todos os cata-ventos param ao mesmo tempo
+SH[35] = ({ u, d }) => {
+  const stopT = T0[35] + d * .55; valeShow({ stopAt: stopT }); profAt(VPF, null, { ...KNEEL, head: [-.3, 0, 0] }, { mouth: 'smile' }); daviAt(VDF, null, { rsh: [-.9, 0, -.3] }, { eyes: u > d * .55 ? 'big' : 'squint' }); kaelAt([VKF[0] - .7, 0, VKF[2] + .2], null, { hy: .6, lhip: [-1.4, 0, .3], rkn: [1.4, 0, 0] }, { eyes: u > d * .55 ? 'big' : 'squint' });
+  const k = ease(u / d); cam('vale', [lerp(-1, -2.4, k), lerp(1.6, 3.2, k), lerp(8, 12, k)], [1, 3.2, -6], { fov: 54 });
+  if (FR.t > stopT && FR.t < stopT + .6) FR.ov.push(() => { ov.save(); ov.globalAlpha = 1 - (FR.t - stopT) / .6; ov.strokeStyle = '#ffffff'; ov.lineWidth = 6; for (let i = 0; i < 3; i++) { ov.beginPath(); ov.arc(W / 2, H * .4, 200 + (FR.t - stopT) * 900 + i * 60, 0, TAU); ov.stroke(); } ov.restore(); });
+  FR.grade = { ...FR.grade, sat: lerp(1, .6, sm(d * .55, d * .7, u)) };
+};
+// 36 — FINAL A: no horizonte, o homem de capuz ergue a mão girando; a poeira do Olho FICA DE PÉ (o Vulto)
+SH[36] = ({ u, d }) => {
+  valeShow({ dusk: true, stopAt: T0[35] + TLS[35].dur * .55 }); FR.grade = { ...GR.gold, tint: [1.08, .9, .92], vig: .75 }; FR.bloom = .9;
+  const C0 = SETS.vale.position; const hz = [-6, 0, -60]; put(CH.hooded, 'vale', [hz[0] + 2.5, 0, hz[2] + 14], 0); CH.hooded.g.scale.multiplyScalar(1.0); pose(CH.hooded, { rsh: [-2.8, 0, -.3], rel: [-.2, 0, 0] }); face(CH.hooded, {});
+  const rise = sm(d * .25, d * .85, u); VULTO.visible = true; VULTO.position.set(C0.x + hz[0], 0, C0.z + hz[2]); VULTO.update(FR.t, .15 + .85 * rise, 34);
+  daviAt([.5, 0, 6.6], PI, {}, { eyes: 'big' }); kaelAt([-2.0, 0, 6.4], PI, {}, { eyes: 'big' });
+  const k = ease(u / d); cam('vale', [lerp(-.4, -.8, k), 1.2, lerp(9.2, 9.8, k)], [-3.5, lerp(7, 13, k), -50], { fov: 50 });
+  FR.ov.push(() => { const c = proj(wp('vale', [hz[0] + 2.5, 1.9, hz[2] + 14])); spiralFX(c[0], c[1] - 20, 40, -u * 10, sm(.2, .8, u), { col: ['#2a1a2a', '#6a4a5a'], w: 3 }); focusLines(W * .4, H * .3, .3 * rise, { color: 'rgba(20,10,20,' }); });
+};
+// 37 — CTA: parte 6
+SH[37] = ({ u, d }) => {
+  show('paint', { sub: 'mtnNight' }); const k = ease(u / d); FR.grade = GR.night; FR.bloom = .7; FR.dust = false; FR.noAO = true;
+  cam('paint', [0, lerp(7.2, 6.6, k), lerp(4, 10, k)], [0, lerp(10.2, 9.8, k), -22], { fov: 40, ap: .00005 });
+  FR.ov.push(() => { const a = sm(.75, 1.05, u); if (a) { txt('6.', W / 2, 330, { size: 240, color: '#ffe6a0', a, scale: backOut((u - .75) / .3), stroke: 14 }); spiralFX(W / 2, 330, 230, u * 2, a * .5, { w: 4, arms: 2 }); } });
+  FR.black = sm(d - .7, d - .05, u);
+};
+
+// =====================================================================
+// PÓS DE CENA
+// =====================================================================
+const LIVE = ['davi', 'kaelFull', 'profeta', 'profYoung', 'profYoungS', 'profBoy', 'ramiroYoung'];
+window.POSTFX = ({ u, d, id }) => {
+  liveCast(LIVE);
+  ['davi', 'kaelFull', 'profeta'].forEach(k => { CH[k].tintFix = FR.visTint ? (k === 'profeta' ? 0x3a3a44 : 0x2a2a34) : undefined; });
+  if (fightLive(id)) { FR.shake = Math.max(FR.shake || 0, .005); if (!FR.noPlacar) { const n = FR.t >= T0[33] + 2.0 ? 1 : 0; FR.ov.push(() => placar(n, FR.t - (T0[33] + 2.0))); } }
+  if (FR.bars) FR.ov.push(() => bars(FR.bars));
+};
