@@ -194,29 +194,29 @@ function shoe(g, w, fa, view, fd, u, k, far) {
 // MÃO: palma + 4 dedos com 2 falanges, polegar opositor, unhas e dobras; tipos relax | open | fist
 function hand(g, kind, ts, spread, curl, u, sk) {
   const dk = 'rgba(52,30,22,.85)', U = (v) => v * u;
-  const fingers = [[1.15, 3.2], [.38, 3.6], [-.38, 3.35], [-1.1, 2.7]].map(([dx, l], i) => {
-    const bx = ts * dx * Math.max(spread, .3), by = 3.5 - Math.abs(dx) * .25;
+  const fingers = [[1.2, 4.0], [.4, 4.5], [-.4, 4.2], [-1.15, 3.4]].map(([dx, l], i) => {
+    const bx = ts * dx * Math.max(spread, .3), by = 3.9 - Math.abs(dx) * .3;
     let a1 = kind === 'open' ? ts * dx * .22 : ts * dx * .05, a2 = a1 + (kind === 'open' ? -curl * .3 : curl * (.5 + i * .08));
     const m = [bx + Math.sin(a1) * l * .55, by + Math.cos(a1) * l * .55], t = [m[0] + Math.sin(a2) * l * .45, m[1] + Math.cos(a2) * l * .45];
-    return { pts: [[bx, by - .4], m, t], w: i === 3 ? .82 : .95, a2 };
+    return { pts: [[bx, by - .4], m, t], w: i === 3 ? .7 : .8, a2 };
   });
-  const thumb = kind === 'fist' ? [[ts * 1.7, 1.4], [ts * .9, 2.5], [-ts * .1, 2.7]] : [[ts * 1.6, 1.1], [ts * 2.3, 2.4], [ts * 2.5 + curl * .6, 3.7]];
+  const thumb = kind === 'fist' ? [[ts * 1.7, 1.4], [ts * .9, 2.5], [-ts * .1, 2.7]] : [[ts * 1.5, 1.2], [ts * 2.3, 2.7], [ts * 2.45 + curl * .6, 4.1]];
   const line = (pts) => { g.beginPath(); g.moveTo(U(pts[0][0]), U(pts[0][1])); pts.slice(1).forEach(q => g.lineTo(U(q[0]), U(q[1]))); };
   g.lineCap = g.lineJoin = 'round';
-  const palm = () => { g.beginPath(); g.moveTo(U(-1.55), U(-.2)); g.lineTo(U(1.55), U(-.2)); g.quadraticCurveTo(U(2.05), U(1.6), U(1.85), U(3.4)); g.quadraticCurveTo(U(0), U(4), U(-1.85), U(3.4)); g.quadraticCurveTo(U(-2.05), U(1.6), U(-1.55), U(-.2)); g.closePath(); };
+  const palm = () => { g.beginPath(); g.moveTo(U(-1.55), U(-.2)); g.lineTo(U(1.55), U(-.2)); g.quadraticCurveTo(U(2.0), U(1.8), U(1.75), U(3.8)); g.quadraticCurveTo(U(0), U(4.3), U(-1.75), U(3.8)); g.quadraticCurveTo(U(-2.0), U(1.8), U(-1.55), U(-.2)); g.closePath(); };
   if (kind === 'fist') {
-    blob(g, palm, sk, u * .6, false);
-    for (let i = 0; i < 4; i++) { const xx = ts * (1.2 - i * .8) * Math.max(spread, .45); g.beginPath(); g.ellipse(U(xx), U(3.6), U(.55), U(.75), 0, 0, 2 * PI); g.fillStyle = sk; g.fill(); g.strokeStyle = dk; g.lineWidth = U(.32); g.stroke(); }
+    blob(g, palm, sk, u * .45, false);
+    for (let i = 0; i < 4; i++) { const xx = ts * (1.2 - i * .8) * Math.max(spread, .45); g.beginPath(); g.ellipse(U(xx), U(3.9), U(.5), U(.7), 0, 0, 2 * PI); g.fillStyle = sk; g.fill(); g.strokeStyle = dk; g.lineWidth = U(.32); g.stroke(); }
     line(thumb); g.strokeStyle = dk; g.lineWidth = U(1.5); g.stroke(); line(thumb); g.strokeStyle = sk; g.lineWidth = U(1.1); g.stroke();
     return;
   }
   // contornos primeiro, palma por cima, recheio dos dedos por último: silhueta única
-  [thumb, ...fingers.map(f => f.pts)].forEach((pts, i) => { line(pts); g.strokeStyle = dk; g.lineWidth = U((i ? fingers[i - 1].w : 1.15) + .5); g.stroke(); });
-  blob(g, palm, sk, u * .6, false);
-  [thumb, ...fingers.map(f => f.pts)].forEach((pts, i) => { line(pts); g.strokeStyle = sk; g.lineWidth = U(i ? fingers[i - 1].w : 1.15); g.stroke(); });
+  [thumb, ...fingers.map(f => f.pts)].forEach((pts, i) => { line(pts); g.strokeStyle = dk; g.lineWidth = U((i ? fingers[i - 1].w : 1.0) + .36); g.stroke(); });
+  blob(g, palm, sk, u * .45, false);
+  [thumb, ...fingers.map(f => f.pts)].forEach((pts, i) => { line(pts); g.strokeStyle = sk; g.lineWidth = U(i ? fingers[i - 1].w : 1.0); g.stroke(); });
   g.strokeStyle = 'rgba(120,60,30,.45)'; g.lineWidth = U(.18);
   fingers.forEach(f => { const m = f.pts[1]; g.beginPath(); g.moveTo(U(m[0] - .3), U(m[1])); g.lineTo(U(m[0] + .3), U(m[1])); g.stroke(); }); // dobras das falanges
-  if (spread > .5) { g.fillStyle = 'rgba(255,232,214,.75)'; fingers.forEach(f => { const t = f.pts[2]; g.beginPath(); g.ellipse(U(t[0] - Math.sin(f.a2) * .35), U(t[1] - Math.cos(f.a2) * .35), U(.28), U(.36), -f.a2, 0, 2 * PI); g.fill(); }); }
+  if (spread > .5) { g.fillStyle = 'rgba(255,232,214,.5)'; fingers.forEach(f => { const t = f.pts[2]; g.beginPath(); g.ellipse(U(t[0] - Math.sin(f.a2) * .2), U(t[1] - Math.cos(f.a2) * .2), U(.22), U(.27), -f.a2, 0, 2 * PI); g.fill(); }); }
   g.strokeStyle = 'rgba(120,60,30,.3)'; g.lineWidth = U(.2); g.beginPath(); g.moveTo(U(ts * 1.2), U(.6)); g.quadraticCurveTo(U(ts * .4), U(1.6), U(ts * .6), U(2.8)); g.stroke(); // tendão/volume do dorso
 }
 function gait(ph, run = 0) {
@@ -275,7 +275,7 @@ if (MODE === 'sheet') {
   person(G, 420, 1800, 860, '34', { rsh: 2.5, rel: .55, rorb: true, t: 1.3, lsh: -.5, lel: -.6, lhip: -.18, rhip: .2, rkn: .1, lean: 1.5, face: { brow: 1, mouth: 'grit' } });
   // close dos sapatos
   G.save(); G.beginPath(); G.roundRect(640, 1000, 410, 620, 30); G.fillStyle = 'rgba(30,16,10,.55)'; G.fill(); G.strokeStyle = '#ffd34a'; G.lineWidth = 4; G.stroke(); G.clip();
-  G.fillStyle = 'rgba(0,0,0,.001)'; [['relax', 720, 1150, 1], ['open', 940, 1150, 1], ['fist', 720, 1420, 1], ['relax', 940, 1420, .38]].forEach(([kd, hx, hy, sp]) => { G.save(); G.translate(hx, hy - 90); hand(G, kd, 1, sp, sp < .5 ? .5 : 0, 36, DAVI.skin); G.restore(); }); G.restore();
+  G.fillStyle = 'rgba(0,0,0,.001)'; [['relax', 745, 1040, 1], ['open', 945, 1040, 1], ['fist', 745, 1320, 1], ['relax', 945, 1320, .38]].forEach(([kd, hx, hy, sp]) => { G.save(); G.translate(hx, hy); hand(G, kd, 1, sp, sp < .5 ? .5 : 0, 22, DAVI.skin); G.restore(); }); G.restore();
   G.font = 'bold 36px sans-serif'; G.fillStyle = '#ffd34a'; G.strokeStyle = '#1a0e08'; G.lineWidth = 8; G.textAlign = 'center'; G.strokeText('MÃOS', 845, 1670); G.fillText('MÃOS', 845, 1670);
   if (0) person(G, 840, 1800, 640, '34', { hy: -20, lhip: -1.2, lkn: 1.2, rhip: .15, rkn: 1.35, lean: -4, hx: -3, tilt: -.3, rsh: -.5, rel: -1.7, lsh: -.15, lel: -.35, face: { hurt: true, mouth: 'o', brow: -1, noLoupe: true } });
   G.font = 'bold 40px sans-serif'; G.fillStyle = '#ffd34a'; G.strokeStyle = '#1a0e08'; G.lineWidth = 8;
