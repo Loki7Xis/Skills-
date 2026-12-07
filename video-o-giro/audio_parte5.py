@@ -38,7 +38,7 @@ add(sfx, at(11, 1.0), loopnoise(1.2, 2000, 6000, .05)); add(sfx, at(13, .1), who
 add(sfx, s(17), spin(SD[17] + SD[18] * .5, 200, .07)); add(sfx, at(18, SD[18] * .5), shimmer(SD[18] * .5), .6); add(sfx, s(19), spin(SD[19], 200, .07))
 # 20–25: a luta começa
 add(sfx, s(20), loopnoise(e(33) - s(20), 80, 400, .04, am=.15))
-add(sfx, at(20, .4), woodcrack() if 'woodcrack' in dir() else thud(), .6); add(sfx, at(20, 1.5), spin(.9, 200, .08, rise=.8)); add(sfx, at(20, 2.5), whoosh(.6, 400, 4000, .6))
+add(sfx, at(20, .4), woodcrack() if 'woodcrack' in dir() else thud(), .6); add(sfx, at(20, 1.2), spin(.8, 200, .08, rise=.8)); add(sfx, at(20, 2.0), whoosh(.6, 400, 4000, .6))
 for p in (.4, 1.7, 2.9): add(sfx, at(21, p), whoosh(.3, 900, 5000, .5)); add(sfx, at(21, p + .55), glass(), .8)
 for t0 in (1.05, 2.25): add(sfx, at(21, t0 - .4), spin(.35, 220, .07)); add(sfx, at(21, t0), whoosh(.4, 500, 4000, .5))
 add(sfx, at(21, 3.6), loopnoise(.6, 1500, 4000, .04))

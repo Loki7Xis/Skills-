@@ -422,12 +422,12 @@ function flySph(i, a, b, q, bend = .4, k = 1, spin = 40, trail = true) { const B
 const fightLive = (id) => [20, 21, 22, 23, 24, 25, 26, 30, 31, 32, 33].includes(id);
 // 20 — o Kael arrebenta a corda, gira as pedras na palma e arremessa
 SH[20] = ({ u, d }) => {
-  barShow(); const rip = sm(.2, .6, u), up = sm(.6, 1.3, u), ant = sm(1.5, 2.3, u), thr = sm(2.35, 2.5, u);
-  const kp = [lerp(VK[0], VKF[0], up), 0, lerp(VK[2], VKF[2], up)]; kaelAt(kp, null, up < 1 ? { ...SIT, hy: lerp(.62, .9, up), ...(rip < 1 ? TIED : { lsh: [-.5, 0, .9], rsh: [-.5, 0, -.9] }) } : u < 2.35 ? { ...THROW(-.35 * ant, 0), lsh: [-.6, 0, .3] } : THROW(thr, 0), { eyes: 'squint', mouth: 'line' });
+  barShow(); const rip = sm(.15, .5, u), up = sm(.5, 1.1, u), ant = sm(1.2, 1.9, u), thr = sm(1.95, 2.1, u);
+  const kp = [lerp(VK[0], VKF[0], up), 0, lerp(VK[2], VKF[2], up)]; kaelAt(kp, null, up < 1 ? { ...SIT, hy: lerp(.62, .9, up), ...(rip < 1 ? TIED : { lsh: [-.5, 0, .9], rsh: [-.5, 0, -.9] }) } : u < 1.95 ? { ...THROW(-.35 * ant, 0), lsh: [-.6, 0, .3] } : THROW(thr, 0), { eyes: 'squint', mouth: 'line' });
   profAt(VPF, null, { lsh: [-1.0, 0, .3], lel: [-1.2, 0, 0] }, { mouth: 'smile' }); daviAt(VDF, null, { lsh: [-.6, 0, .3], rsh: [-.6, 0, -.3] }, { eyes: 'big', mouth: 'o' });
   scene.updateMatrixWorld(true); SETS[ACT].onShow({ cuia: worldOf(prof().ltip).sub(SETS[ACT].position).add(new THREE.Vector3(0, .06, 0)) });
-  const h = worldOf(kael().rtip); if (u < 2.5) { const s = KST[0]; s.visible = up >= 1; s.position.copy(h).add(new THREE.Vector3(0, .05, 0)); s.rotation.y = u * 30; } else stoneFly(0, h, worldOf(prof().head).add(new THREE.Vector3(-.05, .05, .3)), (u - 2.5) / .9, .1, .02);
-  VSIDE({ x: .15, lx: .15, z: 8.8 }); FR.ov.push(() => { if (rip > 0 && rip < 1) onoma('CRÉC!', W * .25, H * .4, FR.t - u + .4, { size: 110, c1: '#ffffff', c2: '#c9965e' }); if (ant > 0 && u < 2.5) { const c = proj(h.toArray()); spiralFX(c[0], c[1], 70, -u * 14, ant, { col: RED, w: 4 }); } });
+  const h = worldOf(kael().rtip); if (u < 2.1) { const s = KST[0]; s.visible = up >= 1; s.position.copy(h).add(new THREE.Vector3(0, .05, 0)); s.rotation.y = u * 30; } else stoneFly(0, h, worldOf(prof().head).add(new THREE.Vector3(-.05, .05, .3)), (u - 2.1) / .9, .1, .02);
+  VSIDE({ x: .15, lx: .15, z: 8.8 }); FR.ov.push(() => { if (rip > 0 && rip < 1) onoma('CRÉC!', W * .25, H * .4, FR.t - u + .4, { size: 110, c1: '#ffffff', c2: '#c9965e' }); if (ant > 0 && u < 2.1) { const c = proj(h.toArray()); spiralFX(c[0], c[1], 70, -u * 14, ant, { col: RED, w: 4 }); } });
 };
 // 21 — um passo pro lado, e outro, e outro (cuia na mão, sem derramar); congela no quase-acerto
 SH[21] = ({ u: u0, d }) => {
