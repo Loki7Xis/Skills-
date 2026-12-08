@@ -589,7 +589,7 @@ SH[21] = ({ u: u0, d }) => {
   dAt(seqV(u, [[0, [.2, 0, 2.4]], [REL - .1, [.2, 0, 2.4]], [REL + .2, [.5, 0, 2.1]]]), null, seq(u, [[0, GUARD_D], [.5, WIND_D], [REL - .2, { ...WIND_D, spine: [-.35, .85, 0], hy: .84 }], [REL, REL_D], [REL + .45, FOLL_D], [T4 - .7, FOLL_D], [T4 - .2, CATCH_D], [T4 + .5, GUARD_D], [T5, breathe({ ...GUARD_D, hy: .92, lkn: [.25, 0, 0], rkn: [.2, 0, 0], spine: [.05, 0, 0], rsh: [-1.0, 0, -.3] }, u)]]), { eyes: 'squint', brows: 'angry', mouth: 'line', hurt: 3 });
   kAt([KP[0] - .2, 0, KP[2] - .2], null, u < T5 ? { hy: .45, spine: [-.6, 0, .4], lsh: [-1.6, 0, .9], lhip: [-1.4, 0, .3], rkn: [1.2, 0, 0] } : { lsh: [-1.4, 0, .6], spine: [.2, 0, .2], hy: .85 }, { eyes: 'squint', hurt: 2 });
   const sitK = sm(T4, T5, u); const pp = [lerp(pFrom[0], pWall[0], easeOut(push)), 0, lerp(pFrom[2], pWall[2], easeOut(push))];
-  pAt(pp, null, seq(u, [[0, GUARD_P], [BR - .3, GUARD_P], [BR + .1, { ...GUARD_P, spine: [-.25, 0, 0], head: [-.35, 0, 0], hy: .86 }], [HIT - .7, BLOCK_P], [HIT, BLOCK_P], [HIT + .06, HIT_P], [WALL, HIT_P], [WALL + .2, { ...HURT, spine: [-.4, 0, .15] }], [T4, { ...HURT, spine: [-.3, 0, .1] }], [T5, PSIT]]), u < HIT ? { mouth: 'o', brows: 'up' } : { eyes: 'big', mouth: 'o', brows: 'up' });
+  pAt(pp, faceTo(pp, DP) + 1.35 * sitK, seq(u, [[0, GUARD_P], [BR - .3, GUARD_P], [BR + .1, { ...GUARD_P, spine: [-.25, 0, 0], head: [-.35, 0, 0], hy: .86 }], [HIT - .7, BLOCK_P], [HIT, BLOCK_P], [HIT + .06, HIT_P], [WALL, HIT_P], [WALL + .2, { ...HURT, spine: [-.4, 0, .15] }], [T4, { ...HURT, spine: [-.3, 0, .1] }], [T5, PSIT]]), u < HIT ? { mouth: 'o', brows: 'up' } : { eyes: 'big', mouth: 'o', brows: 'up' });
   scene.updateMatrixWorld(true); const h = handD(), chest = worldOf(prof().spine).add(new THREE.Vector3(0, .4, 0)); const bMid = v3(wp('patio', [1.0, 1.25, 1.4]));
   // boleadeiras: chegam e viram pó em BR
   if (u < BR) bolasFly(v3(wp('patio', [1.6, 1.5, .4])), bMid, sm(0, BR, u) * .9 + .1); else BOLA.visible = false;
@@ -654,8 +654,8 @@ SH[30] = ({ u, d }) => {
 const PSIT = { ...KNEE1, hy: .45, spine: [-.3, 0, 0], lsh: [-.5, 0, .6], rsh: [-.5, 0, -.6], lhip: [-1.5, 0, .2], rhip: [-1.5, 0, -.2], lkn: [1.6, 0, 0], rkn: [1.5, 0, 0] };
 const PW = [2.0, 0, -2.4];
 const profV = (stage) => stage === 0 ? CH.profeta : stage === 1 ? CH.profOld1 : CH.profOld2;
-function profSit(stage, o = {}, f = {}, hatOn = true) { const P = profV(stage); put(P, 'patio', PW, faceTo(PW, [.2, 0, 2.4])); pose(P, { ...PSIT, ...o }); face(P, { mouth: 'line', ...f }); if (!hatOn && P.hat) P.hat.visible = false; return P; }
-function chestMark(P, k = 1, clock = 0) { scene.updateMatrixWorld(true); const c = worldOf(P.spine).add(new THREE.Vector3(.0, .38, .08)); FR.ov.push(() => { const p = scr(c), R = 46; ov.save(); ov.globalAlpha = k; bands(g => goldArm(g, p[0], p[1], 6, 0, 3.2 * PI, -FR.t * 2), 16, k); ov.restore();
+function profSit(stage, o = {}, f = {}, hatOn = true) { const P = profV(stage); put(P, 'patio', PW, faceTo(PW, [.2, 0, 2.4]) + 1.35); pose(P, { ...PSIT, ...o }); face(P, { mouth: 'line', ...f }); if (!hatOn && P.hat) P.hat.visible = false; return P; }
+function chestMark(P, k = 1, clock = 0) { scene.updateMatrixWorld(true); const c = worldOf(P.spine).add(new THREE.Vector3(.0, .6, .08)); FR.ov.push(() => { const p = scr(c), R = 46; ov.save(); ov.globalAlpha = k; bands(g => goldArm(g, p[0], p[1], 6, 0, 3.2 * PI, -FR.t * 2), 16, k); ov.restore();
   if (clock > 0) { ov.save(); ov.translate(p[0], p[1]); ov.globalAlpha = clock; ov.strokeStyle = '#2a1406'; ov.lineWidth = 12; ov.beginPath(); ov.arc(0, 0, R * 2, 0, TAU); ov.stroke(); ov.strokeStyle = '#ffe080'; ov.lineWidth = 5; ov.stroke();
     for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; ov.beginPath(); ov.moveTo(Math.cos(a) * R * 1.7, Math.sin(a) * R * 1.7); ov.lineTo(Math.cos(a) * R * 1.95, Math.sin(a) * R * 1.95); ov.stroke(); }
     const sp = FR.t * 40 * clock; ov.lineCap = 'round'; ov.strokeStyle = '#fff6d0'; ov.lineWidth = 8; ov.beginPath(); ov.moveTo(0, 0); ov.lineTo(Math.cos(sp) * R * 1.6, Math.sin(sp) * R * 1.6); ov.stroke(); ov.lineWidth = 11; ov.beginPath(); ov.moveTo(0, 0); ov.lineTo(Math.cos(sp / 12) * R, Math.sin(sp / 12) * R); ov.stroke(); ov.restore(); } }); return c; }
@@ -712,8 +712,15 @@ SH[43] = ({ u, d }) => { show('neve'); FR.grade = { ...GR.cold, sat: .7, vig: .8
 // =====================================================================
 // PÓS DE CENA
 // =====================================================================
+// ninguém atravessa o chão: depois da pose, sobe o boneco até o pé (ou o corpo deitado) ficar em cima do chão
+const BX = new THREE.Box3();
+function groundFix(Hm, laid) { if (!Hm?.g.visible || Hm.hiddenLeg?.visible === false) return; Hm.g.updateMatrixWorld(true); let minY = Infinity;
+  if (laid) { BX.setFromObject(Hm.g); minY = BX.min.y; } else Hm.shoes.forEach(m => { BX.setFromObject(m); minY = Math.min(minY, BX.min.y); });
+  const P0 = SETS[ACT]?.position, rz = P0 ? Hm.g.position.z - P0.z : 0, rx = P0 ? Hm.g.position.x - P0.x : 0; const floor = ACT === 'patio' && rz < -1.25 && Math.abs(rx) < 5.2 ? .125 : .005; if (minY < floor) Hm.g.position.y += floor - minY; }
 window.POSTFX = ({ u, d, id }) => {
   (FR.lay || []).forEach(([Hm, r, l]) => layDown(Hm, r, l));
   liveCast(LIVE6);
+  const laid = new Set((FR.lay || []).filter(([, r]) => Math.abs(r) > .3).map(([Hm]) => Hm));
+  LIVE6.forEach(k => groundFix(CH[k], laid.has(CH[k])));
   if (FR.bars) FR.ov.push(() => bars(FR.bars));
 };
