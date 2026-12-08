@@ -238,6 +238,8 @@ function drawNailHand(u, { grow = 1, tremble = 0, glow = 1, fire = 0 } = {}) {
   ov.save(); const BASE = ov.getTransform(); const g0 = ov.createRadialGradient(W * .42, H * .34, 40, W * .5, H * .5, H * .75); g0.addColorStop(0, '#5a1a1e'); g0.addColorStop(.5, '#2a0c10'); g0.addColorStop(1, '#08040a'); ov.fillStyle = g0; ov.fillRect(0, 0, W, H);
   focusLines(W * .4, H * .33, .8, { color: 'rgba(255,150,110,', inner: .16, n: 90, seed: 9 }); halftone(.6, '120,30,30');
   const jx = Math.sin(u * 70) * 9 * tremble, jy = Math.cos(u * 55) * 6 * tremble; ov.translate(W * .58 + jx, H * .62 + jy); ov.rotate(-.18); ov.scale(1.15, 1.15);
+  const nailTip = (w, L) => { const p = P2(q => { q.moveTo(-w * .4, -L + w * .3); q.quadraticCurveTo(-w * .44, -L - w * .34, 0, -L - w * .4); q.quadraticCurveTo(w * .44, -L - w * .34, w * .4, -L + w * .3); q.quadraticCurveTo(0, -L + w * .1, -w * .4, -L + w * .3); q.closePath(); });
+    ov.fillStyle = '#f8d4cc'; ov.fill(p); ov.strokeStyle = '#8a4a2c'; ov.lineWidth = 3; ov.stroke(p); ov.fillStyle = '#fff4ee'; ov.beginPath(); ov.ellipse(0, -L - w * .26, w * .3, w * .1, 0, 0, TAU); ov.fill(); ov.fillStyle = 'rgba(255,255,255,.85)'; ov.beginPath(); ov.ellipse(-w * .14, -L - w * .08, w * .1, w * .05, -.3, 0, TAU); ov.fill(); };
   // mão aberta no estilo da referência: palma de frente, dedos longos e finos, traço fino, pele em degradê suave, linhas da palma
   const SKIN = (x0, y0, x1, y1) => { const g = ov.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#ffd9b4'); g.addColorStop(.5, '#f2b98a'); g.addColorStop(1, '#d4955f'); return g; };
   const soft = (path, x0, y0, x1, y1) => { ov.fillStyle = SKIN(x0, y0, x1, y1); ov.fill(path); ov.strokeStyle = '#a8653c'; ov.lineWidth = 3.5; ov.lineJoin = 'round'; ov.stroke(path); };
@@ -249,9 +251,10 @@ function drawNailHand(u, { grow = 1, tremble = 0, glow = 1, fire = 0 } = {}) {
   const fingers = [[-112, -168, -.16, 330, 62], [-35, -190, -.04, 370, 64], [42, -188, .07, 345, 60], [112, -165, .2, 275, 54]];
   fingers.forEach(([x, y, r, L, w], i) => { ov.save(); ov.translate(x, y); ov.rotate(r); const f = P2(p => p.roundRect(-w / 2, -L, w, L + 30, w / 2)); soft(f, -w / 2, -L, w / 2, 30);
     ov.strokeStyle = 'rgba(168,101,60,.55)'; ov.lineWidth = 2.5; [.38, .68].forEach(k => { ov.beginPath(); ov.moveTo(-w * .32, -L * k); ov.quadraticCurveTo(0, -L * k + 6, w * .32, -L * k); ov.stroke(); });
-    ov.fillStyle = 'rgba(255,240,225,.5)'; ov.beginPath(); ov.ellipse(-w * .15, -L * .55, w * .12, L * .25, 0, 0, TAU); ov.fill(); ov.restore(); });
+    ov.fillStyle = 'rgba(255,240,225,.5)'; ov.beginPath(); ov.ellipse(-w * .15, -L * .55, w * .12, L * .25, 0, 0, TAU); ov.fill();
+    if (!(i === 0 && glow > .2 && fire < .05)) nailTip(w, L); ov.restore(); });
   // polegar saindo para a esquerda
-  ov.save(); ov.translate(-150, 40); ov.rotate(-.85); const th = P2(p => p.roundRect(-34, -230, 68, 250, 34)); soft(th, -34, -230, 34, 20); ov.strokeStyle = 'rgba(168,101,60,.55)'; ov.lineWidth = 2.5; ov.beginPath(); ov.moveTo(-22, -120); ov.quadraticCurveTo(0, -112, 22, -120); ov.stroke(); ov.restore();
+  ov.save(); ov.translate(-150, 40); ov.rotate(-.85); const th = P2(p => p.roundRect(-34, -230, 68, 250, 34)); soft(th, -34, -230, 34, 20); nailTip(68, 230); ov.strokeStyle = 'rgba(168,101,60,.55)'; ov.lineWidth = 2.5; ov.beginPath(); ov.moveTo(-22, -120); ov.quadraticCurveTo(0, -112, 22, -120); ov.stroke(); ov.restore();
   // linhas da palma
   ov.strokeStyle = 'rgba(168,101,60,.7)'; ov.lineWidth = 3; ov.beginPath(); ov.moveTo(-140, -70); ov.bezierCurveTo(-60, -60, 40, -90, 150, -110); ov.stroke(); ov.beginPath(); ov.moveTo(-145, -20); ov.bezierCurveTo(-80, -10, 0, 0, 90, -40); ov.stroke(); ov.beginPath(); ov.moveTo(-60, -40); ov.bezierCurveTo(-110, 40, -100, 140, -60, 200); ov.stroke();
   // luz quente na palma (o giro que cura acordando)
