@@ -2,6 +2,8 @@
 
 **Formato:** vertical 1080×1920, cerca de 3:40. **Abre com 1:30 de luta** (fala curta e espaçada por cima da ação), depois 2:10 de explicação, morte do Profeta e gancho. Narração ElevenLabs (mesma voz da Parte 5), legendas de 1 a 3 palavras.
 
+**Reflexão (v5):** o Davi não pensa no cosmos; pensa no próprio giro (a pedra na palma, o sino que virou esfera, os sulcos que ele gravou) e percebe que, sem saber, gravou a espiral na proporção áurea. Inspiração de estrutura: em Steel Ball Run o Golden Spin vem de usar a proporção áurea como escala do giro; aqui a escala nasce do olho de relojoeiro do Davi (nada copiado).
+
 **O que muda na v3 (pedido do usuário):**
 - O episódio **começa com 1:30 de luta**, sem introdução: **o Profeta arremessa o Davi e o Kael pela janela do bolicho** (a luta já vinha de antes) e a luta continua **do lado de fora**, no pátio de terra da frente, ao entardecer.
 - Técnica: **Golden Spin: Breaker Ball**. Sem Stand, sem vulto: só a esfera.
@@ -31,8 +33,8 @@ Fala curta, só nos respiros da ação. Os tempos são de tela.
 |---|---|---|---|---|
 | 1 | 0:00 | "E se tu tivesse só mais um giro antes de morrer?" | **A janela do bolicho estoura por dentro:** o Davi e o Kael atravessam o vidro em câmera lenta, arremessados pelo Profeta, e caem no pátio de terra. **Plano rente ao chão**: o Davi caído, a esfera de bronze rolando devagar até a mão dele. A luz quente do lampião sai pela janela quebrada; fora, céu de entardecer. | Vidro estourando, cacos girando no ar, coração lento. |
 | 2 | 0:04 | — | **Close extremo** nos dedos do Davi tocando a esfera. Os sulcos em espiral da esfera refletem a chama. | Um "tum" de coração. |
-| 3 | 0:06 | "A galáxia gira. O furacão gira. O sangue gira dentro do coração." | **Três flashes de 1 s** sobre o olho do Davi: galáxia, furacão, coração com o sangue em redemoinho. | Cortes no ritmo do coração. |
-| 4 | 0:10 | "O Davi entendeu: o giro nunca foi da mão. A mão só segue." | **Contra-plongée** (câmera baixa): o Davi se levanta contra a luz do lampião; silhueta com contorno dourado. | Contraluz, música entra. |
+| 3 | 0:06 | "Caído, o Davi pensou no giro. Na pedra que girava na palma. No sino que virou esfera. Nos sulcos que ele mesmo gravou." | **Três lembranças em sépia** sobre o olho do Davi: a pedra girando na palma (Parte 1), o sino derretendo em esfera e a lupa gravando os sulcos (Parte 4). | Cortes no ritmo do coração. |
+| 4 | 0:13 | "Ele nunca mediu aquela espiral. Gravou no olho, como relojoeiro. E sem perceber, gravou a proporção áurea." | **Contra-plongée** (câmera baixa): o Davi se levanta contra a luz do lampião; silhueta com contorno dourado. | Contraluz, música entra. |
 | 5 | 0:15 | "'Ainda de pé, guri?'" | O Profeta sai pela porta do bolicho. **Plano por cima do ombro** dele: gira as boleadeiras acima da cabeça; o Davi pequeno, ao fundo, no pátio. | Zumbido do couro, sombra das boleadeiras no chão de terra. |
 | 6 | 0:18 | — | **Close na palma do Davi:** a esfera começa a girar; arcos dourados de rotação em espiral 1,618 em volta dela, a esfera visível e girando. | Zumbido agudo subindo. |
 | 7 | 0:21 | "Golden Spin." | **Plano médio frontal**, o chão tremendo, os cacos de vidro vibrando na terra, poeira subindo. | Título gigante **GOLDEN SPIN**. |
@@ -62,8 +64,8 @@ Fala curta, só nos respiros da ação. Os tempos são de tela.
 | 26 | "Mas por que só agora o Davi conseguiu?" | Congela no Davi; a imagem vira um esboço. | Corte para o fundo escuro. |
 | 27 | "Na real, a espiral que tu vê no girassol tem um número: um vírgula seiscentos e dezoito. A proporção áurea." | Um retângulo dourado se divide em quadrado + retângulo menor, várias vezes. | Cartela "1,618". |
 | 28 | "Liga os cantos dos quadrados e sai uma espiral que nunca termina." | A espiral áurea se desenha pelos quadrados. | Traço dourado. |
-| 29 | "É o padrão das sementes do girassol, a 137,5 graus uma da outra. E espirais parecidas aparecem na concha, no furacão e na galáxia." | A espiral sobreposta ao girassol, depois à concha, ao furacão e à galáxia. | Cortes rápidos. |
-| 30 | "O Davi girou a esfera seguindo essa espiral. Um giro assim não bamboleia. Pro Profeta, era como tentar enxergar o vento." | Visão do Profeta: o vazio dourado no lugar do Davi. | Tela cinza. |
+| 29 | "É o padrão das sementes do girassol, a 137,5 graus uma da outra. O mesmo número que o monge desenhou no verso do pergaminho." | A espiral sobreposta ao girassol, depois à concha, ao furacão e à galáxia. | Cortes rápidos. |
+| 30 | "Os sulcos da esfera seguiam essa espiral. Um giro assim não bamboleia. Pro Profeta, era como tentar enxergar o vento." | Visão do Profeta: o vazio dourado no lugar do Davi. | Tela cinza. |
 
 ### PARTE C: o relógio do corpo e a morte do Profeta (2:15 a 2:55)
 

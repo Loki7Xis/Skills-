@@ -462,23 +462,44 @@ function drawHeart(t, a = 1, labels = false) { const cx = W / 2, cy = H * .46; o
     const th = 4.6 + k * 2.1 - t * 4, rr = 140; const ex = 70 + Math.cos(th) * rr, ey = 40 + Math.sin(th) * rr * 1.2; ov.fillStyle = '#ff8a7a'; ov.beginPath(); ov.arc(ex, ey, 12, 0, TAU); ov.fill(); }
   ov.restore(); if (labels) { txt('VÓRTICE DO CORAÇÃO', W / 2, 300, { size: 64, color: '#ffc21a', a }); } }
 function irisMask(k) { if (k <= 0) return; ov.save(); ov.fillStyle = '#000'; ov.beginPath(); ov.rect(0, 0, W, H); ov.ellipse(W / 2, H * .45, W * .6 * k, H * .42 * k, 0, 0, TAU, true); ov.fill('evenodd'); ov.restore(); }
+// lembranças do giro (sépia, desenhadas): a pedra na palma, o sino que virou esfera, os sulcos gravados com a lupa
+function sepiaPaper(a) { ov.save(); ov.globalAlpha = a; ov.fillStyle = '#2a1c10'; ov.fillRect(0, 0, W, H); const g = ov.createRadialGradient(W / 2, H * .45, 60, W / 2, H * .45, H * .6); g.addColorStop(0, '#d8b888'); g.addColorStop(1, '#5a3c20'); ov.fillStyle = g; ov.fillRect(0, 0, W, H); ov.restore(); }
+function engravedSpiral(cx, cy, R, rot, k, col = '#3a2008', w = 7, sq = .9) { ov.save(); ov.strokeStyle = col; ov.lineWidth = w; ov.lineCap = 'round'; ov.beginPath(); const th1 = 3.2 * PI * k;
+  for (let i = 0; i <= 90; i++) { const th = th1 * i / 90, r = R * .06 * Math.pow(PHI, th / (PI / 2)); if (r > R * .95) break; const x = cx + Math.cos(th + rot) * r, y = cy + Math.sin(th + rot) * r * sq; i ? ov.lineTo(x, y) : ov.moveTo(x, y); } ov.stroke(); ov.restore(); }
+function drawMemStone(t, a) { sepiaPaper(a); const cx = W / 2, cy = H * .5; ov.save(); ov.globalAlpha = a; ov.fillStyle = '#e8c49a'; ov.strokeStyle = '#3a2410'; ov.lineWidth = 8;
+  ov.beginPath(); ov.ellipse(cx, cy + 90, 300, 170, 0, 0, TAU); ov.fill(); ov.stroke(); [-200, -80, 40, 160].forEach((x, i) => { ov.beginPath(); ov.ellipse(cx + x, cy - 70 - (i % 3) * 14, 50, 120, 0, 0, TAU); ov.fill(); ov.stroke(); });
+  ov.fillStyle = '#8a7a68'; ov.beginPath(); ov.arc(cx, cy + 40, 95, 0, TAU); ov.fill(); ov.stroke(); engravedSpiral(cx, cy + 40, 95, -t * 9, 1, '#f4e4c8', 6); ov.restore(); filmFX(.8 * a); txt('A PEDRA NA PALMA', W / 2, H * .2, { size: 60, color: '#f4e4c8', a }); }
+function drawMemBell(t, k, a) { sepiaPaper(a); const cx = W / 2, cy = H * .48; ov.save(); ov.globalAlpha = a; ov.fillStyle = '#c8922e'; ov.strokeStyle = '#3a2008'; ov.lineWidth = 8; const m = sm(.2, .9, k);
+  ov.beginPath(); const hw = lerp(230, 150, m), top = lerp(-260, -150, m), bot = lerp(200, 150, m); ov.moveTo(cx - hw * .45, cy + top); ov.bezierCurveTo(cx - hw * .5, cy - 40, cx - hw, cy + bot * .6, cx - hw * (1 - m * .3), cy + bot); ov.lineTo(cx + hw * (1 - m * .3), cy + bot); ov.bezierCurveTo(cx + hw, cy + bot * .6, cx + hw * .5, cy - 40, cx + hw * .45, cy + top); ov.closePath();
+  if (m > .8) { ov.beginPath(); ov.arc(cx, cy, 150, 0, TAU); } ov.fill(); ov.stroke(); ov.globalAlpha = a * (1 - m) * .8; ov.fillStyle = '#ff9a2a'; for (let i = 0; i < 8; i++) { ov.beginPath(); ov.ellipse(cx - 120 + i * 34, cy + bot + 20 + (i % 3) * 18, 10, 26, 0, 0, TAU); ov.fill(); } ov.restore(); filmFX(.8 * a); txt('O SINO VIROU ESFERA', W / 2, H * .2, { size: 60, color: '#f4e4c8', a }); }
+function drawMemEngrave(t, k, a) { sepiaPaper(a); const cx = W / 2, cy = H * .48, R = 230; ov.save(); ov.globalAlpha = a; ov.fillStyle = '#c8922e'; ov.strokeStyle = '#3a2008'; ov.lineWidth = 8; ov.beginPath(); ov.arc(cx, cy, R, 0, TAU); ov.fill(); ov.stroke();
+  engravedSpiral(cx, cy, R, .3, sm(0, 1, k), '#3a2008', 9); // lupa
+  const th = 3.2 * PI * sm(0, 1, k), r = R * .06 * Math.pow(PHI, th / (PI / 2)), tx = cx + Math.cos(th + .3) * Math.min(r, R * .95), ty = cy + Math.sin(th + .3) * Math.min(r, R * .95) * .9;
+  ov.strokeStyle = '#2a1408'; ov.lineWidth = 16; ov.beginPath(); ov.moveTo(tx, ty); ov.lineTo(tx + 220, ty + 260); ov.stroke(); ov.lineWidth = 10; ov.fillStyle = 'rgba(230,240,240,.35)'; ov.beginPath(); ov.arc(cx - 260, cy - 300, 110, 0, TAU); ov.fill(); ov.stroke(); ov.restore();
+  filmFX(.8 * a); txt('OS SULCOS QUE ELE GRAVOU', W / 2, H * .2, { size: 56, color: '#f4e4c8', a }); }
 SH[3] = ({ u, d }) => {
-  PS(); dAt(DP, 0, LIE, { eyes: 'squint', hurt: 3 }); layDown(davi(), 1.45); scene.updateMatrixWorld(true); const hd = worldOf(davi().head); VCLOSE(hd, { dx: .1, dy: .05, dz: .5, fov: 24, roll: .3 });
-  const seg = d / 3, i = Math.min(2, Math.floor(u / seg)), uu = u - i * seg; FR.dust = false;
-  FR.ov.push(() => { const a = sm(0, .15, uu) * (1 - sm(seg - .12, seg, uu) * (i < 2 ? 1 : 0)); [drawGalaxy, drawHurricane, drawHeart][i](u, a); irisMask(1 - .15 * Math.sin(uu * 2)); txt(['GALÁXIA', 'FURACÃO', 'CORAÇÃO'][i], W / 2, H * .82, { size: 70, color: '#ffc21a', a }); });
-  heartbeat(u, [.3, 1.3, 2.3, 3.3, 4.3], .6); FR.bars = 1;
+  PS(); dAt(DP, 0, LIE, { eyes: 'squint', hurt: 3 }); layDown(davi(), 1.45); scene.updateMatrixWorld(true); const hd = worldOf(davi().head); VCLOSE(hd, { dx: .1, dy: .05, dz: 1.6, fov: 30, roll: .3 });
+  const S1 = 2.2, S2 = 4.2, S3 = 5.9; FR.dust = false; FR.grade = mixGrade(FR.grade, { sat: .5, tint: [1.05, .9, .9], vig: .85, grain: .04, ca: .015, expo: .92 }, .7);
+  FR.ov.push(() => { if (u < S1) return; const i = u < S2 ? 0 : u < S3 ? 1 : 2, t0 = [S1, S2, S3][i], t1 = [S2, S3, d][i], k = (u - t0) / (t1 - t0), a = sm(0, .18, u - t0);
+    if (i === 0) drawMemStone(u, a); else if (i === 1) drawMemBell(u, k, a); else drawMemEngrave(u, k, a); irisMask(1 - .1 * Math.sin((u - t0) * 2)); });
+  heartbeat(u, [.3, 1.4, 2.6, 3.9, 5.3, 6.8], .5); FR.bars = 1;
 };
-// 4 — o Davi entende e se levanta, em contraluz dourada (a luz da janela por trás)
+// 4 — "nunca mediu a espiral, gravou no olho… e sem perceber, gravou a proporção áurea": close na esfera no chão; a espiral dos sulcos
+// acende e os quadrados da proporção áurea se encaixam nela; no fim ele começa a se levantar (contraluz)
 SH[4] = ({ u, d }) => {
-  const s = PS(); const up = sm(.6, 3.8, u); const kneel = sm(.6, 2.0, u), stand = sm(2.0, 3.8, u);
-  const P = stand > 0 ? { ...KNEE1, hy: lerp(.55, .95, stand), lkn: [1.4 * (1 - stand), 0, 0], rkn: [1.5 * (1 - stand), 0, 0], lhip: [-1.4 * (1 - stand), 0, .1], spine: [.4 * (1 - stand), 0, 0], rsh: [-1.0, 0, -.3], rel: [-.8, 0, 0] }
-    : { hy: lerp(.25, .55, kneel), spine: [lerp(-1.15, .4, kneel), 0, .1], lsh: [-.5, 0, 1.1 - kneel], rsh: [-.9, 0, -.3], rel: [-.8, 0, 0], lhip: [-1.4 * kneel, 0, .1], lkn: [1.4 * kneel, 0, 0], rkn: [1.5 * kneel, 0, 0] };
-  dAt(DP, -.4, kneel < 1 ? { ...P, spine: [P.spine[0] * kneel, 0, .1] } : P, { eyes: 'squint', brows: 'angry', mouth: 'line', hurt: 3 }); if (kneel < 1) lay(davi(), 1.45 * (1 - ease(kneel)), .14 * (1 - kneel)); kAt(KP, 0, LIE, { eyes: 'closed', hurt: 1 }); lay(kael(), -1.45);
-  scene.updateMatrixWorld(true); const h = handD(); placeSph(0, h, FR.t * 4, 1, .4);
-  pcam([DP[0] + .7, .22, DP[2] + 2.4], [DP[0] - .1, lerp(.6, 1.35, up), DP[2] - .3], { fov: 46 });
-  FR.ov.push(() => { const c = scr(worldOf(davi().spine).add(new THREE.Vector3(0, .5, -.3))); const g = ov.createRadialGradient(c[0], c[1], 40, c[0], c[1], 520); g.addColorStop(0, `rgba(255,214,130,${.55 * up})`); g.addColorStop(1, 'rgba(255,160,80,0)');
-    ov.save(); ov.globalCompositeOperation = 'screen'; ov.fillStyle = g; ov.fillRect(0, 0, W, H); ov.restore(); });
-  FR.grade = mixGrade(FR.grade, { sat: .7, tint: [1.08, .92, .88], vig: .8, grain: .03, ca: .012, expo: .96 }, .5 * (1 - up)); FR.bars = 1;
+  const s = PS(); const R0 = d - 2.4, kneel = sm(R0, R0 + 1.2, u), stand = sm(R0 + 1.2, d, u);
+  const P = stand > 0 ? { ...KNEE1, hy: lerp(.55, .8, stand), lkn: [1.4 * (1 - stand * .6), 0, 0], rkn: [1.5 * (1 - stand * .6), 0, 0], lhip: [-1.4 * (1 - stand * .5), 0, .1], spine: [.4 * (1 - stand), 0, 0], rsh: [-1.0, 0, -.3], rel: [-.8, 0, 0] }
+    : { hy: lerp(.25, .55, kneel), spine: [.4 * kneel, 0, .1], lsh: [-.5, 0, 1.1 - kneel], rsh: [-.9, 0, -.3], rel: [-.8, 0, 0], lhip: [-1.4 * kneel, 0, .1], lkn: [1.4 * kneel, 0, 0], rkn: [1.5 * kneel, 0, 0] };
+  dAt(DP, -.4, kneel < 1 ? (kneel > 0 ? P : LIE) : P, { eyes: 'squint', brows: 'angry', mouth: 'line', hurt: 3 }); if (kneel < 1) lay(davi(), 1.45 * (1 - ease(kneel)), .14 * (1 - kneel)); kAt(KP, 0, LIE, { eyes: 'closed', hurt: 1 }); lay(kael(), -1.45);
+  scene.updateMatrixWorld(true); const ground = v3(wp('patio', [DP[0] + .75, .07, DP[2] + .25])); const sp = u < R0 ? ground : ground.clone().lerp(handD(), sm(R0, R0 + .8, u)); placeSph(0, sp, u < R0 ? FR.t * 1.5 : FR.t * 10, 1, .4);
+  if (u < R0) VCLOSE(ground, { dx: .18, dy: .14, dz: .42, fov: 30 }); else cam('patio', [DP[0] + 1.0, .3, DP[2] + 3.4], [DP[0] - .1, lerp(.7, 1.3, stand), DP[2] - .3], { fov: 46 });
+  FR.ov.push(() => { if (u < R0) { const [x, y, R] = sphScreen(sp); const k1 = sm(.3, 2.0, u), k2 = sm(R0 - 3.0, R0 - .6, u);
+      ov.save(); ov.beginPath(); ov.arc(x, y, R * .97, 0, TAU); ov.clip(); engravedSpiral(x, y, R, -.6, k1, 'rgba(255,220,120,.95)', Math.max(4, R * .05)); ov.restore();
+      if (k2 > 0) { ov.save(); ov.globalAlpha = k2; const w0 = R * 2.2, x0 = x - w0 * .62, y0 = y - w0 / PHI * .5; ov.strokeStyle = '#ffd86a'; ov.lineWidth = 5; let xx = x0, yy = y0, ww = w0, hh = w0 / PHI;
+        for (let i = 0; i < 7; i++) { const sq = Math.min(ww, hh), dir = i % 4; let sx, sy; if (dir === 0) { sx = xx; sy = yy; xx += sq; ww -= sq; } else if (dir === 1) { sx = xx; sy = yy; yy += sq; hh -= sq; } else if (dir === 2) { sx = xx + ww - sq; sy = yy; ww -= sq; } else { sx = xx; sy = yy + hh - sq; hh -= sq; } ov.strokeRect(sx, sy, sq, sq); }
+        ov.restore(); txt('1,618', W / 2, H * .2, { size: 130, color: '#ffd86a', a: k2, stroke: 12 }); } }
+    else { const c = scr(worldOf(davi().spine).add(new THREE.Vector3(0, .5, -.3))); const g = ov.createRadialGradient(c[0], c[1], 40, c[0], c[1], 520); g.addColorStop(0, `rgba(255,214,130,${.55 * stand})`); g.addColorStop(1, 'rgba(255,160,80,0)'); ov.save(); ov.globalCompositeOperation = 'screen'; ov.fillStyle = g; ov.fillRect(0, 0, W, H); ov.restore(); } });
+  heartbeat(u, [.4, 1.6, 2.7, 3.7, 4.6, 5.4], .45); FR.bars = 1;
 };
 // 5–6 — o Profeta sai pela porta girando as boleadeiras ("Ainda de pé, guri?") → close na palma: a esfera começa a girar dourado
 SH[5] = ({ u, d }) => {
@@ -652,10 +673,12 @@ function drawSunflower(t, a = 1, n = 420) { const cx = W / 2, cy = H * .48; ov.s
 function drawShell(t, a = 1) { const cx = W / 2 + 40, cy = H * .5; ov.save(); ov.globalAlpha = a; ov.fillStyle = '#1a2a3a'; ov.fillRect(0, 0, W, H); ov.translate(cx, cy); ov.rotate(t * .1);
   for (let i = 60; i > 0; i--) { const th = i / 60 * 4.4 * PI, r = 12 * Math.pow(PHI, th / (PI / 2)) * .55; ov.fillStyle = i % 2 ? '#f0d8b8' : '#d8b890'; ov.strokeStyle = '#6a4a2a'; ov.lineWidth = 3; ov.beginPath(); ov.arc(Math.cos(th) * r * .6, Math.sin(th) * r * .6, r * .5, 0, TAU); ov.fill(); ov.stroke(); }
   ov.restore(); }
-SH[29] = ({ u, d }) => { SCI(); const seg = d / 4, i = Math.min(3, Math.floor(u / seg)), uu = u - i * seg;
-  FR.ov.push(() => { const a = sm(0, .2, uu); [() => drawSunflower(uu / seg * 1.4, a), () => drawShell(u, a), () => drawHurricane(u, a), () => drawGalaxy(u, a)][i]();
-    ov.save(); ov.globalAlpha = .9 * a; ov.translate(W / 2, H * .48); ov.rotate(-u * .2); bands(g => goldArm(g, 0, 0, 14, 0, 3.4 * PI * sm(0, seg * .8, uu), 0), 22, .9); ov.restore();
-    txt(['GIRASSOL · 137,5°', 'CONCHA', 'FURACÃO', 'GALÁXIA'][i], W / 2, H * .84, { size: 70, color: '#ffc21a', a }); }); };
+function drawScrollBack(t, k, a) { ov.save(); ov.globalAlpha = a; ov.fillStyle = '#1a120a'; ov.fillRect(0, 0, W, H); ov.fillStyle = '#e8d6ae'; ov.strokeStyle = '#6a4a22'; ov.lineWidth = 8; ov.fillRect(110, H * .22, W - 220, H * .56); ov.strokeRect(110, H * .22, W - 220, H * .56);
+  const cx = W / 2, cy = H * .5, n = Math.floor(140 * clamp(k * 1.3)); for (let i = 0; i < n; i++) { const th = i * 137.5 * PI / 180, r = 22 * Math.sqrt(i); ov.fillStyle = i % 13 === 0 ? '#8a2a1a' : '#5a3a1a'; ov.beginPath(); ov.arc(cx + Math.cos(th) * r, cy + Math.sin(th) * r, i % 13 === 0 ? 12 : 6, 0, TAU); ov.fill(); }
+  ov.restore(); filmFX(.5 * a); }
+SH[29] = ({ u, d }) => { SCI(); const half = d * .5;
+  FR.ov.push(() => { if (u < half) { drawSunflower(u / half * 1.3, sm(0, .2, u)); txt('GIRASSOL · 137,5°', W / 2, H * .84, { size: 70, color: '#ffc21a' }); }
+    else { drawScrollBack(u, (u - half) / (d - half), sm(half, half + .2, u)); txt('O VERSO DO PERGAMINHO', W / 2, H * .17, { size: 62, color: '#ffc21a' }); txt('137,5°', W / 2, H * .84, { size: 90, color: '#ffd86a' }); } }); };
 SH[30] = ({ u, d }) => {
   PS({ cartAge: 1, gold: .6 }); dAt([.2, 0, 2.4], null, READY, { eyes: 'squint', brows: 'angry', hurt: 3 }); pAt(PP, null, SPIN_OVER(u * 12), { mouth: 'o', brows: 'up' }); scene.updateMatrixWorld(true);
   BOLA.set(worldOf(prof().rtip).add(new THREE.Vector3(0, .1, 0)), -u * 14, .45); gsAt(handD(), 1, { grow: 1, perfect: 1, cap: 120 }); pcam([PP[0] + .4, 1.7, PP[2] + .8], [.2, 1.1, 2.4], { fov: 44 }); VISION6(1, 1);
