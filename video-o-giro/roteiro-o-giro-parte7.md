@@ -1,7 +1,7 @@
-# O Giro, Parte 7: "Cinco Segundos" (roteiro v1, para aprovação)
+# O Giro, Parte 7: "Cinco Segundos" (roteiro v2, para aprovação)
 
-**Formato:** vertical 1080×1920, cerca de 3:30 (cerca de 2:20 de fala + 1:10 de luta), narração ElevenLabs (mesma voz), legendas de 1 a 3 palavras.
-**Fórmula:** gancho "E se tu…" → o ladrão do pergaminho se revela (**Wallace**, o homem de capuz) → "Na real": **gravidade dobra o tempo** (o verdadeiro motivo de o Olho dar poderes) → o plano dele → luta em 4 atos em que ele parece **impossível de vencer** → gancho para a **Parte 8, a final**.
+**Formato:** vertical 1080×1920, cerca de 4:00 (cerca de 2:40 de fala + 1:20 de luta), narração ElevenLabs (mesma voz), legendas de 1 a 3 palavras.
+**Fórmula:** gancho "E se tu…" → o ladrão do pergaminho se revela (**Wallace**, o homem de capuz) → "Na real": **gravidade dobra o tempo** (o verdadeiro motivo de o Olho dar poderes) → o plano dele → luta em 4 atos em que ele parece **impossível de vencer** (com a **evolução do Kael**: o giro que cura nas próprias unhas) → gancho para a **Parte 8, a final**.
 
 **Inspiração (decisão do usuário):** a estrutura da Parte 6 de JoJo, em que o vilão quer evoluir o próprio poder usando a gravidade. **Nada é copiado:** o nome, o visual, as regras e a explicação são da série. A explicação é ciência de verdade: a gravidade atrasa o tempo.
 
@@ -21,9 +21,20 @@
 - **Roupa:** sobretudo longo **preto-azulado** até o tornozelo, com gola alta dura e forro **vermelho-sangue** que aparece quando ele anda; botões e alamares **dourados**; faixa (guaiaca) vermelha na cintura; botas altas de montaria engraxadas; **luvas brancas**.
 - **Rosto:** cabelo **grisalho-prata penteado para trás**, bigode fino aparado, olhos **cinza-gelo** semicerrados, uma ruga funda entre as sobrancelhas. Nunca sorri com os olhos.
 - **Objeto:** uma **bengala preta com castão de bronze em espiral** (ele bate a bengala no chão **uma vez** um instante antes de parar o tempo: é a "deixa" que o Davi vai notar).
+- **Som do poder:** o efeito sonoro de parar o tempo enviado pelo usuário (`assets/sfx/time-stop.wav`), em toda parada.
 - **Cor do poder:** quando o tempo para, o mundo perde a cor e fica **azul-acinzentado**, a neve congela no ar, o som some, e só o Wallace continua colorido. Um contador aparece: **5… 4… 3… 2… 1.**
 
 ---
+
+## A evolução do Kael (decisão do usuário)
+
+- O Kael **roubou o pergaminho do Giro que cura** (Parte 3) e sempre achou que curar era fraqueza; inventou o giro que machuca, que faz a mão dele tremer.
+- Nesta luta ele entende o que o pergaminho dizia: **o giro que cura acelera o que é vivo.**
+- **Não precisa mais das pedras:** gira a **própria unha** na ponta do dedo e a **atira** como uma bala, girando, muito precisa e muito forte.
+- **Sem limite de tiros:** o giro que cura faz a unha **crescer de novo na hora**.
+- **Visual próprio:** a unha gira com o **vermelho** do giro que machuca e, no centro, um fio **dourado** do giro que cura (as duas cores juntas pela primeira vez); o rastro é uma linha fina e reta, com anéis de rotação em volta.
+- **A mão dele para de tremer** quando usa as duas cores juntas.
+- **Ainda não é suficiente:** o Wallace para o tempo e desvia ou devolve as unhas congeladas no ar.
 
 ## Regras novas da mitologia (o que esta parte revela)
 
@@ -73,23 +84,29 @@
 | 21 | "O Davi levantou. E começou a contar." | Close no olho do Davi, sangue no supercílio. | Batidas do coração. |
 | 22 | "Sempre a mesma coisa: a bengala batia uma vez… e o mundo pulava." | Três flashes curtos: a bengala batendo, o mundo "pulando" (coisas mudando de lugar de repente). | Cortes rápidos. |
 | 23 | "Cinco segundos. Era tudo que ele tinha. Depois disso, precisava respirar." | Close no peito do Wallace subindo e descendo depois da parada. | Respiração pesada. |
-| 24 | (sem fala, cerca de 6 s) | **Ato 3:** o Davi e o Kael atacam juntos, um de cada lado, contando nos dedos depois de cada batida da bengala. Por um instante, quase dá certo: a esfera do Davi raspa o sobretudo e rasga o forro. | Câmera girando entre os dois. |
-| 25 | "'Interessante. Mas contar não é vencer.'" | Wallace olha o rasgo no sobretudo; pela primeira vez, a expressão muda. | Close frio. |
-| 26 | (sem fala, cerca de 8 s) | A bengala bate **duas vezes**. Tempo parado. O Wallace desce a rua devagar entre os dois congelados e dá **três golpes de bengala** em cada um, sem pressa. | 5… 4… 3… 2… 1. |
-| 27 | "Quando o tempo voltou, os dois estavam no chão." | O tempo volta: Davi e Kael caem juntos na neve, de uma vez. | Silêncio, só o vento. |
+| 24 | "O Kael, caído na neve, lembrou do pergaminho que ele mesmo roubou. O Giro que cura." | Close no Kael caído; a mão tremendo. Flash em sépia: o pergaminho aberto, os diagramas do corpo (Parte 3). | Coração, eco. |
+| 25 | "Ele sempre achou que curar era fraqueza. Mas o giro que cura faz uma coisa: acelera o que é vivo." | No pergaminho, um desenho de uma mão com a espiral dourada em volta da ponta dos dedos. | Brilho dourado fraco. |
+| 26 | "Na real: a tua unha cresce uns três milímetros por mês. As células da raiz se dividem sem parar e empurram a unha pra frente." | Cena científica: corte de um dedo; a raiz da unha (matriz) com células se dividindo; a unha avançando. | Cartela "NA REAL". |
+| 27 | "O Kael girou a própria unha. A mão parou de tremer." | **Close extremo** na ponta do dedo do Kael: a unha começa a girar, vermelho por fora, fio dourado no centro; a mão firme. | Zumbido fino subindo. |
+| 28 | "E atirou." | **A unha sai como uma bala**: linha reta e fina cruzando a rua, anéis de rotação em volta; acerta a luva branca do Wallace. **Close de acerto em mangá.** | "TSC!" vermelho, quadro congelado. |
+| 29 | "O giro que cura fez a unha nascer de novo, na hora. Sem pedra. Sem limite de tiros." | A unha cresce de volta em um segundo (close); o Kael dispara uma rajada, dedo por dedo, cada tiro preciso. | Rajada ritmada. |
+| 30 | (sem fala, cerca de 8 s) | **Ato 3:** o Davi e o Kael atacam juntos, contando depois de cada batida da bengala: as unhas do Kael fecham os lados, a esfera do Davi vem pelo meio. A esfera raspa o sobretudo e rasga o forro; uma unha corta o rosto do Wallace. **Pela primeira vez ele sangra.** | Câmera girando entre os três. |
+| 31 | "'Interessante. Mas contar não é vencer.'" | Wallace passa o dedo da luva no corte do rosto e olha o sangue; a expressão muda pela primeira vez. | Close frio. |
+| 32 | (sem fala, cerca de 9 s) | A bengala bate **duas vezes**. Tempo parado: dezenas de unhas do Kael congeladas no ar, em fileira. O Wallace caminha entre elas, vira **cada uma** com a ponta da luva para o lado do Kael e dá **três golpes de bengala** no Davi, sem pressa. | 5… 4… 3… 2… 1. |
+| 33 | "Ainda não era suficiente. Quando o tempo voltou, os dois estavam no chão." | O tempo volta: as próprias unhas cravam no casaco do Kael (sem acertar o corpo de frente) e o Davi cai na neve, de uma vez. | Silêncio, só o vento. |
 
 ### O plano dele e o gancho
 
 | # | Fala | Imagem | Efeito |
 |---|---|---|---|
-| 28 | "'O verso do pergaminho é o caminho até o centro do Olho Grande. Onde a gravidade é mais forte.'" | Wallace abre o verso: a espiral de 137,5° levando até um ponto no centro. | Espiral se desenhando. |
-| 29 | "'Lá, cinco segundos viram um minuto. Um minuto vira um dia. E um dia vira para sempre.'" | Ele caminha em direção ao Olho Grande; o vento da serra já começa a girar em volta dele. | Contador: 5… 60… ∞. |
-| 30 | "'O mundo esperou por mim a vida inteira. Agora ele vai esperar para sempre.'" | Wallace de costas, o sobretudo batendo no vento, contra o Olho Grande gigante. | Música sobe. |
-| 31 | "Mas tinha uma coisa que o Wallace não viu." | No chão, a mão do Davi ainda segura a esfera. | Silêncio. |
-| 32 | "Lá atrás, durante o tempo parado, uma coisa tinha se mexido." | **Replay em tempo parado (azul):** a esfera de Golden Spin congelada na mão do Wallace… e os **sulcos em espiral girando um milímetro**. | Zoom extremo, um "tic". |
-| 33 | "Um giro na proporção áurea, que não termina nunca." | Close na espiral dourada dos sulcos. | Brilho fraco. |
-| 34 | "O Wallace entrou no Olho Grande. E o tempo, no mundo inteiro, começou a falhar." | A vila: a neve parando e voltando no ar, um sino batendo e parando, o relógio da capela pulando segundos. | Imagem "engasgando". |
-| 35 | "A última batalha vai ser dentro do Olho. Segue pra parte 8. A final." | Tela preta; o "8." dourado aparece girando devagar; embaixo, "FINAL". | Sino grave. |
+| 34 | "'O verso do pergaminho é o caminho até o centro do Olho Grande. Onde a gravidade é mais forte.'" | Wallace abre o verso: a espiral de 137,5° levando até um ponto no centro. | Espiral se desenhando. |
+| 35 | "'Lá, cinco segundos viram um minuto. Um minuto vira um dia. E um dia vira para sempre.'" | Ele caminha em direção ao Olho Grande; o vento da serra já começa a girar em volta dele. | Contador: 5… 60… ∞. |
+| 36 | "'O mundo esperou por mim a vida inteira. Agora ele vai esperar para sempre.'" | Wallace de costas, o sobretudo batendo no vento, contra o Olho Grande gigante. | Música sobe. |
+| 37 | "Mas tinha uma coisa que o Wallace não viu." | No chão, a mão do Davi ainda segura a esfera. | Silêncio. |
+| 38 | "Lá atrás, durante o tempo parado, uma coisa tinha se mexido." | **Replay em tempo parado (azul):** a esfera de Golden Spin congelada na mão do Wallace… e os **sulcos em espiral girando um milímetro**. | Zoom extremo, um "tic". |
+| 39 | "Um giro na proporção áurea, que não termina nunca." | Close na espiral dourada dos sulcos. | Brilho fraco. |
+| 40 | "O Wallace entrou no Olho Grande. E o tempo, no mundo inteiro, começou a falhar." | A vila: a neve parando e voltando no ar, um sino batendo e parando, o relógio da capela pulando segundos. | Imagem "engasgando". |
+| 41 | "A última batalha vai ser dentro do Olho. Segue pra parte 8. A final." | Tela preta; o "8." dourado aparece girando devagar; embaixo, "FINAL". | Sino grave. |
 
 ---
 
@@ -97,7 +114,8 @@
 
 - **Dilatação gravitacional do tempo (relatividade geral):** relógios mais perto de uma massa grande andam mais devagar. Foi medido com relógios atômicos em alturas diferentes, até com poucos centímetros de diferença. ✔
 - **GPS:** os relógios dos satélites adiantam cerca de 38 microssegundos por dia em relação aos da Terra (somando o efeito da gravidade e o da velocidade); sem correção, o erro de posição cresce cerca de 10 km por dia. ✔ ("errava o caminho em quilômetros")
-- **Parar o tempo, o Olho concentrar gravidade:** ficção da série, inspirada na ciência real. ✔ (ficção declarada)
+- **Unha:** cresce em média 3 a 3,5 mm por mês; as células da matriz (raiz) se dividem e empurram a lâmina da unha para a frente. ✔
+- **Parar o tempo, o Olho concentrar gravidade, a unha crescer na hora:** ficção da série, inspirada na ciência real. ✔ (ficção declarada)
 
 ## Regras do Giro respeitadas
 
@@ -110,4 +128,12 @@
 
 1. Aprovar este roteiro (ou dizer o que mudar).
 2. O design do Wallace descrito acima (estancieiro de sobretudo preto com forro vermelho, luvas brancas, bengala com castão de bronze em espiral, cabelo prata). Faço um **teste do personagem** para tu aprovar antes das cenas.
-3. Depois da aprovação: narração no ElevenLabs (cerca de 2.500 créditos; sobram cerca de 4.770).
+3. Depois da aprovação: narração no ElevenLabs (cerca de 3.000 créditos; sobram cerca de 4.770).
+
+## Direção de arte (o episódio mais bonito da série)
+
+- **Luz:** amanhecer de inverno, sol baixo atrás do Olho Grande (contraluz dourada e sombras longas azuis na neve); lampiões ainda acesos; neblina baixa entre as casas.
+- **Tempo parado:** o mundo vira azul-acinzentado com um leve negativo, a neve congela no ar com brilho, ondas de distorção saindo do Wallace, som do usuário, contador grande.
+- **O Olho Grande:** um redemoinho gigante de neve e vento no céu atrás da serra, girando devagar, com raios de luz atravessando.
+- **Lutas:** câmera de duas pessoas na diagonal, closes no olho antes dos golpes, esfera e unhas vindo na câmera, quadros de impacto de uma cor só, closes de acerto em mangá, borrão nos braços, sombras de contato, poses com antecipação e acompanhamento.
+- **Wallace:** sempre de baixo para cima, devagar, o forro vermelho aparecendo quando anda.
