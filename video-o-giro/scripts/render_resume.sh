@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.." && P=$1; N=${2:-3}; export PART=$P; B=build/p$P; D=$B/fi
 TOT=$(python3 -c "import json;print(json.load(open('$B/timeline.json'))['total'])"); F=$(python3 -c "print(round($TOT*30))")
 seg() { local k=$1 n0=$2 n1=$3 j=0; while [ $n0 -lt $n1 ]; do local o=$D/s${k}_$j.mp4
     node render.mjs video 30 $(python3 -c "print($n0/30)") $(python3 -c "print($n1/30)") $o > $D/log_${k}_$j.txt 2>&1
-    local c=$(ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames -of csv=p=0 $o 2>/dev/null || echo 0); [ -z "$c" ] && c=0
+    sleep 5; local c=$(ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames -of csv=p=0 $o 2>/dev/null || echo 0); [ -z "$c" ] && c=0
     echo "s${k}_$j $n0 +$c" >> $D/segs.txt; n0=$((n0 + c)); j=$((j + 1)); [ $j -gt 12 ] && break; done; }
 for k in $(seq 0 $((N-1))); do seg $k $((F*k/N)) $((F*(k+1)/N)) & done; wait
 : > $D/list.txt; for k in $(seq 0 $((N-1))); do for f in $(ls $D/s${k}_*.mp4 | sort -t_ -k2 -n); do echo "file '$(basename $f)'" >> $D/list.txt; done; done

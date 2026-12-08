@@ -53,7 +53,7 @@ function placeSph(i, p, spin, sc = 1, glow = .5) { const s = SPH[i]; s.visible =
 const RIGHT = new THREE.Vector3();
 function sphScreen(p, sc = 1) { RIGHT.setFromMatrixColumn(camera.matrixWorld, 0); const c = proj(p.toArray()), e = proj(p.clone().addScaledVector(RIGHT, .06 * sc).toArray()); return [c[0], c[1], Math.hypot(e[0] - c[0], e[1] - c[1])]; }
 const _placeSph = placeSph;
-placeSph = function (i, p, spin, sc = 1, glow = .5) { _placeSph(i, p, spin, sc, glow); if (glow >= .7 && !window.NOSPIN2) { const pp = p.clone(); FR.ov.push(() => { const [x, y, R] = sphScreen(pp, sc); spinBallFX(x, y, R, clamp((glow - .6) * 2.5), { vib: R > 14 }); }); } };
+placeSph = function (i, p, spin, sc = 1, glow = .5) { _placeSph(i, p, spin, sc, glow); if (!window.NOSPIN2) SPH[i].glow.material.opacity = glow * .25; if (glow >= .7 && !window.NOSPIN2) { const pp = p.clone(); FR.ov.push(() => { const [x, y, R] = sphScreen(pp, sc); spinBallFX(x, y, R, clamp((glow - .6) * 2.5), { vib: R > 14 }); }); } };
 const cwSet = (set, p) => v3(wp(set, p));
 
 // =====================================================================
@@ -421,10 +421,10 @@ const KR = [ribbonPair(0xff3a2a, .05), ribbonPair(0xff3a2a, .05), ribbonPair(0xf
 const BR = ribbonPair(0x8aa8e0, .05);
 const VPF = [1.8, 0, 1.0], VKF = [-1.3, 0, 1.0], VDF = [-.4, 0, 1.4];   // posições de luta
 function stoneFly(i, a, b, q, bend = .3, wob = 0, k = 1) { const B = bez(a, a.clone().lerp(b, .5).add(new THREE.Vector3(0, bend, 0)), b); const qq = clamp(q), wv = (t) => new THREE.Vector3(Math.sin(t * 30) * wob, Math.cos(t * 23) * wob, 0);
-  const p = B(qq).add(wv(qq)); const s = KST[i]; s.visible = true; s.position.copy(p); s.rotation.set(q * 20, q * 13, 0); if (i < 3) { const pts = []; for (let j = 0; j <= 12; j++) { const t = Math.max(0, qq - .2 + .2 * j / 12); pts.push(B(t).add(wv(t))); } KR[i].set(pts, k * (window.NOSPIN2 ? 1 : .4));
+  const p = B(qq).add(wv(qq)); const s = KST[i]; s.visible = true; s.position.copy(p); s.rotation.set(q * 20, q * 13, 0); if (i < 3) { const pts = []; for (let j = 0; j <= 12; j++) { const t = Math.max(0, qq - .2 + .2 * j / 12); pts.push(B(t).add(wv(t))); } KR[i].set(pts, k * (window.NOSPIN2 ? 1 : .12));
     if (!window.NOSPIN2 && qq > 0 && qq < 1) { const vp = []; for (let j = 0; j <= 18; j++) { const t = Math.max(0, qq - .45 + .45 * j / 18); vp.push(B(t).add(wv(t))); } FR.ov.push(() => { const sp = vp.map(v => proj(v.toArray())); let len = 0; for (let j = 1; j < sp.length; j++) len += Math.hypot(sp[j][0] - sp[j - 1][0], sp[j][1] - sp[j - 1][1]); vortexTrail(sp, k * .85, { R0: clamp(len * .12, 30, 110), turns: clamp(len / 120, 1.5, 4.5), col: CRIMSON }); }); } } return { B, p }; }
 function flySph(i, a, b, q, bend = .4, k = 1, spin = 40, trail = true) { const B = bez(a, a.clone().lerp(b, .5).add(new THREE.Vector3(0, bend, .5 * bend)), b); const qq = clamp(q); const p = B(qq); placeSph(i, p, q * spin, 1, .85);
-  if (trail) { const pts = []; for (let j = 0; j <= 14; j++) pts.push(B(Math.max(0, qq - .25 + .25 * j / 14))); SPR[i].set(pts, k * (window.NOSPIN2 ? 1 : .35));
+  if (trail) { const pts = []; for (let j = 0; j <= 14; j++) pts.push(B(Math.max(0, qq - .25 + .25 * j / 14))); SPR[i].set(pts, k * (window.NOSPIN2 ? 1 : .1));
     if (!window.NOSPIN2 && qq < 1) { const vp = []; for (let j = 0; j <= 24; j++) vp.push(B(Math.max(0, qq - .55 + .55 * j / 24))); FR.ov.push(() => { const sp = vp.map(v => proj(v.toArray())), [x, y, R] = sphScreen(p);
       let len = 0; for (let j = 1; j < sp.length; j++) len += Math.hypot(sp[j][0] - sp[j - 1][0], sp[j][1] - sp[j - 1][1]); vortexTrail(sp, k * (1 - sm(.85, 1, qq) * .5), { R0: clamp(len * .16, 45, 170), turns: clamp(len / 110, 2, 5.5), holeR: R }); spinRings(x, y, Math.max(R, 10), k); ballSpin(x, y, R, k); orbitSpiral(x, y, Math.max(R, 10), k * .7); }); } } return p; }
 const fightLive = (id) => [20, 21, 22, 23, 24, 25, 26, 30, 31, 32, 33].includes(id);
