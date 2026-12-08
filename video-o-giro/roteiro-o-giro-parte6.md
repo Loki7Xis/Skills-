@@ -1,9 +1,9 @@
-# O Giro, Parte 6: "Golden Spin" (roteiro v1, para aprovação)
+# O Giro, Parte 6: "Golden Spin" (roteiro v2, para aprovação)
 
 **Formato:** vertical 1080×1920, cerca de 3:30 (cerca de 2:50 de fala + cerca de 40 s de luta sem fala), narração ElevenLabs (mesma voz da Parte 5), legendas de 1 a 3 palavras.
-**Fórmula desta parte:** gancho "E se tu…" com o Davi à beira da morte → reflexão: tudo que vive gira ("Na real": galáxia, furacão, girassol, o vórtice do coração) → "Na real": a proporção áurea → o Davi desperta o **Golden Spin** → manifesta o **Ball Breaker** → "Na real": o relógio das células (limite de Hayflick) → o Profeta envelhece e cai → gancho para a Parte 7.
+**Fórmula desta parte:** gancho "E se tu…" com o Davi à beira da morte → reflexão: tudo que vive gira ("Na real": galáxia, furacão, girassol, o vórtice do coração) → "Na real": a proporção áurea → o Davi desperta a técnica **Golden Spin: Breaker Ball** → "Na real": o relógio das células (limite de Hayflick) → o Profeta envelhece e cai → gancho para a Parte 7.
 
-**Decisão do usuário:** a técnica se chama **Golden Spin: Ball Breaker**, como em JoJo. O **visual do Ball Breaker é próprio da série** (não copia o desenho do anime ou do mangá): uma figura alta feita de segmentos de espiral dourada, com **um relógio de bolso aberto no peito**, por causa do passado de relojoeiro do Davi.
+**Decisão do usuário (v2):** a nova técnica se chama **Golden Spin: Breaker Ball**. **Não tem Stand, nem vulto, nem figura**: é só o Davi, a mão e a esfera de bronze girando na proporção áurea.
 
 ---
 
@@ -11,9 +11,9 @@
 
 1. **O Golden Spin é o domínio superior do giro.** Ele não depende da força da mão. Depende de girar seguindo a **proporção áurea**, a mesma espiral do girassol, da concha e da galáxia.
 2. **Um giro áureo não bamboleia.** Ele segue a mesma espiral que tudo segue; por isso o Profeta não consegue separar o futuro dele do resto do mundo. É a fraqueza do Profeta revelada na Parte 5 (o giro perfeito é invisível para ele).
-3. **O Golden Spin manifesta o Ball Breaker.** Quando a esfera gira na proporção exata, o giro "ganha corpo": uma figura que nasce da própria esfera e acompanha o arremesso.
-4. **O efeito do Ball Breaker: envelhecimento acelerado.** Onde a esfera toca, o giro acelera o relógio do corpo do alvo.
-5. **O giro continua nascendo na mão.** O Davi gira a esfera com a mão e arremessa; o Ball Breaker vem **junto com a esfera**, nunca sai do corpo dele sozinho e nada orbita ninguém.
+3. **Breaker Ball é a esfera no giro áureo.** Não aparece figura nenhuma: o poder está todo na esfera, que gira na proporção exata e quebra o que toca.
+4. **O efeito da Breaker Ball: envelhecimento acelerado.** Onde a esfera toca, o giro acelera o relógio do corpo do alvo.
+5. **O giro continua nascendo na mão.** O Davi gira a esfera com a mão e arremessa; nada orbita ninguém.
 
 ---
 
@@ -68,10 +68,10 @@
 | 23 | (sem fala, cerca de 3 s) | A esfera bate nas boleadeiras no ar; o couro se desfaz em fiapos, as bolas de pedra caem secas e rachadas, como se tivessem ficado cem anos ao sol. | Primeira prova do envelhecimento. |
 | 24 | "'O que… o que tu fez?'" | O Profeta recua um passo, tateando o ar. | Tremor de câmera. |
 | 25 | "A esfera voltou pra mão do Davi. E o Davi girou de novo, mais forte." | A esfera volta em curva (bumerangue) e o Davi apara com a mão e gira de novo. | Arcos dourados maiores. |
-| 26 | "Quando a esfera girou na proporção exata, o giro ganhou corpo." | Atrás da esfera, no ar, começa a se formar uma figura feita de segmentos de espiral dourada. | Som grave crescendo. |
-| 27 | "Golden Spin: Ball Breaker." | **O Ball Breaker (visual próprio):** figura alta, magra, feita de faixas de espiral dourada que giram sem parar; no peito, **um relógio de bolso aberto** com os ponteiros girando ao contrário; sem rosto, só a espiral no lugar da cabeça. Ele nasce **da esfera** e voa junto com ela. | Título gigante: **BALL BREAKER**. |
-| 28 | (sem fala, cerca de 4 s) | O Davi arremessa. A esfera e o Ball Breaker atravessam o bolicho em linha reta; as mesas e garrafas por onde passam ficam velhas na hora (madeira racha, rótulos desbotam). | Rastro de ar torcido dourado. |
-| 29 | (sem fala, cerca de 3 s) | O Ball Breaker abre os braços e "abraça" o Profeta no mesmo instante em que a esfera toca o peito dele. O relógio do peito do Ball Breaker gira rápido demais. | Quadro de impacto, "TUM!", anéis de torção. |
+| 26 | "Agora a esfera girava na proporção exata. Um vírgula seiscentos e dezoito." | Close extremo na esfera na mão do Davi: os arcos dourados se fecham numa espiral áurea perfeita em volta dela; a esfera gira tão liso que parece parada. | Som grave crescendo. |
+| 27 | "Golden Spin: Breaker Ball." | O Davi em pose de arremesso, a esfera dourada na mão, o bolicho inteiro tremendo. | Título gigante: **GOLDEN SPIN: BREAKER BALL**. |
+| 28 | (sem fala, cerca de 4 s) | O Davi arremessa. A esfera atravessa o bolicho em linha reta; as mesas e garrafas por onde ela passa raspando ficam velhas na hora (madeira racha, rótulos desbotam). | Rastro de ar torcido dourado. |
+| 29 | (sem fala, cerca de 3 s) | A esfera toca o peito do Profeta e fica girando colada nele por um instante antes de voltar. | Quadro de impacto, "TUM!", anéis de torção dourados. |
 
 ### O efeito: envelhecimento
 
@@ -79,10 +79,10 @@
 |---|---|---|---|
 | 30 | "Na real, cada célula do teu corpo tem um relógio." | Cena científica: uma célula se dividindo em duas, depois quatro. | Cartela "NA REAL". |
 | 31 | "Ela só consegue se dividir umas cinquenta vezes. Depois disso, para. Chama limite de Hayflick." | A ponta do DNA (o telômero) encurtando a cada divisão, como pavio de vela. | Cartela "LIMITE DE HAYFLICK". |
-| 32 | "O Ball Breaker gira esse relógio na marra. Anos passam em segundos." | Volta ao bolicho: o relógio no peito do Ball Breaker, ponteiros disparando. | Tique-taque acelerando. |
+| 32 | "A Breaker Ball gira esse relógio na marra. Anos passam em segundos." | Volta ao bolicho: no peito do Profeta, onde a esfera tocou, uma marca em espiral dourada; por cima, ponteiros de relógio desenhados disparando (lembra o Davi relojoeiro). | Tique-taque acelerando. |
 | 33 | "O cabelo do Profeta ficou branco. A pele enrugou. As mãos tremeram." | O Profeta envelhecendo em etapas, em close: cabelo grisalho → branco, rugas, mãos com manchas tremendo, o chapéu caindo. | Três cortes rápidos. |
 | 34 | "E mão que treme… bamboleia." | As boleadeiras restantes escorregam da mão trêmula dele e caem no chão. | Ironia com a fala do plano 3. |
-| 35 | "O Davi segurou o giro. Não deixou ir até o fim." | O Davi fecha a mão; a esfera volta, o Ball Breaker se desfaz em espiral dourada e some. | Música cai. |
+| 35 | "O Davi segurou o giro. Não deixou ir até o fim." | A esfera volta em curva para a mão do Davi; ele fecha a mão e o dourado se apaga. | Música cai. |
 | 36 | "'Eu não vim te matar, Profeta. Vim saber onde fica o próximo Olho.'" | O Davi de pé na frente do Profeta, agora um velho sentado no chão encostado no balcão. | Plano e contraplano. |
 
 ### Final e gancho
@@ -109,10 +109,9 @@
 
 - O giro nasce na mão do Davi (ele gira a esfera com a mão antes de cada arremesso).
 - Tudo é **arremessado**; a esfera volta em curva para a mão (bumerangue). Nada orbita o corpo.
-- O Ball Breaker nasce **da esfera** e voa com ela; não sai do corpo do Davi.
 - Sem feixe de energia: o efeito chega pelo toque da esfera.
 - O homem de capuz continua sem rosto.
-- **Nomes de JoJo usados por decisão do usuário:** "Golden Spin" e "Ball Breaker". O **desenho** do Ball Breaker é próprio (espiral dourada + relógio de bolso no peito), para não copiar o visual da obra.
+- **Nome da técnica por decisão do usuário:** "Golden Spin: Breaker Ball". Sem Stand, sem vulto, sem figura: só a esfera.
 
 ## Para decidir antes de produzir
 
