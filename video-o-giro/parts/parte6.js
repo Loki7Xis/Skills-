@@ -345,6 +345,69 @@ function glassShake(k) { SETS.patio.glass.forEach((m, i) => { m.position.y = m.p
 }
 
 // =====================================================================
+// CENÁRIOS MAIS RICOS (sem bichos): vegetação ampla no pátio e uma vila nevada estruturada
+// =====================================================================
+function scatter(parent, geo, mat, n, place, seed = 1) { const m = new THREE.InstancedMesh(geo, mat, n), r = rng(seed), o = new THREE.Object3D(); for (let i = 0; i < n; i++) { place(o, r, i); o.updateMatrix(); m.setMatrixAt(i, o.matrix); } m.receiveShadow = true; parent.add(m); return m; }
+const offFight = (x, z) => !(x > -5.6 && x < 5.6 && z > -3.4 && z < 4.2);   // a vegetação não entra na área da luta nem na varanda
+{ const s = SETS.patio;
+  // capim do pampa em touceiras (dois tons), capim alto na cerca, flores do campo
+  [[0x7a8a3a, 900, 3], [0xa89a4a, 700, 4], [0x5a6a2a, 500, 5]].forEach(([c, n, sd]) => scatter(s, new THREE.ConeGeometry(.05, .42, 4), toon(c), n, (o, r) => { let x, z; do { x = (r() - .5) * 34; z = -14 + r() * 26; } while (!offFight(x, z)); o.position.set(x, .18, z); o.rotation.set((r() - .5) * .5, r() * 3, (r() - .5) * .5); const k = .6 + r() * 1.2; o.scale.set(k, k * (.8 + r() * .8), k); }, sd));
+  scatter(s, new THREE.ConeGeometry(.04, .8, 4), toon(0x9a8a42), 260, (o, r) => { const z = -2.5 + r() * 9; o.position.set(-6.2 + (r() - .5) * .9, .35, z); o.rotation.set((r() - .5) * .4, r() * 3, (r() - .5) * .4); o.scale.setScalar(.7 + r() * .7); }, 6);
+  [[0xf6e05a, 7], [0xffffff, 8], [0xc890e0, 9], [0xe86a4a, 10]].forEach(([c, sd]) => scatter(s, new THREE.SphereGeometry(.035, 6, 4), basic(c), 140, (o, r) => { let x, z; do { x = (r() - .5) * 30; z = -12 + r() * 22; } while (!offFight(x, z)); o.position.set(x, .3 + r() * .15, z); }, sd));
+  // moitas e arbustos (três verdes) nas laterais e nos cantos do bolicho
+  [[0x3a5a2a, 11], [0x4f7a32, 12], [0x2e4a26, 13]].forEach(([c, sd]) => scatter(s, new THREE.SphereGeometry(1, 10, 8), toon(c), 34, (o, r) => { let x, z; do { x = (r() - .5) * 36; z = -12 + r() * 10; } while (Math.abs(x) < 7 && z > -5); const k = .35 + r() * .55; o.position.set(x, k * .55, z); o.scale.set(k * (1 + r() * .5), k * .75, k); }, sd));
+  [[-6.4, -4.2], [6.4, -4.0]].forEach(([x, z], i) => { const g = group(s, [x, 0, z]); for (let k = 0; k < 4; k++) mesh(new THREE.SphereGeometry(.45 + k * .08, 10, 8), toon([0x3a5a2a, 0x4f7a32, 0x2e4a26][k % 3]), { pos: [(k - 1.5) * .35, .35 + (k % 2) * .15, (k % 2) * .25], scale: [1, .8, 1], parent: g, shadow: false }); });
+  // árvores (umbus e cinamomos estilizados) atrás e dos lados, e uma fileira de eucaliptos ao longe
+  [[-9, -7, 1.6], [-12, -3, 1.3], [9.5, -6, 1.7], [12, -2, 1.2], [-7.5, -12, 1.4], [7, -13, 1.5], [-15, 4, 1.3], [15, 3, 1.4]].forEach(([x, z, k]) => tree(s, [x, 0, z], k));
+  for (let i = 0; i < 12; i++) { const x = -24 + i * 4.2, z = -24 - (i % 3) * 1.5; cyl(.08, .12, 7, toon(0xd8d0c0), { pos: [x, 3.5, z], parent: s, shadow: false }, 6); mesh(new THREE.SphereGeometry(1.4, 10, 8), toon(0x5a6a4a), { pos: [x, 7.2, z], scale: [.8, 1.6, .8], parent: s, shadow: false }); }
+}
+{ const s = SETS.neve; const R = rng(81);
+  const wood = (c) => toon(0xffffff, { map: woodTex(c, 'rgba(30,15,8,.35)', [3, 1]) }), snowM = toon(0xf4f8fc), ice = toon(0xdff0ff, { transparent: true, opacity: .85 }), win = basic(0xffc070), frameM = toon(0x4a2a18), shutM = [toon(0x2a5a4a), toon(0x8a2a22), toon(0x2a3a6a)];
+  // rua principal batida (neve escura) e trilhas
+  plane(3.2, 40, toon(0xc8ccd4), { pos: [0, .01, -10], parent: s }); plane(18, 2.2, toon(0xc8ccd4), { pos: [0, .012, -12], parent: s });
+  const CHIM = [];
+  const house2 = (p, w, d, h, ry, ci) => { const g = group(s, p); g.rotation.y = ry; const wm = wood(['#7a4a2a', '#8a5a34', '#6a3e24', '#5a4030'][ci % 4]);
+    box(w, h, d, wm, { pos: [0, h / 2, 0], parent: g, ol: true, olt: .01 }); box(w + .1, .25, d + .1, toon(0x5a4a44), { pos: [0, .12, 0], parent: g });   // base de pedra
+    [-1, 1].forEach(sd => { box(w * 1.16, .12, d * .64, toon(0x5a3a2a), { pos: [0, h + d * .19, sd * d * .26], rot: [sd * .62, 0, 0], parent: g }); box(w * 1.18, .14, d * .64, snowM, { pos: [0, h + d * .19 + .1, sd * d * .26], rot: [sd * .62, 0, 0], parent: g, ol: true, olt: .006 }); });
+    box(w * 1.18, .16, .2, snowM, { pos: [0, h + d * .38, 0], parent: g });   // cumeeira com neve
+    const gab = new THREE.Shape(); gab.moveTo(-d / 2, 0); gab.lineTo(d / 2, 0); gab.lineTo(0, d * .38); gab.lineTo(-d / 2, 0); [-1, 1].forEach(sd => mesh(new THREE.ShapeGeometry(gab), wm, { pos: [sd * w / 2, h, 0], rot: [0, sd * PI / 2, 0], parent: g }));
+    for (let i = 0; i < Math.floor(w / .35); i++) mesh(new THREE.ConeGeometry(.03, .14 + (i % 3) * .06, 5), ice, { pos: [-w / 2 + .2 + i * .35, h - .05, d / 2 + .25], rot: [PI, 0, 0], parent: g, shadow: false });   // pingentes de gelo
+    // porta com batente, janelas com moldura e postigos
+    box(.7, 1.3, .06, toon(0x5a2e1a), { pos: [0, .75, d / 2 + .03], parent: g, ol: true, olt: .005 }); box(.86, .1, .1, frameM, { pos: [0, 1.45, d / 2 + .05], parent: g }); cyl(.03, .03, .03, basic(0xd8b060), { pos: [.25, .75, d / 2 + .07], rot: [PI / 2, 0, 0], parent: g });
+    [-1, 1].forEach(sd => { const x = sd * w * .3; box(.55, .5, .04, win, { pos: [x, h * .55, d / 2 + .03], parent: g, shadow: false }); box(.65, .06, .08, frameM, { pos: [x, h * .55 + .28, d / 2 + .05], parent: g }); box(.65, .08, .12, snowM, { pos: [x, h * .55 - .28, d / 2 + .07], parent: g }); box(.04, .5, .05, frameM, { pos: [x, h * .55, d / 2 + .05], parent: g });
+      [-1, 1].forEach(q => box(.22, .55, .04, shutM[ci % 3], { pos: [x + q * .4, h * .55, d / 2 + .04], parent: g })); });
+    [-1, 1].forEach(sd => { box(.04, .45, .45, win, { pos: [sd * (w / 2 + .02), h * .55, 0], parent: g, shadow: false }); });
+    // varandinha com dois esteios e telhadinho nevado
+    box(1.6, .1, .9, wood('#6a4a2c'), { pos: [0, .2, d / 2 + .45], parent: g }); [-.7, .7].forEach(x => cyl(.05, .05, 1.6, frameM, { pos: [x, .95, d / 2 + .85], parent: g }, 6)); box(1.8, .08, 1.1, toon(0x5a3a2a), { pos: [0, 1.78, d / 2 + .5], rot: [.25, 0, 0], parent: g }); box(1.85, .1, 1.1, snowM, { pos: [0, 1.85, d / 2 + .5], rot: [.25, 0, 0], parent: g });
+    // chaminé de pedra com neve, lenha empilhada e cerquinha
+    box(.4, 1.2, .4, toon(0x6a5a54), { pos: [w * .3, h + d * .4, -d * .15], parent: g, ol: true, olt: .005 }); box(.48, .1, .48, snowM, { pos: [w * .3, h + d * .4 + .62, -d * .15], parent: g }); s.updateMatrixWorld(true); g.updateMatrixWorld(true); CHIM.push(g.localToWorld(new THREE.Vector3(w * .3, h + d * .4 + .7, -d * .15)));
+    const lg = group(g, [w / 2 + .35, 0, .2]); for (let r2 = 0; r2 < 3; r2++) for (let c = 0; c < 4 - r2; c++) cyl(.09, .09, .7, toon(0x8a5a32), { pos: [0, .1 + r2 * .17, -.27 + c * .18 + r2 * .09], rot: [PI / 2, 0, 0], parent: lg }, 8); box(.3, .08, .8, snowM, { pos: [0, .62, 0], parent: lg });
+    for (let i = 0; i < 6; i++) { cyl(.03, .035, .7, wood('#7a5a36'), { pos: [-w / 2 + i * w / 5, .35, d / 2 + 1.7], parent: g }, 5); box(.1, .06, .1, snowM, { pos: [-w / 2 + i * w / 5, .72, d / 2 + 1.7], parent: g }); } box(w, .05, .04, wood('#7a5a36'), { pos: [0, .5, d / 2 + 1.7], parent: g });
+    return g; };
+  // esconde as casas simples antigas e monta a vila: duas fileiras ao longo da rua + capela + armazém
+  s.children.filter(c => c.isGroup && c.children.some(m => m.geometry?.type === 'ShapeGeometry')).forEach(c => c.visible = false);
+  [[-4.2, -4, .1], [4.2, -5.5, -.1], [-4.6, -9, .05], [4.6, -10.5, -.05], [-4.4, -15, .0], [4.8, -16, .1], [-10, -7, .4], [10, -8, -.4], [-9, -14, .3], [10, -15, -.3]].forEach(([x, z, ry], i) => house2([x, 0, z], 3.0 + R() * 1.0, 2.6 + R() * .6, 2.1 + R() * .5, (x < 0 ? PI / 2 : -PI / 2) + ry, i));
+  const chapel = group(s, [0, 0, -22]); box(4, 3.4, 6, wood('#e8e0d0'), { pos: [0, 1.7, 0], parent: chapel, ol: true, olt: .01 }); [-1, 1].forEach(sd => box(4.6, .14, 3.6, snowM, { pos: [sd * 1.15, 4.1, 0], rot: [0, 0, -sd * .62], parent: chapel }));
+  box(1.6, 5.5, 1.6, wood('#e8e0d0'), { pos: [0, 2.75, 3.4], parent: chapel, ol: true, olt: .01 }); mesh(new THREE.ConeGeometry(1.3, 2.2, 4), snowM, { pos: [0, 6.6, 3.4], rot: [0, PI / 4, 0], parent: chapel }); box(.08, 1.0, .08, frameM, { pos: [0, 8.1, 3.4], parent: chapel }); box(.5, .08, .08, frameM, { pos: [0, 8.3, 3.4], parent: chapel });
+  box(.9, .9, .1, basic(0x3a2a1a), { pos: [0, 4.6, 4.21], parent: chapel }); cyl(.25, .3, .4, toon(0xc8922e), { pos: [0, 4.5, 4.15], parent: chapel }, 10); box(1.2, 2.0, .08, toon(0x6a3a22), { pos: [0, 1.0, 4.22], parent: chapel });
+  // postes de luz com lampião (brilho quente) ao longo da rua
+  s.lampGlow = []; for (let i = 0; i < 6; i++) { const x = (i % 2 ? 1.9 : -1.9), z = -2 - i * 3.2; cyl(.05, .06, 2.6, toon(0x2a2a2e), { pos: [x, 1.3, z], parent: s }, 6); box(.28, .36, .28, basic(0xffc070), { pos: [x, 2.7, z], parent: s, shadow: false }); box(.34, .06, .34, snowM, { pos: [x, 2.92, z], parent: s });
+    const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xffb050, transparent: true, opacity: .7, blending: THREE.AdditiveBlending, depthWrite: false })); g.scale.setScalar(1.6); g.position.set(x, 2.7, z); s.add(g); s.lampGlow.push(g); }
+  // poço, carroça coberta de neve, montes de neve
+  const well = group(s, [2.0, 0, -13]); cyl(.6, .65, .8, toon(0x7a7068), { pos: [0, .4, 0], parent: well, ol: true, olt: .006 }, 14); cyl(.62, .62, .1, snowM, { pos: [0, .82, 0], parent: well }, 14); [-.5, .5].forEach(x => box(.08, 1.4, .08, frameM, { pos: [x, 1.2, 0], parent: well })); box(1.3, .1, .9, snowM, { pos: [0, 2.0, 0], rot: [0, 0, 0], parent: well });
+  scatter(s, new THREE.SphereGeometry(1, 12, 8), snowM, 50, (o, r) => { const x = (r() - .5) * 40, z = -30 + r() * 30; o.position.set(x, 0, z); o.scale.set(.6 + r() * 1.6, .2 + r() * .35, .5 + r() * 1.2); }, 21);
+  // vegetação: pinheiros nevados, mais araucárias, moitas com neve, capim seco furando a neve
+  const pine = (x, z, k) => { const g = group(s, [x, 0, z]); g.scale.setScalar(k); cyl(.1, .14, 1.2, toon(0x4a3a2e), { pos: [0, .6, 0], parent: g }, 6); for (let i = 0; i < 4; i++) { const y = 1.0 + i * .75, r = 1.2 - i * .25; mesh(new THREE.ConeGeometry(r, 1.2, 9), toon(0x2a4a34), { pos: [0, y, 0], parent: g, ol: true, olt: .01 }); mesh(new THREE.ConeGeometry(r * .8, .5, 9), snowM, { pos: [0, y + .35, 0], parent: g }); } };
+  for (let i = 0; i < 34; i++) { let x, z; do { x = (R() - .5) * 44; z = -34 + R() * 34; } while (Math.abs(x) < 7 && z > -19); pine(x, z, .8 + R() * .9); }
+  [[-16, -2], [16, -3], [-18, -10], [18, -12], [-13, -24], [13, -26], [-20, -30], [20, -32]].forEach(([x, z]) => { const g = group(s, [x, 0, z]), h = 8 + R() * 4; cyl(.12, .2, h, toon(0x4a3a2e), { pos: [0, h / 2, 0], parent: g }, 8); for (let k = 0; k < 3; k++) { const y = h - k * .9, r = 1.6 + k * .5; mesh(new THREE.CylinderGeometry(r, r * .7, .35, 14), toon(0x2a4a34), { pos: [0, y, 0], parent: g, ol: true, olt: .01 }); mesh(new THREE.CylinderGeometry(r * .95, r, .1, 14), snowM, { pos: [0, y + .2, 0], parent: g }); } });
+  [[0x3a5a3a, 22], [0x4a6a44, 23]].forEach(([c, sd]) => scatter(s, new THREE.SphereGeometry(1, 9, 7), toon(c), 40, (o, r) => { const x = (r() - .5) * 36, z = -26 + r() * 26; if (Math.abs(x) < 2.2) o.position.set(x + 4 * Math.sign(x || 1), 0, z); else o.position.set(x, 0, z); const k = .3 + r() * .4; o.position.y = k * .5; o.scale.set(k * 1.3, k * .8, k); }, sd));
+  scatter(s, new THREE.SphereGeometry(1, 9, 7), snowM, 60, (o, r) => { const x = (r() - .5) * 36, z = -26 + r() * 26; const k = .25 + r() * .3; o.position.set(Math.abs(x) < 2.2 ? x + 4 : x, k * .75, z); o.scale.set(k * 1.2, k * .5, k); }, 24);
+  scatter(s, new THREE.ConeGeometry(.03, .4, 3), toon(0xb8a070), 500, (o, r) => { const x = (r() - .5) * 40, z = -30 + r() * 32; o.position.set(Math.abs(x) < 2 ? x + 3 : x, .15, z); o.rotation.set((r() - .5) * .6, r() * 3, (r() - .5) * .6); }, 25);
+  // fumaça das chaminés
+  s.smoke = CHIM.map((p, i) => { const P = makeParticles({ n: 40, size: .35, color: 0xd8dce4, box: [.6, 4, .6], vel: [.15, .5, 0], wob: .25, opacity: .45, seed: 140 + i }); P.base = s.worldToLocal(p.clone()); s.add(P); return P; });
+  const prev = s.onShow; s.onShow = (o) => { prev(o); s.smoke.forEach(P => P.update(FR.t, [P.base.x + .3, P.base.y + 2, P.base.z])); s.lampGlow.forEach((g, i) => g.material.opacity = .6 + Math.sin(FR.t * 5 + i) * .08); };
+}
+// =====================================================================
 // UTILITÁRIOS DA PARTE 6
 // =====================================================================
 ACT = 'patio';
@@ -391,7 +454,7 @@ const LWIND_D = { hy: .7, lhip: [-1.0, 0, .2], rhip: [.2, 0, -.1], lkn: [1.1, 0,
 const LREL_D = { hy: .62, lhip: [-1.2, 0, .2], rhip: [.6, 0, -.1], lkn: [1.2, 0, 0], rkn: [.9, 0, 0], spine: [.8, -.5, 0], rsh: [-1.2, 0, .2], rel: [0, 0, 0], lsh: [-.4, 0, .8], lel: [-.6, 0, 0] };
 const CATCH_D = { ...GUARD_D, hy: .9, spine: [.1, -.6, 0], rsh: [-.6, 0, -1.6], rel: [-1.8, 0, 0], lsh: [-1.0, 0, .6], head: [0, .3, 0] };
 const SLIDE_D = { hy: .42, lhip: [-1.5, 0, .1], lkn: [0, 0, 0], rhip: [-.4, 0, -.1], rkn: [1.6, 0, 0], spine: [-.7, 0, 0], lsh: [-1.6, 0, .3], rsh: [-.4, 0, -.9], rel: [-1.2, 0, 0] };
-const RUN_D = (u) => { const R = RUN(u); return { ...R, spine: [.32, 0, 0], hy: (R.hy ?? .95) - .03 }; };
+const RUN_D = (u) => { const R = RUN(u), b = Math.abs(Math.sin(u * 2.2 * PI)); return { ...R, spine: [.32 + b * .06, Math.sin(u * 2.2 * PI) * .12, 0], head: [-.12 - b * .08, -Math.sin(u * 2.2 * PI) * .1, 0], hy: (R.hy ?? .95) - .03 - b * .05 }; };
 // ---- Profeta ----
 const GUARD_P = { hy: .9, lhip: [-.3, 0, .15], rhip: [.2, 0, -.15], lkn: [.35, 0, 0], rkn: [.25, 0, 0], spine: [.1, 0, 0], rsh: [-.9, 0, -.3], rel: [-.9, 0, 0], lsh: [-.7, 0, .4], lel: [-.7, 0, 0] };
 const SPIN_P = (rate = 12) => (u) => { const a = u * rate; return { ...GUARD_P, rsh: [-2.9, 0, -.2], rel: [-.3 + Math.sin(a) * .25, 0, 0], lsh: [-.8, 0, .6], lel: [-.6, 0, 0], spine: [.05, Math.sin(a) * .22, Math.cos(a) * .05], head: [0, -Math.sin(a) * .12, 0], hy: .9 + Math.sin(a * 2) * .01 }; };
@@ -410,6 +473,15 @@ const HIT_P = { hy: .9, spine: [-.8, 0, .1], head: [-.5, 0, 0], lsh: [-2.4, 0, 1
 const POINT_P = { ...GUARD_P, rsh: [-1.55, 0, -.15], rel: [-.1, 0, 0], spine: [.25, -.2, 0], head: [.1, 0, 0] };
 const upper = (P) => ({ lsh: P.lsh, rsh: P.rsh, lel: P.lel, rel: P.rel, spine: P.spine, head: P.head });
 
+// ---- vida no movimento: sombra de contato sob os pés, squash & stretch nos golpes, borrão do braço e quique na corrida ----
+const SHADOWS = {}; const blobT = canvasTex(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 6, 64, 64, 62); gr.addColorStop(0, 'rgba(20,10,5,.55)'); gr.addColorStop(1, 'rgba(20,10,5,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
+function contactShadow(k, Hm, laid) { const m = SHADOWS[k] ||= (() => { const q = mesh(new THREE.PlaneGeometry(1, 1), basic(0xffffff, { map: blobT, transparent: true, depthWrite: false }), { rot: [-PI / 2, 0, 0], shadow: false }); scene.add(q); EXTRA.push(q); return q; })();
+  if (!Hm?.g.visible) return; Hm.g.updateMatrixWorld(true); let x = 0, z = 0, n = 0, minY = Infinity; Hm.shoes.forEach(sh => { const p = sh.getWorldPosition(new THREE.Vector3()); x += p.x; z += p.z; minY = Math.min(minY, p.y); n++; });
+  const c = laid ? Hm.g.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(x / n, 0, z / n); const P0 = SETS[ACT]?.position; const fy = (P0?.y ?? 0) + (ACT === 'patio' && c.z - (P0?.z ?? 0) < -1.25 ? .13 : .012);
+  const air = laid ? 0 : clamp((minY - fy) / 1.2); m.visible = true; m.position.set(c.x, fy, c.z); const w = laid ? 2.0 : 1.0; m.scale.set(w * (1 - air * .4), (laid ? .8 : .55) * (1 - air * .4), 1); m.material.opacity = 1 - air * .7; }
+const pulse = (u, t0, dur = .25) => (u < t0 || u > t0 + dur) ? 0 : Math.sin((u - t0) / dur * PI);
+const sqz = (Hm, amt) => (FR.sq ||= []).push([Hm, amt]);   // amt > 0 estica (golpe), < 0 achata (impacto/aterrissagem)
+function armSmear(Hm, u, t0, dur = .18, col = '255,214,120') { const k = pulse(u, t0, dur); if (k <= 0) return; scene.updateMatrixWorld(true); const a = scr(worldOf(Hm.rtip)), b = scr(worldOf(Hm.rsh)); FR.ov.push(() => ghostLimbs(a[0], a[1], a[0] - b[0], a[1] - b[1], k, col, 160)); }
 // ---- linguagem de anime de ação (genérica): close no olho antes do golpe, esfera vindo na câmera, reação em close ----
 function fwdOf(Hm) { const a = Hm.g.rotation.y; return [Math.sin(a), Math.cos(a)]; }
 function faceCam(Hm, { dist = 1.3, fov = 16, dy = .03, side = .15, strip = 1 } = {}) { scene.updateMatrixWorld(true); const hd = worldOf(Hm.head), P0 = SETS[ACT].position, [fx, fz] = fwdOf(Hm);
@@ -499,7 +571,7 @@ SH[4] = ({ u, d }) => {
         for (let i = 0; i < 7; i++) { const sq = Math.min(ww, hh), dir = i % 4; let sx, sy; if (dir === 0) { sx = xx; sy = yy; xx += sq; ww -= sq; } else if (dir === 1) { sx = xx; sy = yy; yy += sq; hh -= sq; } else if (dir === 2) { sx = xx + ww - sq; sy = yy; ww -= sq; } else { sx = xx; sy = yy + hh - sq; hh -= sq; } ov.strokeRect(sx, sy, sq, sq); }
         ov.restore(); txt('1,618', W / 2, H * .2, { size: 130, color: '#ffd86a', a: k2, stroke: 12 }); } }
     else { const c = scr(worldOf(davi().spine).add(new THREE.Vector3(0, .5, -.3))); const g = ov.createRadialGradient(c[0], c[1], 40, c[0], c[1], 520); g.addColorStop(0, `rgba(255,214,130,${.55 * stand})`); g.addColorStop(1, 'rgba(255,160,80,0)'); ov.save(); ov.globalCompositeOperation = 'screen'; ov.fillStyle = g; ov.fillRect(0, 0, W, H); ov.restore(); } });
-  heartbeat(u, [.4, 1.6, 2.7, 3.7, 4.6, 5.4], .45); FR.bars = 1;
+  sqz(davi(), .05 * pulse(u, d - .8, .4) - .04 * pulse(u, R0 + 1.0, .3)); heartbeat(u, [.4, 1.6, 2.7, 3.7, 4.6, 5.4], .45); FR.bars = 1;
 };
 // 5–6 — o Profeta sai pela porta girando as boleadeiras ("Ainda de pé, guri?") → close na palma: a esfera começa a girar dourado
 SH[5] = ({ u, d }) => {
@@ -527,7 +599,7 @@ SH[7] = ({ u: u0, d }) => {
   if (u >= T2 && u < T3) { const q = sm(T2 + .6, T3 - .3, u); dp = [lerp(-1.6, .9, q), 0, lerp(DP[2], 2.6, sm(T2, T2 + .6, u))]; dry = PI / 2; }
   else if (u >= T3) dp = [.9, 0, 2.6];
   const dpose = seq(u, [[0, HOLD_D], [T1 - .3, HOLD_D], [T1 + .2, breathe(GUARD_D, u)], [T2 + .4, breathe(GUARD_D, u)], [T2 + .7, RUN_D], [6.2, RUN_D], [6.5, SLIDE_D], [7.3, SLIDE_D], [7.7, RUN_D], [T3 - .3, RUN_D], [T3 + .1, { ...GUARD_D, rsh: [-.6, 0, -.5], rel: [-.9, 0, 0], lsh: [-.4, 0, .55], lel: [-.4, 0, 0] }], [HIT - .6, { ...GUARD_D, rsh: [-.6, 0, -.5], rel: [-.9, 0, 0], lsh: [-.4, 0, .55], lel: [-.4, 0, 0] }], [HIT - .45, WIND_D], [HIT - .4, { ...WIND_D, spine: [-.3, .8, 0] }], [HIT - .25, REL_D], [HIT + .2, FOLL_D], [T4 - .7, GUARD_D], [T4 - .15, CATCH_D], [T4 + .9, CATCH_D], [T4 + 1.4, breathe(GUARD_D, u)]]);
-  dAt(dp, dry, dpose, { eyes: 'squint', brows: 'angry', mouth: 'line', hurt: 3 });
+  dAt(dp, dry, dpose, { eyes: 'squint', brows: 'angry', mouth: 'line', hurt: 3 }); sqz(davi(), .09 * pulse(u, HIT - .3, .3) - .07 * pulse(u, T4 - .15, .3) - .06 * pulse(u, 7.5, .3) - .05 * pulse(u, HIT - .55, .2)); armSmear(davi(), u, HIT - .3);
   // Profeta: gira (visão) → solta as boleadeiras → recolhe e gira de novo
   const pRel = T2 + .5; const ppos = seqV(u, [[0, PP], [pRel - .3, PP], [pRel + .1, [PP[0] - .35, 0, PP[2] + .25]], [T4, [PP[0] - .35, 0, PP[2] + .25]], [T4 + .6, [PP[0] + .1, 0, PP[2] - .1]]]);
   pAt(ppos, null, seq(u, [[0, SPIN_P()], [pRel - .55, SPIN_P()], [pRel - .25, WIND_P], [pRel, REL_P], [pRel + .5, FOLL_P], [pRel + 1.1, breathe(GUARD_P, u)], [HIT, GUARD_P], [HIT + .12, { ...GUARD_P, spine: [-.3, 0, 0], head: [-.35, 0, 0], hy: .86 }], [HIT + .9, GUARD_P], [T4, { ...GUARD_P, spine: [-.1, 0, 0] }], [T5 - .4, GUARD_P], [T5, SPIN_P(10)]]), { mouth: u > T4 && u < T5 ? 'o' : 'line', brows: 'angry' });
@@ -564,7 +636,7 @@ SH[12] = ({ u: u0, d }) => {
   // Davi: corre pelo outro lado → arremesso rasteiro em T3
   const dp = u < T2 ? [lerp(.9, .2, sm(T1, T2, u)), 0, lerp(2.6, 2.4, sm(T1, T2, u))] : [.2, 0, 2.4];
   const dps = seq(u, [[0, breathe(GUARD_D, u)], [T1, GUARD_D], [T1 + .35, RUN_D], [T2 - .25, RUN_D], [T2 + .2, breathe(GUARD_D, u)], [T3, GUARD_D], [T3 + .2, LWIND_D], [T3 + .42, { ...LWIND_D, spine: [.55, .8, 0] }], [T3 + .55, LREL_D], [T3 + 1.1, LREL_D], [T3 + 1.7, breathe(GUARD_D, u)]]);
-  dAt(dp, null, dps, { eyes: 'squint', brows: 'angry', mouth: 'line', hurt: 3 });
+  dAt(dp, null, dps, { eyes: 'squint', brows: 'angry', mouth: 'line', hurt: 3 }); sqz(davi(), .08 * pulse(u, T3 + .45, .3) - .05 * pulse(u, T3 + .15, .25)); armSmear(davi(), u, T3 + .45);
   // Profeta: passos curtos desviando (3 tempos), arremessa a cuia, pula a esfera
   const sidestep = [T1 + 1.2, T1 + 2.2, T1 + 3.2].reduce((acc, t, i) => acc + (i % 2 ? -.35 : .35) * sm(t - .15, t + .1, u), 0);
   const jump = Math.max(0, Math.sin(clamp((u - J) / .7) * PI)) * .55;
@@ -617,7 +689,7 @@ SH[21] = ({ u: u0, d }) => {
   const pFrom = [PP[0], 0, PP[2]], pWall = [2.0, 0, -2.4]; const push = sm(HIT, WALL, u);
   const fenceAge = SETS.patio.fence.map((p, i) => sm(BR + .3 + i * .12, BR + 1.2 + i * .12, u) * (i > 2 && i < 7 ? 1 : 0));
   const s = PS({ cartAge: 1, fenceAge, gold: u > T5 ? 1 - sm(d - 3, d, u) : 0 });
-  dAt(seqV(u, [[0, [.2, 0, 2.4]], [REL - .1, [.2, 0, 2.4]], [REL + .2, [.5, 0, 2.1]]]), null, seq(u, [[0, GUARD_D], [.5, WIND_D], [REL - .2, { ...WIND_D, spine: [-.35, .85, 0], hy: .84 }], [REL, REL_D], [REL + .45, FOLL_D], [T4 - .7, FOLL_D], [T4 - .2, CATCH_D], [T4 + .5, GUARD_D], [T5, breathe({ ...GUARD_D, hy: .92, lkn: [.25, 0, 0], rkn: [.2, 0, 0], spine: [.05, 0, 0], rsh: [-1.0, 0, -.3] }, u)]]), { eyes: 'squint', brows: 'angry', mouth: 'line', hurt: 3 });
+  dAt(seqV(u, [[0, [.2, 0, 2.4]], [REL - .1, [.2, 0, 2.4]], [REL + .2, [.5, 0, 2.1]]]), null, seq(u, [[0, GUARD_D], [.5, WIND_D], [REL - .2, { ...WIND_D, spine: [-.35, .85, 0], hy: .84 }], [REL, REL_D], [REL + .45, FOLL_D], [T4 - .7, FOLL_D], [T4 - .2, CATCH_D], [T4 + .5, GUARD_D], [T5, breathe({ ...GUARD_D, hy: .92, lkn: [.25, 0, 0], rkn: [.2, 0, 0], spine: [.05, 0, 0], rsh: [-1.0, 0, -.3] }, u)]]), { eyes: 'squint', brows: 'angry', mouth: 'line', hurt: 3 }); sqz(davi(), .13 * pulse(u, REL - .1, .35) - .08 * pulse(u, REL - .5, .3) - .05 * pulse(u, T4 - .2, .3)); armSmear(davi(), u, REL - .05, .22);
   kAt([KP[0] - .2, 0, KP[2] - .2], null, u < T5 ? { hy: .45, spine: [-.6, 0, .4], lsh: [-1.6, 0, .9], lhip: [-1.4, 0, .3], rkn: [1.2, 0, 0] } : { lsh: [-1.4, 0, .6], spine: [.2, 0, .2], hy: .85 }, { eyes: 'squint', hurt: 2 });
   const sitK = sm(T4, T5, u); const pp = [lerp(pFrom[0], pWall[0], easeOut(push)), 0, lerp(pFrom[2], pWall[2], easeOut(push))];
   pAt(pp, faceTo(pp, DP) + 1.35 * sitK, seq(u, [[0, GUARD_P], [BR - .3, GUARD_P], [BR + .1, { ...GUARD_P, spine: [-.25, 0, 0], head: [-.35, 0, 0], hy: .86 }], [HIT - .7, BLOCK_P], [HIT, BLOCK_P], [HIT + .06, HIT_P], [WALL, HIT_P], [WALL + .2, { ...HURT, spine: [-.4, 0, .15] }], [T4, { ...HURT, spine: [-.3, 0, .1] }], [T5, PSIT]]), u < HIT ? { mouth: 'o', brows: 'up' } : { eyes: 'big', mouth: 'o', brows: 'up' });
@@ -727,7 +799,7 @@ SH[37] = ({ u, d }) => { barShow(); FR.grade = { ...GR.warm, vig: .7 }; const ru
   kaelAt(kp, run < 1 ? faceTo(kp, [-.4, 0, -1.95]) : PI, run < 1 ? RUN(u) : { lsh: [-1.4, 0, .3], rsh: [-1.4 + Math.sin(u * 9) * .3, 0, -.3], spine: [.5, 0, 0] }, { brows: 'angry', mouth: 'o', hurt: 2 });
   daviAt([3.4, 0, 2.6], faceTo([3.4, 0, 2.6], [-.4, 0, -1.95]), { lsh: [-.6, 0, .4], rsh: [-1.0, 0, -.3] }, { eyes: 'squint', hurt: 3 });
   cam('bar', [1.6, 1.7, 3.4], [-.3, 1.0, -1.4], { fov: 46 }); };
-SH[38] = ({ u, d }) => { barShow(); FR.grade = { ...GR.warm, vig: .8 }; kaelAt([-.4, 0, -1.2], PI, { lsh: [-.8, 0, .3], rsh: [-.8, 0, -.3], spine: [.4, 0, 0] }, { eyes: 'big', mouth: 'o', hurt: 2 });
+SH[38] = ({ u, d }) => { barShow(); FR.grade = { ...GR.warm, vig: .8 }; kaelAt([.9, 0, -1.0], PI - .6, { lsh: [-.8, 0, .3], rsh: [-.8, 0, -.3], spine: [.4, 0, 0] }, { eyes: 'big', mouth: 'o', hurt: 2 });
   const b = v3(wp('bar', [-.4, 1.2, -1.95])); VCLOSE(b, { dx: .3, dy: .55, dz: 1.7, fov: 40 }); FR.ov.push(() => { if (u > .5) txt('SUMIU', W / 2, H * .24, { size: 150, color: '#ff5a44', scale: backOut((u - .5) / .25), stroke: 12 }); }); zoomPunch(.06 * decay(u, .5, 5)); };
 SH[39] = ({ u, d }) => { PS({ cartAge: 1, relics: true, prints: true, cold: u > d * .5 ? sm(d * .5, d, u) : 0 }); FR.grade = mixGrade(FR.grade, GR.cold, sm(0, d, u) * .6);
   kAt([2.6, 0, 1.9], -PI / 2 - .3, { spine: [.6, 0, 0], hy: .6, lkn: [1.2, 0, 0], rkn: [1.2, 0, 0], lhip: [-1.2, 0, 0], rhip: [-1.2, 0, 0] }, { eyes: 'squint', hurt: 2 }); dAt([2.0, 0, 2.4], -PI / 2, { lsh: [-.6, 0, .4] }, { eyes: 'squint', hurt: 3 });
@@ -758,6 +830,8 @@ window.POSTFX = ({ u, d, id }) => {
   (FR.lay || []).forEach(([Hm, r, l]) => layDown(Hm, r, l));
   liveCast(LIVE6);
   const laid = new Set((FR.lay || []).filter(([, r]) => Math.abs(r) > .3).map(([Hm]) => Hm));
+  (FR.sq || []).forEach(([Hm, a]) => { if (!Hm?.g.visible) return; Hm.g.scale.x *= 1 - a * .55; Hm.g.scale.y *= 1 + a; });
   LIVE6.forEach(k => groundFix(CH[k], laid.has(CH[k])));
+  if (['patio', 'bar'].includes(ACT) && SETS[ACT].visible) LIVE6.forEach(k => contactShadow(k, CH[k], laid.has(CH[k])));
   if (FR.bars) FR.ov.push(() => bars(FR.bars));
 };
