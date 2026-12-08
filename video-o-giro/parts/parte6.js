@@ -210,17 +210,19 @@ function rideOn(D, hz, side = 1) { scene.updateMatrixWorld(true); const s = hz.s
 // GOLDEN SPIN — efeito próprio: braços de espiral áurea (r cresce 1,618× a cada quarto de volta) em tinta dourada,
 // sempre EM VOLTA da bola (a bola continua à vista, girando). Sem brilho aditivo: traço de nanquim + faixas de cor.
 // =====================================================================
-const PHI = 1.618, GOLDP = ['#fff6c8', '#ffc93a', '#3a1806'];
+const PHI = 1.618;
 function goldArm(g, x, y, r0, th0, thMax, rot, sq = 1) { g.beginPath(); for (let i = 0; i <= 64; i++) { const th = th0 + (thMax - th0) * i / 64, r = r0 * Math.pow(PHI, th / (PI / 2)); const px = Math.cos(th + rot) * r, py = Math.sin(th + rot) * r * sq; i ? g.lineTo(x + px, y + py) : g.moveTo(x + px, y + py); } }
 function bands(path, w, a, cols = ['#3a1806', '#ff7a10', '#ffc02a', '#fff2b0']) { ov.save(); ov.lineCap = ov.lineJoin = 'round'; ov.globalAlpha = a; [1, .72, .44, .16].forEach((f, i) => { ov.strokeStyle = cols[i]; ov.lineWidth = Math.max(1, w * f); path(ov); ov.stroke(); }); ov.restore(); }
-function goldSpin(x, y, R, a = 1, { grow = 1, perfect = 0, axis = -.5, rings = true } = {}) {
-  if (a <= 0 || R < 3) return; ballSpin(x, y, R, a, axis, 34);
-  ov.save(); ov.beginPath(); ov.rect(x - R * 12, y - R * 12, R * 24, R * 24); ov.arc(x, y, R * 1.06, 0, TAU, true); ov.clip('evenodd');
-  const rot = -FR.t * lerp(6, 2.2, perfect), maxTh = lerp(.5, 1.25, grow) * PI, w = Math.max(3, R * .26);
-  for (let k = 0; k < 2; k++) bands(g => goldArm(g, x, y, R * 1.12, 0, maxTh, rot + k * PI, lerp(.7, 1, perfect)), w, a * (k ? .85 : 1));
-  if (perfect > 0) { ov.globalAlpha = a * perfect; ov.strokeStyle = '#3a1806'; ov.lineWidth = Math.max(2, R * .08); ov.beginPath(); ov.arc(x, y, R * 1.12, 0, TAU); ov.stroke(); ov.strokeStyle = '#ffe680'; ov.lineWidth = Math.max(1, R * .035); ov.stroke(); }
-  ov.restore();
-  if (rings) spinRings(x, y, R, a * (1 - perfect * .6), { axis, col: GOLDP }); vibMarks(x, y, R, a * .8 * (1 - perfect), 4, GOLDP); }
+// GOLDEN SPIN = o efeito de giro da Parte 5 (tinta: bola girando, arcos de rotação, espiral de ar, poeira, tremor)
+// + uma cópia EXATAMENTE igual em dourado, um pouco maior e defasada no tempo, para as duas camadas aparecerem juntas.
+const GOLDP = ['#ffe45a', '#ffc21a', '#6a3a04'];
+function giroLayer(x, y, R, a, col, ax, vib) { swirlDust(x, y, R, a, col); orbitSpiral(x, y, R, a * .8, col, ax); spinRings(x, y, R, a, { axis: ax, col }); if (vib) vibMarks(x, y, R, a * .85, 4, col); }
+function goldSpin(x, y, R, a = 1, { grow = 1, perfect = 0, axis = -.5 } = {}) {
+  if (a <= 0 || R < 3) return; const r = rng(frameNo(FR.t) + 3), j = R * .04 * (1 - perfect); x += (r() - .5) * j; y += (r() - .5) * j;
+  ballSpin(x, y, R, a, axis, lerp(26, 60, perfect));
+  giroLayer(x, y, R, a * (1 - perfect * .5), BRONZE, axis, perfect < .5);                       // o giro da Parte 5
+  const t0 = FR.t; FR.t = t0 * 1.15 + .37; giroLayer(x, y, R * lerp(1.0, 1.14, grow), a * lerp(.5, 1, grow), GOLDP, axis + .5, perfect < .5); FR.t = t0;   // a cópia dourada
+  if (perfect > 0) { ov.save(); ov.globalAlpha = a * perfect; ov.strokeStyle = '#6a3a04'; ov.lineWidth = Math.max(2, R * .1); ov.beginPath(); ov.arc(x, y, R * 1.14, 0, TAU); ov.stroke(); ov.strokeStyle = '#ffe45a'; ov.lineWidth = Math.max(1, R * .045); ov.stroke(); ov.restore(); } }
 
 // =====================================================================
 // CLOSE DE ACERTO EM ESTILO MANGÁ (planos 10, 15 e 23): quadro congelado inclinado, fundo em hachura de nanquim,
@@ -364,7 +366,7 @@ const READY = { rsh: [-1.3, 0, -.4], rel: [-1.0, 0, 0], lsh: [-.8, 0, .5], lel: 
 const HOLD_UP = { rsh: [-2.4, 0, -.3], rel: [-.4, 0, 0], lsh: [-.7, 0, .5], spine: [-.05, 0, 0] };
 const TOSSED = { hy: .7, spine: [-.9, 0, .5], lsh: [-2.6, 0, .9], rsh: [-2.4, 0, -.9], lhip: [-.9, 0, .3], rhip: [.4, 0, -.2], lkn: [1.2, 0, 0], rkn: [.6, 0, 0] };
 // esfera em mão/voo com Golden Spin
-function gsAt(p, a = 1, o = {}) { placeSph(0, p, FR.t * 60, 1, .5); const pp = p.clone(); FR.ov.push(() => { const [x, y, R] = sphScreen(pp); goldSpin(x, y, Math.min(R, o.cap ?? 220), a, o); }); }
+function gsAt(p, a = 1, o = {}) { placeSph(0, p, FR.t * 60, 1, .5); const pp = p.clone(); FR.ov.push(() => { const [x, y, R] = sphScreen(pp); goldSpin(x, y, R, a, o); }); }
 // boleadeiras: três bolas abertas voando (a, b = centro inicial e final)
 function bolasFly(a, b, q, spin = 14, r = .4) { const c = a.clone().lerp(b, q).add(new THREE.Vector3(0, Math.sin(q * PI) * .4, 0)); BOLA.set(c, -FR.t * spin, r, new THREE.Vector3(0, 0, 1)); return c; }
 const LIVE6 = ['davi', 'daviBeat', 'kaelFull', 'profeta', 'profOld1', 'profOld2'];
@@ -525,7 +527,7 @@ SH[18] = ({ u, d }) => {
   const perf = sm(T2, T2 + 1.6, u); gsAt(h, 1, { grow: 1, perfect: perf, cap: 260 });
   if (u < T1) { const hd = worldOf(prof().head); VCLOSE(hd, { dx: -.7, dy: -.1, dz: lerp(3.6, 3.2, u / T1), fov: 32 }); FR.ov.push(() => { const c = scr(hd); const g = ov.createRadialGradient(c[0] - 80, c[1], 10, c[0] - 80, c[1], 260); g.addColorStop(0, 'rgba(255,200,90,.35)'); g.addColorStop(1, 'rgba(255,200,90,0)'); ov.fillStyle = g; ov.fillRect(0, 0, W, H); }); zoomPunch(.08 * decay(u, .1, 4)); }
   else if (u < T2) { cam('patio', [h.x - s.position.x - 1.0, 1.0, h.z - s.position.z + 1.6], [PP[0], 1.6, PP[2]], { fov: 44 }); FR.ov.push(() => speedStreaks(-.3, .35, { color: 'rgba(40,20,10,' })); }
-  else VCLOSE(h, { dx: .14, dy: .05, dz: .34, fov: 26 });
+  else VCLOSE(h, { dx: .2, dy: .05, dz: .75, fov: 28 });
   if (u > T2 + .4 && u < T2 + 1.6) FR.mute = 1; FR.bars = 1;
 };
 // 21–25 — "Golden Spin: Breaker Ball": as boleadeiras viram pó, a cerca envelhece, o golpe final (DÓG!), a parede, o respiro
