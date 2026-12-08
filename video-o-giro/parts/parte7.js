@@ -23,7 +23,7 @@ function caneAt(Hm, tilt = .15) { scene.updateMatrixWorld(true); const h = world
 import { liveCast, bars, speedBg, filmFX, hitStop, whipSmear } from './fx.js';
 const { goldSpin, gsAt, giroLayer, GOLDP, PHI, bands, goldArm, mangaHit, dustBurst, heartbeat, irisMask, sepiaPaper, engravedSpiral, faceCam, ballCam,
   seq, seqV, breathe, upper, GUARD_D, HOLD_D, WIND_D, REL_D, FOLL_D, CATCH_D, RUN_D, RUN, READY, HURT, KNEE1, LIE, THROW, pulse, sqz, armSmear, lay, placeSph, SPH, sphScreen, handD, scr, KST, faceTo, horse2, putH, rideOn, spirit } = P6;
-const { focusLines, speedStreaks, onoma, impact, decay, zoomPunch, halftone, mixGrade, rng, easeOut, v3, VCLOSE: _V, frameNo, circle, line } = G;
+const { focusLines, speedStreaks, onoma, impact, decay, zoomPunch, halftone, mixGrade, rng, easeOut, easeIn, v3, VCLOSE: _V, frameNo, circle, line } = G;
 const TLS = Object.fromEntries(G.TL.shots.map(s => [s.id, s])); const POST = (id) => TLS[id]?.post || 0;
 const S_ = (id, d) => d - POST(id);   // fim da fala do plano
 
@@ -224,24 +224,63 @@ SH[26] = ({ u, d }) => { SCI(); FR.ov.push(() => { ov.fillStyle = '#2a1414'; ov.
   const grow = (u / d) * 120; ov.fillStyle = '#f4dcd0'; ov.strokeStyle = '#8a4a3a'; ov.lineWidth = 6; ov.beginPath(); ov.roundRect(W / 2 - 170, H * .3 - grow, 340, 380, 60); ov.fill(); ov.stroke();
   ov.fillStyle = '#c86a6a'; ov.fillRect(W / 2 - 180, H * .3 + 360, 360, 50); const r = rng(Math.floor(u * 4)); for (let i = 0; i < 24; i++) { ov.fillStyle = '#ff9a8a'; ov.beginPath(); ov.arc(W / 2 - 160 + r() * 320, H * .3 + 370 + r() * 30, 8, 0, TAU); ov.fill(); }
   G.arrow(W / 2 + 230, H * .62, W / 2 + 230, H * .38, { color: '#ffc21a', w: 10 }); txt('3 mm / MÊS', W / 2, 320, { size: 80, color: '#ffc21a' }); txt('RAIZ DA UNHA', W / 2, H * .82, { size: 56, color: '#fff' }); }); };
-// close desenhado da mão do Kael: o dedo apontando, a unha girando (vermelho com fio dourado), a unha crescendo de novo
-function drawNailHand(u, { grow = 1, tremble = 0, glow = 1 } = {}) { ov.save(); const g0 = ov.createRadialGradient(W / 2, H * .45, 50, W / 2, H * .45, H * .7); g0.addColorStop(0, '#3a1a1e'); g0.addColorStop(1, '#0a0608'); ov.fillStyle = g0; ov.fillRect(0, 0, W, H);
-  focusLines(W * .5, H * .36, .7, { color: 'rgba(255,120,100,', inner: .2, n: 70, seed: 9 }); const jx = Math.sin(u * 60) * 10 * tremble; ov.translate(W * .5 + jx, H * .62); ov.rotate(-.35);
-  ov.fillStyle = '#c9956e'; ov.strokeStyle = '#2a1208'; ov.lineWidth = 12; ov.beginPath(); ov.roundRect(-150, 40, 300, 420, 90); ov.fill(); ov.stroke();   // mão
-  ov.beginPath(); ov.roundRect(-60, -340, 120, 420, 60); ov.fill(); ov.stroke();   // indicador
-  [[-150, 60, -.5], [150, 60, .5]].forEach(([x, y, r]) => { ov.save(); ov.translate(x, y); ov.rotate(r); ov.beginPath(); ov.roundRect(-45, -40, 90, 200, 45); ov.fill(); ov.stroke(); ov.restore(); });
-  ov.strokeStyle = 'rgba(90,40,20,.5)'; ov.lineWidth = 6; [-120, -40].forEach(y => { ov.beginPath(); ov.moveTo(-40, y); ov.quadraticCurveTo(0, y + 14, 40, y); ov.stroke(); });
-  ov.restore(); const tx = W * .5 + jx + Math.sin(.35) * 300, ty = H * .62 - Math.cos(.35) * 300; const nl = 60 * grow;
-  ov.save(); ov.translate(tx, ty); ov.rotate(-.35); ov.fillStyle = '#f4d0c8'; ov.strokeStyle = '#2a0806'; ov.lineWidth = 6; ov.beginPath(); ov.roundRect(-44, -nl, 88, nl + 20, 30); ov.fill(); ov.stroke(); ov.restore();
-  if (glow > 0) { giroLayer(tx, ty - 20, 70, glow, CRIM, -.4, true); giroLayer(tx, ty - 20, 80, glow * .9, GOLDP, .5, false); } }
+// ===== close desenhado da mão do Kael (anatomia de verdade): costas da mão direita, indicador apontando para a câmera em escorço,
+// os outros dedos dobrados, polegar encostado; a UNHA do indicador vira um disco girando (vermelho por fora, anéis dourados por dentro)
+const SK = { base: '#c9956e', hi: '#ecc29a', mid: '#b07a52', sh: '#7a4a2e', line: '#3a1a0c' };
+function skinFill(path, x0, y0, x1, y1) { const g = ov.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, SK.hi); g.addColorStop(.45, SK.base); g.addColorStop(1, SK.sh); ov.fillStyle = g; ov.fill(path); ov.strokeStyle = SK.line; ov.lineWidth = 7; ov.lineJoin = 'round'; ov.stroke(path); }
+const P2 = (fn) => { const p = new Path2D(); fn(p); return p; };
+function nailDisk(x, y, r, u, a = 1, phase = 0) { ov.save(); ov.translate(x, y); ov.globalAlpha = a;
+  const g = ov.createRadialGradient(0, 0, r * .1, 0, 0, r * 1.25); g.addColorStop(0, 'rgba(255,240,200,.95)'); g.addColorStop(.35, 'rgba(255,200,90,.75)'); g.addColorStop(.7, 'rgba(230,50,40,.55)'); g.addColorStop(1, 'rgba(120,10,10,0)'); ov.fillStyle = g; ov.beginPath(); ov.ellipse(0, 0, r * 1.25, r * 1.1, -.3, 0, TAU); ov.fill();
+  for (let k = 0; k < 5; k++) { const rr = r * (.25 + k * .2); ov.strokeStyle = k % 2 ? 'rgba(255,214,110,.95)' : 'rgba(255,90,70,.9)'; ov.lineWidth = 6 - k * .6; ov.beginPath(); ov.ellipse(0, 0, rr, rr * .88, -.3, u * 14 * (k % 2 ? 1 : -1) + k, u * 14 * (k % 2 ? 1 : -1) + k + 4.6); ov.stroke(); }
+  const rnd = rng(7); for (let i = 0; i < 9; i++) { const an = u * 12 + i * .7, rr = r * (.3 + rnd() * .6); ov.fillStyle = 'rgba(120,10,20,.85)'; ov.beginPath(); ov.arc(Math.cos(an) * rr, Math.sin(an) * rr * .88, 4 + rnd() * 6, 0, TAU); ov.fill(); }
+  ov.strokeStyle = 'rgba(42,8,6,.9)'; ov.lineWidth = 4; ov.beginPath(); ov.ellipse(0, 0, r, r * .88, -.3, 0, TAU); ov.stroke(); ov.restore(); }
+function drawNailHand(u, { grow = 1, tremble = 0, glow = 1, fire = 0 } = {}) {
+  ov.save(); const BASE = ov.getTransform(); const g0 = ov.createRadialGradient(W * .42, H * .34, 40, W * .5, H * .5, H * .75); g0.addColorStop(0, '#5a1a1e'); g0.addColorStop(.5, '#2a0c10'); g0.addColorStop(1, '#08040a'); ov.fillStyle = g0; ov.fillRect(0, 0, W, H);
+  focusLines(W * .4, H * .33, .8, { color: 'rgba(255,150,110,', inner: .16, n: 90, seed: 9 }); halftone(.6, '120,30,30');
+  const jx = Math.sin(u * 70) * 9 * tremble, jy = Math.cos(u * 55) * 6 * tremble; ov.translate(W * .6 + jx, H * .3 + jy); ov.rotate(-.12); ov.scale(1.25, 1.25);
+  // punho fechado visto de frente, com o indicador apontando para a câmera (escorço)
+  ov.fillStyle = '#1d1a26'; ov.strokeStyle = '#06050a'; ov.lineWidth = 8; ov.beginPath(); ov.roundRect(-210, 260, 420, 420, 50); ov.fill(); ov.stroke(); ov.fillStyle = '#9a1e22'; ov.fillRect(-212, 260, 424, 70); ov.strokeRect(-212, 260, 424, 70);   // manga + faixa
+  const back = P2(p => { p.moveTo(-240, -20); p.bezierCurveTo(-250, -180, -200, -300, -120, -330); p.lineTo(170, -320); p.bezierCurveTo(240, -280, 260, -150, 250, -20); p.lineTo(220, 270); p.lineTo(-200, 270); p.closePath(); }); skinFill(back, -240, -330, 250, 270);
+  ov.strokeStyle = 'rgba(122,74,46,.5)'; ov.lineWidth = 6; [-150, -50, 50, 150].forEach(x => { ov.beginPath(); ov.moveTo(x * .7, -300); ov.quadraticCurveTo(x * .9, -170, x, -60); ov.stroke(); });   // tendões
+  // nós dos dedos (fileira)
+  [-150, -50, 50, 150].forEach((x, i) => { ov.fillStyle = SK.hi; ov.beginPath(); ov.ellipse(x, -40, 52, 34, 0, 0, TAU); ov.fill(); ov.strokeStyle = SK.line; ov.lineWidth = 6; ov.stroke(); ov.fillStyle = 'rgba(255,240,220,.6)'; ov.beginPath(); ov.ellipse(x - 12, -50, 18, 9, 0, 0, TAU); ov.fill(); });
+  // médio, anelar e mínimo dobrados: as falanges do meio de frente, com as dobras
+  [-50, 50, 150].forEach((x, i) => { const f = P2(p => p.roundRect(x - 48, -10, 96, 190 - i * 14, 36)); skinFill(f, x - 48, -10, x + 48, 180); ov.strokeStyle = 'rgba(122,74,46,.65)'; ov.lineWidth = 5; ov.beginPath(); ov.moveTo(x - 34, 80); ov.quadraticCurveTo(x, 92, x + 34, 80); ov.stroke(); });
+  // polegar atravessando na frente dos dedos, com a unha
+  const th = P2(p => p.roundRect(-150, 130, 300, 96, 46)); skinFill(th, -150, 130, 150, 226); ov.fillStyle = '#f0d0c0'; ov.strokeStyle = SK.line; ov.lineWidth = 5; ov.beginPath(); ov.roundRect(80, 146, 56, 60, 18); ov.fill(); ov.stroke();
+  // indicador saindo do nó em direção à câmera: base menor, ponta maior e mais baixa
+  const idx = P2(p => { p.moveTo(-205, -60); p.bezierCurveTo(-250, 20, -300, 120, -320, 200); p.bezierCurveTo(-330, 260, -150, 270, -120, 210); p.bezierCurveTo(-100, 120, -95, 20, -95, -60); p.closePath(); }); skinFill(idx, -320, -60, -95, 260);
+  ov.strokeStyle = 'rgba(122,74,46,.7)'; ov.lineWidth = 6; [[-160, 40], [-210, 140]].forEach(([x, y]) => { ov.beginPath(); ov.moveTo(x - 60, y); ov.quadraticCurveTo(x, y + 14, x + 60, y - 6); ov.stroke(); });
+  // ponta do dedo (a parte mais perto da câmera) e a unha em cima dela
+  ov.fillStyle = SK.hi; ov.beginPath(); ov.ellipse(-222, 232, 104, 74, -.2, 0, TAU); ov.fill(); ov.strokeStyle = SK.line; ov.lineWidth = 7; ov.stroke();
+  if (fire < .05) { const nl = grow; ov.save(); ov.translate(-222, 210); ov.rotate(-.2); ov.fillStyle = '#f6dcd4'; ov.strokeStyle = SK.line; ov.lineWidth = 5; ov.beginPath(); ov.ellipse(0, 0, 62 * nl, 40 * nl, 0, 0, TAU); ov.fill(); ov.stroke(); ov.fillStyle = 'rgba(255,255,255,.6)'; ov.beginPath(); ov.ellipse(-16, -12, 22 * nl, 9 * nl, -.3, 0, TAU); ov.fill(); ov.restore(); }
+  const M = ov.getTransform(); ov.restore();
+  const pt = BASE.inverse().transformPoint(M.transformPoint(new DOMPoint(-222, 200))); const fx = pt.x, fy = pt.y;
+  if (glow > 0 && fire < .05) nailDisk(fx, fy, 120 + 14 * Math.sin(u * 30), u, glow * grow);
+  if (fire > 0) { const tx = lerp(fx, W * .12, easeIn(fire)), ty = lerp(fy, H * .08, easeIn(fire)); ov.save(); ov.lineCap = 'round'; [[46, 'rgba(120,10,10,.5)'], [26, '#ff4a3a'], [10, '#ffd86a'], [3, '#fff6d8']].forEach(([w, c]) => { ov.strokeStyle = c; ov.lineWidth = w; ov.beginPath(); ov.moveTo(fx, fy); ov.lineTo(tx, ty); ov.stroke(); }); ov.restore(); nailDisk(tx, ty, 120 * (1 - fire * .6), u, 1);
+    onoma('TSC!', W * .3, H * .22, FR.t - fire * .3, { size: 170, rot: -.25, c1: '#ff9a3a', c2: '#d8180c', dur: .6 }); }
+}
+// corte no rosto do Wallace e o sangue escorrendo (sobre o rosto do boneco)
+function faceCut(Hm, k = 1, drip = 0) { scene.updateMatrixWorld(true); const hd = worldOf(Hm.head), R = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0); const c = scr(hd), e = scr(hd.clone().addScaledVector(R, .28)); const r = Math.hypot(e[0] - c[0], e[1] - c[1]); if (r < 6) return;
+  FR.ov.push(() => { ov.save(); ov.translate(c[0], c[1]); ov.lineCap = 'round'; ov.strokeStyle = `rgba(60,0,4,${k})`; ov.lineWidth = r * .06; ov.beginPath(); ov.moveTo(-r * .55, -r * .05); ov.lineTo(-r * .1, r * .28); ov.stroke(); ov.strokeStyle = `rgba(200,20,30,${k})`; ov.lineWidth = r * .03; ov.stroke();
+    for (let i = 0; i < 3; i++) { const x = -r * (.45 - i * .14), y0 = r * (.02 + i * .1), L = r * (.08 + .5 * drip * (1 - i * .25)); ov.strokeStyle = `rgba(170,12,22,${k * .95})`; ov.lineWidth = r * (.04 - i * .008); ov.beginPath(); ov.moveTo(x, y0); ov.lineTo(x + r * .01, y0 + L); ov.stroke(); ov.fillStyle = `rgba(170,12,22,${k})`; ov.beginPath(); ov.arc(x + r * .01, y0 + L, r * (.03 - i * .006), 0, TAU); ov.fill(); }
+    ov.restore(); }); }
+// a luva branca com a ponta dos dedos manchada de sangue (insert desenhado)
+function drawGloveBlood(u, k = 1) { ov.save(); ov.globalAlpha = k; const g0 = ov.createRadialGradient(W / 2, H * .45, 40, W / 2, H * .5, H * .7); g0.addColorStop(0, '#2a3044'); g0.addColorStop(1, '#05060c'); ov.fillStyle = g0; ov.fillRect(0, 0, W, H); halftone(.5, '20,30,60');
+  ov.translate(W * .5, H * .66); ov.rotate(-.15); ov.scale(1.7, 1.7); const glove = (p) => { ov.fillStyle = '#f2f0ea'; ov.fill(p); ov.strokeStyle = '#1a1a22'; ov.lineWidth = 8; ov.stroke(p); };
+  glove(P2(p => p.roundRect(-150, -40, 300, 330, 70))); [[-105, -.12], [-35, -.04], [35, .04], [100, .12]].forEach(([x, r], i) => { ov.save(); ov.translate(x, -20); ov.rotate(r); glove(P2(p => p.roundRect(-32, -260 + Math.abs(i - 1.5) * 30, 64, 280 - Math.abs(i - 1.5) * 30, 30))); ov.restore(); });
+  ov.strokeStyle = 'rgba(60,60,80,.35)'; ov.lineWidth = 5; [-60, 0, 60].forEach(x => { ov.beginPath(); ov.moveTo(x, 260); ov.lineTo(x * 1.1, 40); ov.stroke(); });
+  ov.fillStyle = '#1a1a22'; ov.fillRect(-160, 280, 320, 60);
+  const bl = sm(0, .5, u); ov.fillStyle = `rgba(160,10,20,${.95 * bl})`; ov.beginPath(); ov.ellipse(-35, -235, 34, 42, -.1, 0, TAU); ov.fill(); ov.beginPath(); ov.ellipse(-105, -200, 26, 30, -.2, 0, TAU); ov.fill(); ov.beginPath(); ov.ellipse(-35, -175, 8, 26 * bl, 0, 0, TAU); ov.fill(); ov.beginPath(); ov.moveTo(-50, -235); ov.quadraticCurveTo(-46, -180 * bl - 30, -40, -230); ov.fill();
+  ov.restore(); }
 // 27–29 (+30) — a unha gira, a mão para de tremer, o tiro; a unha nasce de novo; rajada; o ataque dos dois
 const KUP = [2.0, 0, KP[2] + .8];
 SH[27] = ({ u, d }) => { NS(); kAt(KUP, null, { ...SHOOT_K, rsh: [-1.4, 0, -.3], rel: [-.4, 0, 0] }, { eyes: 'squint', brows: 'angry', hurt: 2 }); walAt(WP, null, STAND_W); caneAt(wal(), .1); scene.updateMatrixWorld(true); const tip = worldOf(kael().rtip);
   twoShotN(KUP, WP, { bias: -.6 }); FR.ov.push(() => drawNailHand(u, { tremble: Math.max(0, 1 - u / (d * .55)), glow: sm(.2, 1.0, u) })); FR.bars = 1; };
 function shotLine(from, to, q, i = 0) { const p = from.clone().lerp(to, clamp(q)); nailAt(i, p, to.clone().sub(from).normalize()); nailFX(p, from.clone().lerp(to, Math.max(0, q - .5)), 1); return p; }
-SH[28] = ({ u, d }) => { NS(); const R = .25, HIT = .55; kAt(KUP, null, seq(u, [[0, SHOOT_K], [R, { ...SHOOT_K, rsh: [-1.6, 0, .1], spine: [.25, -.5, 0] }], [R + .5, SHOOT_K]]), { eyes: 'squint', brows: 'angry', hurt: 2 }); walAt(WP, null, u < HIT ? STAND_W : { ...STAND_W, lsh: [-.7, 0, .5], lel: [-1.0, 0, 0] }); caneAt(wal(), .1);
-  scene.updateMatrixWorld(true); const from = worldOf(kael().rtip), glove = worldOf(wal().ltip ?? wal().rtip); if (u > R && u < HIT + .1) shotLine(from, glove, (u - R) / (HIT - R)); sqz(kael(), .1 * pulse(u, R - .05, .25));
-  if (u < R) faceCam(kael(), { dist: 1.4, fov: 40, side: .3 }); else if (u < HIT) ballCam(from, glove, 1.0, .1, 40); else VCLOSE7(glove, { dx: .4, dy: .1, dz: 1.4, fov: 32, roll: -.2 });
+SH[28] = ({ u, d }) => { NS(); const R = .25, HIT = .62; kAt(KUP, null, seq(u, [[0, SHOOT_K], [R, { ...SHOOT_K, rsh: [-1.6, 0, .1], spine: [.25, -.5, 0] }], [R + .5, SHOOT_K]]), { eyes: 'squint', brows: 'angry', hurt: 2 }); walAt(WP, null, u < HIT ? STAND_W : { ...STAND_W, lsh: [-.7, 0, .5], lel: [-1.0, 0, 0] }); caneAt(wal(), .1);
+  scene.updateMatrixWorld(true); const from = worldOf(kael().rtip), glove = worldOf(wal().ltip ?? wal().rtip); if (u >= HIT - .05 && u < HIT + .1) shotLine(from, glove, 1); sqz(kael(), .1 * pulse(u, R - .05, .25));
+  twoShotN(KUP, WP, { bias: -.6 }); if (u < HIT) FR.ov.push(() => drawNailHand(u, { fire: sm(R, HIT, u), glow: 1 }));
   FR.ov.push(() => { if (u >= HIT && u < HIT + .9) { const c = scr(glove); mangaHit(c[0], c[1], (u - HIT) / .9, { word: 'TSC!', R: 440, rot: .9, big: .85 }); } }); impact(u, HIT, [1, .2, .25], .1); FR.bars = 1; };
 SH[29] = ({ u, d }) => {
   const S = S_(29, d), B0 = S + .2, A = S + 2.6, HD = A + 3.6, CUT = A + 4.4; NS();
@@ -259,7 +298,7 @@ SH[29] = ({ u, d }) => {
   else if (u < A) twoShotN(KUP, wdodge, { bias: .6 });
   else twoShotN(dp, wdodge, { bias: .85 * Math.sin((u - A) * .7), push: .85 });
   FR.ov.push(() => { if (u > HD && u < HD + .8) { const c = scr(wch); mangaHit(c[0] + 60, c[1], (u - HD) / .8, { word: 'RASG!', R: 420, rot: .2, big: .8, drops: false }); } if (u > CUT && u < CUT + .8) { const c = scr(wface); mangaHit(c[0], c[1], (u - CUT) / .8, { word: 'TSC!', R: 360, rot: -.5, big: .75 }); } });
-  impact(u, HD, [1, .72, .1], .06); impact(u, CUT, [1, .2, .25], .08); FR.shake = .04 * decay(u, HD, 5) + .04 * decay(u, CUT, 5); FR.bars = 1;
+  if (u > CUT + .1) faceCut(wal(), 1, sm(CUT + .2, CUT + 3, u)); impact(u, HD, [1, .72, .1], .06); impact(u, CUT, [1, .2, .25], .08); FR.shake = .04 * decay(u, HD, 5) + .04 * decay(u, CUT, 5); FR.bars = 1;
 };
 // 31 (+32) — "Interessante." o sangue na luva; bate DUAS vezes: as unhas congeladas no ar viram contra o Kael; três bengaladas no Davi
 SH[31] = ({ u, d }) => {
@@ -277,7 +316,8 @@ SH[31] = ({ u, d }) => {
     const flipped = u > T0 + .8 + i * .05; if (flipped) dir.negate(); if (u >= BACK) { const back = kf.clone().add(new THREE.Vector3(0, -.1, 0)); p = p.clone().lerp(back, sm(BACK, BACK + .25, u)); }
     if (!(u > BACK + .3)) { nailAt(i, p, dir, frozen ? 0 : 1); if (!frozen) nailFX(p, p.clone().addScaledVector(dir, -.6), 1); } }
   // câmera: o sangue na luva → as duas batidas → travelling lento por entre as unhas congeladas → bengaladas → o tempo volta
-  if (u < S) { const g = worldOf(wal().ltip ?? wal().rtip); VCLOSE7(g, { dx: .3, dy: .1, dz: 1.5, fov: 32 }); FR.ov.push(() => { const c = scr(g); circle(c[0], c[1] - 10, 14, { fill: '#a8141a' }); }); }
+  if (u < S * .45) { faceCam(wal(), { dist: 2.8, fov: 26, strip: 0, side: -.3 }); faceCut(wal(), 1, .6 + sm(0, S * .45, u) * .4); }
+  else if (u < S) FR.ov.push(() => drawGloveBlood(u - S * .45, sm(S * .45, S * .45 + .15, u)));
   else if (u < T0 + .2) lowCam(WP, { dist: 3.6, h: .3, side: .5, look: 2.0 });
   else if (u < T0 + 1.6) { const k = (u - T0) / 1.6; cam('neve', [lerp(KQ[0] + 1.5, WP[0] + 1.0, k), 1.25, lerp(KQ[2] + 1.0, WP[2] + 1.5, k)], [WP[0], 1.25, WP[2] + .3], { fov: 44 }); }
   else if (u < T1) twoShotN(DQ, wpos, { bias: .4, push: .75 });
