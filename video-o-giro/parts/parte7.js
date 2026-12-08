@@ -237,27 +237,30 @@ function nailDisk(x, y, r, u, a = 1, phase = 0) { ov.save(); ov.translate(x, y);
 function drawNailHand(u, { grow = 1, tremble = 0, glow = 1, fire = 0 } = {}) {
   ov.save(); const BASE = ov.getTransform(); const g0 = ov.createRadialGradient(W * .42, H * .34, 40, W * .5, H * .5, H * .75); g0.addColorStop(0, '#5a1a1e'); g0.addColorStop(.5, '#2a0c10'); g0.addColorStop(1, '#08040a'); ov.fillStyle = g0; ov.fillRect(0, 0, W, H);
   focusLines(W * .4, H * .33, .8, { color: 'rgba(255,150,110,', inner: .16, n: 90, seed: 9 }); halftone(.6, '120,30,30');
-  const jx = Math.sin(u * 70) * 9 * tremble, jy = Math.cos(u * 55) * 6 * tremble; ov.translate(W * .6 + jx, H * .3 + jy); ov.rotate(-.12); ov.scale(1.25, 1.25);
-  // punho fechado visto de frente, com o indicador apontando para a câmera (escorço)
-  ov.fillStyle = '#1d1a26'; ov.strokeStyle = '#06050a'; ov.lineWidth = 8; ov.beginPath(); ov.roundRect(-210, 260, 420, 420, 50); ov.fill(); ov.stroke(); ov.fillStyle = '#9a1e22'; ov.fillRect(-212, 260, 424, 70); ov.strokeRect(-212, 260, 424, 70);   // manga + faixa
-  const back = P2(p => { p.moveTo(-240, -20); p.bezierCurveTo(-250, -180, -200, -300, -120, -330); p.lineTo(170, -320); p.bezierCurveTo(240, -280, 260, -150, 250, -20); p.lineTo(220, 270); p.lineTo(-200, 270); p.closePath(); }); skinFill(back, -240, -330, 250, 270);
-  ov.strokeStyle = 'rgba(122,74,46,.5)'; ov.lineWidth = 6; [-150, -50, 50, 150].forEach(x => { ov.beginPath(); ov.moveTo(x * .7, -300); ov.quadraticCurveTo(x * .9, -170, x, -60); ov.stroke(); });   // tendões
-  // nós dos dedos (fileira)
-  [-150, -50, 50, 150].forEach((x, i) => { ov.fillStyle = SK.hi; ov.beginPath(); ov.ellipse(x, -40, 52, 34, 0, 0, TAU); ov.fill(); ov.strokeStyle = SK.line; ov.lineWidth = 6; ov.stroke(); ov.fillStyle = 'rgba(255,240,220,.6)'; ov.beginPath(); ov.ellipse(x - 12, -50, 18, 9, 0, 0, TAU); ov.fill(); });
-  // médio, anelar e mínimo dobrados: as falanges do meio de frente, com as dobras
-  [-50, 50, 150].forEach((x, i) => { const f = P2(p => p.roundRect(x - 48, -10, 96, 190 - i * 14, 36)); skinFill(f, x - 48, -10, x + 48, 180); ov.strokeStyle = 'rgba(122,74,46,.65)'; ov.lineWidth = 5; ov.beginPath(); ov.moveTo(x - 34, 80); ov.quadraticCurveTo(x, 92, x + 34, 80); ov.stroke(); });
-  // polegar atravessando na frente dos dedos, com a unha
-  const th = P2(p => p.roundRect(-150, 130, 300, 96, 46)); skinFill(th, -150, 130, 150, 226); ov.fillStyle = '#f0d0c0'; ov.strokeStyle = SK.line; ov.lineWidth = 5; ov.beginPath(); ov.roundRect(80, 146, 56, 60, 18); ov.fill(); ov.stroke();
-  // indicador saindo do nó em direção à câmera: base menor, ponta maior e mais baixa
-  const idx = P2(p => { p.moveTo(-205, -60); p.bezierCurveTo(-250, 20, -300, 120, -320, 200); p.bezierCurveTo(-330, 260, -150, 270, -120, 210); p.bezierCurveTo(-100, 120, -95, 20, -95, -60); p.closePath(); }); skinFill(idx, -320, -60, -95, 260);
-  ov.strokeStyle = 'rgba(122,74,46,.7)'; ov.lineWidth = 6; [[-160, 40], [-210, 140]].forEach(([x, y]) => { ov.beginPath(); ov.moveTo(x - 60, y); ov.quadraticCurveTo(x, y + 14, x + 60, y - 6); ov.stroke(); });
-  // ponta do dedo (a parte mais perto da câmera) e a unha em cima dela
-  ov.fillStyle = SK.hi; ov.beginPath(); ov.ellipse(-222, 232, 104, 74, -.2, 0, TAU); ov.fill(); ov.strokeStyle = SK.line; ov.lineWidth = 7; ov.stroke();
-  if (fire < .05) { const nl = grow; ov.save(); ov.translate(-222, 210); ov.rotate(-.2); ov.fillStyle = '#f6dcd4'; ov.strokeStyle = SK.line; ov.lineWidth = 5; ov.beginPath(); ov.ellipse(0, 0, 62 * nl, 40 * nl, 0, 0, TAU); ov.fill(); ov.stroke(); ov.fillStyle = 'rgba(255,255,255,.6)'; ov.beginPath(); ov.ellipse(-16, -12, 22 * nl, 9 * nl, -.3, 0, TAU); ov.fill(); ov.restore(); }
+  const jx = Math.sin(u * 70) * 9 * tremble, jy = Math.cos(u * 55) * 6 * tremble; ov.translate(W * .58 + jx, H * .62 + jy); ov.rotate(-.18); ov.scale(1.15, 1.15);
+  // mão aberta no estilo da referência: palma de frente, dedos longos e finos, traço fino, pele em degradê suave, linhas da palma
+  const SKIN = (x0, y0, x1, y1) => { const g = ov.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#ffd9b4'); g.addColorStop(.5, '#f2b98a'); g.addColorStop(1, '#d4955f'); return g; };
+  const soft = (path, x0, y0, x1, y1) => { ov.fillStyle = SKIN(x0, y0, x1, y1); ov.fill(path); ov.strokeStyle = '#a8653c'; ov.lineWidth = 3.5; ov.lineJoin = 'round'; ov.stroke(path); };
+  // manga escura do Kael e a faixa vermelha
+  ov.fillStyle = '#1d1a26'; ov.strokeStyle = '#0a0810'; ov.lineWidth = 4; ov.beginPath(); ov.roundRect(-150, 210, 300, 520, 40); ov.fill(); ov.stroke(); ov.fillStyle = '#9a1e22'; ov.fillRect(-152, 210, 304, 50);
+  // pulso e palma
+  const palm = P2(p => { p.moveTo(-120, 230); p.bezierCurveTo(-150, 120, -170, -10, -150, -120); p.bezierCurveTo(-140, -175, -90, -195, 0, -195); p.bezierCurveTo(90, -195, 150, -180, 160, -110); p.bezierCurveTo(175, 0, 150, 130, 120, 230); p.closePath(); }); soft(palm, -160, -195, 160, 230);
+  // dedos: indicador (esquerda) um pouco à frente, médio, anelar, mínimo
+  const fingers = [[-112, -168, -.16, 330, 62], [-35, -190, -.04, 370, 64], [42, -188, .07, 345, 60], [112, -165, .2, 275, 54]];
+  fingers.forEach(([x, y, r, L, w], i) => { ov.save(); ov.translate(x, y); ov.rotate(r); const f = P2(p => p.roundRect(-w / 2, -L, w, L + 30, w / 2)); soft(f, -w / 2, -L, w / 2, 30);
+    ov.strokeStyle = 'rgba(168,101,60,.55)'; ov.lineWidth = 2.5; [.38, .68].forEach(k => { ov.beginPath(); ov.moveTo(-w * .32, -L * k); ov.quadraticCurveTo(0, -L * k + 6, w * .32, -L * k); ov.stroke(); });
+    ov.fillStyle = 'rgba(255,240,225,.5)'; ov.beginPath(); ov.ellipse(-w * .15, -L * .55, w * .12, L * .25, 0, 0, TAU); ov.fill(); ov.restore(); });
+  // polegar saindo para a esquerda
+  ov.save(); ov.translate(-150, 40); ov.rotate(-.85); const th = P2(p => p.roundRect(-34, -230, 68, 250, 34)); soft(th, -34, -230, 34, 20); ov.strokeStyle = 'rgba(168,101,60,.55)'; ov.lineWidth = 2.5; ov.beginPath(); ov.moveTo(-22, -120); ov.quadraticCurveTo(0, -112, 22, -120); ov.stroke(); ov.restore();
+  // linhas da palma
+  ov.strokeStyle = 'rgba(168,101,60,.7)'; ov.lineWidth = 3; ov.beginPath(); ov.moveTo(-140, -70); ov.bezierCurveTo(-60, -60, 40, -90, 150, -110); ov.stroke(); ov.beginPath(); ov.moveTo(-145, -20); ov.bezierCurveTo(-80, -10, 0, 0, 90, -40); ov.stroke(); ov.beginPath(); ov.moveTo(-60, -40); ov.bezierCurveTo(-110, 40, -100, 140, -60, 200); ov.stroke();
+  // luz quente na palma (o giro que cura acordando)
+  const lg = ov.createRadialGradient(-20, -20, 5, -20, -20, 170); lg.addColorStop(0, `rgba(255,230,170,${.55 * glow})`); lg.addColorStop(1, 'rgba(255,200,120,0)'); ov.fillStyle = lg; ov.beginPath(); ov.arc(-20, -20, 170, 0, TAU); ov.fill();
+  const tipX = -112 + Math.sin(-.16) * 330 * -1, tipY = -168 - Math.cos(-.16) * 330 + 10;
   const M = ov.getTransform(); ov.restore();
-  const pt = BASE.inverse().transformPoint(M.transformPoint(new DOMPoint(-222, 200))); const fx = pt.x, fy = pt.y;
-  if (glow > 0 && fire < .05) nailDisk(fx, fy, 120 + 14 * Math.sin(u * 30), u, glow * grow);
-  if (fire > 0) { const tx = lerp(fx, W * .12, easeIn(fire)), ty = lerp(fy, H * .08, easeIn(fire)); ov.save(); ov.lineCap = 'round'; [[46, 'rgba(120,10,10,.5)'], [26, '#ff4a3a'], [10, '#ffd86a'], [3, '#fff6d8']].forEach(([w, c]) => { ov.strokeStyle = c; ov.lineWidth = w; ov.beginPath(); ov.moveTo(fx, fy); ov.lineTo(tx, ty); ov.stroke(); }); ov.restore(); nailDisk(tx, ty, 120 * (1 - fire * .6), u, 1);
+  const pt = BASE.inverse().transformPoint(M.transformPoint(new DOMPoint(-112 - Math.sin(.16) * 330 + 28, -168 - Math.cos(.16) * 330 + 30))); const fx = pt.x, fy = pt.y;
+  if (glow > 0 && fire < .05) nailDisk(fx, fy, 85 + 10 * Math.sin(u * 30), u, glow * grow);
+  if (fire > 0) { const tx = lerp(fx, W * .12, easeIn(fire)), ty = lerp(fy, H * .08, easeIn(fire)); ov.save(); ov.lineCap = 'round'; [[46, 'rgba(120,10,10,.5)'], [26, '#ff4a3a'], [10, '#ffd86a'], [3, '#fff6d8']].forEach(([w, c]) => { ov.strokeStyle = c; ov.lineWidth = w; ov.beginPath(); ov.moveTo(fx, fy); ov.lineTo(tx, ty); ov.stroke(); }); ov.restore(); nailDisk(tx, ty, 85 * (1 - fire * .6), u, 1);
     onoma('TSC!', W * .3, H * .22, FR.t - fire * .3, { size: 170, rot: -.25, c1: '#ff9a3a', c2: '#d8180c', dur: .6 }); }
 }
 // corte no rosto do Wallace e o sangue escorrendo (sobre o rosto do boneco)
