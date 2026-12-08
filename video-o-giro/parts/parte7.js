@@ -326,14 +326,21 @@ function lunge(u, k = 1) { const bg = ov.createLinearGradient(0, 0, W, H); bg.ad
   const tipX = W * .7, tipY = H * .7; const fist = P2(p => p.ellipse(tipX, tipY, 110, 90, .5, 0, TAU)); softFill(fist, '#f4c49a', KC.skinSh, tipX - 100, tipY - 90, tipX + 100, tipY + 90);
   const tip = P2(p => p.ellipse(tipX + 40, tipY + 30, 70, 60, .5, 0, TAU)); softFill(tip, '#ffd9b4', '#e8a878', tipX, tipY, tipX + 110, tipY + 90); ov.fillStyle = '#f7d3c8'; ov.beginPath(); ov.ellipse(tipX + 40, tipY + 10, 34, 24, .5, 0, TAU); ov.fill();
   bigDisk(tipX + 40, tipY + 10, 330 * k, u, .92, -.6, .42); }
+
+// ---- cenas de destaque com o BONECO do Kael (o visual de sempre) + o poder desenhado por cima ----
+function overShoulderCam(Hm, target, { back = 1.6, side = -.6, up = .35, fov = 44 } = {}) { scene.updateMatrixWorld(true); const hd = worldOf(Hm.head), P0 = SETS.neve.position; const d = new THREE.Vector3(target[0] + P0.x - hd.x, 0, target[2] + P0.z - hd.z).normalize();
+  const c = hd.clone().addScaledVector(d, -back).add(new THREE.Vector3(-d.z * side, up, d.x * side)); cam('neve', [c.x - P0.x, c.y - P0.y, c.z - P0.z], [target[0], 1.2, target[2]], { fov }); }
+function handPower(Hm, r, u, { beamTo = null, fire = 0 } = {}) { scene.updateMatrixWorld(true); const tip = worldOf(Hm.rtip); const tgt = beamTo ? beamTo.clone() : null;
+  FR.ov.push(() => { const c = scr(tip); if (tgt && fire > 0) { const t = scr(tgt), k = easeIn(clamp(fire * 1.4)), ex = lerp(c[0], t[0], k), ey = lerp(c[1], t[1], k); ov.save(); ov.lineCap = 'round'; [[30, 'rgba(200,30,30,.35)'], [16, '#ff5a3a'], [7, '#ffd86a'], [2.5, '#fff8e6']].forEach(([w, col]) => { ov.strokeStyle = col; ov.lineWidth = w; ov.beginPath(); ov.moveTo(c[0], c[1]); ov.lineTo(ex, ey); ov.stroke(); }); ov.restore(); bigDisk(ex, ey, 34, u, 1, -.2, .5); }
+    bigDisk(c[0], c[1], r * (1 - fire * .5), u, 1, -.5, .48); }); }
 // 27–29 (+30) — a unha gira, a mão para de tremer, o tiro; a unha nasce de novo; rajada; o ataque dos dois
-const KUP = [2.0, 0, KP[2] + .8];
+const KUP = [.8, 0, KP[2] + .8];
 SH[27] = ({ u, d }) => { NS(); kAt(KUP, null, { ...SHOOT_K, rsh: [-1.4, 0, -.3], rel: [-.4, 0, 0] }, { eyes: 'squint', brows: 'angry', hurt: 2 }); walAt(WP, null, STAND_W); caneAt(wal(), .1); scene.updateMatrixWorld(true);
-  twoShotN(KUP, WP, { bias: -.6 }); FR.ov.push(() => { if (u < d - 1.7) drawNailHand(u, { tremble: Math.max(0, 1 - u / (d * .5)), glow: sm(.2, 1.0, u) }); else kaelPeek(u); }); FR.bars = 1; };
+  twoShotN(KUP, WP, { bias: -.6 }); if (u >= d - 1.7) faceCam(kael(), { dist: 2.4, fov: 30, strip: 0, side: -.25 }); FR.ov.push(() => { if (u < d - 1.7) drawNailHand(u, { tremble: Math.max(0, 1 - u / (d * .5)), glow: sm(.2, 1.0, u) }); else drawNailHand(u, { bg: false, at: [W * .66, H * .93], sc: 1.1, rot: -.3, glow: 1 }); }); FR.bars = 1; };
 function shotLine(from, to, q, i = 0) { const p = from.clone().lerp(to, clamp(q)); nailAt(i, p, to.clone().sub(from).normalize()); nailFX(p, from.clone().lerp(to, Math.max(0, q - .5)), 1); return p; }
 SH[28] = ({ u, d }) => { NS(); const R = .25, HIT = .62; kAt(KUP, null, seq(u, [[0, SHOOT_K], [R, { ...SHOOT_K, rsh: [-1.6, 0, .1], spine: [.25, -.5, 0] }], [R + .5, SHOOT_K]]), { eyes: 'squint', brows: 'angry', hurt: 2 }); walAt(WP, null, u < HIT ? STAND_W : { ...STAND_W, lsh: [-.7, 0, .5], lel: [-1.0, 0, 0] }); caneAt(wal(), .1);
   scene.updateMatrixWorld(true); const from = worldOf(kael().rtip), glove = worldOf(wal().ltip ?? wal().rtip); if (u >= HIT - .05 && u < HIT + .1) shotLine(from, glove, 1); sqz(kael(), .1 * pulse(u, R - .05, .25));
-  twoShotN(KUP, WP, { bias: -.6 }); if (u < HIT) FR.ov.push(() => overShoulder(u, sm(R, HIT, u)));
+  if (u < HIT) { overShoulderCam(kael(), WP); handPower(kael(), 130, u, { beamTo: worldOf(wal().spine).add(new THREE.Vector3(0, .5, 0)), fire: sm(R, HIT, u) }); FR.ov.push(() => { speedStreaks(-.3, .45, { color: 'rgba(255,255,255,' }); onoma('TSC!', W * .62, H * .24, FR.t - sm(R, HIT, u) * .4, { size: 190, rot: -.12, c1: '#ff9a3a', c2: '#d8180c', dur: .8 }); }); } else twoShotN(KUP, WP, { bias: -.6 });
   FR.ov.push(() => { if (u >= HIT && u < HIT + .9) { const c = scr(glove); mangaHit(c[0], c[1], (u - HIT) / .9, { word: 'TSC!', R: 440, rot: .9, big: .85 }); } }); impact(u, HIT, [1, .2, .25], .1); FR.bars = 1; };
 SH[29] = ({ u, d }) => {
   const S = S_(29, d), B0 = S + .2, A = S + 2.6, HD = A + 3.6, CUT = A + 4.4; NS();
@@ -348,8 +355,8 @@ SH[29] = ({ u, d }) => {
   for (let i = 0; i < 6; i++) { const t0 = A + 1.3 + i * .22; if (u > t0 && u < t0 + .45) shotLine(kf, (i === 5 ? wface : wch.clone().add(new THREE.Vector3((i % 2 ? -1 : 1) * .7, 0, 0))), (u - t0) / .35, 5 + i); }
   const h = handD(); let sp = h; if (u > HD - .35 && u < HD + .6) sp = h.clone().lerp(wch.clone().add(new THREE.Vector3(.45, 0, 0)), sm(HD - .35, HD, u)).add(new THREE.Vector3(0, 0, 0)); gsAt(sp, 1, { grow: 1 });
   if (u < B0) { twoShotN(KUP, WP, { bias: -.6 }); FR.ov.push(() => fingerFunnel(u, sm(.2, S * .8, u))); }
-  else if (u < B0 + .7) { twoShotN(KUP, wdodge, { bias: .6 }); FR.ov.push(() => lunge(u, .8 + .2 * Math.sin(u * 20))); }
-  else if (u < B0 + 1.4) { twoShotN(KUP, wdodge, { bias: .6 }); FR.ov.push(() => overShoulder(u, ((u - B0 - .7) / .35) % 1)); }
+  else if (u < B0 + .7) { scene.updateMatrixWorld(true); const t = worldOf(kael().spine).add(new THREE.Vector3(0, .4, 0)).lerp(worldOf(kael().rtip), .6), P0 = SETS.neve.position, a = kael().g.rotation.y; cam('neve', [t.x - P0.x + Math.sin(a) * 3.4 + Math.cos(a) * .9, .55, t.z - P0.z + Math.cos(a) * 3.4 - Math.sin(a) * .9], [t.x - P0.x, t.y, t.z - P0.z], { fov: 48, roll: .22 }); handPower(kael(), 230, u); FR.ov.push(() => speedStreaks(.75, .7, { color: 'rgba(255,190,170,' })); }
+  else if (u < B0 + 1.4) { overShoulderCam(kael(), wdodge); handPower(kael(), 120, u, { beamTo: wch, fire: ((u - B0 - .7) / .35) % 1 }); }
   else if (u < A) twoShotN(KUP, wdodge, { bias: .6 });
   else twoShotN(dp, wdodge, { bias: .85 * Math.sin((u - A) * .7), push: .85 });
   FR.ov.push(() => { if (u > HD && u < HD + .8) { const c = scr(wch); mangaHit(c[0] + 60, c[1], (u - HD) / .8, { word: 'RASG!', R: 420, rot: .2, big: .8, drops: false }); } if (u > CUT && u < CUT + .8) { const c = scr(wface); mangaHit(c[0], c[1], (u - CUT) / .8, { word: 'TSC!', R: 360, rot: -.5, big: .75 }); } });
