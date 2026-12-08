@@ -34,6 +34,10 @@ Prévias e versões intermediárias (`*-previa.mp4`, `*-luta-previa.mp4`) estão
 - O usuário pergunta **"cadê?"** com frequência: mande prévias assim que ficarem prontas e informe o tempo estimado de render.
 - **Sempre aprovar o roteiro antes de produzir.** Para lutas, mandar **storyboard** (quadros por batida) antes do render (proposta pendente, ver seção 9).
 
+**Revisão obrigatória (pedido do usuário)**
+- Antes de todo render final: revisar o vídeo inteiro com quadros a cada 1,5 a 3 s e procurar bugs: poderes fora do lugar (efeito longe da mão/unha/esfera), câmera dentro de parede/casa/cerca, personagem atravessando o chão ou objetos, personagem deitado flutuando ou escondido, objetos fora do lugar (montes de neve na rua, cerca no caminho), textos em cima de rostos ou legendas.
+- Usar o boneco de verdade dos personagens nas cenas de destaque; desenhar por cima só a mão, a unha e o poder (nunca redesenhar o rosto do personagem).
+
 **Visual**
 - Personagens **2D detalhados** dentro de cenários 3D (2.5D). **Não mudar o aspecto 2D** (o usuário perguntou sobre cavalo 3D: decidimos manter 2D por coerência).
 - Estilo do 2º vídeo de referência: sem contorno escuro, fio creme no lado da luz, degradê suave, rosto mínimo, cabelo como massa sólida, árvores de discos, lajotas, tom dourado dessaturado, vinheta. Detalhes em `ANALISE-ESTILO.md`.
