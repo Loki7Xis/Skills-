@@ -11,7 +11,7 @@ const TAU = PI * 2;
 // =====================================================================
 CH.wallace = makeHuman({ skin: 0xe8c0a0, shirt: 0x1c2030, sleeve: 0x161a28, longSleeve: true, coat: 0x161a28, coatLining: 0x8a1018, vest: 0x161a28, belt: 0x8a1a1a, collar: 0x161a28,
   pants: 0x1a1a22, shoes: 0x0e0c0c, hair: 0xc8ccd0, hairStyle: 'slick', brow: 0x9a9ea4, mustache: 0xb8bcc0, gloves: 0xf4f2ee, nscar: 0x8a3a3a, scale: [1.18, 1.25, 1.18] });
-CH.wallaceHood = makeHuman({ hood: 0x0e0e14, shirt: 0x0e0e14, sleeve: 0x0e0e14, longSleeve: true, coat: 0x0e0e14, coatLining: 0x5a0a10, pants: 0x0e0e14, shoes: 0x0e0e14, skin: 0x0e0e14, hair: 0x0e0e14, brow: 0x0e0e14, gloves: 0xf4f2ee, scale: [1.18, 1.25, 1.18] });
+CH.wallaceHood = makeHuman({ hood: 0x16161e, shirt: 0x16161e, sleeve: 0x16161e, longSleeve: true, coat: 0x16161e, coatLining: 0x5a0a10, pants: 0x16161e, shoes: 0x0e0e14, skin: 0x5a4a48, hair: 0x2a2a30, brow: 0x2a2a30, mustache: 0x8a8e94, gloves: 0xf4f2ee, scale: [1.18, 1.25, 1.18] });
 ['wallace', 'wallaceHood'].forEach(k => scene.add(CH[k].g));
 const wal = () => CH.wallace;
 // bengala: haste preta e castão de bronze em espiral (segue a mão direita)
@@ -92,7 +92,7 @@ function nailFX(p, from, a = 1, trail = true) { const pp = p.clone(), ff = from.
 const AIR = new Set();
 // câmera de luta para a rua estreita da vila: sempre dentro da rua (|x| ≤ 2,2), atrás de quem está mais perto da entrada, na diagonal
 function twoShotN(A, B, { bias = .55, h = 1.45, fov = 46, look = 1.1, push = 1 } = {}) { const mx = (A[0] + B[0]) / 2, mz = (A[2] + B[2]) / 2, L = Math.hypot(B[0] - A[0], B[2] - A[2]);
-  const zc = Math.max(A[2], B[2]) + (3.2 + L * .35) * push, xc = clamp(mx + Math.sign(bias || 1) * (1.0 + Math.abs(bias) * 1.2), -2.2, 2.2); cam('neve', [xc, h + .4 * push, zc], [mx, look, mz], { fov }); }
+  const zc = Math.max(A[2], B[2]) + (3.2 + L * .35) * push, xc = clamp(mx + Math.sign(bias || 1) * (.8 + Math.abs(bias) * .9), -1.5, 1.5); cam('neve', [xc, h + .4 * push, zc], [mx, look, mz], { fov }); }
 const lowCam = (p, { dist = 3.2, h = .35, side = .8, look = 1.8, fov = 46 } = {}) => cam('neve', [p[0] + side, h, p[2] + dist], [p[0], look, p[2]], { fov });
 const snowPuff = (p, u, t0, n = 50) => FR.ov.push(() => { const k = (u - t0) / 1.1; if (k > 0 && k < 1) { const c = scr(p); dustBurst(c[0], c[1], k, { n, R: 260, col: '#f4f8ff', seed: 5, up: .5 }); } });
 const breath = (Hm, u, a = .5) => { scene.updateMatrixWorld(true); const h = worldOf(Hm.head).add(new THREE.Vector3(.12, -.05, .05)); FR.ov.push(() => { const c = scr(h); for (let i = 0; i < 6; i++) { const ph = ((u * .9 + i / 6) % 1); ov.save(); ov.globalAlpha = a * (1 - ph) * .35; ov.fillStyle = '#ffffff'; ov.beginPath(); ov.arc(c[0] + ph * 70, c[1] - ph * 30, 10 + ph * 40, 0, TAU); ov.fill(); ov.restore(); } }); };
@@ -110,7 +110,7 @@ SH[2] = ({ u, d }) => { NS(); const k = u / d, z = lerp(7, 2.5, k); putH(spirit,
 const SCROLLM = (() => { const g = new THREE.Group(); mesh(new THREE.PlaneGeometry(.42, .3), basic(0xe8d6ae, { side: THREE.DoubleSide }), { parent: g, shadow: false }); scene.add(g); EXTRA.push(g); return g; })();
 function scrollIn(Hm) { scene.updateMatrixWorld(true); const a = worldOf(Hm.rtip), b = worldOf(Hm.ltip ?? Hm.rtip); SCROLLM.visible = true; SCROLLM.position.copy(a).lerp(b, .5).add(new THREE.Vector3(0, .05, .12)); SCROLLM.lookAt(camera.position); }
 SH[3] = ({ u, d }) => { NS(); put(CH.wallaceHood, 'neve', STEP, 0); pose(CH.wallaceHood, SIT_W); face(CH.wallaceHood, {}); scrollIn(CH.wallaceHood); CANE.visible = false;
-  const k = ease(u / d); cam('neve', [lerp(1.8, 1.1, k), .5, -12.2], [0, 1.4, -16.6], { fov: 44 }); FR.bars = 1; };
+  const k = ease(u / d); cam('neve', [lerp(.8, .4, k), .5, -12.2], [0, 1.4, -16.6], { fov: 44 }); FR.bars = 1; };
 // 4 — "Vocês demoraram. Eu odeio esperar." ele se levanta devagar e fica enorme
 SH[4] = ({ u, d }) => { NS(); const up = sm(.3, d, u); put(CH.wallaceHood, 'neve', [0, .18, -16.6 + up * .4], 0); pose(CH.wallaceHood, mixP6(SIT_W, STAND_W, ease(up))); face(CH.wallaceHood, {}); caneAt(CH.wallaceHood, .1);
   cam('neve', [.6, .25, -12.4], [0, 2.0, -16.2], { fov: 48 }); FR.bars = 1; };
@@ -157,7 +157,7 @@ SH[13] = ({ u, d }) => {
   walAt(wpos, u > T0 + .4 && u < T0 + 2.0 ? faceTo(wpos, KP) : u > T0 + 3.4 && u < T1 ? faceTo(wpos, WP) + PI : null, wposeK); caneAt(wal(), .1);
   // Kael: salto de ataque (congela no ar) → leva as pedras → voa contra a cerca
   const jumpQ = clamp((uf - (S - 1.0)) / 1.3); const fly = sm(HIT, HIT + .7, u); const kp = u < HIT ? [lerp(KP[0], KP[0] - .5, jumpQ), Math.sin(jumpQ * PI) * .9, lerp(KP[2], KP[2] - 2.4, jumpQ)] : [lerp(KP[0] - .5, KDOWN[0], fly), Math.max(0, .5 * Math.sin(fly * PI)), lerp(KP[2] - 2.4, KDOWN[2], fly)];
-  kAt(kp, null, u < S - 1.0 ? GUARD_D : u < HIT ? FLIGHT_K : fly < 1 ? HURT : LIE, { eyes: u < HIT ? 'squint' : 'closed', brows: 'angry', mouth: 'o', hurt: 1 }); if (fly >= 1) lay(kael(), -1.45); if (kp[1] > .02) AIR.add(kael());
+  kAt(kp, null, u < S - 1.0 ? GUARD_D : u < HIT ? FLIGHT_K : fly < 1 ? HURT : LIE, { eyes: u < HIT ? 'squint' : 'closed', brows: 'angry', mouth: 'o', hurt: 1 }); if (fly >= 1) lay(kael(), 1.45); if (kp[1] > .02) AIR.add(kael());
   dAt(DP, null, breathe(GUARD_D, uf)(uf), { eyes: 'big', hurt: 2 });
   scene.updateMatrixWorld(true); const kh = worldOf(kael().rtip), wl = worldOf(wal().ltip ?? wal().rtip);
   // pedras: na mão do Kael → a mão do Wallace as vira → no fim, voam contra o Kael
@@ -173,10 +173,10 @@ SH[13] = ({ u, d }) => {
 function handCam(Hm, { dist = 1.0, side = .35, dy = .08, fov = 30 } = {}) { scene.updateMatrixWorld(true); const t = worldOf(Hm.rtip), P0 = SETS.neve.position, a = Hm.g.rotation.y, fx = Math.sin(a), fz = Math.cos(a);
   cam('neve', [t.x - P0.x + fx * dist + fz * side, t.y + dy, t.z - P0.z + fz * dist - fx * side], [t.x - P0.x, t.y, t.z - P0.z], { fov }); }
 function VCLOSE7(p, o = {}) { const C0 = SETS.neve.position, K = 1.7; cam('neve', [p.x - C0.x + (o.dx ?? .6) * K, p.y + (o.dy ?? .05), p.z - C0.z + (o.dz ?? 1.8) * K], [p.x - C0.x, p.y, p.z - C0.z], { fov: o.fov ?? 34, roll: o.roll ?? 0 }); }
-const KDOWN = [2.2, 0, KP[2] + 1.4];
-SH[15] = ({ u, d }) => { NS(); walAt(WP, null, breathe(STAND_W, u)(u)); caneAt(wal(), .1); kAt(KDOWN, 0, LIE, { eyes: 'closed', hurt: 2 }); lay(kael(), -1.45); dAt(DP, null, GUARD_D, { eyes: 'big', hurt: 2 }); twoShotN(DP, KDOWN, { bias: .3 }); FR.bars = 1; };
+const KDOWN = [1.2, 0, KP[2] + 1.4];
+SH[15] = ({ u, d }) => { NS(); walAt(WP, null, breathe(STAND_W, u)(u)); caneAt(wal(), .1); kAt(KDOWN, 0, LIE, { eyes: 'closed', hurt: 2 }); lay(kael(), 1.45); dAt(DP, null, GUARD_D, { eyes: 'big', hurt: 2 }); twoShotN(DP, KDOWN, { bias: .3 }); FR.bars = 1; };
 // 16–17 — "Por quê?" / "Escada não se agradece." (plano e contraplano; a esfera já girando dourada na mão do Davi)
-SH[16] = ({ u, d }) => { NS(); dAt(DP, null, breathe(GUARD_D, u)(u), { eyes: 'squint', brows: 'angry', mouth: u < d * .7 ? 'o' : 'line', hurt: 2 }); walAt(WP, null, STAND_W); caneAt(wal(), .1); kAt(KDOWN, 0, LIE, { eyes: 'closed', hurt: 2 }); lay(kael(), -1.45);
+SH[16] = ({ u, d }) => { NS(); dAt(DP, null, breathe(GUARD_D, u)(u), { eyes: 'squint', brows: 'angry', mouth: u < d * .7 ? 'o' : 'line', hurt: 2 }); walAt(WP, null, STAND_W); caneAt(wal(), .1); kAt(KDOWN, 0, LIE, { eyes: 'closed', hurt: 2 }); lay(kael(), 1.45);
   scene.updateMatrixWorld(true); gsAt(handD(), 1, { grow: .7 }); cam('neve', [WP[0] + .9, 1.9, WP[2] - 1.0], [DP[0], 1.3, DP[2]], { fov: 40 }); FR.bars = 1; };
 SH[17] = ({ u, d }) => { NS(); walAt(WP, null, breathe(STAND_W, u)(u), { mouth: u < d * .8 ? 'line' : 'line' }); caneAt(wal(), .1); dAt(DP, null, GUARD_D, { eyes: 'squint', hurt: 2 }); lowCam(WP, { dist: 3.0, h: .25, side: -.6, look: 2.3, fov: 44 }); FR.grade = mixGrade(FR.grade, { sat: .8, tint: [1.0, .95, 1.05], vig: .75, grain: .03, ca: .01, expo: .95 }, .4); FR.bars = 1; };
 // 18–20 — "Golden Spin." o arremesso; a bengala bate: a esfera congela a um palmo do peito; ele a gira nos dedos e a devolve
@@ -185,14 +185,14 @@ SH[18] = ({ u, d }) => {
   dAt(DP, null, seq(uf, [[0, GUARD_D], [.3, WIND_D], [REL - .15, { ...WIND_D, spine: [-.35, .85, 0] }], [REL, REL_D], [REL + .4, FOLL_D]]), { eyes: 'squint', brows: 'angry', mouth: 'line', hurt: 2 });
   sqz(davi(), .12 * pulse(uf, REL - .1, .35)); armSmear(davi(), uf, REL - .05, .22);
   walAt(WP, null, seq(u, [[0, STAND_W], [T0 - .3, TAP_UP], [T0, TAP_DN], [T0 + .5, REACH_W], [T0 + 1.5, { ...REACH_W, lel: [-1.2, 0, 0], lsh: [-1.0, 0, .2] }], [T0 + 3.6, { ...REACH_W, lel: [-1.2, 0, 0], lsh: [-1.0, 0, .2] }], [T0 + 4.2, REACH_W], [T1, STAND_W]]), { eyes: 'squint' }); caneAt(wal(), .1);
-  kAt(KDOWN, 0, LIE, { eyes: 'closed', hurt: 2 }); lay(kael(), -1.45);
+  kAt(KDOWN, 0, LIE, { eyes: 'closed', hurt: 2 }); lay(kael(), 1.45);
   scene.updateMatrixWorld(true); const h = handD(), chest = worldOf(wal().spine).add(new THREE.Vector3(0, .5, .45)), glove = worldOf(wal().ltip ?? wal().rtip);
   let sp = h; if (u >= REL && u < T0) sp = h.clone().lerp(chest, sm(REL, T0 + .1, u) * .92); else if (u >= T0 && u < T1) { sp = h.clone().lerp(chest, .92); if (u > T0 + 1.3 && u < T0 + 3.8) sp = glove.clone().add(new THREE.Vector3(0, .08, .08)); } else if (u >= T1) sp = chest.clone().lerp(h, sm(T1, T1 + .6, u));
   gsAt(sp, 1, { grow: 1 }); if (frozen && u > T0 + 1.3 && u < T0 + 3.8) SPH[0].ball.rotation.y = (u - T0) * 6;   // ele gira a esfera nos dedos
   if (u < S + .1) { cam('neve', [DP[0] + .8, .5, DP[2] + 2.6], [DP[0], 1.6, DP[2]], { fov: 48 }); FR.ov.push(() => { if (u > .1) txt('GOLDEN SPIN', W / 2, H * .17, { size: 120, color: '#ffc21a', scale: backOut((u - .1) / .25), stroke: 12 }); }); }
   else if (u < T0) twoShotN(DP, WP, { bias: .7 });
   else if (u < T0 + 1.3) VCLOSE7(chest, { dx: .6, dy: .1, dz: 2.0, fov: 34 });
-  else if (u < T0 + 3.8) VCLOSE7(glove, { dx: .3, dy: .2, dz: 1.6, fov: 30 });
+  else if (u < T0 + 3.8) faceCam(wal(), { dist: 2.6, fov: 34, strip: 0, dy: -.55, side: .2 });
   else if (u < T1) twoShotN(DP, WP, { bias: -.5 }); else ballCam(chest, h, .9, .1, 44);
   timeStop(u, T0, chest); FR.bars = 1; FR.mute = frozen ? 1 : 0;
 };
@@ -201,23 +201,23 @@ SH[20] = ({ u, d }) => { NS(); const HIT = .25, fall = sm(HIT + .1, HIT + 1.2, u
   walAt(WP, null, breathe(STAND_W, u)(u)); caneAt(wal(), .1); scene.updateMatrixWorld(true); const sh = worldOf(davi().rsh); if (u < HIT + .2) placeSph(0, sh.clone().add(new THREE.Vector3(.1, 0, .2)), u * 30, 1, .5); else placeSph(0, v3(wp('neve', [dp[0] + .8, .07, dp[2] + .4])), u * 8, 1, .3);
   if (u < HIT + .7) VCLOSE7(sh, { dx: .4, dy: .1, dz: 1.8, fov: 34, roll: .2 }); else twoShotN(dp, WP, { bias: .4 });
   FR.ov.push(() => { if (u >= HIT && u < HIT + .9) { const c = scr(sh); mangaHit(c[0], c[1], (u - HIT) / .9, { word: 'TÓC!', R: 520, rot: -.4 }); } }); impact(u, HIT, [1, .25, .2], .1); FR.shake = .07 * decay(u, HIT + .3, 5); snowPuff(v3(wp('neve', [dp[0], .2, dp[2]])), u, HIT + 1.1); FR.bars = 1; };
-const DDOWN = [-2.1, 0, DP[2] + .8];
+const DDOWN = [-1.2, 0, DP[2] + .8];
 // 21 — "O Davi levantou. E começou a contar." close no olho
 SH[21] = ({ u, d }) => { NS(); const up = sm(0, 1.6, u); dAt(DDOWN, null, up < 1 ? { ...KNEE1, hy: lerp(.5, .9, up) } : GUARD_D, { eyes: 'squint', brows: 'angry', hurt: 3 }); walAt(WP, null, STAND_W); caneAt(wal(), .1);
   if (u < .9) twoShotN(DDOWN, WP, { bias: .4 }); else { faceCam(davi(), { dist: 1.3, fov: 40, side: .25, dy: .08 }); } heartbeat(u, [.2, 1.0, 1.8], .6); FR.bars = 1; };
 // 22 — "a bengala batia uma vez… e o mundo pulava": três flashes
 SH[22] = ({ u, d }) => { NS(); const i = Math.min(2, Math.floor(u / (d / 3))), uu = u - i * d / 3; walAt([WP[0] + (i - 1) * .9, 0, WP[2] + i * .3], null, uu < .3 ? TAP_UP : TAP_DN); caneAt(wal(), .1); scene.updateMatrixWorld(true);
-  const tip = CANE.position.clone().add(new THREE.Vector3(0, -1.02, 0)); VCLOSE7(tip, { dx: .5, dy: .4, dz: 1.6, fov: 38, roll: (i - 1) * .2 }); if (uu > .3 && uu < .4) FR.inv = 1; snowPuff(tip, u, i * d / 3 + .3, 26);
+  const tip = CANE.position.clone().add(new THREE.Vector3(0, -1.02, 0)); const P0c = SETS.neve.position; cam('neve', [tip.x - P0c.x - .3, .5, tip.z - P0c.z + 4.2], [tip.x - P0c.x, .9, tip.z - P0c.z], { fov: 44, roll: (i - 1) * .12 }); if (uu > .3 && uu < .4) FR.inv = 1; snowPuff(tip, u, i * d / 3 + .3, 26);
   FR.ov.push(() => { if (uu > .3) { const c = scr(tip); ov.save(); ov.strokeStyle = `rgba(220,235,255,${1 - (uu - .3) / .8})`; ov.lineWidth = 10; ov.beginPath(); ov.ellipse(c[0], c[1], (uu - .3) * 600, (uu - .3) * 160, 0, 0, TAU); ov.stroke(); ov.restore(); } txt('TOC', W / 2, H * .2, { size: 110, color: '#e8f0ff', a: uu > .3 && uu < 1 ? 1 : 0 }); }); FR.bars = 1; };
 // 23 — "Cinco segundos… precisava respirar." o peito sobe e desce, o vapor da respiração
 SH[23] = ({ u, d }) => { NS(); walAt(WP, null, { ...STAND_W, spine: [.06 + Math.abs(Math.sin(u * 4)) * .08, 0, 0], head: [.05, 0, 0] }, { mouth: 'o' }); caneAt(wal(), .1); scene.updateMatrixWorld(true); const c = worldOf(wal().spine).add(new THREE.Vector3(0, .5, 0));
-  VCLOSE7(c, { dx: -.4, dy: .2, dz: 2.6, fov: 34 }); breath(wal(), u, 1); FR.ov.push(() => { txt('5 s', W / 2, H * .2, { size: 140, color: '#e8f0ff' }); }); FR.bars = 1; };
+  VCLOSE7(c, { dx: -.4, dy: .2, dz: 2.6, fov: 34 }); breath(wal(), u, 1); FR.ov.push(() => { txt('5 s', W * .78, H * .5, { size: 130, color: '#e8f0ff' }); }); FR.bars = 1; };
 // 24–26 — o Kael lembra do Giro que cura; a unha cresce (ciência)
 function scrollDiagram(u, a, hand = false) { ov.save(); ov.globalAlpha = a; sepiaPaper(1); ov.fillStyle = '#e8d6ae'; ov.strokeStyle = '#6a4a22'; ov.lineWidth = 8; ov.fillRect(110, H * .22, W - 220, H * .56); ov.strokeRect(110, H * .22, W - 220, H * .56);
   ov.strokeStyle = '#5a3a1a'; ov.lineWidth = 6; if (!hand) { ov.beginPath(); ov.arc(W / 2, H * .34, 60, 0, TAU); ov.stroke(); ov.beginPath(); ov.moveTo(W / 2, H * .37); ov.lineTo(W / 2, H * .58); ov.moveTo(W / 2 - 150, H * .44); ov.lineTo(W / 2 + 150, H * .44); ov.moveTo(W / 2, H * .58); ov.lineTo(W / 2 - 100, H * .72); ov.moveTo(W / 2, H * .58); ov.lineTo(W / 2 + 100, H * .72); ov.stroke(); engravedSpiral(W / 2, H * .47, 70, u, 1, '#c8922e', 5); }
   else { ov.beginPath(); ov.ellipse(W / 2, H * .58, 150, 110, 0, 0, TAU); ov.stroke(); [-100, -35, 30, 95].forEach((x, i) => { ov.beginPath(); ov.ellipse(W / 2 + x, H * .43 - (i % 3) * 10, 34, 90, 0, 0, TAU); ov.stroke(); engravedSpiral(W / 2 + x, H * .43 - 80 - (i % 3) * 10, 40, u * 2 + i, 1, '#c8922e', 4); }); }
   txt(hand ? 'ACELERA O QUE É VIVO' : 'O GIRO QUE CURA', W / 2, H * .2, { size: 60, color: '#f4e4c8' }); filmFX(.7); ov.restore(); }
-SH[24] = ({ u, d }) => { NS(); kAt(KDOWN, 0, LIE, { eyes: 'squint', hurt: 2 }); lay(kael(), -1.45); scene.updateMatrixWorld(true); const hd = worldOf(kael().head); VCLOSE7(hd, { dx: .2, dy: .4, dz: 1.8, fov: 34, roll: .3 });
+SH[24] = ({ u, d }) => { NS(); kAt(KDOWN, 0, LIE, { eyes: 'squint', hurt: 2 }); lay(kael(), 1.45); scene.updateMatrixWorld(true); cam('neve', [KDOWN[0] - 1.1, .7, KDOWN[2] + 4.4], [KDOWN[0] - .9, .3, KDOWN[2]], { fov: 42, roll: .08 });
   FR.ov.push(() => { if (u > d * .45) scrollDiagram(u, sm(d * .45, d * .55, u)); }); heartbeat(u, [.3, 1.4, 2.6], .5); FR.bars = 1; };
 SH[25] = ({ u, d }) => { SCI(); FR.ov.push(() => scrollDiagram(u, 1, u > d * .45)); };
 SH[26] = ({ u, d }) => { SCI(); FR.ov.push(() => { ov.fillStyle = '#2a1414'; ov.fillRect(0, 0, W, H); ov.fillStyle = '#e8b090'; ov.beginPath(); ov.ellipse(W / 2, H * .55, 260, 520, 0, 0, TAU); ov.fill();
@@ -370,7 +370,7 @@ SH[31] = ({ u, d }) => {
   walAt(wpos, null, seq(u, [[0, STAND_W], [S - .6, { ...STAND_W, lsh: [-1.2, 0, .3], lel: [-1.6, 0, 0], head: [.1, 0, 0] }], [S - .1, STAND_W], [T0 - .5, TAP_UP], [T0 - .3, TAP_DN], [T0 - .15, TAP_UP], [T0, TAP_DN], [T0 + .5, WALK_W], [T0 + 1.6, STRIKE_W], [T0 + 1.9, STRIKE_W2], [T0 + 2.3, STRIKE_W], [T0 + 2.6, STRIKE_W2], [T0 + 3.0, STRIKE_W], [T0 + 3.3, STRIKE_W2], [T0 + 3.5, WALK_W], [T1 - .2, STAND_W]]), { eyes: 'squint', brows: 'angry' }); caneAt(wal(), u > T0 + 1.5 && u < T0 + 3.4 ? -1.2 + Math.sin(u * 14) * .6 : .1);
   const fallD = sm(BACK, BACK + .9, u), fallK = sm(BACK, BACK + .7, u);
   dAt(fallD > 0 ? [DQ[0] - fallD * .8, 0, DQ[2] + fallD * .6] : DQ, null, fallD < 1 ? (fallD > 0 ? HURT : { ...FOLL_D }) : LIE, { eyes: fallD > 0 ? 'closed' : 'squint', mouth: 'o', hurt: 3 }); if (fallD >= 1) lay(davi(), 1.45);
-  kAt(fallK > 0 ? [KQ[0] + fallK * .9, 0, KQ[2] + fallK * .5] : KQ, null, fallK < 1 ? (fallK > 0 ? HURT : { ...SHOOT_K, rsh: [-1.6, 0, .1] }) : LIE, { eyes: fallK > 0 ? 'closed' : 'squint', mouth: 'o', hurt: 3 }); if (fallK >= 1) lay(kael(), -1.45);
+  kAt(fallK > 0 ? [KQ[0] + fallK * .9, 0, KQ[2] + fallK * .5] : KQ, null, fallK < 1 ? (fallK > 0 ? HURT : { ...SHOOT_K, rsh: [-1.6, 0, .1] }) : LIE, { eyes: fallK > 0 ? 'closed' : 'squint', mouth: 'o', hurt: 3 }); if (fallK >= 1) lay(kael(), 1.45);
   scene.updateMatrixWorld(true); const kf = worldOf(kael().rtip);
   // a fileira de unhas: sai do Kael antes da parada, congela no ar, o Wallace vira cada uma; no fim cravam no casaco do Kael
   for (let i = 0; i < 12; i++) { const t0 = T0 - .9 + i * .07; if (uf < t0) continue; const tgt = v3(wp('neve', [WP[0] + (i - 5.5) * .14, 1.2 + (i % 3) * .2, WP[2] + .6]));
@@ -388,17 +388,17 @@ SH[31] = ({ u, d }) => {
   impact(u, BACK, [.6, .75, 1], .1); FR.shake = .08 * decay(u, BACK, 4); snowPuff(v3(wp('neve', [DQ[0] - .8, .2, DQ[2] + .6])), u, BACK + .9); FR.bars = 1; FR.mute = frozen ? 1 : 0;
 };
 // 33 — "Ainda não era suficiente." os dois no chão; silêncio
-const DQd = [-2.0, 0, DP[2] - .8], KQd = [2.1, 0, KP[2] - 1.5];
-const downBoth = () => { dAt(DQd, 0, LIE, { eyes: 'closed', hurt: 3 }); lay(davi(), 1.45); kAt(KQd, 0, LIE, { eyes: 'closed', hurt: 3 }); lay(kael(), -1.45); };
-SH[33] = ({ u, d }) => { NS(); downBoth(); walAt(WP, PI, STAND_W); caneAt(wal(), .1); const k = ease(u / d); cam('neve', [lerp(0, .5, k), lerp(5.5, 7.5, k), lerp(-2, -1, k)], [0, 0, -8], { fov: 50 }); FR.grade = mixGrade(FR.grade, GR.cold, .5); FR.bars = 1; };
+const DQd = [-1.2, 0, DP[2] - .8], KQd = [1.2, 0, KP[2] - 1.5];
+const downBoth = () => { dAt(DQd, 0, LIE, { eyes: 'closed', hurt: 3 }); lay(davi(), -1.45); kAt(KQd, 0, LIE, { eyes: 'closed', hurt: 3 }); lay(kael(), 1.45); };
+SH[33] = ({ u, d }) => { NS(); downBoth(); walAt(WP, PI, STAND_W); caneAt(wal(), .1); const k = ease(u / d); cam('neve', [lerp(0, .3, k), lerp(1.5, 1.8, k), DQd[2] + lerp(6.5, 7.5, k)], [0, .2, DQd[2] - .6], { fov: 50 }); FR.grade = mixGrade(FR.grade, GR.cold, .5); FR.bars = 1; };
 // 34–36 — o verso do pergaminho; "cinco segundos viram um minuto…"; ele vai para o Olho Grande
 SH[34] = ({ u, d }) => { SCI(); FR.ov.push(() => { sepiaPaper(1); ov.fillStyle = '#e8d6ae'; ov.strokeStyle = '#6a4a22'; ov.lineWidth = 8; ov.fillRect(110, H * .22, W - 220, H * .56); ov.strokeRect(110, H * .22, W - 220, H * .56);
   const n = Math.floor(160 * sm(0, d * .7, u)); for (let i = 0; i < n; i++) { const th = i * 137.5 * PI / 180, r = 22 * Math.sqrt(i); ov.fillStyle = i % 13 === 0 ? '#8a2a1a' : '#5a3a1a'; ov.beginPath(); ov.arc(W / 2 + Math.cos(th) * r, H * .5 + Math.sin(th) * r, i % 13 === 0 ? 12 : 6, 0, TAU); ov.fill(); }
   if (u > d * .6) { circle(W / 2, H * .5, 30 + Math.sin(u * 8) * 6, { stroke: '#c0181a', w: 8 }); txt('CENTRO', W / 2, H * .5 - 70, { size: 54, color: '#c0181a', stroke: 0 }); } txt('O VERSO DO PERGAMINHO', W / 2, H * .17, { size: 60, color: '#ffc21a' }); filmFX(.5); }); };
-SH[35] = ({ u, d }) => { NS({ eyeSpeed: .15 }); const k = u / d, wp0 = [lerp(0, 2.6, k), 0, lerp(-11, -15, k)]; walAt(wp0, faceTo(wp0, EYEDIR), WALK_W(u)); caneAt(wal(), .1); downBoth(); cam('neve', [-1.6, .6, -5.5], [wp0[0] + 2, 3.0, wp0[2] - 8], { fov: 46 });
+SH[35] = ({ u, d }) => { NS({ eyeSpeed: .15 }); const k = u / d, wp0 = [0, 0, lerp(-11, -15, k)]; walAt(wp0, PI, WALK_W(u)); caneAt(wal(), .1); downBoth(); cam('neve', [-.8, 1.0, -4.5], [1.5, 3.2, -20], { fov: 48 });
   FR.ov.push(() => { const v = u < d * .33 ? '5 s' : u < d * .66 ? '1 MIN' : '∞'; txt(v, W / 2, H * .2, { size: 170, color: '#e8f0ff', scale: backOut(((u / d * 3) % 1) / .2) }); }); FR.bars = 1; };
-SH[36] = ({ u, d }) => { NS({ eyeSpeed: .2 }); walAt([3.2, 0, -16], faceTo([3.2, 0, -16], EYEDIR), { ...STAND_W, spine: [-.1, 0, 0] }); caneAt(wal(), .1); if (wal().coatTails) wal().coatTails.rotation.z = Math.sin(u * 5) * .08; const k = ease(u / d);
-  cam('neve', [lerp(1.2, 1.6, k), .35, lerp(-11.8, -12.4, k)], [lerp(6, 14, k), lerp(3, 12, k), -45], { fov: 54 }); FR.bars = 1; };
+SH[36] = ({ u, d }) => { NS({ eyeSpeed: .2 }); walAt([0, .18, -16.0], faceTo([0, 0, -16], EYEDIR), { ...STAND_W, spine: [-.1, 0, 0] }); caneAt(wal(), .1); if (wal().coatTails) wal().coatTails.rotation.z = Math.sin(u * 5) * .08; const k = ease(u / d);
+  cam('neve', [lerp(-.9, -.7, k), .35, lerp(-12.4, -12.9, k)], [lerp(4, 12, k), lerp(3, 12, k), -45], { fov: 54 }); FR.bars = 1; };
 // 37–39 — o que ele não viu: a mão do Davi; replay em tempo parado: os sulcos giram um milímetro; a espiral dourada
 SH[37] = ({ u, d }) => { NS(); downBoth(); scene.updateMatrixWorld(true); const h = handD(); placeSph(0, h, 0, 1, .4); VCLOSE7(h, { dx: .25, dy: .2, dz: .9, fov: 32 }); FR.grade = mixGrade(FR.grade, GR.cold, .4); FR.bars = 1; };
 SH[38] = ({ u, d }) => { NS({ freezeT: G.T0[18] + 1 }); walAt(WP, null, { ...REACH_W, lel: [-1.2, 0, 0], lsh: [-1.0, 0, .2] }); caneAt(wal(), .1); scene.updateMatrixWorld(true); const g = worldOf(wal().ltip ?? wal().rtip).add(new THREE.Vector3(0, .08, .08)); placeSph(0, g, 0, 1, .4);
@@ -408,11 +408,12 @@ SH[39] = ({ u, d }) => { NS(); downBoth(); scene.updateMatrixWorld(true); const 
   FR.ov.push(() => { const [x, y, R] = sphScreen(h); ov.save(); ov.beginPath(); ov.arc(x, y, R * .97, 0, TAU); ov.clip(); engravedSpiral(x, y, R, -u * .6, 1, 'rgba(255,220,120,.95)', Math.max(4, R * .05)); ov.restore(); txt('1,618', W / 2, H * .2, { size: 120, color: '#ffd86a' }); }); FR.bars = 1; };
 // 40 — ele entra no Olho Grande; o tempo começa a falhar no mundo inteiro (neve para e volta, relógio pula)
 SH[40] = ({ u, d }) => { const glitch = Math.floor(u * 3) % 2 === 0 && u > d * .4; NS({ freezeT: glitch ? G.T0[40] + Math.floor(u * 3) / 3 : undefined, clockT: G.T0[40] + Math.floor(u * 1.5) * 7, eyeSpeed: .35 });
-  const k = ease(u / d); if (u < d * .4) { const p0 = [lerp(3.2, 9, k), 0, lerp(-16, -26, k)]; walAt(p0, faceTo(p0, EYEDIR), WALK_W(u)); caneAt(wal(), .1); } cam('neve', [-1.5, 2.0, -5], [3, lerp(3, 6, k), -22], { fov: 50 });
+  const k = ease(u / d); const vis = 1 - sm(d * .2, d * .4, u); if (vis > 0) { const p0 = [0, lerp(.18, .72, sm(0, d * .3, u)), lerp(-16, -17.3, sm(0, d * .3, u))]; walAt(p0, PI, WALK_W(u)); caneAt(wal(), .1); } cam('neve', [-.6, 2.0, -6], [1.5, lerp(3, 6, k), -22], { fov: 50 });
+  FR.ov.push(() => { const a = pulse(u, d * .2, d * .25); if (a > 0) { const g = ov.createRadialGradient(W / 2, H * .45, 10, W / 2, H * .45, H * .5); g.addColorStop(0, `rgba(255,250,240,${a})`); g.addColorStop(1, 'rgba(255,250,240,0)'); ov.fillStyle = g; ov.fillRect(0, 0, W, H); } });
   if (glitch && Math.floor(u * 6) % 3 === 0) FR.inv = 1; FR.ov.push(() => { if (glitch) { ov.save(); ov.globalAlpha = .25; ov.fillStyle = '#9ab8ff'; ov.fillRect(0, 0, W, H); ov.restore(); } }); FR.shake = glitch ? .02 : 0; FR.bars = 1; };
 // 41 — "Segue pra parte 8. A final."
 SH[41] = ({ u, d }) => { NS({ eyeSpeed: .3 }); cam('neve', [0, 6, 4], [EYEDIR[0] * .6, 24, -60], { fov: 50 }); FR.black = sm(.3, 2.0, u) * .85;
-  FR.ov.push(() => { const a = sm(d * .45, d * .58, u); if (a) { ov.save(); ov.translate(W / 2, H * .4); ov.rotate(u * .25); txt('8.', 0, 0, { size: 280, color: '#ffd34a', a, scale: backOut((u - d * .45) / .3), stroke: 14 }); ov.restore(); txt('FINAL', W / 2, H * .58, { size: 110, color: '#e8e0d0', a: sm(d * .6, d * .7, u) }); } });
+  FR.ov.push(() => { const a = sm(d * .45, d * .58, u); if (a) { txt('8.', W / 2, H * .4, { size: 380, color: '#ffd34a', a, scale: backOut((u - d * .45) / .3), stroke: 16 }); txt('FINAL', W / 2, H * .58, { size: 110, color: '#e8e0d0', a: sm(d * .6, d * .7, u) }); } });
   FR.black = Math.max(FR.black, sm(d - .6, d - .05, u)); };
 
 // =====================================================================
@@ -424,7 +425,7 @@ window.POSTFX = ({ u, d, id }) => {
   liveCast(LIVE7);
   const laid = new Set((FR.lay || []).filter(([, r]) => Math.abs(r) > .3).map(([Hm]) => Hm));
   (FR.sq || []).forEach(([Hm, a]) => { if (!Hm?.g.visible) return; Hm.g.scale.x *= 1 - a * .55; Hm.g.scale.y *= 1 + a; });
-  LIVE7.forEach(k => { if (!AIR.has(CH[k])) groundFix(CH[k], laid.has(CH[k])); }); AIR.clear();
+  LIVE7.forEach(k => { if (!AIR.has(CH[k]) && !laid.has(CH[k])) groundFix(CH[k], false); }); AIR.clear();   // deitados: já ficam rentes ao chão (layDown)
   if (SETS.neve.visible) LIVE7.forEach(k => contactShadow(k, CH[k], laid.has(CH[k])));
   if (FR.bars) FR.ov.push(() => bars(FR.bars));
 };
