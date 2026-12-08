@@ -410,6 +410,12 @@ const HIT_P = { hy: .9, spine: [-.8, 0, .1], head: [-.5, 0, 0], lsh: [-2.4, 0, 1
 const POINT_P = { ...GUARD_P, rsh: [-1.55, 0, -.15], rel: [-.1, 0, 0], spine: [.25, -.2, 0], head: [.1, 0, 0] };
 const upper = (P) => ({ lsh: P.lsh, rsh: P.rsh, lel: P.lel, rel: P.rel, spine: P.spine, head: P.head });
 
+// ---- linguagem de anime de ação (genérica): close no olho antes do golpe, esfera vindo na câmera, reação em close ----
+function fwdOf(Hm) { const a = Hm.g.rotation.y; return [Math.sin(a), Math.cos(a)]; }
+function faceCam(Hm, { dist = 1.3, fov = 16, dy = .03, side = .15, strip = 1 } = {}) { scene.updateMatrixWorld(true); const hd = worldOf(Hm.head), P0 = SETS[ACT].position, [fx, fz] = fwdOf(Hm);
+  const t = [hd.x - P0.x, hd.y - P0.y + dy, hd.z - P0.z]; cam(ACT, [t[0] + fx * dist + fz * side, t[1] + .02, t[2] + fz * dist - fx * side], t, { fov }); if (strip) FR.ov.push(() => eyeStrip(strip, H * .45, 440)); }
+function ballCam(from, to, back = .9, up = .12, fov = 40) { const P0 = SETS[ACT].position; const d = to.clone().sub(from).setY(0).normalize(); const c = to.clone().addScaledVector(d, back).add(new THREE.Vector3(.25, up, 0));
+  cam(ACT, [c.x - P0.x, c.y - P0.y, c.z - P0.z], [from.x - P0.x, from.y - P0.y, from.z - P0.z], { fov }); }
 // câmera de luta automática: enquadra os dois lutadores inteiros, na diagonal (3/4), sempre do lado aberto do pátio
 function twoShot(A, B, { bias = .55, h = 1.35, fov = 44, margin = 2.2, look = 1.05, flip = false, push = 1 } = {}) {
   const mx = (A[0] + B[0]) / 2, mz = (A[2] + B[2]) / 2; let dx = B[0] - A[0], dz = B[2] - A[2]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
@@ -499,7 +505,7 @@ SH[7] = ({ u: u0, d }) => {
   let dp = DP, dry = null;
   if (u >= T2 && u < T3) { const q = sm(T2 + .6, T3 - .3, u); dp = [lerp(-1.6, .9, q), 0, lerp(DP[2], 2.6, sm(T2, T2 + .6, u))]; dry = PI / 2; }
   else if (u >= T3) dp = [.9, 0, 2.6];
-  const dpose = seq(u, [[0, HOLD_D], [T1 - .3, HOLD_D], [T1 + .2, breathe(GUARD_D, u)], [T2 + .4, breathe(GUARD_D, u)], [T2 + .7, RUN_D], [6.2, RUN_D], [6.5, SLIDE_D], [7.3, SLIDE_D], [7.7, RUN_D], [T3 - .3, RUN_D], [T3 + .1, GUARD_D], [HIT - .9, WIND_D], [HIT - .4, { ...WIND_D, spine: [-.3, .8, 0] }], [HIT - .25, REL_D], [HIT + .2, FOLL_D], [T4 - .7, GUARD_D], [T4 - .15, CATCH_D], [T4 + .9, CATCH_D], [T4 + 1.4, breathe(GUARD_D, u)]]);
+  const dpose = seq(u, [[0, HOLD_D], [T1 - .3, HOLD_D], [T1 + .2, breathe(GUARD_D, u)], [T2 + .4, breathe(GUARD_D, u)], [T2 + .7, RUN_D], [6.2, RUN_D], [6.5, SLIDE_D], [7.3, SLIDE_D], [7.7, RUN_D], [T3 - .3, RUN_D], [T3 + .1, { ...GUARD_D, rsh: [-.6, 0, -.5], rel: [-.9, 0, 0], lsh: [-.4, 0, .55], lel: [-.4, 0, 0] }], [HIT - .6, { ...GUARD_D, rsh: [-.6, 0, -.5], rel: [-.9, 0, 0], lsh: [-.4, 0, .55], lel: [-.4, 0, 0] }], [HIT - .45, WIND_D], [HIT - .4, { ...WIND_D, spine: [-.3, .8, 0] }], [HIT - .25, REL_D], [HIT + .2, FOLL_D], [T4 - .7, GUARD_D], [T4 - .15, CATCH_D], [T4 + .9, CATCH_D], [T4 + 1.4, breathe(GUARD_D, u)]]);
   dAt(dp, dry, dpose, { eyes: 'squint', brows: 'angry', mouth: 'line', hurt: 3 });
   // Profeta: gira (visão) → solta as boleadeiras → recolhe e gira de novo
   const pRel = T2 + .5; const ppos = seqV(u, [[0, PP], [pRel - .3, PP], [pRel + .1, [PP[0] - .35, 0, PP[2] + .25]], [T4, [PP[0] - .35, 0, PP[2] + .25]], [T4 + .6, [PP[0] + .1, 0, PP[2] - .1]]]);
@@ -515,12 +521,15 @@ SH[7] = ({ u: u0, d }) => {
   if (u0 < T1) { pcam([DP[0] + .3, .9, DP[2] + 2.6], [DP[0] - .1, 1.25, DP[2]], { fov: 50 }); glassShake(1); FR.shake = .02; FR.ov.push(() => { if (u0 > .25) txt('GOLDEN SPIN', W / 2, H * .2, { size: 120, color: '#ffc21a', scale: backOut((u0 - .25) / .25), stroke: 12 }); }); }
   else if (u0 < T2) { pcam([PP[0] + .5, 1.7, PP[2] + .9], [DP[0], 1.1, DP[2]], { fov: 48 }); VISION6(sm(T1, T1 + .3, u0) * (1 - sm(T2 - .2, T2, u0))); }
   else if (u0 < T3) { const x = lerp(-1.6, .9, sm(T2 + .6, T3 - .3, u0)); pcam([x + .2, .8, 5.6], [x, .8, 2.6], { fov: 50 }); FR.ov.push(() => speedStreaks(0, .4 * sm(T2 + .6, T2 + 1, u0), { color: 'rgba(60,30,20,' })); }
-  else if (u0 < HIT) twoShot([.9, 0, 2.6], ppos, { bias: .7 });
+  else if (u0 < HIT - .6) { faceCam(davi(), { dist: 1.3, fov: 40, side: .25, dy: .08 }); speedBg(1, 'gold', 3.0); }
+  else if (u0 < HIT - .3) twoShot([.9, 0, 2.6], ppos, { bias: .7 });
+  else if (u0 < HIT) { ballCam(h, bHit, .9, .1, 44); FR.ov.push(() => focusLines(W / 2, H * .45, .8, { color: 'rgba(255,230,170,' })); }
   else if (u0 < HIT + .5) { VCLOSE(bHit, { dx: .35, dy: .05, dz: .7, fov: 30, roll: -.2 }); }
+  else if (u0 < HIT + 1.3) { faceCam(prof(), { dist: 2.8, fov: 24, strip: 0 }); zoomPunch(.12 * decay(u0, HIT + .5, 6)); }
   else if (u0 < T5) twoShot([.9, 0, 2.6], ppos, { bias: .35 });
   else { const a = (u0 - T5) * .15; pcam([Math.sin(a) * 3.4 + .2, 1.1, Math.cos(a) * 3.4 + 1.6], [.3, 1.1, .6], { fov: 48 }); }
   FR.ov.push(() => { if (u0 >= HIT && u0 < HIT + .9) { const c = scr(bHit); mangaHit(c[0], c[1], (u0 - HIT) / .9, { word: 'TÓC!', R: 520, rot: .4 }); } });
-  impact(u0, HIT, [1, .9, .55], .04); FR.shake = Math.max(FR.shake || 0, .06 * decay(u0, HIT + .45, 5)); FR.bars = 1;
+  impact(u0, HIT, [.55, 1, .35], .1); FR.shake = Math.max(FR.shake || 0, .06 * decay(u0, HIT + .45, 5)); FR.bars = 1;
 };
 // 12–17 — o Kael acorda; ataque combinado; o Profeta desvia de tudo e acerta a cuia no Kael (PÁ!); arremesso rasteiro; a carroça envelhece
 SH[12] = ({ u: u0, d }) => {
@@ -558,13 +567,14 @@ SH[12] = ({ u: u0, d }) => {
   else if (u0 < HIT2) twoShot(pp, kp, { bias: .75 });
   else if (u0 < HIT2 + .5) VCLOSE(kS, { dx: .3, dy: .05, dz: .9, fov: 30, roll: .25 });
   else if (u0 < T3) pcam([kp[0] + 1.8, .9, kp[2] + 2.0], [kp[0] - .2, .7, kp[2]], { fov: 44 });
+  else if (u0 >= T3 && u0 < T3 + .45) { VCLOSE(h, { dx: .3, dy: .1, dz: .9, fov: 30, roll: -.2 }); speedBg(1, 'gold', 3.0); }
   else if (u0 >= J - .35 && u0 < HIT3 - .15) twoShot([PP[0] - .6, 0, PP[2]], [3.6, 0, .7], { bias: .2, h: .5, look: .8 });
   else if (u0 < HIT3) { const c = sp.clone(); pcam([c.x - s.position.x - .9, .28, c.z - s.position.z + .9], [c.x - s.position.x + .8, .25, c.z - s.position.z - .2], { fov: 42 }); }
   else pcam([2.0, 1.1, 3.3], [3.5, .7, .5], { fov: 44 });
   FR.ov.push(() => { if (u0 >= HIT2 && u0 < HIT2 + .8) { const c = scr(kS); mangaHit(c[0], c[1], (u0 - HIT2) / .8, { word: 'PÁ!', R: 460, rot: -.6, wx: W * .4, big: .85 }); }
     if (u0 >= HIT3 && u0 < HIT3 + 1.6) { const c = scr(wheel); dustBurst(c[0], c[1], (u0 - HIT3) / 1.6, { n: 60, R: 260 }); }
     if (u0 > HIT3 + .3 && u0 < HIT3 + 2.5) txt('ENVELHECEU', W / 2, H * .2, { size: 84, color: '#d8c8a8', a: sm(HIT3 + .3, HIT3 + .6, u0) }); });
-  impact(u0, HIT2, [1, .85, .6], .04); impact(u0, HIT3, [1, .95, .7], .03); FR.shake = .05 * decay(u0, HIT2 + .4, 5) + .03 * decay(u0, HIT3, 5); FR.bars = 1;
+  impact(u0, HIT2, [1, .3, .45], .1); impact(u0, HIT3, [1, .95, .7], .03); FR.shake = .05 * decay(u0, HIT2 + .4, 5) + .03 * decay(u0, HIT3, 5); FR.bars = 1;
 };
 // 18–20 — "O que tu fez com a minha carroça?" → boleadeiras com as duas mãos, vindo na câmera → close extremo: espiral áurea perfeita, silêncio
 SH[18] = ({ u, d }) => {
@@ -598,15 +608,19 @@ SH[21] = ({ u: u0, d }) => {
   gsAt(sp, u < T5 ? 1 : 1 - sm(T5, T5 + 2, u), { grow: 1, perfect: u < HIT ? .6 : .2, cap: u0 > HIT && u0 < HIT + .55 ? 300 : 200 });
   // câmera
   if (u0 < REL) { cam('patio', [.9, .45, .4], [.2, 1.3, 2.4], { fov: 50 }); FR.ov.push(() => { if (u0 > .2) { txt('GOLDEN SPIN:', W / 2, H * .16, { size: 92, color: '#ffc21a', scale: backOut((u0 - .2) / .25), stroke: 12 }); txt('BREAKER BALL', W / 2, H * .16 + 110, { size: 118, color: '#ffe680', scale: backOut((u0 - .45) / .25), stroke: 14 }); } }); }
-  else if (u0 < REL + .4) twoShot([.4, 0, 2.2], [PP[0], 0, PP[2]], { bias: .8 });
+  else if (u0 < REL - .9) twoShot([.4, 0, 2.2], [PP[0], 0, PP[2]], { bias: .8 });
+  else if (u0 < REL - .45) { faceCam(davi(), { dist: 2.6, fov: 18, strip: 0 }); speedBg(1, 'gold', 3.0); }
+  else if (u0 < REL + .3) twoShot([.4, 0, 2.2], [PP[0], 0, PP[2]], { bias: .8 });
+  else if (u0 < BR + .3) { ballCam(h, bMid, 1.0, .1, 46); speedBg(.6, 'gold', 6.0); }
   else if (u0 < HIT) { const c = sp.clone(); cam('patio', [c.x - s.position.x - 1.2, c.y + .45, c.z - s.position.z + 1.8], [c.x - s.position.x + .6, c.y, c.z - s.position.z - .8], { fov: 46 }); }
   else if (u0 < HIT + .55) VCLOSE(chest, { dx: -.2, dy: .05, dz: 1.1, fov: 32, roll: -.25 });
-  else if (u0 < T4) pcam([1.0, 1.2, 1.6], [pp[0], 1.1, pp[2]], { fov: 46 });
+  else if (u0 < HIT + 1.3) { faceCam(prof(), { dist: 2.8, fov: 26, strip: 0 }); zoomPunch(.1 * decay(u0, HIT + .55, 6)); }
+  else if (u0 < T4) twoShot([.5, 0, 2.1], pp, { bias: .5 });
   else { const k = sm(T4, d, u0); cam('patio', [lerp(-4.2, -4.8, k), lerp(1.5, 1.9, k), lerp(5.2, 5.8, k)], [.6, 1.0, 0], { fov: 46 }); }
   FR.ov.push(() => { if (u0 >= BR && u0 < BR + 1.4) { const c = scr(bMid); dustBurst(c[0], c[1], (u0 - BR) / 1.4, { n: 70, R: 300, col: '#9a8a78', seed: 7 }); }
     if (u0 >= HIT && u0 < HIT + 1.1) { const c = scr(chest); mangaHit(c[0], c[1], (u0 - HIT) / 1.1, { word: 'DÓG!', R: 700, rot: -.9, freeze: .5, big: 1.25, wx: W * .58, wy: H * .2 }); }
     if (u0 > HIT + .5 && u0 < T4) { const c = scr(chest); goldSpin(c[0], c[1], 60, 1 - sm(T4 - .6, T4, u0), { grow: 1, perfect: .5 }); } });
-  impact(u0, HIT, [1, .82, .4], .07); FR.inv = u0 >= HIT + .05 && u0 < HIT + .12 ? 1 : FR.inv; FR.shake = .08 * decay(u0, HIT + .55, 4) + .04 * decay(u0, WALL, 6); FR.bars = 1;
+  impact(u0, HIT, [1, .72, .08], .12); FR.inv = u0 >= HIT + .05 && u0 < HIT + .12 ? 1 : FR.inv; FR.shake = .08 * decay(u0, HIT + .55, 4) + .04 * decay(u0, WALL, 6); FR.bars = 1;
   if (u0 > d - 2.5) FR.mute = 1;
 };
 
