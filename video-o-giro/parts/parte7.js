@@ -234,7 +234,7 @@ function nailDisk(x, y, r, u, a = 1) { ov.save(); ov.translate(x, y); ov.rotate(
   [[.45, '#ffd27a', 16], [.75, '#ff6a4a', -12], [1.0, '#d82a22', 9]].forEach(([k, c, sp]) => { const a0 = u * sp; ov.strokeStyle = c; ov.lineWidth = 4; ov.lineCap = 'round'; ov.beginPath(); ov.ellipse(0, 0, r * k, r * k * sq, 0, a0, a0 + 4.2); ov.stroke(); });
   ov.fillStyle = '#fff6ea'; ov.beginPath(); ov.ellipse(0, 0, r * .12, r * .12 * sq, 0, 0, TAU); ov.fill(); ov.restore(); }
 function drawNailHand(u, { grow = 1, tremble = 0, glow = 1, fire = 0 } = {}) {
-  ov.save(); const BASE = ov.getTransform(); const g0 = ov.createRadialGradient(W * .42, H * .34, 40, W * .5, H * .5, H * .75); g0.addColorStop(0, '#5a1a1e'); g0.addColorStop(.5, '#2a0c10'); g0.addColorStop(1, '#08040a'); ov.fillStyle = g0; ov.fillRect(0, 0, W, H);
+  ov.save(); const BASE = ov.getTransform(); let NAILPT = null; const g0 = ov.createRadialGradient(W * .42, H * .34, 40, W * .5, H * .5, H * .75); g0.addColorStop(0, '#5a1a1e'); g0.addColorStop(.5, '#2a0c10'); g0.addColorStop(1, '#08040a'); ov.fillStyle = g0; ov.fillRect(0, 0, W, H);
   focusLines(W * .4, H * .33, .8, { color: 'rgba(255,150,110,', inner: .16, n: 90, seed: 9 }); halftone(.6, '120,30,30');
   const jx = Math.sin(u * 70) * 9 * tremble, jy = Math.cos(u * 55) * 6 * tremble; ov.translate(W * .58 + jx, H * .62 + jy); ov.rotate(-.18); ov.scale(1.15, 1.15);
   // unha minimalista: forma arredondada, um tom rosado suave e um único brilho
@@ -252,7 +252,7 @@ function drawNailHand(u, { grow = 1, tremble = 0, glow = 1, fire = 0 } = {}) {
   const fingers = [[-112, -168, -.16, 330, 62], [-35, -190, -.04, 370, 64], [42, -188, .07, 345, 60], [112, -165, .2, 275, 54]];
   fingers.forEach(([x, y, r, L, w], i) => { ov.save(); ov.translate(x, y); ov.rotate(r); const f = P2(p => p.roundRect(-w / 2, -L, w, L + 30, w / 2)); soft(f, -w / 2, -L, w / 2, 30);
     ov.fillStyle = 'rgba(255,240,225,.35)'; ov.beginPath(); ov.ellipse(-w * .16, -L * .55, w * .1, L * .28, 0, 0, TAU); ov.fill();
-    if (!(i === 0 && glow > .2 && fire < .05)) nailTip(w, L); ov.restore(); });
+    if (!(i === 0 && fire > .05)) nailTip(w, L); if (i === 0) NAILPT = BASE.inverse().transformPoint(ov.getTransform().transformPoint(new DOMPoint(0, -L + w * .14 + w * .85 / 2))); ov.restore(); });
   // polegar saindo para a esquerda
   ov.save(); ov.translate(-150, 40); ov.rotate(-.85); const th = P2(p => p.roundRect(-34, -230, 68, 250, 34)); soft(th, -34, -230, 34, 20); nailTip(68, 230); ov.strokeStyle = 'rgba(168,101,60,.55)'; ov.lineWidth = 2.5; ov.beginPath(); ov.moveTo(-22, -120); ov.quadraticCurveTo(0, -112, 22, -120); ov.stroke(); ov.restore();
   // dorso da mão: limpo (minimalista)
@@ -260,8 +260,8 @@ function drawNailHand(u, { grow = 1, tremble = 0, glow = 1, fire = 0 } = {}) {
   const lg = ov.createRadialGradient(-20, -20, 5, -20, -20, 170); lg.addColorStop(0, `rgba(255,230,170,${.55 * glow})`); lg.addColorStop(1, 'rgba(255,200,120,0)'); ov.fillStyle = lg; ov.beginPath(); ov.arc(-20, -20, 170, 0, TAU); ov.fill();
   const tipX = -112 + Math.sin(-.16) * 330 * -1, tipY = -168 - Math.cos(-.16) * 330 + 10;
   const M = ov.getTransform(); ov.restore();
-  const pt = BASE.inverse().transformPoint(M.transformPoint(new DOMPoint(-112 - Math.sin(.16) * 330 + 28, -168 - Math.cos(.16) * 330 + 30))); const fx = pt.x, fy = pt.y;
-  if (glow > 0 && fire < .05) nailDisk(fx + 10, fy + 6, 125 + 10 * Math.sin(u * 30), u, glow * grow);
+  const fx = NAILPT.x, fy = NAILPT.y;
+  if (glow > 0 && fire < .05) nailDisk(fx, fy, 95 + 6 * Math.sin(u * 30), u, glow * grow);
   if (fire > 0) { const tx = lerp(fx, W * .12, easeIn(fire)), ty = lerp(fy, H * .08, easeIn(fire)); ov.save(); ov.lineCap = 'round'; [[46, 'rgba(120,10,10,.5)'], [26, '#ff4a3a'], [10, '#ffd86a'], [3, '#fff6d8']].forEach(([w, c]) => { ov.strokeStyle = c; ov.lineWidth = w; ov.beginPath(); ov.moveTo(fx, fy); ov.lineTo(tx, ty); ov.stroke(); }); ov.restore(); nailDisk(tx, ty, 125 * (1 - fire * .5), u, 1);
     onoma('TSC!', W * .3, H * .22, FR.t - fire * .3, { size: 170, rot: -.25, c1: '#ff9a3a', c2: '#d8180c', dur: .6 }); }
 }
