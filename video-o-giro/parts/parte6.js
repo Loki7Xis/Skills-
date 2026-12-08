@@ -372,6 +372,52 @@ function bolasFly(a, b, q, spin = 14, r = .4) { const c = a.clone().lerp(b, q).a
 const LIVE6 = ['davi', 'daviBeat', 'kaelFull', 'profeta', 'profOld1', 'profOld2'];
 
 // =====================================================================
+// COREOGRAFIA: poses-chave interpoladas (antecipação → golpe → acompanhamento → volta à guarda), base de pernas,
+// torção de tronco, respiração na guarda e passos. seq(u, [[t, pose ou função(u)], ...]) mistura suave entre as chaves.
+// =====================================================================
+const DEFJ = { lsh: [0, 0, .08], rsh: [0, 0, -.08], lel: [-.1, 0, 0], rel: [-.1, 0, 0] }, JOINTS = ['lsh', 'rsh', 'lel', 'rel', 'lwr', 'rwr', 'lhip', 'rhip', 'lkn', 'rkn', 'spine', 'head'];
+const fnP = (P, u) => typeof P === 'function' ? P(u) : P;
+function mixP(A, B, k) { const o = {}; for (const j of JOINTS) { const a = A[j] ?? DEFJ[j] ?? [0, 0, 0], b = B[j] ?? DEFJ[j] ?? [0, 0, 0]; o[j] = [0, 1, 2].map(i => lerp(a[i] ?? 0, b[i] ?? 0, k)); } o.hy = lerp(A.hy ?? .95, B.hy ?? .95, k); return o; }
+function seq(u, keys) { if (u <= keys[0][0]) return fnP(keys[0][1], u); for (let i = 0; i < keys.length - 1; i++) { const [t0, A] = keys[i], [t1, B] = keys[i + 1]; if (u < t1) return mixP(fnP(A, u), fnP(B, u), ease(clamp((u - t0) / Math.max(1e-3, t1 - t0)))); } return fnP(keys[keys.length - 1][1], u); }
+function seqV(u, keys) { if (u <= keys[0][0]) return keys[0][1]; for (let i = 0; i < keys.length - 1; i++) { const [t0, A] = keys[i], [t1, B] = keys[i + 1]; if (u < t1) { const k = ease(clamp((u - t0) / Math.max(1e-3, t1 - t0))); return A.map((v, j) => lerp(v, B[j], k)); } } return keys[keys.length - 1][1]; }
+const breathe = (P, u, a = .035) => (uu) => { const B = fnP(P, uu); const b = Math.sin(uu * 2.4) * a; return { ...B, spine: [(B.spine?.[0] ?? 0) + b, B.spine?.[1] ?? 0, B.spine?.[2] ?? 0], hy: (B.hy ?? .95) - Math.abs(b) * .25, lsh: B.lsh && [B.lsh[0] - b, B.lsh[1], B.lsh[2]], rsh: B.rsh && [B.rsh[0] - b * .6, B.rsh[1], B.rsh[2]] }; };
+// ---- Davi (arremessa com a direita) ----
+const GUARD_D = { hy: .88, lhip: [-.45, 0, .12], rhip: [.25, 0, -.12], lkn: [.55, 0, 0], rkn: [.4, 0, 0], spine: [.18, .15, 0], rsh: [-1.2, 0, -.35], rel: [-1.4, 0, 0], lsh: [-.9, 0, .45], lel: [-.8, 0, 0], head: [.05, 0, 0] };
+const HOLD_D = { ...GUARD_D, hy: .92, rsh: [-2.7, 0, -.25], rel: [-.3, 0, 0], spine: [-.1, 0, 0], lsh: [-.6, 0, .7], lel: [-.5, 0, 0] };
+const WIND_D = { hy: .86, lhip: [-.7, 0, .15], rhip: [.35, 0, -.1], lkn: [.25, 0, 0], rkn: [.7, 0, 0], spine: [-.2, .6, 0], rsh: [-2.7, 0, -.6], rel: [-1.1, 0, 0], lsh: [-1.4, 0, .5], lel: [-.2, 0, 0], head: [0, -.3, 0] };
+const REL_D = { hy: .87, lhip: [-.8, 0, .15], rhip: [.55, 0, -.1], lkn: [.45, 0, 0], rkn: [.35, 0, 0], spine: [.45, -.55, 0], rsh: [-1.5, 0, -.1], rel: [-.05, 0, 0], lsh: [-.4, 0, .7], lel: [-.6, 0, 0] };
+const FOLL_D = { hy: .84, lhip: [-.9, 0, .15], rhip: [.6, 0, -.1], lkn: [.6, 0, 0], rkn: [.3, 0, 0], spine: [.65, -.75, 0], rsh: [-.7, 0, .4], rel: [-.3, 0, 0], lsh: [-.2, 0, .8], lel: [-.9, 0, 0] };
+const LWIND_D = { hy: .7, lhip: [-1.0, 0, .2], rhip: [.2, 0, -.1], lkn: [1.1, 0, 0], rkn: [1.3, 0, 0], spine: [.5, .6, 0], rsh: [-.2, 0, -.9], rel: [-.4, 0, 0], lsh: [-1.0, 0, .4], lel: [-.5, 0, 0] };
+const LREL_D = { hy: .62, lhip: [-1.2, 0, .2], rhip: [.6, 0, -.1], lkn: [1.2, 0, 0], rkn: [.9, 0, 0], spine: [.8, -.5, 0], rsh: [-1.2, 0, .2], rel: [0, 0, 0], lsh: [-.4, 0, .8], lel: [-.6, 0, 0] };
+const CATCH_D = { ...GUARD_D, hy: .9, spine: [.1, -.6, 0], rsh: [-.6, 0, -1.6], rel: [-1.8, 0, 0], lsh: [-1.0, 0, .6], head: [0, .3, 0] };
+const SLIDE_D = { hy: .42, lhip: [-1.5, 0, .1], lkn: [0, 0, 0], rhip: [-.4, 0, -.1], rkn: [1.6, 0, 0], spine: [-.7, 0, 0], lsh: [-1.6, 0, .3], rsh: [-.4, 0, -.9], rel: [-1.2, 0, 0] };
+const RUN_D = (u) => { const R = RUN(u); return { ...R, spine: [.32, 0, 0], hy: (R.hy ?? .95) - .03 }; };
+// ---- Profeta ----
+const GUARD_P = { hy: .9, lhip: [-.3, 0, .15], rhip: [.2, 0, -.15], lkn: [.35, 0, 0], rkn: [.25, 0, 0], spine: [.1, 0, 0], rsh: [-.9, 0, -.3], rel: [-.9, 0, 0], lsh: [-.7, 0, .4], lel: [-.7, 0, 0] };
+const SPIN_P = (rate = 12) => (u) => { const a = u * rate; return { ...GUARD_P, rsh: [-2.9, 0, -.2], rel: [-.3 + Math.sin(a) * .25, 0, 0], lsh: [-.8, 0, .6], lel: [-.6, 0, 0], spine: [.05, Math.sin(a) * .22, Math.cos(a) * .05], head: [0, -Math.sin(a) * .12, 0], hy: .9 + Math.sin(a * 2) * .01 }; };
+const BOTH_P = (u) => { const a = u * 16; return { ...GUARD_P, rsh: [-2.9, 0, -.2], lsh: [-2.9, 0, .2], rel: [-.3 + Math.sin(a) * .2, 0, 0], lel: [-.3 - Math.sin(a) * .2, 0, 0], spine: [-.05, Math.sin(a) * .15, 0], hy: .88 }; };
+const WIND_P = { hy: .86, lhip: [-.5, 0, .15], rhip: [.4, 0, -.1], lkn: [.3, 0, 0], rkn: [.7, 0, 0], spine: [-.25, .55, 0], rsh: [-2.6, 0, -.9], rel: [-.6, 0, 0], lsh: [-1.3, 0, .5], lel: [-.3, 0, 0] };
+const REL_P = { hy: .86, lhip: [-.85, 0, .15], rhip: [.55, 0, -.1], lkn: [.5, 0, 0], rkn: [.3, 0, 0], spine: [.5, -.6, 0], rsh: [-1.6, 0, -.1], rel: [0, 0, 0], lsh: [-.3, 0, .8], lel: [-.5, 0, 0] };
+const FOLL_P = { ...REL_P, spine: [.65, -.7, 0], rsh: [-.8, 0, .4], hy: .84 };
+const SWIND_P = { ...GUARD_P, hy: .88, spine: [0, .7, 0], rsh: [-1.3, 0, -1.5], rel: [-.8, 0, 0], lsh: [-1.0, 0, .5], lhip: [-.4, 0, .15], rkn: [.6, 0, 0] };
+const SREL_P = { ...GUARD_P, hy: .87, spine: [.3, -.7, 0], rsh: [-1.4, 0, .7], rel: [-.1, 0, 0], lsh: [-.4, 0, .6], lhip: [-.7, 0, .15], lkn: [.4, 0, 0] };
+const DODGE_L = { ...GUARD_P, hy: .86, spine: [.1, 0, .4], lhip: [-.2, 0, .45], rhip: [.1, 0, -.05], rsh: [-.5, 0, -.9], lsh: [-.3, 0, .3], head: [0, 0, .2] };
+const DODGE_R = { ...GUARD_P, hy: .86, spine: [.1, 0, -.4], rhip: [.2, 0, -.45], lhip: [-.1, 0, .05], lsh: [-.5, 0, .9], rsh: [-.3, 0, -.3], head: [0, 0, -.2] };
+const JUMP_P = { hy: .95, lhip: [-1.2, 0, .1], lkn: [1.8, 0, 0], rhip: [-.9, 0, -.1], rkn: [1.7, 0, 0], spine: [.3, 0, 0], lsh: [-1.8, 0, .6], rsh: [-1.8, 0, -.6] };
+const LAND_P = { hy: .72, lhip: [-1.0, 0, .1], lkn: [1.3, 0, 0], rhip: [-.4, 0, -.1], rkn: [1.2, 0, 0], spine: [.5, 0, 0], lsh: [-.9, 0, .7], rsh: [-.9, 0, -.7] };
+const BLOCK_P = { hy: .88, spine: [-.15, 0, 0], rsh: [-1.9, 0, .3], rel: [-1.9, 0, 0], lsh: [-1.9, 0, -.3], lel: [-1.9, 0, 0], lhip: [-.3, 0, .1], rhip: [.3, 0, -.1], lkn: [.3, 0, 0] };
+const HIT_P = { hy: .9, spine: [-.8, 0, .1], head: [-.5, 0, 0], lsh: [-2.4, 0, 1.2], rsh: [-2.2, 0, -1.2], lel: [-.3, 0, 0], rel: [-.3, 0, 0], lhip: [.4, 0, .1], rhip: [-.5, 0, -.1], lkn: [.2, 0, 0], rkn: [.5, 0, 0] };
+const POINT_P = { ...GUARD_P, rsh: [-1.55, 0, -.15], rel: [-.1, 0, 0], spine: [.25, -.2, 0], head: [.1, 0, 0] };
+const upper = (P) => ({ lsh: P.lsh, rsh: P.rsh, lel: P.lel, rel: P.rel, spine: P.spine, head: P.head });
+
+// câmera de luta automática: enquadra os dois lutadores inteiros, na diagonal (3/4), sempre do lado aberto do pátio
+function twoShot(A, B, { bias = .55, h = 1.35, fov = 44, margin = 2.2, look = 1.05, flip = false, push = 1 } = {}) {
+  const mx = (A[0] + B[0]) / 2, mz = (A[2] + B[2]) / 2; let dx = B[0] - A[0], dz = B[2] - A[2]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+  let px = -dz, pz = dx; if ((pz < 0) !== flip) { px = -px; pz = -pz; }
+  const hf = 2 * Math.atan(Math.tan(fov * PI / 360) * W / H), span = L * Math.cos(bias) + margin, dist = Math.max(4.5, span / 2 / Math.tan(hf / 2)) * push;
+  const cx = mx + (px * Math.cos(bias) - dx * Math.sin(bias)) * dist, cz = mz + (pz * Math.cos(bias) - dz * Math.sin(bias)) * dist;
+  cam('patio', [cx, h + dist * .06, cz], [mx, look, mz], { fov }); }
+// =====================================================================
 // PARTE A — A LUTA (planos 1 a 25, dentro dos planos narrados 1, 3, 4, 5, 7, 12, 18, 21)
 // =====================================================================
 // 1 — a janela estoura: o Davi e o Kael atravessam o vidro (câmera lenta) e caem no pátio; a esfera rola até a mão; close dos dedos
@@ -431,7 +477,7 @@ SH[4] = ({ u, d }) => {
 // 5–6 — o Profeta sai pela porta girando as boleadeiras ("Ainda de pé, guri?") → close na palma: a esfera começa a girar dourado
 SH[5] = ({ u, d }) => {
   const s = PS(); const W1 = 1.3, out = sm(0, W1, u); const pp = [lerp(2.6, PP[0], out), 0, lerp(-2.6, PP[2], out)]; s.door.rotation.y = -1.9;
-  pAt(pp, null, out < 1 ? { ...RUN(u, .6), ...SPIN_OVER(u * 12) } : SPIN_OVER(u * 12), { mouth: u < 1.3 ? 'smile' : 'line', brows: 'angry' }); dAt(DP, null, READY, { eyes: 'squint', brows: 'angry', hurt: 3 }); kAt(KP, 0, LIE, { eyes: 'closed', hurt: 1 }); lay(kael(), -1.45);
+  pAt(pp, null, out < 1 ? { ...RUN(u, .6), ...upper(SPIN_P()(u)) } : breathe(SPIN_P(), u)(u), { mouth: u < 1.3 ? 'smile' : 'line', brows: 'angry' }); dAt(DP, null, breathe(GUARD_D, u)(u), { eyes: 'squint', brows: 'angry', hurt: 3 }); kAt(KP, 0, LIE, { eyes: 'closed', hurt: 1 }); lay(kael(), -1.45);
   scene.updateMatrixWorld(true); const ph = worldOf(prof().rtip); BOLA.set(ph.clone().add(new THREE.Vector3(0, .1, 0)), -u * 14, .45); const h = handD();
   if (u < 1.6) { placeSph(0, h, 0, 1, .4); pcam([pp[0] + .6, 1.75, pp[2] - .9], [DP[0], 1.0, DP[2]], { fov: 46, roll: -.03 }); }
   else { const k = sm(1.6, d, u); gsAt(h, k, { grow: k * .5, cap: 160 }); VCLOSE(h, { dx: .25, dy: .1, dz: .6, fov: 30 }); speedBg(k * .5, 'gold', 4.0); }
@@ -450,16 +496,18 @@ SH[7] = ({ u: u0, d }) => {
   const T1 = 2.2, T2 = 4.6, T3 = 8.6, HIT = 9.6, T4 = 11.6, T5 = 14.0; const u = hitStop(u0, [HIT], .45); const s = PS({ gold: u < T2 ? sm(0, 1, u) : 0 });
   const kDown = { hy: .25, spine: [-1.0, 0, -.3], lsh: [-.5, 0, 1.1], rsh: [-.3, 0, -.9], lhip: [-1.5, 0, .3], rhip: [-1.4, 0, -.3] }; kAt(KP, 0, LIE, { eyes: 'closed', hurt: 1 }); lay(kael(), -1.45);
   // Davi: segura a esfera no alto → corre de lado e desliza sob o palanque → arremessa → apara de costas
-  let dp = DP, dpose = HOLD_UP, dry = null;
-  if (u >= T2 && u < T3) { const q = sm(T2 + .6, T3 - .3, u); dp = [lerp(-1.6, .9, q), 0, lerp(DP[2], 2.6, sm(T2, T2 + .6, u))]; const slide = sm(6.2, 6.6, u) * (1 - sm(7.2, 7.6, u)); dpose = slide > 0 ? { ...RUN(u), hy: lerp(.9, .45, slide), spine: [-.5 * slide, 0, 0], lhip: [-1.3 * slide, 0, 0], rkn: [.4, 0, 0] } : RUN(u); dry = PI / 2; }
-  else if (u >= T3) { dp = [.9, 0, 2.6]; dpose = u < HIT - .3 ? THROW(-.35 * sm(T3, HIT - .4, u), 0) : u < T4 ? THROW(sm(HIT - .4, HIT - .25, u), 0) : u < T4 + 1.2 ? { rsh: [-1.0, 0, -1.4], rel: [-1.6, 0, 0], spine: [.1, -.5, 0] } : READY; }
+  let dp = DP, dry = null;
+  if (u >= T2 && u < T3) { const q = sm(T2 + .6, T3 - .3, u); dp = [lerp(-1.6, .9, q), 0, lerp(DP[2], 2.6, sm(T2, T2 + .6, u))]; dry = PI / 2; }
+  else if (u >= T3) dp = [.9, 0, 2.6];
+  const dpose = seq(u, [[0, HOLD_D], [T1 - .3, HOLD_D], [T1 + .2, breathe(GUARD_D, u)], [T2 + .4, breathe(GUARD_D, u)], [T2 + .7, RUN_D], [6.2, RUN_D], [6.5, SLIDE_D], [7.3, SLIDE_D], [7.7, RUN_D], [T3 - .3, RUN_D], [T3 + .1, GUARD_D], [HIT - .9, WIND_D], [HIT - .4, { ...WIND_D, spine: [-.3, .8, 0] }], [HIT - .25, REL_D], [HIT + .2, FOLL_D], [T4 - .7, GUARD_D], [T4 - .15, CATCH_D], [T4 + .9, CATCH_D], [T4 + 1.4, breathe(GUARD_D, u)]]);
   dAt(dp, dry, dpose, { eyes: 'squint', brows: 'angry', mouth: 'line', hurt: 3 });
   // Profeta: gira (visão) → solta as boleadeiras → recolhe e gira de novo
-  const pRel = T2 + .5; pAt(PP, null, u < pRel ? SPIN_OVER(u * 12) : u < pRel + .4 ? STRIKE : u < T5 ? { rsh: [-.6, 0, -.3], lsh: [-.6, 0, .3] } : SPIN_OVER(u * 10), { mouth: u > T4 && u < T5 ? 'o' : 'line', brows: 'angry' });
+  const pRel = T2 + .5; const ppos = seqV(u, [[0, PP], [pRel - .3, PP], [pRel + .1, [PP[0] - .35, 0, PP[2] + .25]], [T4, [PP[0] - .35, 0, PP[2] + .25]], [T4 + .6, [PP[0] + .1, 0, PP[2] - .1]]]);
+  pAt(ppos, null, seq(u, [[0, SPIN_P()], [pRel - .55, SPIN_P()], [pRel - .25, WIND_P], [pRel, REL_P], [pRel + .5, FOLL_P], [pRel + 1.1, breathe(GUARD_P, u)], [HIT, GUARD_P], [HIT + .12, { ...GUARD_P, spine: [-.3, 0, 0], head: [-.35, 0, 0], hy: .86 }], [HIT + .9, GUARD_P], [T4, { ...GUARD_P, spine: [-.1, 0, 0] }], [T5 - .4, GUARD_P], [T5, SPIN_P(10)]]), { mouth: u > T4 && u < T5 ? 'o' : 'line', brows: 'angry' });
   scene.updateMatrixWorld(true); const ph = worldOf(prof().rtip), h = handD();
   // boleadeiras: no alto → voam no Davi → batem na esfera em HIT e caem → (nova) no alto
   const bA = ph.clone().add(new THREE.Vector3(0, .1, 0)), bHit = v3(wp('patio', [.3, 1.1, 1.9]));
-  if (u < pRel) BOLA.set(bA, -u * 14, .45); else if (u < HIT) bolasFly(bA, bHit, sm(pRel, HIT, u)); else if (u < T5) { const f = sm(HIT, HIT + .8, u); BOLA.set(bHit.clone().add(new THREE.Vector3(.5 * f, -1.0 * f * f, .2 * f)), -u * 4, .3); } else BOLA.set(bA, -u * 14, .45);
+  if (u < pRel - .25) BOLA.set(bA, -u * 14, .45); else if (u < pRel) BOLA.set(bA, -u * 18, .5); else if (u < HIT) bolasFly(bA, bHit, sm(pRel, HIT, u)); else if (u < T5) { const f = sm(HIT, HIT + .8, u); BOLA.set(bHit.clone().add(new THREE.Vector3(.5 * f, -1.0 * f * f, .2 * f)), -u * 4, .3); } else BOLA.set(bA, -u * 14, .45);
   // esfera
   let sp = h; if (u >= HIT - .3 && u < HIT) sp = h.clone().lerp(bHit, sm(HIT - .3, HIT, u)); else if (u >= HIT && u < T4 + .6) { const q = sm(HIT, T4 + .6, u); const B = bez(bHit, v3(wp('patio', [-.4, 1.8, 3.8])), h); sp = B(q); }
   gsAt(sp, u < T1 ? sm(0, .5, u) : 1, { grow: u < T1 ? sm(0, T1, u) : .8, cap: 200 });
@@ -467,9 +515,9 @@ SH[7] = ({ u: u0, d }) => {
   if (u0 < T1) { pcam([DP[0] + .3, .9, DP[2] + 2.6], [DP[0] - .1, 1.25, DP[2]], { fov: 50 }); glassShake(1); FR.shake = .02; FR.ov.push(() => { if (u0 > .25) txt('GOLDEN SPIN', W / 2, H * .2, { size: 120, color: '#ffc21a', scale: backOut((u0 - .25) / .25), stroke: 12 }); }); }
   else if (u0 < T2) { pcam([PP[0] + .5, 1.7, PP[2] + .9], [DP[0], 1.1, DP[2]], { fov: 48 }); VISION6(sm(T1, T1 + .3, u0) * (1 - sm(T2 - .2, T2, u0))); }
   else if (u0 < T3) { const x = lerp(-1.6, .9, sm(T2 + .6, T3 - .3, u0)); pcam([x + .2, .8, 5.6], [x, .8, 2.6], { fov: 50 }); FR.ov.push(() => speedStreaks(0, .4 * sm(T2 + .6, T2 + 1, u0), { color: 'rgba(60,30,20,' })); }
-  else if (u0 < HIT) pcam([.9 + .9, 1.3, 2.6 + 1.6], [.4, 1.15, 1.8], { fov: 40 });
+  else if (u0 < HIT) twoShot([.9, 0, 2.6], ppos, { bias: .7 });
   else if (u0 < HIT + .5) { VCLOSE(bHit, { dx: .35, dy: .05, dz: .7, fov: 30, roll: -.2 }); }
-  else if (u0 < T5) pcam([.9 - 1.6, 1.2, 2.6 + 2.2], [.9, 1.2, 2.5], { fov: 44 });
+  else if (u0 < T5) twoShot([.9, 0, 2.6], ppos, { bias: .35 });
   else { const a = (u0 - T5) * .15; pcam([Math.sin(a) * 3.4 + .2, 1.1, Math.cos(a) * 3.4 + 1.6], [.3, 1.1, .6], { fov: 48 }); }
   FR.ov.push(() => { if (u0 >= HIT && u0 < HIT + .9) { const c = scr(bHit); mangaHit(c[0], c[1], (u0 - HIT) / .9, { word: 'TÓC!', R: 520, rot: .4 }); } });
   impact(u0, HIT, [1, .9, .55], .04); FR.shake = Math.max(FR.shake || 0, .06 * decay(u0, HIT + .45, 5)); FR.bars = 1;
@@ -485,12 +533,12 @@ SH[12] = ({ u: u0, d }) => {
   const kpos = u < T1 ? KP : u < T3 ? kp : [KP[0] - .2, 0, KP[2] - .2]; const wake = sm(.6, 2.4, u); kAt(kpos, u < T1 ? 0 : null, u < T1 ? { ...LIE, rsh: [-1.2, 0, -.3], rel: [-.8, 0, 0] } : kp2, { eyes: u < T1 ? 'squint' : 'big', brows: 'angry', mouth: u > HIT2 ? 'o' : 'line', hurt: 1 + (u > HIT2 ? 1 : 0) }); if (u < T1) lay(kael(), -1.45 * (1 - wake * .55), .14);
   // Davi: corre pelo outro lado → arremesso rasteiro em T3
   const dp = u < T2 ? [lerp(.9, .2, sm(T1, T2, u)), 0, lerp(2.6, 2.4, sm(T1, T2, u))] : [.2, 0, 2.4];
-  const dps = u < T1 ? READY : u < T2 ? RUN(u) : u < T3 + .2 ? READY : u < T3 + .9 ? { ...THROW(sm(T3 + .2, T3 + .5, u), 0), hy: .6, spine: [.6, 0, 0], lkn: [1.0, 0, 0] } : READY;
+  const dps = seq(u, [[0, breathe(GUARD_D, u)], [T1, GUARD_D], [T1 + .35, RUN_D], [T2 - .25, RUN_D], [T2 + .2, breathe(GUARD_D, u)], [T3, GUARD_D], [T3 + .2, LWIND_D], [T3 + .42, { ...LWIND_D, spine: [.55, .8, 0] }], [T3 + .55, LREL_D], [T3 + 1.1, LREL_D], [T3 + 1.7, breathe(GUARD_D, u)]]);
   dAt(dp, null, dps, { eyes: 'squint', brows: 'angry', mouth: 'line', hurt: 3 });
   // Profeta: passos curtos desviando (3 tempos), arremessa a cuia, pula a esfera
   const sidestep = [T1 + 1.2, T1 + 2.2, T1 + 3.2].reduce((acc, t, i) => acc + (i % 2 ? -.35 : .35) * sm(t - .15, t + .1, u), 0);
   const jump = Math.max(0, Math.sin(clamp((u - J) / .7) * PI)) * .55;
-  const pp = [PP[0] + sidestep, jump, PP[2]]; const ppose = u < CU - .4 ? { lsh: [-.5, 0, .3], rsh: [-.5, 0, -.3], spine: [0, Math.sin(u * 3) * .2, 0] } : u < CU + .3 ? THROW(sm(CU - .4, CU, u), 0) : jump > .05 ? { ...KNEE1, hy: .7, lkn: [1.2, 0, 0], rkn: [1.2, 0, 0] } : u > HIT3 ? { rsh: [-.6, 0, -.3], lsh: [-.6, 0, .3], spine: [-.2, 0, 0] } : READY;
+  const pp = [PP[0] + sidestep, jump, PP[2]]; const ppose = seq(u, [[0, breathe(GUARD_P, u)], [T1 + 1.0, GUARD_P], [T1 + 1.3, DODGE_L], [T1 + 1.7, GUARD_P], [T1 + 2.0, GUARD_P], [T1 + 2.3, DODGE_R], [T1 + 2.7, GUARD_P], [T1 + 3.0, GUARD_P], [T1 + 3.3, { ...DODGE_L, hy: .8, spine: [.4, 0, .3] }], [T1 + 3.8, breathe(GUARD_P, u)], [CU - .7, GUARD_P], [CU - .3, SWIND_P], [CU, SREL_P], [CU + .6, breathe(GUARD_P, u)], [J - .3, GUARD_P], [J - .1, LAND_P], [J + .05, JUMP_P], [J + .55, JUMP_P], [J + .75, LAND_P], [J + 1.2, GUARD_P], [HIT3 + .3, GUARD_P], [HIT3 + .7, { ...GUARD_P, spine: [-.15, .5, 0], head: [0, .8, 0] }]]);
   pAt(pp, null, ppose, { mouth: u > HIT3 ? 'o' : 'line', brows: u > HIT3 ? 'up' : 'angry' });
   scene.updateMatrixWorld(true); const ph = worldOf(prof().rtip); BOLA.set(ph.clone().add(new THREE.Vector3(0, .05, 0)), -u * 2, .2);
   // pedras do Kael (3 arremessos, todas desviadas)
@@ -506,10 +554,11 @@ SH[12] = ({ u: u0, d }) => {
   gsAt(sp, 1, { grow: .8, cap: 170 });
   // câmera
   if (u0 < T1) pcam([KP[0] + 1.3, .7, KP[2] + 1.7], [KP[0] + .2, .4, KP[2]], { fov: 42, roll: .18, k: 1.3 });
-  else if (u0 < CU) pcam([0, 4.2, 6.2], [0, .6, .8], { fov: 48, k: 1.2 });
-  else if (u0 < HIT2) pcam([PP[0] - 1.0, 1.4, PP[2] + 2.6], [lerp(PP[0], kp[0], .5), 1.1, 0], { fov: 52 });
+  else if (u0 < CU - .8) twoShot(kp, pp, { bias: .75 });
+  else if (u0 < HIT2) twoShot(pp, kp, { bias: .75 });
   else if (u0 < HIT2 + .5) VCLOSE(kS, { dx: .3, dy: .05, dz: .9, fov: 30, roll: .25 });
   else if (u0 < T3) pcam([kp[0] + 1.8, .9, kp[2] + 2.0], [kp[0] - .2, .7, kp[2]], { fov: 44 });
+  else if (u0 >= J - .35 && u0 < HIT3 - .15) twoShot([PP[0] - .6, 0, PP[2]], [3.6, 0, .7], { bias: .2, h: .5, look: .8 });
   else if (u0 < HIT3) { const c = sp.clone(); pcam([c.x - s.position.x - .9, .28, c.z - s.position.z + .9], [c.x - s.position.x + .8, .25, c.z - s.position.z - .2], { fov: 42 }); }
   else pcam([2.0, 1.1, 3.3], [3.5, .7, .5], { fov: 44 });
   FR.ov.push(() => { if (u0 >= HIT2 && u0 < HIT2 + .8) { const c = scr(kS); mangaHit(c[0], c[1], (u0 - HIT2) / .8, { word: 'PÁ!', R: 460, rot: -.6, wx: W * .4, big: .85 }); }
@@ -520,13 +569,14 @@ SH[12] = ({ u: u0, d }) => {
 // 18–20 — "O que tu fez com a minha carroça?" → boleadeiras com as duas mãos, vindo na câmera → close extremo: espiral áurea perfeita, silêncio
 SH[18] = ({ u, d }) => {
   const T1 = 2.0, REL = 3.6, T2 = 6.0; const s = PS({ cartAge: 1 });
-  pAt(PP, null, u < REL ? { rsh: [-2.9, 0, -.2], lsh: [-2.9, 0, .2], rel: [-.3 + Math.sin(u * 16) * .2, 0, 0], lel: [-.3 - Math.sin(u * 16) * .2, 0, 0] } : STRIKE, { mouth: u < 1.8 ? 'o' : 'line', brows: 'angry' });
-  dAt([.2, 0, 2.4], null, READY, { eyes: 'squint', brows: 'angry', mouth: 'line', hurt: 3 }); kAt([KP[0] - .2, 0, KP[2] - .2], null, { hy: .45, spine: [-.6, 0, .4], lsh: [-1.6, 0, .9], lhip: [-1.4, 0, .3], rkn: [1.2, 0, 0] }, { eyes: 'squint', hurt: 2 });
+  const pp18 = seqV(u, [[0, PP], [REL - .2, PP], [REL + .2, [PP[0] - .4, 0, PP[2] + .3]]]);
+  pAt(pp18, null, seq(u, [[0, POINT_P], [T1 - .2, POINT_P], [T1 + .3, BOTH_P], [REL - .4, BOTH_P], [REL - .15, WIND_P], [REL + .1, REL_P], [REL + .6, FOLL_P], [REL + 1.3, breathe(GUARD_P, u)]]), { mouth: u < 1.8 ? 'o' : 'line', brows: 'angry' });
+  dAt([.2, 0, 2.4], null, seq(u, [[0, breathe(GUARD_D, u)], [T2 - .3, GUARD_D], [T2 + .2, { ...GUARD_D, rsh: [-1.6, 0, -.25], rel: [-1.1, 0, 0], spine: [.1, .3, 0] }]]), { eyes: 'squint', brows: 'angry', mouth: 'line', hurt: 3 }); kAt([KP[0] - .2, 0, KP[2] - .2], null, { hy: .45, spine: [-.6, 0, .4], lsh: [-1.6, 0, .9], lhip: [-1.4, 0, .3], rkn: [1.2, 0, 0] }, { eyes: 'squint', hurt: 2 });
   scene.updateMatrixWorld(true); const ph = worldOf(prof().head).add(new THREE.Vector3(0, .25, 0)), h = handD();
   if (u < REL) BOLA.set(ph, -u * 22, .5); else BOLA.set(ph.clone().lerp(h, sm(REL, d + 1.5, u) * .7), -u * 18, .45, new THREE.Vector3(0, 0, 1));
   const perf = sm(T2, T2 + 1.6, u); gsAt(h, 1, { grow: 1, perfect: perf, cap: 260 });
   if (u < T1) { const hd = worldOf(prof().head); VCLOSE(hd, { dx: -.7, dy: -.1, dz: lerp(3.6, 3.2, u / T1), fov: 32 }); FR.ov.push(() => { const c = scr(hd); const g = ov.createRadialGradient(c[0] - 80, c[1], 10, c[0] - 80, c[1], 260); g.addColorStop(0, 'rgba(255,200,90,.35)'); g.addColorStop(1, 'rgba(255,200,90,0)'); ov.fillStyle = g; ov.fillRect(0, 0, W, H); }); zoomPunch(.08 * decay(u, .1, 4)); }
-  else if (u < T2) { cam('patio', [h.x - s.position.x - 1.0, 1.0, h.z - s.position.z + 1.6], [PP[0], 1.6, PP[2]], { fov: 44 }); FR.ov.push(() => speedStreaks(-.3, .35, { color: 'rgba(40,20,10,' })); }
+  else if (u < T2) { twoShot([.2, 0, 2.4], pp18, { bias: .7, look: 1.3 }); FR.ov.push(() => speedStreaks(-.3, .35, { color: 'rgba(40,20,10,' })); }
   else VCLOSE(h, { dx: .2, dy: .05, dz: .75, fov: 28 });
   if (u > T2 + .4 && u < T2 + 1.6) FR.mute = 1; FR.bars = 1;
 };
@@ -536,10 +586,10 @@ SH[21] = ({ u: u0, d }) => {
   const pFrom = [PP[0], 0, PP[2]], pWall = [2.0, 0, -2.4]; const push = sm(HIT, WALL, u);
   const fenceAge = SETS.patio.fence.map((p, i) => sm(BR + .3 + i * .12, BR + 1.2 + i * .12, u) * (i > 2 && i < 7 ? 1 : 0));
   const s = PS({ cartAge: 1, fenceAge, gold: u > T5 ? 1 - sm(d - 3, d, u) : 0 });
-  dAt([.2, 0, 2.4], null, u < REL ? THROW(-.35 * sm(.2, REL - .2, u), 0) : u < REL + .6 ? THROW(sm(REL - .2, REL, u), 0) : u < T4 ? { rsh: [-1.4, 0, -.3], rel: [-.6, 0, 0] } : READY, { eyes: 'squint', brows: 'angry', mouth: 'line', hurt: 3 });
+  dAt(seqV(u, [[0, [.2, 0, 2.4]], [REL - .1, [.2, 0, 2.4]], [REL + .2, [.5, 0, 2.1]]]), null, seq(u, [[0, GUARD_D], [.5, WIND_D], [REL - .2, { ...WIND_D, spine: [-.35, .85, 0], hy: .84 }], [REL, REL_D], [REL + .45, FOLL_D], [T4 - .7, FOLL_D], [T4 - .2, CATCH_D], [T4 + .5, GUARD_D], [T5, breathe({ ...GUARD_D, hy: .92, lkn: [.25, 0, 0], rkn: [.2, 0, 0], spine: [.05, 0, 0], rsh: [-1.0, 0, -.3] }, u)]]), { eyes: 'squint', brows: 'angry', mouth: 'line', hurt: 3 });
   kAt([KP[0] - .2, 0, KP[2] - .2], null, u < T5 ? { hy: .45, spine: [-.6, 0, .4], lsh: [-1.6, 0, .9], lhip: [-1.4, 0, .3], rkn: [1.2, 0, 0] } : { lsh: [-1.4, 0, .6], spine: [.2, 0, .2], hy: .85 }, { eyes: 'squint', hurt: 2 });
   const sitK = sm(T4, T5, u); const pp = [lerp(pFrom[0], pWall[0], easeOut(push)), 0, lerp(pFrom[2], pWall[2], easeOut(push))];
-  pAt(pp, null, u < HIT ? STRIKE : u < WALL + .2 ? HURT : { ...KNEE1, hy: lerp(.85, .45, sitK), spine: [-.3, 0, 0], lsh: [-.5, 0, .6], rsh: [-.5, 0, -.6] }, u < HIT ? { mouth: 'o', brows: 'up' } : { eyes: 'big', mouth: 'o', brows: 'up' });
+  pAt(pp, null, seq(u, [[0, GUARD_P], [BR - .3, GUARD_P], [BR + .1, { ...GUARD_P, spine: [-.25, 0, 0], head: [-.35, 0, 0], hy: .86 }], [HIT - .7, BLOCK_P], [HIT, BLOCK_P], [HIT + .06, HIT_P], [WALL, HIT_P], [WALL + .2, { ...HURT, spine: [-.4, 0, .15] }], [T4, { ...HURT, spine: [-.3, 0, .1] }], [T5, PSIT]]), u < HIT ? { mouth: 'o', brows: 'up' } : { eyes: 'big', mouth: 'o', brows: 'up' });
   scene.updateMatrixWorld(true); const h = handD(), chest = worldOf(prof().spine).add(new THREE.Vector3(0, .4, 0)); const bMid = v3(wp('patio', [1.0, 1.25, 1.4]));
   // boleadeiras: chegam e viram pó em BR
   if (u < BR) bolasFly(v3(wp('patio', [1.6, 1.5, .4])), bMid, sm(0, BR, u) * .9 + .1); else BOLA.visible = false;
@@ -548,6 +598,7 @@ SH[21] = ({ u: u0, d }) => {
   gsAt(sp, u < T5 ? 1 : 1 - sm(T5, T5 + 2, u), { grow: 1, perfect: u < HIT ? .6 : .2, cap: u0 > HIT && u0 < HIT + .55 ? 300 : 200 });
   // câmera
   if (u0 < REL) { cam('patio', [.9, .45, .4], [.2, 1.3, 2.4], { fov: 50 }); FR.ov.push(() => { if (u0 > .2) { txt('GOLDEN SPIN:', W / 2, H * .16, { size: 92, color: '#ffc21a', scale: backOut((u0 - .2) / .25), stroke: 12 }); txt('BREAKER BALL', W / 2, H * .16 + 110, { size: 118, color: '#ffe680', scale: backOut((u0 - .45) / .25), stroke: 14 }); } }); }
+  else if (u0 < REL + .4) twoShot([.4, 0, 2.2], [PP[0], 0, PP[2]], { bias: .8 });
   else if (u0 < HIT) { const c = sp.clone(); cam('patio', [c.x - s.position.x - 1.2, c.y + .45, c.z - s.position.z + 1.8], [c.x - s.position.x + .6, c.y, c.z - s.position.z - .8], { fov: 46 }); }
   else if (u0 < HIT + .55) VCLOSE(chest, { dx: -.2, dy: .05, dz: 1.1, fov: 32, roll: -.25 });
   else if (u0 < T4) pcam([1.0, 1.2, 1.6], [pp[0], 1.1, pp[2]], { fov: 46 });
