@@ -154,7 +154,7 @@ scripts/render_all.sh 4                   # render final (~1h30 a 1h45 com 4 CPU
 - Prévia: `o-giro-parte5-previa.mp4` (3:57). Falta: ajustes que o usuário pedir e `scripts/render_all.sh 5` (cerca de 2h15).
 - Linha do tempo sem narração (para montar cenas antes da voz): `PART=5 python3 temp_timeline.py`.
 
-### Parte 6 (roteiro v2: `roteiro-o-giro-parte6.md`, técnica "Golden Spin: Breaker Ball", sem Stand)
+### Parte 6 (roteiro v3: `roteiro-o-giro-parte6.md`; abre com 1:30 de luta; "Golden Spin: Breaker Ball", sem Stand; o Profeta morre; pergaminho sumiu; rastros até vila nevada a 15 km)
 - O Davi, à beira da morte no chão do bolicho, reflete sobre o giro ("a vida dele é o cosmos": galáxia, furacão, girassol 137,5°, o vórtice do sangue no coração, que é real) e desperta o giro final, inspirado no Golden Spin do Gyro, **com nome próprio** (sugestões: "Giro do Girassol", "Espiral Viva", "Giro Sem Fim"; o usuário ainda não escolheu). Com ele, vence o Profeta.
 
 ### Outras pendências

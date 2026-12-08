@@ -1,121 +1,138 @@
-# O Giro, Parte 6: "Golden Spin" (roteiro v2, para aprovação)
+# O Giro, Parte 6: "Golden Spin" (roteiro v3, para aprovação)
 
-**Formato:** vertical 1080×1920, cerca de 3:30 (cerca de 2:50 de fala + cerca de 40 s de luta sem fala), narração ElevenLabs (mesma voz da Parte 5), legendas de 1 a 3 palavras.
-**Fórmula desta parte:** gancho "E se tu…" com o Davi à beira da morte → reflexão: tudo que vive gira ("Na real": galáxia, furacão, girassol, o vórtice do coração) → "Na real": a proporção áurea → o Davi desperta a técnica **Golden Spin: Breaker Ball** → "Na real": o relógio das células (limite de Hayflick) → o Profeta envelhece e cai → gancho para a Parte 7.
+**Formato:** vertical 1080×1920, cerca de 3:40. **Abre com 1:30 de luta** (fala curta e espaçada por cima da ação), depois 2:10 de explicação, morte do Profeta e gancho. Narração ElevenLabs (mesma voz da Parte 5), legendas de 1 a 3 palavras.
 
-**Decisão do usuário (v2):** a nova técnica se chama **Golden Spin: Breaker Ball**. **Não tem Stand, nem vulto, nem figura**: é só o Davi, a mão e a esfera de bronze girando na proporção áurea.
+**O que muda na v3 (pedido do usuário):**
+- O episódio **começa com 1:30 de luta**, já no bolicho, sem introdução.
+- Técnica: **Golden Spin: Breaker Ball**. Sem Stand, sem vulto: só a esfera.
+- **O Profeta morre** (envelhece até virar pó).
+- **O homem de capuz não aparece.**
+- Depois da vitória: **o pergaminho sumiu**. Eles seguem **rastros de cavalo** até uma **vila nevada a 15 km** dali.
+- **Gráficos novos** (ver a seção "Direção de arte e luta"): luz, sombra, coreografia, enquadramento, close nas Bronze Balls e **closes de acerto em estilo mangá**.
 
 ---
 
-## Regras novas do Giro (o que esta parte revela)
+## Regras do Giro (o que esta parte revela)
 
-1. **O Golden Spin é o domínio superior do giro.** Ele não depende da força da mão. Depende de girar seguindo a **proporção áurea**, a mesma espiral do girassol, da concha e da galáxia.
-2. **Um giro áureo não bamboleia.** Ele segue a mesma espiral que tudo segue; por isso o Profeta não consegue separar o futuro dele do resto do mundo. É a fraqueza do Profeta revelada na Parte 5 (o giro perfeito é invisível para ele).
-3. **Breaker Ball é a esfera no giro áureo.** Não aparece figura nenhuma: o poder está todo na esfera, que gira na proporção exata e quebra o que toca.
-4. **O efeito da Breaker Ball: envelhecimento acelerado.** Onde a esfera toca, o giro acelera o relógio do corpo do alvo.
-5. **O giro continua nascendo na mão.** O Davi gira a esfera com a mão e arremessa; nada orbita ninguém.
+1. **Golden Spin** é o domínio superior do giro: a esfera gira seguindo a **proporção áurea** (1,618), a mesma espiral do girassol.
+2. Um giro áureo **não bamboleia**: segue a espiral de tudo e se mistura com tudo. O Profeta não consegue separar o futuro dele do resto.
+3. **Breaker Ball** é a esfera nesse giro. Onde ela toca, **acelera o relógio do corpo**: envelhecimento acelerado.
+4. O giro nasce na mão; tudo é arremessado e volta em curva (bumerangue); nada orbita ninguém; sem feixe.
 
 ---
 
 ## Roteiro por plano
 
-### Abertura: à beira da morte
+### PARTE A: a luta (0:00 a 1:30)
+
+Fala curta, só nos respiros da ação. Os tempos são de tela.
+
+| # | Tempo | Fala | Imagem (enquadramento) | Efeito |
+|---|---|---|---|---|
+| 1 | 0:00 | "E se tu tivesse só mais um giro antes de morrer?" | **Plano rente ao chão**, lente grande-angular: o Davi caído no assoalho do bolicho, a esfera de bronze rolando devagar até a mão dele. Luz do lampião balançando, sombra comprida. | Coração lento, poeira na luz. |
+| 2 | 0:04 | — | **Close extremo** nos dedos do Davi tocando a esfera. Os sulcos em espiral da esfera refletem a chama. | Um "tum" de coração. |
+| 3 | 0:06 | "A galáxia gira. O furacão gira. O sangue gira dentro do coração." | **Três flashes de 1 s** sobre o olho do Davi: galáxia, furacão, coração com o sangue em redemoinho. | Cortes no ritmo do coração. |
+| 4 | 0:10 | "O Davi entendeu: o giro nunca foi da mão. A mão só segue." | **Contra-plongée** (câmera baixa): o Davi se levanta contra a luz do lampião; silhueta com contorno dourado. | Contraluz, música entra. |
+| 5 | 0:15 | "'Ainda de pé, guri?'" | **Plano por cima do ombro** do Profeta: ele gira as boleadeiras acima da cabeça; o Davi pequeno, ao fundo. | Zumbido do couro, sombra das boleadeiras girando no teto. |
+| 6 | 0:18 | — | **Close na palma do Davi:** a esfera começa a girar; arcos dourados de rotação em espiral 1,618 em volta dela, a esfera visível e girando. | Zumbido agudo subindo. |
+| 7 | 0:21 | "Golden Spin." | **Plano médio frontal**, o bolicho tremendo, copos vibrando na prateleira, poeira caindo do teto. | Título gigante **GOLDEN SPIN**. |
+| 8 | 0:24 | — | **Visão do Profeta** (tela cinza): todo mundo com rastro vermelho, **menos o Davi**, que se mistura com o vento e o ventilador. | A visão "embaralha", chiado. |
+| 9 | 0:27 | — | **Câmera em movimento lateral (travelling):** o Profeta solta as três boleadeiras; o Davi corre de lado, desliza por baixo de uma mesa. | Câmera lenta → velocidade normal. |
+| 10 | 0:31 | — | **Close de acerto 1 (estilo mangá):** a esfera do Davi bate numa bola das boleadeiras no ar. Quadro congelado de 6 quadros: fundo vira hachura, **rastro em espiral dourado** enrolando em volta do ponto de contato, respingos de lasca de pedra, onomatopeia "TÓC!". | Impacto, quadro congelado. |
+| 11 | 0:34 | — | A esfera volta em curva para a mão do Davi; ele **apara de costas**, sem olhar. | Rastro de ar torcido. |
+| 12 | 0:37 | "O Kael acordou com o barulho." | **Plano holandês** (câmera inclinada): o Kael ergue a cabeça atrás do balcão, sangue na testa, pedras vermelhas na palma. | Respiração ofegante. |
+| 13 | 0:40 | — | **Ataque combinado:** o Kael arremessa as pedras tortas de propósito (enchendo a visão do Profeta de rastros); o Davi corre pelo outro lado. **Plano geral de cima** mostrando os dois caminhos. | Rastros vermelhos x dourado. |
+| 14 | 0:45 | — | O Profeta desvia de **todas** as pedras do Kael com passos curtos, sem olhar; contra-ataca com a cuia de chimarrão arremessada no Kael. | Coreografia em 3 tempos. |
+| 15 | 0:49 | — | **Close de acerto 2:** a cuia acerta o ombro do Kael; quadro congelado, linhas de impacto, "PÁ!". O Kael gira e cai sobre uma mesa. | Mesa quebrando. |
+| 16 | 0:53 | — | O Davi aproveita a abertura: **arremesso por baixo**, a esfera raspa o chão levantando lascas do assoalho. **Câmera seguindo a esfera** rente ao chão. | Rastro dourado baixo. |
+| 17 | 0:56 | — | O Profeta pula; a esfera passa por baixo e acerta a perna da mesa atrás dele. A mesa **envelhece na hora**: a madeira racha, escurece e desmancha. | Primeira prova da Breaker Ball. |
+| 18 | 1:00 | "'O que tu fez com a minha mesa, guri?'" | **Close no rosto do Profeta**, a venda, a cicatriz; o reflexo dourado na pele. | Soco de zoom. |
+| 19 | 1:03 | — | Ele gira as boleadeiras com as duas mãos ao mesmo tempo, rápido, e lança. **Plano em câmera lenta** de frente para as boleadeiras vindo na direção da câmera. | Zumbido grave. |
+| 20 | 1:07 | — | O Davi não desvia. Gira a esfera, e a espiral dourada em volta dela fica perfeita. **Close extremo da esfera:** gira tão liso que parece parada, os arcos fecham a espiral áurea. | Silêncio total de 1 s. |
+| 21 | 1:10 | "Golden Spin: Breaker Ball." | **Pose de arremesso** em plano médio baixo, a luz do lampião por trás, o bolicho em sombra. | Título gigante **GOLDEN SPIN: BREAKER BALL**. |
+| 22 | 1:13 | — | A esfera atravessa as boleadeiras: o couro vira fiapo e as pedras viram pó no ar. **Câmera acompanhando a esfera** em linha reta pelo bolicho; garrafas por onde ela passa raspando desbotam e racham. | Rastro de ar torcido dourado. |
+| 23 | 1:17 | — | **Close de acerto 3 (o golpe final, inspirado no painel de mangá enviado):** quadro congelado inclinado; a esfera crava no peito do Profeta; **espiral dourada e laranja grande** enrolando do ponto de impacto para fora (do pequeno para o grande, como a espiral áurea); respingos; onomatopeia grande "DÓG!" e linhas de impacto em vermelho. | Quadro congelado de 10 quadros, grave. |
+| 24 | 1:21 | — | Volta ao movimento: o Profeta é empurrado para trás e bate no balcão. A esfera fica girando colada no peito dele um instante e volta em curva para a mão do Davi. | Garrafas caindo. |
+| 25 | 1:26 | — | **Plano geral:** o Davi de pé, a esfera na mão, o dourado se apagando; o Kael se apoiando na mesa quebrada. Poeira dourada no ar contra a luz. | Música para de uma vez. |
+
+### PARTE B: o que é o Golden Spin (1:30 a 2:15)
 
 | # | Fala | Imagem | Efeito |
 |---|---|---|---|
-| 1 | "E se tu tivesse só mais um giro antes de morrer?" | Chão do Bolicho do Profeta, visto de lado, rente ao assoalho. O Davi caído, roupa rasgada (`beat: true`), rosto machucado (`hurt: 3`). Uma esfera de bronze rola devagar até parar perto da mão dele. | Som abafado, coração lento. |
-| 2 | "O Davi estava no chão do bolicho. O Profeta tinha lido cada golpe dele." | O Profeta de pé, de costas, ajeitando o chapéu. O Kael desmaiado amarrado pelas boleadeiras ao fundo. | Tela levemente dessaturada. |
-| 3 | "'Tu gira com raiva, guri. E raiva bamboleia.'" | Close no Profeta virando o rosto pela metade, a venda e a cicatriz em espiral. | Zoom lento. |
-| 4 | "O coração do Davi foi ficando devagar. E aí ele começou a escutar o giro." | Close no olho do Davi, semiaberto. O som do coração vira um "tum… tum…" com eco. | Desfoque nas bordas. |
+| 26 | "Mas por que só agora o Davi conseguiu?" | Congela no Davi; a imagem vira um esboço. | Corte para o fundo escuro. |
+| 27 | "Na real, a espiral que tu vê no girassol tem um número: um vírgula seiscentos e dezoito. A proporção áurea." | Um retângulo dourado se divide em quadrado + retângulo menor, várias vezes. | Cartela "1,618". |
+| 28 | "Liga os cantos dos quadrados e sai uma espiral que nunca termina." | A espiral áurea se desenha pelos quadrados. | Traço dourado. |
+| 29 | "É o padrão das sementes do girassol, a 137,5 graus uma da outra. E espirais parecidas aparecem na concha, no furacão e na galáxia." | A espiral sobreposta ao girassol, depois à concha, ao furacão e à galáxia. | Cortes rápidos. |
+| 30 | "O Davi girou a esfera seguindo essa espiral. Um giro assim não bamboleia. Pro Profeta, era como tentar enxergar o vento." | Visão do Profeta: o vazio dourado no lugar do Davi. | Tela cinza. |
 
-### A reflexão: tudo que vive gira
-
-| # | Fala | Imagem | Efeito |
-|---|---|---|---|
-| 5 | "A galáxia gira." | Do olho do Davi, a câmera atravessa para o espaço: uma galáxia em espiral, braços dourados. | Transição pelo olho. |
-| 6 | "O furacão gira." | Um furacão visto de cima, espiral de nuvens. | Mesmo movimento de câmera. |
-| 7 | "O girassol bota cada semente a 137,5 graus da anterior. Aquele mesmo ângulo do verso do pergaminho." | O miolo do girassol se formando semente por semente; flash do pergaminho da Parte 2. | Espiral desenhando-se. |
-| 8 | "Na real: até dentro do teu peito tem um redemoinho." | Cena científica: um coração em corte, o sangue entrando no ventrículo esquerdo. | Cartela "NA REAL". |
-| 9 | "Quando o sangue entra no coração, ele forma um vórtice, um redemoinho de verdade, que ajuda o coração a bombear sem gastar força à toa." | O sangue girando em anel dentro do ventrículo, setas mostrando o giro. | Cartela "VÓRTICE DO CORAÇÃO". |
-| 10 | "O Davi entendeu. O giro nunca foi da mão dele. A mão só segue." | Volta ao bolicho: os dedos do Davi tocam a esfera de bronze. | Primeira faísca de giro na ponta dos dedos. |
-
-### "Na real": a proporção áurea
+### PARTE C: o relógio do corpo e a morte do Profeta (2:15 a 2:55)
 
 | # | Fala | Imagem | Efeito |
 |---|---|---|---|
-| 11 | "E tudo isso segue o mesmo número." | Tela escura; um retângulo dourado aparece. | Som de corda de violão. |
-| 12 | "Na real, ele se chama proporção áurea: um vírgula seiscentos e dezoito." | O retângulo se divide em quadrado + retângulo menor, de novo e de novo. | Cartela "1,618". |
-| 13 | "Cada pedaço é 1,618 vezes o pedaço de dentro. Liga os cantos e sai uma espiral que nunca termina." | A espiral áurea se desenha pelos quadrados. | Traço dourado. |
-| 14 | "É a espiral do girassol, da concha do caracol, do furacão e da galáxia." | A espiral sobreposta, em sequência, ao girassol, à concha, ao furacão, à galáxia. | Cortes rápidos no ritmo da fala. |
-| 15 | "Se uma esfera girar seguindo essa espiral, ela gira igual ao universo. E um giro assim não bamboleia nunca." | A espiral dourada encolhe até caber dentro da esfera de bronze na mão do Davi. | A esfera começa a girar sozinha na palma. |
+| 31 | "E a Breaker Ball ainda tinha outro efeito." | Volta ao bolicho: o Profeta encostado no balcão, a marca de espiral dourada no peito. | |
+| 32 | "Na real, cada célula do teu corpo tem um relógio. Ela se divide umas cinquenta vezes e depois para. Chama limite de Hayflick." | Cena científica: uma célula se dividindo; a ponta do DNA (o telômero) encurtando a cada vez, como pavio. | Cartela "LIMITE DE HAYFLICK". |
+| 33 | "A Breaker Ball gira esse relógio na marra. Anos passam em segundos." | Sobre a marca no peito, ponteiros de relógio desenhados disparando (o Davi é relojoeiro). | Tique-taque acelerando. |
+| 34 | "O cabelo do Profeta ficou branco. A pele enrugou. As mãos tremeram." | Três closes rápidos: cabelo, rosto, mãos com manchas tremendo. | Três cortes. |
+| 35 | "'Mão que treme… bamboleia. Tu aprendeu, guri.'" | O Profeta sorri, velho, a venda escorregando. | Voz fraca. |
+| 36 | "E o Profeta virou pó." | O corpo se desfaz em poeira fina que o vento da porta leva; ficam no chão só a venda e o chapéu. | Vento, silêncio. |
 
-### O despertar: Golden Spin
-
-| # | Fala | Imagem | Efeito |
-|---|---|---|---|
-| 16 | "O Davi se levantou. Devagar." | Plano baixo: o Davi se apoia num joelho, depois fica de pé. Sangue no canto da boca. | Música começa baixa. |
-| 17 | "'Ainda de pé, guri? Eu já vi o que tu vai fazer.'" | O Profeta se vira, as boleadeiras já girando acima da cabeça. | Zumbido do couro. |
-| 18 | "Mas dessa vez o Profeta não viu nada." | **Visão do Profeta:** tela cinza; tudo que gira aparece com rastro vermelho… menos o Davi. No lugar dele, a espiral dourada se confunde com o vento, com as pás do ventilador, com tudo. | A tela da visão "embaralha". |
-| 19 | "Um giro que segue a espiral de tudo se mistura com tudo. Pro Profeta, o Davi tinha sumido." | Close no rosto do Profeta, a boca se abrindo devagar. | Silêncio de um segundo. |
-| 20 | "O Davi girou a esfera com a mão. E o giro começou a brilhar dourado." | Close na mão: a esfera gira tão rápido que parece parada; em volta dela, arcos dourados de rotação seguindo a espiral áurea. | **Primeiro Golden Spin:** arcos dourados em espiral 1,618, fundo escurecendo. |
-| 21 | "Golden Spin." | O Davi de frente, a esfera erguida, o bolicho inteiro tremendo. Copos vibram nas prateleiras. | Título gigante na tela: **GOLDEN SPIN**. |
-
-### A luta, ato final
+### PARTE D: o pergaminho sumiu (2:55 a 3:40)
 
 | # | Fala | Imagem | Efeito |
 |---|---|---|---|
-| 22 | (sem fala, cerca de 4 s) | O Profeta solta as boleadeiras com toda a força. O Davi não desvia: arremessa a esfera de bronze. | Câmera lenta no cruzamento. |
-| 23 | (sem fala, cerca de 3 s) | A esfera bate nas boleadeiras no ar; o couro se desfaz em fiapos, as bolas de pedra caem secas e rachadas, como se tivessem ficado cem anos ao sol. | Primeira prova do envelhecimento. |
-| 24 | "'O que… o que tu fez?'" | O Profeta recua um passo, tateando o ar. | Tremor de câmera. |
-| 25 | "A esfera voltou pra mão do Davi. E o Davi girou de novo, mais forte." | A esfera volta em curva (bumerangue) e o Davi apara com a mão e gira de novo. | Arcos dourados maiores. |
-| 26 | "Agora a esfera girava na proporção exata. Um vírgula seiscentos e dezoito." | Close extremo na esfera na mão do Davi: os arcos dourados se fecham numa espiral áurea perfeita em volta dela; a esfera gira tão liso que parece parada. | Som grave crescendo. |
-| 27 | "Golden Spin: Breaker Ball." | O Davi em pose de arremesso, a esfera dourada na mão, o bolicho inteiro tremendo. | Título gigante: **GOLDEN SPIN: BREAKER BALL**. |
-| 28 | (sem fala, cerca de 4 s) | O Davi arremessa. A esfera atravessa o bolicho em linha reta; as mesas e garrafas por onde ela passa raspando ficam velhas na hora (madeira racha, rótulos desbotam). | Rastro de ar torcido dourado. |
-| 29 | (sem fala, cerca de 3 s) | A esfera toca o peito do Profeta e fica girando colada nele por um instante antes de voltar. | Quadro de impacto, "TUM!", anéis de torção dourados. |
+| 37 | "O Kael foi direto pro balcão. O pergaminho tinha que estar ali." | O Kael revira o balcão; uma caixa de madeira aberta e vazia. | Batida seca. |
+| 38 | "Não estava." | Close na caixa vazia; marca de poeira no formato do pergaminho. | Cartela "SUMIU". |
+| 39 | "Lá fora, no barro da frente do bolicho, rastros frescos de cavalo. Indo pra Serra." | Plano geral do lado de fora, fim de tarde; ferraduras no barro seguindo até o horizonte, onde se veem morros. | Vento frio, a luz fica azulada. |
+| 40 | "Na real: no Rio Grande do Sul neva, sim. Na Serra Gaúcha, em alguns invernos, as cidades amanhecem brancas." | Cena: uma vila de casas de madeira com telhado coberto de neve, araucárias brancas. | Cartela "NEVA NO RS". |
+| 41 | "Quinze quilômetros dali tinha uma vila assim." | Mapa desenhado: o bolicho, a linha dos rastros, e a vila nevada a "15 KM". | Linha tracejada animada. |
+| 42 | "O Davi e o Kael montaram e seguiram os rastros." | Os dois a cavalo (o Davi no Spirit) saindo do bolicho, de costas para a câmera, rumo aos morros. Os primeiros flocos de neve caindo. | Música do tema. |
+| 43 | "Quem levou o pergaminho tava esperando eles na neve. Segue pra parte 7." | Tela escurece; neve caindo; "7." dourado aparece girando devagar. | |
 
-### O efeito: envelhecimento
+---
 
-| # | Fala | Imagem | Efeito |
-|---|---|---|---|
-| 30 | "Na real, cada célula do teu corpo tem um relógio." | Cena científica: uma célula se dividindo em duas, depois quatro. | Cartela "NA REAL". |
-| 31 | "Ela só consegue se dividir umas cinquenta vezes. Depois disso, para. Chama limite de Hayflick." | A ponta do DNA (o telômero) encurtando a cada divisão, como pavio de vela. | Cartela "LIMITE DE HAYFLICK". |
-| 32 | "A Breaker Ball gira esse relógio na marra. Anos passam em segundos." | Volta ao bolicho: no peito do Profeta, onde a esfera tocou, uma marca em espiral dourada; por cima, ponteiros de relógio desenhados disparando (lembra o Davi relojoeiro). | Tique-taque acelerando. |
-| 33 | "O cabelo do Profeta ficou branco. A pele enrugou. As mãos tremeram." | O Profeta envelhecendo em etapas, em close: cabelo grisalho → branco, rugas, mãos com manchas tremendo, o chapéu caindo. | Três cortes rápidos. |
-| 34 | "E mão que treme… bamboleia." | As boleadeiras restantes escorregam da mão trêmula dele e caem no chão. | Ironia com a fala do plano 3. |
-| 35 | "O Davi segurou o giro. Não deixou ir até o fim." | A esfera volta em curva para a mão do Davi; ele fecha a mão e o dourado se apaga. | Música cai. |
-| 36 | "'Eu não vim te matar, Profeta. Vim saber onde fica o próximo Olho.'" | O Davi de pé na frente do Profeta, agora um velho sentado no chão encostado no balcão. | Plano e contraplano. |
+## Direção de arte e luta (o que vai melhorar nos gráficos)
 
-### Final e gancho
+**Luz e sombra**
+- Lampião do bolicho como **luz principal que balança** (sombras longas se mexendo).
+- **Contraluz dourada** nos momentos do Golden Spin (contorno de luz no Davi).
+- Sombras mais definidas no chão e nas paredes; poeira visível contra a luz.
+- Na Parte D, troca para **luz fria azulada** de fim de tarde e neve.
 
-| # | Fala | Imagem | Efeito |
-|---|---|---|---|
-| 37 | "O Profeta riu. Um riso velho, cansado." | Close no Profeta velho, a venda frouxa. | |
-| 38 | "'Tu não entendeu, guri. Eu enxergo dez segundos na frente. E há dez segundos eu vi ele chegando.'" | O Profeta aponta, com dedo trêmulo, para a porta do bolicho. | Zoom na porta. |
-| 39 | "A porta do bolicho abriu sozinha. E o vento entrou girando." | A porta range; poeira em espiral entra no chão do bolicho; uma silhueta de capuz na contraluz, **sem rosto**. | Tela escurece pelas bordas. |
-| 40 | "Continua." | Tela preta, só a espiral dourada se apagando. | Cartela "CONTINUA". |
+**Coreografia**
+- Cada troca de golpes em **três tempos legíveis**: antecipação → golpe → reação.
+- Os dois lados atacam e se defendem: desvios, deslizes, apara de costas, ataque combinado Davi + Kael.
+- A luta conta uma história: o Profeta desvia de tudo → o Golden Spin some da visão dele → Breaker Ball.
+
+**Enquadramento**
+- Variar: rente ao chão, contra-plongée, por cima do ombro, plano holandês, câmera seguindo a esfera, plano geral de cima.
+- **Close extremo nas Bronze Balls** antes de cada arremesso importante (os sulcos girando, o reflexo da chama).
+
+**Closes de acerto em estilo mangá** (três no episódio: planos 10, 15 e 23)
+- **Quadro congelado** com câmera inclinada e fundo virando hachura de nanquim.
+- **Rastro em espiral** saindo do ponto de contato, do pequeno para o grande, em dourado e laranja com contorno escuro (inspirado no painel enviado, desenho próprio).
+- Respingos, lascas, linhas de impacto vermelhas e **onomatopeia em português** ("TÓC!", "PÁ!", "DÓG!").
+- Inspiração de anime: impacto com **clarão de 2 quadros**, tremor de câmera e cor invertida por um instante no golpe final.
 
 ---
 
 ## Checagem científica
 
-- **Vórtice no ventrículo esquerdo:** o sangue que entra pela válvula mitral forma um anel em redemoinho dentro do ventrículo, o que ajuda a direcionar o fluxo para a saída e economiza energia. ✔
-- **Ângulo áureo do girassol:** cerca de 137,5° entre sementes seguidas. ✔
-- **Proporção áurea:** cerca de 1,618. ✔
-- **Espirais na natureza:** a concha do caracol, os braços de galáxias e o furacão são espirais logarítmicas; elas lembram a espiral áurea, mas nem sempre têm a proporção exata de 1,618. A fala diz "a espiral do girassol, da concha, do furacão" como imagem poética; se quiser rigor total, trocar para "espirais parecidas com ela". ⚠
-- **Limite de Hayflick:** células humanas comuns se dividem cerca de 40 a 60 vezes antes de parar ("umas cinquenta"). O telômero encurta a cada divisão. ✔
-- **Envelhecimento acelerado:** é o poder fictício da série (exagero do relógio das células), não algo que acontece de verdade. ✔ (ficção declarada)
+- **Vórtice no ventrículo esquerdo:** o sangue que entra no ventrículo forma um anel em redemoinho, que ajuda o bombeamento. ✔
+- **Proporção áurea:** cerca de 1,618. ✔ **Ângulo do girassol:** cerca de 137,5°. ✔
+- **Concha, furacão, galáxia:** espirais logarítmicas, **parecidas** com a áurea, não sempre exatas (a fala diz "parecidas"). ✔
+- **Limite de Hayflick:** células humanas comuns se dividem cerca de 40 a 60 vezes; o telômero encurta a cada divisão. ✔
+- **Neve no RS:** neva em alguns invernos na Serra Gaúcha (por exemplo, São José dos Ausentes e Cambará do Sul). ✔
+- **Envelhecimento acelerado:** poder fictício da série. ✔ (ficção)
 
 ## Regras do Giro respeitadas
 
-- O giro nasce na mão do Davi (ele gira a esfera com a mão antes de cada arremesso).
-- Tudo é **arremessado**; a esfera volta em curva para a mão (bumerangue). Nada orbita o corpo.
-- Sem feixe de energia: o efeito chega pelo toque da esfera.
-- O homem de capuz continua sem rosto.
-- **Nome da técnica por decisão do usuário:** "Golden Spin: Breaker Ball". Sem Stand, sem vulto, sem figura: só a esfera.
+- O giro nasce na mão; a esfera é arremessada e volta em curva; nada orbita.
+- Sem Stand e sem vulto: o poder está todo na esfera.
+- Sem feixe: o efeito chega pelo toque.
+- O homem de capuz não aparece.
+- Nome da técnica por decisão do usuário: "Golden Spin: Breaker Ball".
 
 ## Para decidir antes de produzir
 
 1. Aprovar este roteiro (ou dizer o que mudar).
-2. Gancho final: o homem de capuz (o Ômega) aparece na porta. Ok, ou prefere outro fim?
-3. Quanto ao Profeta: fica velho e vivo (como está aqui), ou some/morre?
-4. Depois da aprovação: narração no ElevenLabs (cerca de 3.000 créditos; sobram cerca de 6.900), storyboard da luta e prévia.
+2. Depois da aprovação: narração no ElevenLabs (cerca de 3.000 créditos; sobram cerca de 6.900), **teste de gráficos** (um plano de luta com a luz nova e um close de acerto) para tu aprovar, e só então o episódio inteiro.
