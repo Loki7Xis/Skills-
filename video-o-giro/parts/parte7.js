@@ -233,10 +233,10 @@ function nailDisk(x, y, r, u, a = 1) { ov.save(); ov.translate(x, y); ov.rotate(
   const g = ov.createRadialGradient(0, 0, 2, 0, 0, r * 1.3); g.addColorStop(0, 'rgba(255,245,225,.85)'); g.addColorStop(.4, 'rgba(255,190,110,.35)'); g.addColorStop(1, 'rgba(220,40,30,0)'); ov.fillStyle = g; ov.beginPath(); ov.ellipse(0, 0, r * 1.3, r * 1.3 * sq, 0, 0, TAU); ov.fill();
   [[.45, '#ffd27a', 16], [.75, '#ff6a4a', -12], [1.0, '#d82a22', 9]].forEach(([k, c, sp]) => { const a0 = u * sp; ov.strokeStyle = c; ov.lineWidth = 4; ov.lineCap = 'round'; ov.beginPath(); ov.ellipse(0, 0, r * k, r * k * sq, 0, a0, a0 + 4.2); ov.stroke(); });
   ov.fillStyle = '#fff6ea'; ov.beginPath(); ov.ellipse(0, 0, r * .12, r * .12 * sq, 0, 0, TAU); ov.fill(); ov.restore(); }
-function drawNailHand(u, { grow = 1, tremble = 0, glow = 1, fire = 0 } = {}) {
-  ov.save(); const BASE = ov.getTransform(); let NAILPT = null; const g0 = ov.createRadialGradient(W * .42, H * .34, 40, W * .5, H * .5, H * .75); g0.addColorStop(0, '#5a1a1e'); g0.addColorStop(.5, '#2a0c10'); g0.addColorStop(1, '#08040a'); ov.fillStyle = g0; ov.fillRect(0, 0, W, H);
-  focusLines(W * .4, H * .33, .8, { color: 'rgba(255,150,110,', inner: .16, n: 90, seed: 9 }); halftone(.6, '120,30,30');
-  const jx = Math.sin(u * 70) * 9 * tremble, jy = Math.cos(u * 55) * 6 * tremble; ov.translate(W * .58 + jx, H * .62 + jy); ov.rotate(-.18); ov.scale(1.15, 1.15);
+function drawNailHand(u, { grow = 1, tremble = 0, glow = 1, fire = 0, bg = true, at = null, sc = 1.15, rot = -.18 } = {}) {
+  ov.save(); const BASE = ov.getTransform(); let NAILPT = null; if (bg) { const g0 = ov.createRadialGradient(W * .42, H * .34, 40, W * .5, H * .5, H * .75); g0.addColorStop(0, '#5a1a1e'); g0.addColorStop(.5, '#2a0c10'); g0.addColorStop(1, '#08040a'); ov.fillStyle = g0; ov.fillRect(0, 0, W, H);
+  focusLines(W * .4, H * .33, .8, { color: 'rgba(255,150,110,', inner: .16, n: 90, seed: 9 }); halftone(.6, '120,30,30'); }
+  const jx = Math.sin(u * 70) * 9 * tremble, jy = Math.cos(u * 55) * 6 * tremble; ov.translate((at ? at[0] : W * .58) + jx, (at ? at[1] : H * .62) + jy); ov.rotate(rot); ov.scale(sc, sc);
   // unha minimalista: forma arredondada, um tom rosado suave e um único brilho
   const nailTip = (w, L) => { const nw = w * .66, nh = w * .85, top = -L + w * .14;
     const plate = P2(q => q.roundRect(-nw / 2, top, nw, nh, [nw * .48, nw * .48, nw * .22, nw * .22])); ov.fillStyle = '#f7d3c8'; ov.fill(plate); ov.strokeStyle = 'rgba(168,101,60,.55)'; ov.lineWidth = 2; ov.stroke(plate);
@@ -264,6 +264,7 @@ function drawNailHand(u, { grow = 1, tremble = 0, glow = 1, fire = 0 } = {}) {
   if (glow > 0 && fire < .05) nailDisk(fx, fy, 95 + 6 * Math.sin(u * 30), u, glow * grow);
   if (fire > 0) { const tx = lerp(fx, W * .12, easeIn(fire)), ty = lerp(fy, H * .08, easeIn(fire)); ov.save(); ov.lineCap = 'round'; [[46, 'rgba(120,10,10,.5)'], [26, '#ff4a3a'], [10, '#ffd86a'], [3, '#fff6d8']].forEach(([w, c]) => { ov.strokeStyle = c; ov.lineWidth = w; ov.beginPath(); ov.moveTo(fx, fy); ov.lineTo(tx, ty); ov.stroke(); }); ov.restore(); nailDisk(tx, ty, 125 * (1 - fire * .5), u, 1);
     onoma('TSC!', W * .3, H * .22, FR.t - fire * .3, { size: 170, rot: -.25, c1: '#ff9a3a', c2: '#d8180c', dur: .6 }); }
+  return { fx, fy };
 }
 // corte no rosto do Wallace e o sangue escorrendo (sobre o rosto do boneco)
 function faceCut(Hm, k = 1, drip = 0) { scene.updateMatrixWorld(true); const hd = worldOf(Hm.head), R = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0); const c = scr(hd), e = scr(hd.clone().addScaledVector(R, .28)); const r = Math.hypot(e[0] - c[0], e[1] - c[1]); if (r < 6) return;
@@ -278,14 +279,61 @@ function drawGloveBlood(u, k = 1) { ov.save(); ov.globalAlpha = k; const g0 = ov
   ov.fillStyle = '#1a1a22'; ov.fillRect(-160, 280, 320, 60);
   const bl = sm(0, .5, u); ov.fillStyle = `rgba(160,10,20,${.95 * bl})`; ov.beginPath(); ov.ellipse(-35, -235, 34, 42, -.1, 0, TAU); ov.fill(); ov.beginPath(); ov.ellipse(-105, -200, 26, 30, -.2, 0, TAU); ov.fill(); ov.beginPath(); ov.ellipse(-35, -175, 8, 26 * bl, 0, 0, TAU); ov.fill(); ov.beginPath(); ov.moveTo(-50, -235); ov.quadraticCurveTo(-46, -180 * bl - 30, -40, -230); ov.fill();
   ov.restore(); }
+
+// ======================================================================================================
+// CENAS DE DESTAQUE DO KAEL (linguagem de mangá de ação; desenho e cores próprios: capuz escuro, lenço vermelho, vermelho e dourado)
+// ======================================================================================================
+const KC = { hood: '#1d1a26', hoodHi: '#3a3448', scarf: '#9a1e22', scarfHi: '#c83a3a', skin: '#e8b48a', skinSh: '#c98a5e', line: 'rgba(40,20,20,.85)', hair: '#9a948e' };
+const softFill = (path, c0, c1, x0, y0, x1, y1, lw = 3) => { const g = ov.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, c0); g.addColorStop(1, c1); ov.fillStyle = g; ov.fill(path); ov.strokeStyle = KC.line; ov.lineWidth = lw; ov.stroke(path); };
+function bigDisk(x, y, r, u, a = 1, rot = -.4, sq = .45) { ov.save(); ov.translate(x, y); ov.rotate(rot); ov.globalAlpha = a;
+  const g = ov.createRadialGradient(0, 0, 4, 0, 0, r * 1.15); g.addColorStop(0, 'rgba(255,248,230,.95)'); g.addColorStop(.3, 'rgba(255,200,110,.45)'); g.addColorStop(.75, 'rgba(230,60,45,.22)'); g.addColorStop(1, 'rgba(160,10,10,0)'); ov.fillStyle = g; ov.beginPath(); ov.ellipse(0, 0, r * 1.15, r * 1.15 * sq, 0, 0, TAU); ov.fill();
+  [[.22, '#fff1c8', 20], [.42, '#ffd27a', -16], [.62, '#ff8a5a', 13], [.82, '#ff4a3a', -10], [1.0, '#c81e1e', 8]].forEach(([k, c, sp], i) => { const a0 = u * sp + i; ov.strokeStyle = c; ov.lineWidth = Math.max(2, r * (.035 - i * .004)); ov.lineCap = 'round'; ov.beginPath(); ov.ellipse(0, 0, r * k, r * k * sq, 0, a0, a0 + 4.4); ov.stroke(); });
+  const rnd = rng(frameNo(FR.t)); for (let i = 0; i < 14; i++) { const an = rnd() * TAU, rr = r * (.9 + rnd() * .5); ov.fillStyle = i % 2 ? '#ffe7a0' : '#ff7a5a'; ov.globalAlpha = a * rnd(); ov.beginPath(); ov.arc(Math.cos(an) * rr, Math.sin(an) * rr * sq, 2 + rnd() * 4, 0, TAU); ov.fill(); } ov.restore(); }
+function kaelHead(x, y, s, { look = 0, eyes = 'angry' } = {}) { ov.save(); ov.translate(x, y); ov.scale(s, s);
+  const hood = P2(p => { p.moveTo(-190, 160); p.bezierCurveTo(-230, -60, -150, -230, 0, -235); p.bezierCurveTo(150, -230, 230, -60, 190, 160); p.closePath(); }); softFill(hood, KC.hoodHi, KC.hood, -200, -230, 200, 160, 4);
+  const face = P2(p => p.ellipse(0, 10, 128, 150, 0, 0, TAU)); softFill(face, '#f4c49a', KC.skinSh, -120, -130, 120, 160);
+  ov.fillStyle = KC.hair; ov.beginPath(); ov.moveTo(-128, -40); ov.quadraticCurveTo(-60, -150, 0, -140); ov.quadraticCurveTo(60, -150, 128, -40); ov.quadraticCurveTo(70, -110, 0, -105); ov.quadraticCurveTo(-70, -110, -128, -40); ov.fill();
+  [-1, 1].forEach(sd => { ov.fillStyle = '#ffffff'; ov.beginPath(); ov.ellipse(sd * 52 + look * 8, -2, 34, 15, 0, 0, TAU); ov.fill(); ov.fillStyle = '#5a2a1a'; ov.beginPath(); ov.arc(sd * 52 + look * 14, -2, 11, 0, TAU); ov.fill(); ov.fillStyle = '#120808'; ov.beginPath(); ov.arc(sd * 52 + look * 14, -2, 5, 0, TAU); ov.fill(); ov.strokeStyle = KC.line; ov.lineWidth = 3; ov.beginPath(); ov.ellipse(sd * 52 + look * 8, -2, 34, 15, 0, 0, TAU); ov.stroke();
+    ov.fillStyle = '#4a443e'; ov.beginPath(); ov.moveTo(sd * 18, -34); ov.lineTo(sd * 92, eyes === 'angry' ? -48 : -40); ov.lineTo(sd * 90, -36); ov.lineTo(sd * 18, -24); ov.fill(); });
+  const scarf = P2(p => { p.moveTo(-150, 40); p.quadraticCurveTo(0, 70, 150, 40); p.lineTo(170, 190); p.quadraticCurveTo(0, 220, -170, 190); p.closePath(); }); softFill(scarf, KC.scarfHi, KC.scarf, -170, 40, 170, 210, 4);
+  ov.strokeStyle = 'rgba(60,0,0,.35)'; ov.lineWidth = 3; [70, 110, 150].forEach(y => { ov.beginPath(); ov.moveTo(-150, y); ov.quadraticCurveTo(0, y + 22, 150, y); ov.stroke(); }); ov.restore(); }
+// 1) o rosto do Kael atrás da mão apontando (a mão em primeiro plano, a unha girando)
+function kaelPeek(u, { glow = 1 } = {}) { const g0 = ov.createRadialGradient(W * .5, H * .42, 40, W * .5, H * .5, H * .75); g0.addColorStop(0, '#6a1e22'); g0.addColorStop(1, '#0a0406'); ov.fillStyle = g0; ov.fillRect(0, 0, W, H); halftone(.5, '120,30,30');
+  focusLines(W * .5, H * .4, .6, { color: 'rgba(255,150,110,', inner: .25, n: 70, seed: 11 }); kaelHead(W * .5, H * .36, 1.35, { look: .2 }); drawNailHand(u, { bg: false, at: [W * .62, H * .78], sc: 1.05, rot: -.35, glow }); }
+// 2) por cima do ombro: o disco grande na ponta do dedo e o tiro cruzando a tela até o Wallace, lá longe
+function overShoulder(u, fire = 0) { const sky = ov.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#2a3460'); sky.addColorStop(.55, '#d89a8a'); sky.addColorStop(.62, '#eef2f8'); sky.addColorStop(1, '#c8d0dc'); ov.fillStyle = sky; ov.fillRect(0, 0, W, H);
+  const tx = W * .78, ty = H * .5; ov.fillStyle = '#161a28'; ov.beginPath(); ov.moveTo(tx - 22, ty + 70); ov.lineTo(tx - 14, ty - 30); ov.lineTo(tx + 14, ty - 30); ov.lineTo(tx + 22, ty + 70); ov.fill(); ov.fillStyle = '#c8ccd0'; ov.beginPath(); ov.arc(tx, ty - 42, 13, 0, TAU); ov.fill();
+  speedStreaks(-.32, .55, { color: 'rgba(255,255,255,' });
+  // ombro/capuz em primeiro plano e o braço em diagonal até o centro
+  const arm = P2(p => { p.moveTo(-60, H * .86); p.quadraticCurveTo(W * .22, H * .66, W * .4, H * .6); p.lineTo(W * .46, H * .72); p.quadraticCurveTo(W * .26, H * .8, W * .1, H * 1.05); p.closePath(); }); softFill(arm, KC.hoodHi, KC.hood, 0, H * .6, W * .46, H);
+  const hood = P2(p => { p.moveTo(-60, H * .6); p.bezierCurveTo(W * .1, H * .48, W * .3, H * .6, W * .26, H * .82); p.lineTo(W * .2, H * 1.05); p.lineTo(-60, H * 1.05); p.closePath(); }); softFill(hood, KC.hoodHi, KC.hood, 0, H * .55, W * .3, H, 4);
+  const T = drawNailHand(u, { bg: false, at: [W * .47, H * .72], sc: .5, rot: 1.05, glow: 0 }); const fx = T.fx, fy = T.fy;
+  if (fire > 0) { const ex = lerp(fx, tx, easeIn(clamp(fire * 1.4))), ey = lerp(fy, ty - 20, easeIn(clamp(fire * 1.4))); ov.save(); ov.lineCap = 'round'; [[30, 'rgba(200,30,30,.35)'], [16, '#ff5a3a'], [7, '#ffd86a'], [2.5, '#fff8e6']].forEach(([w, c]) => { ov.strokeStyle = c; ov.lineWidth = w; ov.beginPath(); ov.moveTo(fx, fy); ov.lineTo(ex, ey); ov.stroke(); }); ov.restore(); bigDisk(ex, ey, 40, u, 1, -.2, .5); }
+  bigDisk(fx, fy, 150 * (1 - fire * .5), u, 1, -.55, .5); onoma('TSC!', W * .62, H * .26, FR.t - fire * .4, { size: 190, rot: -.12, c1: '#ff9a3a', c2: '#d8180c', dur: .8 }); }
+// 3) close lateral da ponta do dedo: o disco vira um funil girando, faíscas; a unha nasce de novo por baixo
+function fingerFunnel(u, grow = 1) { const bg = ov.createRadialGradient(W * .55, H * .45, 30, W * .5, H * .5, H * .7); bg.addColorStop(0, '#2a1830'); bg.addColorStop(1, '#05030a'); ov.fillStyle = bg; ov.fillRect(0, 0, W, H);
+  const fing = P2(p => { p.moveTo(-60, H * .62); p.bezierCurveTo(W * .2, H * .5, W * .45, H * .44, W * .62, H * .46); p.bezierCurveTo(W * .7, H * .47, W * .7, H * .58, W * .62, H * .6); p.bezierCurveTo(W * .45, H * .62, W * .2, H * .72, -60, H * .82); p.closePath(); }); softFill(fing, '#f4c49a', KC.skinSh, 0, H * .44, 0, H * .8, 4);
+  ov.strokeStyle = 'rgba(160,90,60,.5)'; ov.lineWidth = 3; [[W * .38, H * .5], [W * .18, H * .58]].forEach(([x, y]) => { ov.beginPath(); ov.moveTo(x, y - 30); ov.quadraticCurveTo(x + 14, y + 20, x, y + 70); ov.stroke(); });
+  ov.save(); ov.translate(W * .6, H * .465); ov.rotate(-.12); ov.fillStyle = '#f7d3c8'; ov.strokeStyle = 'rgba(168,101,60,.6)'; ov.lineWidth = 2; ov.beginPath(); ov.roundRect(-90 * grow, -22, 110 * grow, 30, 14); ov.fill(); ov.stroke(); ov.restore();
+  for (let i = 0; i < 6; i++) bigDisk(W * (.66 + i * .025), H * (.46 - i * .004), 120 - i * 14, u + i * .05, .55 + (i ? 0 : .45), 0, .32 + i * .06);
+  const r = rng(frameNo(FR.t) + 2); for (let i = 0; i < 40; i++) { const a = r() * TAU, d = 120 + r() * 330; ov.fillStyle = ['#ffe7a0', '#ff7a5a', '#a8ffd8'][i % 3]; ov.globalAlpha = r(); ov.fillRect(W * .7 + Math.cos(a) * d, H * .46 + Math.sin(a) * d * .7, 3 + r() * 6, 2 + r() * 3); } ov.globalAlpha = 1; }
+// 4) o bote: o Kael na diagonal, o braço esticado para a câmera, os anéis gigantes em primeiro plano
+function lunge(u, k = 1) { const bg = ov.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#3a1018'); bg.addColorStop(1, '#0c0408'); ov.fillStyle = bg; ov.fillRect(0, 0, W, H); speedStreaks(.75, .7, { color: 'rgba(255,190,170,' });
+  ov.save(); ov.translate(W * .3, H * .3); ov.rotate(.5); const body = P2(p => p.roundRect(-150, -40, 300, 700, 120)); softFill(body, KC.hoodHi, KC.hood, -150, 0, 150, 600, 4); ov.restore();
+  kaelHead(W * .3, H * .26, 1.0, { look: .5 });
+  const arm = P2(p => { p.moveTo(W * .36, H * .42); p.quadraticCurveTo(W * .55, H * .55, W * .72, H * .66); p.lineTo(W * .66, H * .74); p.quadraticCurveTo(W * .5, H * .62, W * .3, H * .5); p.closePath(); }); softFill(arm, KC.hoodHi, KC.hood, W * .3, H * .42, W * .72, H * .74, 4);
+  ov.fillStyle = KC.scarf; ov.save(); ov.translate(W * .68, H * .69); ov.rotate(.6); ov.fillRect(-60, -18, 120, 36); ov.restore();
+  const tipX = W * .7, tipY = H * .7; const fist = P2(p => p.ellipse(tipX, tipY, 110, 90, .5, 0, TAU)); softFill(fist, '#f4c49a', KC.skinSh, tipX - 100, tipY - 90, tipX + 100, tipY + 90);
+  const tip = P2(p => p.ellipse(tipX + 40, tipY + 30, 70, 60, .5, 0, TAU)); softFill(tip, '#ffd9b4', '#e8a878', tipX, tipY, tipX + 110, tipY + 90); ov.fillStyle = '#f7d3c8'; ov.beginPath(); ov.ellipse(tipX + 40, tipY + 10, 34, 24, .5, 0, TAU); ov.fill();
+  bigDisk(tipX + 40, tipY + 10, 330 * k, u, .92, -.6, .42); }
 // 27–29 (+30) — a unha gira, a mão para de tremer, o tiro; a unha nasce de novo; rajada; o ataque dos dois
 const KUP = [2.0, 0, KP[2] + .8];
-SH[27] = ({ u, d }) => { NS(); kAt(KUP, null, { ...SHOOT_K, rsh: [-1.4, 0, -.3], rel: [-.4, 0, 0] }, { eyes: 'squint', brows: 'angry', hurt: 2 }); walAt(WP, null, STAND_W); caneAt(wal(), .1); scene.updateMatrixWorld(true); const tip = worldOf(kael().rtip);
-  twoShotN(KUP, WP, { bias: -.6 }); FR.ov.push(() => drawNailHand(u, { tremble: Math.max(0, 1 - u / (d * .55)), glow: sm(.2, 1.0, u) })); FR.bars = 1; };
+SH[27] = ({ u, d }) => { NS(); kAt(KUP, null, { ...SHOOT_K, rsh: [-1.4, 0, -.3], rel: [-.4, 0, 0] }, { eyes: 'squint', brows: 'angry', hurt: 2 }); walAt(WP, null, STAND_W); caneAt(wal(), .1); scene.updateMatrixWorld(true);
+  twoShotN(KUP, WP, { bias: -.6 }); FR.ov.push(() => { if (u < d - 1.7) drawNailHand(u, { tremble: Math.max(0, 1 - u / (d * .5)), glow: sm(.2, 1.0, u) }); else kaelPeek(u); }); FR.bars = 1; };
 function shotLine(from, to, q, i = 0) { const p = from.clone().lerp(to, clamp(q)); nailAt(i, p, to.clone().sub(from).normalize()); nailFX(p, from.clone().lerp(to, Math.max(0, q - .5)), 1); return p; }
 SH[28] = ({ u, d }) => { NS(); const R = .25, HIT = .62; kAt(KUP, null, seq(u, [[0, SHOOT_K], [R, { ...SHOOT_K, rsh: [-1.6, 0, .1], spine: [.25, -.5, 0] }], [R + .5, SHOOT_K]]), { eyes: 'squint', brows: 'angry', hurt: 2 }); walAt(WP, null, u < HIT ? STAND_W : { ...STAND_W, lsh: [-.7, 0, .5], lel: [-1.0, 0, 0] }); caneAt(wal(), .1);
   scene.updateMatrixWorld(true); const from = worldOf(kael().rtip), glove = worldOf(wal().ltip ?? wal().rtip); if (u >= HIT - .05 && u < HIT + .1) shotLine(from, glove, 1); sqz(kael(), .1 * pulse(u, R - .05, .25));
-  twoShotN(KUP, WP, { bias: -.6 }); if (u < HIT) FR.ov.push(() => drawNailHand(u, { fire: sm(R, HIT, u), glow: 1 }));
+  twoShotN(KUP, WP, { bias: -.6 }); if (u < HIT) FR.ov.push(() => overShoulder(u, sm(R, HIT, u)));
   FR.ov.push(() => { if (u >= HIT && u < HIT + .9) { const c = scr(glove); mangaHit(c[0], c[1], (u - HIT) / .9, { word: 'TSC!', R: 440, rot: .9, big: .85 }); } }); impact(u, HIT, [1, .2, .25], .1); FR.bars = 1; };
 SH[29] = ({ u, d }) => {
   const S = S_(29, d), B0 = S + .2, A = S + 2.6, HD = A + 3.6, CUT = A + 4.4; NS();
@@ -299,7 +347,9 @@ SH[29] = ({ u, d }) => {
   for (let i = 0; i < 5; i++) { const t0 = B0 + .1 + i * .3; if (u > t0 && u < t0 + .5) shotLine(kf, wch.clone().add(new THREE.Vector3((i % 2 ? -1 : 1) * .6, (i - 2) * .15, 0)), (u - t0) / .4, i); }
   for (let i = 0; i < 6; i++) { const t0 = A + 1.3 + i * .22; if (u > t0 && u < t0 + .45) shotLine(kf, (i === 5 ? wface : wch.clone().add(new THREE.Vector3((i % 2 ? -1 : 1) * .7, 0, 0))), (u - t0) / .35, 5 + i); }
   const h = handD(); let sp = h; if (u > HD - .35 && u < HD + .6) sp = h.clone().lerp(wch.clone().add(new THREE.Vector3(.45, 0, 0)), sm(HD - .35, HD, u)).add(new THREE.Vector3(0, 0, 0)); gsAt(sp, 1, { grow: 1 });
-  if (u < B0) { twoShotN(KUP, WP, { bias: -.6 }); FR.ov.push(() => drawNailHand(u, { grow: sm(.2, S * .7, u), glow: 1 })); }
+  if (u < B0) { twoShotN(KUP, WP, { bias: -.6 }); FR.ov.push(() => fingerFunnel(u, sm(.2, S * .8, u))); }
+  else if (u < B0 + .7) { twoShotN(KUP, wdodge, { bias: .6 }); FR.ov.push(() => lunge(u, .8 + .2 * Math.sin(u * 20))); }
+  else if (u < B0 + 1.4) { twoShotN(KUP, wdodge, { bias: .6 }); FR.ov.push(() => overShoulder(u, ((u - B0 - .7) / .35) % 1)); }
   else if (u < A) twoShotN(KUP, wdodge, { bias: .6 });
   else twoShotN(dp, wdodge, { bias: .85 * Math.sin((u - A) * .7), push: .85 });
   FR.ov.push(() => { if (u > HD && u < HD + .8) { const c = scr(wch); mangaHit(c[0] + 60, c[1], (u - HD) / .8, { word: 'RASG!', R: 420, rot: .2, big: .8, drops: false }); } if (u > CUT && u < CUT + .8) { const c = scr(wface); mangaHit(c[0], c[1], (u - CUT) / .8, { word: 'TSC!', R: 360, rot: -.5, big: .75 }); } });
