@@ -1,9 +1,9 @@
-# O Giro, Parte 6: "Golden Spin" (roteiro v3, para aprovação)
+# O Giro, Parte 6: "Golden Spin" (roteiro v4, aprovado, em produção)
 
 **Formato:** vertical 1080×1920, cerca de 3:40. **Abre com 1:30 de luta** (fala curta e espaçada por cima da ação), depois 2:10 de explicação, morte do Profeta e gancho. Narração ElevenLabs (mesma voz da Parte 5), legendas de 1 a 3 palavras.
 
 **O que muda na v3 (pedido do usuário):**
-- O episódio **começa com 1:30 de luta**, já no bolicho, sem introdução.
+- O episódio **começa com 1:30 de luta**, sem introdução: **o Profeta arremessa o Davi e o Kael pela janela do bolicho** (a luta já vinha de antes) e a luta continua **do lado de fora**, no pátio de terra da frente, ao entardecer.
 - Técnica: **Golden Spin: Breaker Ball**. Sem Stand, sem vulto: só a esfera.
 - **O Profeta morre** (envelhece até virar pó).
 - **O homem de capuz não aparece.**
@@ -29,31 +29,31 @@ Fala curta, só nos respiros da ação. Os tempos são de tela.
 
 | # | Tempo | Fala | Imagem (enquadramento) | Efeito |
 |---|---|---|---|---|
-| 1 | 0:00 | "E se tu tivesse só mais um giro antes de morrer?" | **Plano rente ao chão**, lente grande-angular: o Davi caído no assoalho do bolicho, a esfera de bronze rolando devagar até a mão dele. Luz do lampião balançando, sombra comprida. | Coração lento, poeira na luz. |
+| 1 | 0:00 | "E se tu tivesse só mais um giro antes de morrer?" | **A janela do bolicho estoura por dentro:** o Davi e o Kael atravessam o vidro em câmera lenta, arremessados pelo Profeta, e caem no pátio de terra. **Plano rente ao chão**: o Davi caído, a esfera de bronze rolando devagar até a mão dele. A luz quente do lampião sai pela janela quebrada; fora, céu de entardecer. | Vidro estourando, cacos girando no ar, coração lento. |
 | 2 | 0:04 | — | **Close extremo** nos dedos do Davi tocando a esfera. Os sulcos em espiral da esfera refletem a chama. | Um "tum" de coração. |
 | 3 | 0:06 | "A galáxia gira. O furacão gira. O sangue gira dentro do coração." | **Três flashes de 1 s** sobre o olho do Davi: galáxia, furacão, coração com o sangue em redemoinho. | Cortes no ritmo do coração. |
 | 4 | 0:10 | "O Davi entendeu: o giro nunca foi da mão. A mão só segue." | **Contra-plongée** (câmera baixa): o Davi se levanta contra a luz do lampião; silhueta com contorno dourado. | Contraluz, música entra. |
-| 5 | 0:15 | "'Ainda de pé, guri?'" | **Plano por cima do ombro** do Profeta: ele gira as boleadeiras acima da cabeça; o Davi pequeno, ao fundo. | Zumbido do couro, sombra das boleadeiras girando no teto. |
+| 5 | 0:15 | "'Ainda de pé, guri?'" | O Profeta sai pela porta do bolicho. **Plano por cima do ombro** dele: gira as boleadeiras acima da cabeça; o Davi pequeno, ao fundo, no pátio. | Zumbido do couro, sombra das boleadeiras no chão de terra. |
 | 6 | 0:18 | — | **Close na palma do Davi:** a esfera começa a girar; arcos dourados de rotação em espiral 1,618 em volta dela, a esfera visível e girando. | Zumbido agudo subindo. |
-| 7 | 0:21 | "Golden Spin." | **Plano médio frontal**, o bolicho tremendo, copos vibrando na prateleira, poeira caindo do teto. | Título gigante **GOLDEN SPIN**. |
+| 7 | 0:21 | "Golden Spin." | **Plano médio frontal**, o chão tremendo, os cacos de vidro vibrando na terra, poeira subindo. | Título gigante **GOLDEN SPIN**. |
 | 8 | 0:24 | — | **Visão do Profeta** (tela cinza): todo mundo com rastro vermelho, **menos o Davi**, que se mistura com o vento e o ventilador. | A visão "embaralha", chiado. |
-| 9 | 0:27 | — | **Câmera em movimento lateral (travelling):** o Profeta solta as três boleadeiras; o Davi corre de lado, desliza por baixo de uma mesa. | Câmera lenta → velocidade normal. |
+| 9 | 0:27 | — | **Câmera em movimento lateral (travelling):** o Profeta solta as três boleadeiras; o Davi corre de lado, desliza por baixo do palanque de amarrar cavalo. | Câmera lenta → velocidade normal. |
 | 10 | 0:31 | — | **Close de acerto 1 (estilo mangá):** a esfera do Davi bate numa bola das boleadeiras no ar. Quadro congelado de 6 quadros: fundo vira hachura, **rastro em espiral dourado** enrolando em volta do ponto de contato, respingos de lasca de pedra, onomatopeia "TÓC!". | Impacto, quadro congelado. |
 | 11 | 0:34 | — | A esfera volta em curva para a mão do Davi; ele **apara de costas**, sem olhar. | Rastro de ar torcido. |
-| 12 | 0:37 | "O Kael acordou com o barulho." | **Plano holandês** (câmera inclinada): o Kael ergue a cabeça atrás do balcão, sangue na testa, pedras vermelhas na palma. | Respiração ofegante. |
+| 12 | 0:37 | "O Kael acordou com o barulho." | **Plano holandês** (câmera inclinada): o Kael ergue a cabeça entre os cacos de vidro, ao lado de um barril, sangue na testa, pedras vermelhas na palma. | Respiração ofegante. |
 | 13 | 0:40 | — | **Ataque combinado:** o Kael arremessa as pedras tortas de propósito (enchendo a visão do Profeta de rastros); o Davi corre pelo outro lado. **Plano geral de cima** mostrando os dois caminhos. | Rastros vermelhos x dourado. |
 | 14 | 0:45 | — | O Profeta desvia de **todas** as pedras do Kael com passos curtos, sem olhar; contra-ataca com a cuia de chimarrão arremessada no Kael. | Coreografia em 3 tempos. |
-| 15 | 0:49 | — | **Close de acerto 2:** a cuia acerta o ombro do Kael; quadro congelado, linhas de impacto, "PÁ!". O Kael gira e cai sobre uma mesa. | Mesa quebrando. |
-| 16 | 0:53 | — | O Davi aproveita a abertura: **arremesso por baixo**, a esfera raspa o chão levantando lascas do assoalho. **Câmera seguindo a esfera** rente ao chão. | Rastro dourado baixo. |
-| 17 | 0:56 | — | O Profeta pula; a esfera passa por baixo e acerta a perna da mesa atrás dele. A mesa **envelhece na hora**: a madeira racha, escurece e desmancha. | Primeira prova da Breaker Ball. |
-| 18 | 1:00 | "'O que tu fez com a minha mesa, guri?'" | **Close no rosto do Profeta**, a venda, a cicatriz; o reflexo dourado na pele. | Soco de zoom. |
+| 15 | 0:49 | — | **Close de acerto 2:** a cuia acerta o ombro do Kael; quadro congelado, linhas de impacto, "PÁ!". O Kael gira e cai sobre uma carroça, que range. | Mesa quebrando. |
+| 16 | 0:53 | — | O Davi aproveita a abertura: **arremesso por baixo**, a esfera raspa o chão levantando terra. **Câmera seguindo a esfera** rente ao chão. | Rastro dourado baixo. |
+| 17 | 0:56 | — | O Profeta pula; a esfera passa por baixo e acerta a roda da carroça atrás dele. A carroça **envelhece na hora**: a madeira racha, escurece e desmancha. | Primeira prova da Breaker Ball. |
+| 18 | 1:00 | "'O que tu fez com a minha carroça, guri?'" | **Close no rosto do Profeta**, a venda, a cicatriz; o reflexo dourado na pele. | Soco de zoom. |
 | 19 | 1:03 | — | Ele gira as boleadeiras com as duas mãos ao mesmo tempo, rápido, e lança. **Plano em câmera lenta** de frente para as boleadeiras vindo na direção da câmera. | Zumbido grave. |
 | 20 | 1:07 | — | O Davi não desvia. Gira a esfera, e a espiral dourada em volta dela fica perfeita. **Close extremo da esfera:** gira tão liso que parece parada, os arcos fecham a espiral áurea. | Silêncio total de 1 s. |
 | 21 | 1:10 | "Golden Spin: Breaker Ball." | **Pose de arremesso** em plano médio baixo, a luz do lampião por trás, o bolicho em sombra. | Título gigante **GOLDEN SPIN: BREAKER BALL**. |
-| 22 | 1:13 | — | A esfera atravessa as boleadeiras: o couro vira fiapo e as pedras viram pó no ar. **Câmera acompanhando a esfera** em linha reta pelo bolicho; garrafas por onde ela passa raspando desbotam e racham. | Rastro de ar torcido dourado. |
+| 22 | 1:13 | — | A esfera atravessa as boleadeiras: o couro vira fiapo e as pedras viram pó no ar. **Câmera acompanhando a esfera** em linha reta pelo pátio; a cerca por onde ela passa raspando desbota e racha. | Rastro de ar torcido dourado. |
 | 23 | 1:17 | — | **Close de acerto 3 (o golpe final, inspirado no painel de mangá enviado):** quadro congelado inclinado; a esfera crava no peito do Profeta; **espiral dourada e laranja grande** enrolando do ponto de impacto para fora (do pequeno para o grande, como a espiral áurea); respingos; onomatopeia grande "DÓG!" e linhas de impacto em vermelho. | Quadro congelado de 10 quadros, grave. |
-| 24 | 1:21 | — | Volta ao movimento: o Profeta é empurrado para trás e bate no balcão. A esfera fica girando colada no peito dele um instante e volta em curva para a mão do Davi. | Garrafas caindo. |
-| 25 | 1:26 | — | **Plano geral:** o Davi de pé, a esfera na mão, o dourado se apagando; o Kael se apoiando na mesa quebrada. Poeira dourada no ar contra a luz. | Música para de uma vez. |
+| 24 | 1:21 | — | Volta ao movimento: o Profeta é empurrado para trás e bate na parede do bolicho, ao lado da porta. A esfera fica girando colada no peito dele um instante e volta em curva para a mão do Davi. | Garrafas caindo. |
+| 25 | 1:26 | — | **Plano geral:** o Davi de pé, a esfera na mão, o dourado se apagando; o Kael se apoiando na carroça quebrada. Poeira dourada no ar contra a luz. | Música para de uma vez. |
 
 ### PARTE B: o que é o Golden Spin (1:30 a 2:15)
 
@@ -69,7 +69,7 @@ Fala curta, só nos respiros da ação. Os tempos são de tela.
 
 | # | Fala | Imagem | Efeito |
 |---|---|---|---|
-| 31 | "E a Breaker Ball ainda tinha outro efeito." | Volta ao bolicho: o Profeta encostado no balcão, a marca de espiral dourada no peito. | |
+| 31 | "E a Breaker Ball ainda tinha outro efeito." | Volta ao bolicho: o Profeta sentado no chão, encostado na parede do bolicho, a marca de espiral dourada no peito. | |
 | 32 | "Na real, cada célula do teu corpo tem um relógio. Ela se divide umas cinquenta vezes e depois para. Chama limite de Hayflick." | Cena científica: uma célula se dividindo; a ponta do DNA (o telômero) encurtando a cada vez, como pavio. | Cartela "LIMITE DE HAYFLICK". |
 | 33 | "A Breaker Ball gira esse relógio na marra. Anos passam em segundos." | Sobre a marca no peito, ponteiros de relógio desenhados disparando (o Davi é relojoeiro). | Tique-taque acelerando. |
 | 34 | "O cabelo do Profeta ficou branco. A pele enrugou. As mãos tremeram." | Três closes rápidos: cabelo, rosto, mãos com manchas tremendo. | Três cortes. |
@@ -80,9 +80,9 @@ Fala curta, só nos respiros da ação. Os tempos são de tela.
 
 | # | Fala | Imagem | Efeito |
 |---|---|---|---|
-| 37 | "O Kael foi direto pro balcão. O pergaminho tinha que estar ali." | O Kael revira o balcão; uma caixa de madeira aberta e vazia. | Batida seca. |
+| 37 | "O Kael entrou correndo no bolicho e foi direto pro balcão. O pergaminho tinha que estar ali." | O Kael revira o balcão; uma caixa de madeira aberta e vazia. | Batida seca. |
 | 38 | "Não estava." | Close na caixa vazia; marca de poeira no formato do pergaminho. | Cartela "SUMIU". |
-| 39 | "Lá fora, no barro da frente do bolicho, rastros frescos de cavalo. Indo pra Serra." | Plano geral do lado de fora, fim de tarde; ferraduras no barro seguindo até o horizonte, onde se veem morros. | Vento frio, a luz fica azulada. |
+| 39 | "Na volta, no barro da frente do bolicho, rastros frescos de cavalo. Indo pra Serra." | Plano geral do lado de fora, fim de tarde; ferraduras no barro seguindo até o horizonte, onde se veem morros. | Vento frio, a luz fica azulada. |
 | 40 | "Na real: no Rio Grande do Sul neva, sim. Na Serra Gaúcha, em alguns invernos, as cidades amanhecem brancas." | Cena: uma vila de casas de madeira com telhado coberto de neve, araucárias brancas. | Cartela "NEVA NO RS". |
 | 41 | "Quinze quilômetros dali tinha uma vila assim." | Mapa desenhado: o bolicho, a linha dos rastros, e a vila nevada a "15 KM". | Linha tracejada animada. |
 | 42 | "O Davi e o Kael montaram e seguiram os rastros." | Os dois a cavalo (o Davi no Spirit) saindo do bolicho, de costas para a câmera, rumo aos morros. Os primeiros flocos de neve caindo. | Música do tema. |

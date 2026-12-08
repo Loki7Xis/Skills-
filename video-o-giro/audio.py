@@ -19,6 +19,8 @@ music = np.zeros((N, 2)); sfx = np.zeros((N, 2))
 def at(id_, u): return S0[id_] + u
 def add(buf, t, x, gain=1.0, pan=0.0):
     i = int(t * SR); x = np.asarray(x) * gain
+    if i >= N: return
+    if i < 0: x = x[-i:]; i = 0
     if x.ndim == 1: x = np.stack([x * (1 - max(0, pan)), x * (1 + min(0, pan))], 1)
     j = min(N, i + len(x)); buf[i:j] += x[: j - i]
 def tt(d): return np.arange(int(d * SR)) / SR
