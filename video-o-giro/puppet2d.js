@@ -99,7 +99,9 @@ function drawHead(g, C, f, view) {
     hairHi(PI * (v === 'side' ? 1.12 : v === 'q3' ? 1.15 : 1.22), PI * 1.5);
   };
   if (view === 'back') {
-    if (C.hairStyle !== 'bald') hairMass('back');
+    if (C.hairStyle === 'slick') { const bk = pC(cx, cy - .01, HR + .014); ink(g, bk, hairC, [cx - .36, cy - .36, cx + .36, cy + .36], { cel: .1 }); g.save(); g.clip(bk); for (let k = -4; k <= 4; k++) curve(g, cx + k * .06, cy - HR, cx + k * .075, cy, cx + k * .05, cy + HR, rgba(0x5a5e64, .45), .005); g.restore();
+      if (C.nscar) { g.save(); g.strokeStyle = rgba(C.nscar, .9); g.lineWidth = .008; g.lineCap = 'round'; g.beginPath(); for (let i = 0; i <= 40; i++) { const t = i / 40, a = t * 9, rr = .004 + t * .04; const x = cx + Math.cos(a) * rr, y = cy + .2 + Math.sin(a) * rr; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.restore(); } }
+    else if (C.hairStyle !== 'bald') hairMass('back');
     if (C.sideHair) [-1, 1].forEach(s => ink(g, pEl(X(s * .26), Y(.05), .045, .08, s * .2), C.sideHair, bb, { rim: false, cel: 0 }));
     if (C.hood) ink(g, S(p => { p.arc(cx, cy, HR + .065, PI * .8, PI * 2.2); p.closePath(); }), C.hood, [cx - .37, cy - .37, cx + .37, cy + .2], { fabric: true, cel: 0 });
     if (C.hat) { ink(g, S(p => { p.moveTo(cx - .2, Y(.2)); p.lineTo(cx - .17, Y(.4)); p.quadraticCurveTo(cx, Y(.43), cx + .17, Y(.4)); p.lineTo(cx + .2, Y(.2)); p.closePath(); }), C.hat, [cx - .2, Y(.43), cx + .2, Y(.2)], { fabric: true, cel: .25 }); ink(g, pEl(cx, Y(.2), .4, .055), C.hat, [cx - .4, Y(.26), cx + .4, Y(.14)], { fabric: true, cel: .3 }); }
@@ -129,6 +131,7 @@ function drawHead(g, C, f, view) {
   if (mo === 'sad') curve(g, mx - .038 * mw, my + .014, mx, my - .02, mx + .038 * mw, my + .014, MC, .009);
   if (mo === 'o') { const m = pEl(mx, my + .012, .036 * sz * mw, .052 * sz); g.fillStyle = '#4e1a34'; g.fill(m); g.save(); g.clip(m);
     g.fillStyle = '#e26c88'; g.beginPath(); g.ellipse(mx, my + .056 * sz, .032 * sz * mw, .028 * sz, 0, 0, TAU); g.fill(); g.restore(); }
+  if (C.mustache && view !== 'back') { const mc = css(C.mustache); g.fillStyle = mc; [-1, 1].forEach(sd => { if (view === 'side' && sd < 0) return; g.beginPath(); g.moveTo(mx, my - .032); g.quadraticCurveTo(mx + sd * .06 * mw, my - .052, mx + sd * .11 * mw, my - .004); g.quadraticCurveTo(mx + sd * .06 * mw, my - .022, mx, my - .012); g.closePath(); g.fill(); }); }
   // machucados (luta): f.hurt 1 = arranhão; 2 = + olho roxo e sangue na boca; 3 = + corte na testa, rosto inchado e sujo
   const hu = f.hurt ?? 0;
   if (hu > 0) { g.save(); g.clip(pC(cx, cy, HR));
@@ -142,6 +145,10 @@ function drawHead(g, C, f, view) {
   if (C.scarf) { g.save(); g.clip(pC(cx, cy, HR + .006)); const sc = S(p => { p.moveTo(cx - .36, Y(-.035)); p.quadraticCurveTo(X(L.fx), Y(-.06), cx + .36, Y(-.035)); p.lineTo(cx + .36, cy + .4); p.lineTo(cx - .36, cy + .4); p.closePath(); });
     ink(g, sc, C.scarf, [cx - .3, Y(-.04), cx + .3, cy + .3], { fabric: true, rim: false, cel: 0 }); [[-.12, -.1], [.04, -.13], [.15, -.09]].forEach(([a, bq]) => curve(g, X(a + L.fx * .5), Y(-.05), X(a + .02 + L.fx * .5), Y(bq), X(a - .02 + L.fx * .5), Y(-.27), 'rgba(0,0,0,.22)', .005)); g.restore(); }
   if (C.hairStyle === 'curly') hairMass(view);
+  if (C.hairStyle === 'slick') { const side = view === 'side' ? 1 : view === 'q3' ? .55 : 0; const cap = S(p => { p.arc(cx, cy, HR + .016, PI * (1.0 - side * .25), PI * 2.0, false);
+      p.lineTo(X(HR * .98 - side * .02), Y(.1)); p.quadraticCurveTo(X(L.fx + .12), Y(.17), X(L.fx), Y(.13)); p.quadraticCurveTo(X(L.fx - .12), Y(.17), X(-HR * (.98 - side * .3)), Y(.1 - side * .12)); p.closePath(); });
+    ink(g, cap, hairC, [cx - .36, cy - .38, cx + .36, cy + .1], { cel: .12 }); g.save(); g.clip(cap); for (let k = -5; k <= 5; k++) curve(g, X(L.fx + k * .05), Y(.15), X(L.fx + k * .06 - side * .1), Y(.27), X(L.fx + k * .04 - side * .2), Y(.36), rgba(0x6a6e74, .5), .005);
+    const hi = g.createLinearGradient(cx - .2, cy - .3, cx + .1, cy - .1); hi.addColorStop(0, 'rgba(255,255,255,.35)'); hi.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = hi; g.fillRect(cx - .4, cy - .4, .8, .3); g.restore(); }
   // Profeta: cicatriz em espiral na testa, venda com espiral bordada (cobre os olhos), chapéu campeiro de aba larga
   if (C.fscar) { g.save(); g.strokeStyle = rgba(C.fscar, .85); g.lineWidth = .007; g.lineCap = 'round'; g.beginPath(); for (let i = 0; i <= 40; i++) { const t = i / 40, a = t * 9, rr = .004 + t * .034; const x = X(L.fx * .7) + Math.cos(a) * rr, y = Y(.2) + Math.sin(a) * rr * .8; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.restore(); }
   if (C.blindfold) { g.save(); g.clip(pC(cx, cy, HR + .014)); const band = S(p => { p.moveTo(cx - .4, Y(.085)); p.quadraticCurveTo(X(L.fx), Y(.1), cx + .4, Y(.085)); p.lineTo(cx + .4, Y(-.035)); p.quadraticCurveTo(X(L.fx), Y(-.02), cx - .4, Y(-.035)); p.closePath(); });
@@ -229,6 +236,11 @@ function drawTorso(q, C) {
     const po = pRR(.4, .75, .1, .1, .02, .035); ink(q, po, mul(C.belt, 1.3), [.4, .75, .5, .85], { cel: .2 }); ink(q, pRR(.395, .745, .11, .045, .015), mul(C.belt, 1.1), [.395, .745, .505, .79], { rim: false, cel: .1 }); button(q, .45, .78, .007, '#c9a45a'); }
   if (C.loupe) { line(q, [[.23, .15], [.3, .3], [.34, .42]], '#3a2a1c', .004); q.fillStyle = 'rgba(207,238,255,.9)'; q.beginPath(); q.arc(.35, .46, .04, 0, TAU); q.fill();
     q.fillStyle = 'rgba(255,255,255,.8)'; q.beginPath(); q.ellipse(.338, .447, .012, .007, -.6, 0, TAU); q.fill(); q.strokeStyle = '#c9a040'; q.lineWidth = .012; q.beginPath(); q.arc(.35, .46, .04, 0, TAU); q.stroke(); q.strokeStyle = '#8a6420'; q.lineWidth = .004; q.beginPath(); q.arc(.35, .46, .034, 0, TAU); q.stroke(); }
+  if (C.coat) { [[0, 1], [.34, -1]].forEach(([x, sd]) => { const pnl = S(p => { p.moveTo(x + (sd > 0 ? .0 : .2), .1); p.lineTo(x + (sd > 0 ? .2 : 0), .1); p.lineTo(x + (sd > 0 ? .21 : -.01), .9); p.lineTo(x + (sd > 0 ? -.01 : .21), .9); p.closePath(); });
+      ink(q, pnl, C.coat, [x - .01, .1, x + .21, .9], { fabric: true, cel: .26 }); const ex = sd > 0 ? x + .2 : x; line(q, [[ex, .14], [ex + (sd > 0 ? .01 : -.01), .9]], css(C.coatLining ?? 0x8a1a1a), .016);
+      [.3, .42, .54, .66].forEach(y => button(q, ex - sd * .04, y, .012, '#e8c060')); line(q, [[ex - sd * .02, .3], [ex - sd * .07, .3]], '#d9a441', .006); });
+    ink(q, S(p => { p.moveTo(.13, .2); p.lineTo(.17, .02); p.lineTo(.27, .1); p.lineTo(.37, .02); p.lineTo(.41, .2); p.lineTo(.36, .16); p.lineTo(.27, .2); p.lineTo(.18, .16); p.closePath(); }), C.coat, [.13, .02, .41, .2], { fabric: true, cel: .2 });
+    line(q, [[.17, .03], [.27, .1], [.37, .03]], '#d9a441', .006); }
   // gola
   ink(q, pEl(.27, .132, .1, .046), C.collar ?? mul(shirt, 1.12), [.17, .086, .37, .178], { rim: false, cel: .1, hi: .1 });
   q.fillStyle = sk; q.beginPath(); q.ellipse(.27, .125, .062, .026, 0, 0, TAU); q.fill(); q.fillStyle = 'rgba(70,35,20,.3)'; q.beginPath(); q.ellipse(.27, .118, .06, .016, 0, 0, TAU); q.fill();
@@ -248,7 +260,7 @@ function drawForearm(q, C, s) {
   else { const fa = pCaps(.02, 0, .105, .4); ink(q, fa, sk, [0, 0, .15, .41], { cel: .16 }); curve(q, .04, .36, .07, .37, .1, .36, rgba(0x8a4a2a, .35), .004); }
 }
 function drawHandSmall(q, C, s) {
-  const sk = css(C.skin), tx = s > 0 ? .02 : .14;
+  const sk = css(C.gloves ?? C.skin), tx = s > 0 ? .02 : .14;
   const palm = pEl(.08, .075, .06, .07), th = pEl(tx, .06, .023, .042, s * .5);
   const fingers = [.048, .07, .092, .114].map((x, i) => pCaps(x - .012, .1, .024, .05 - Math.abs(i - 1.5) * .006));
   ink(q, [palm, th, ...fingers], sk, [0, 0, .16, .18], { cel: .18 });
@@ -331,6 +343,9 @@ export function makeHuman(o = {}) {
     ink(q, sk, C.skirt, [0, 0, .76, .62], { fabric: true, cel: .24 }); q.save(); q.clip(sk);
     [.2, .3, .38, .46, .56].forEach((x, i) => line(q, [[x + (i - 2) * .01, .05], [x + (i - 2) * .05, .6]], 'rgba(0,0,0,.2)', .005));
     q.fillStyle = 'rgba(232,200,138,.9)'; q.beginPath(); q.moveTo(.0, .54); q.quadraticCurveTo(.38, .59, .76, .54); q.lineTo(.76, .62); q.lineTo(0, .62); q.fill(); stitch(q, S(p => { p.moveTo(.02, .55); p.quadraticCurveTo(.38, .6, .74, .55); }), 'rgba(0,0,0,.3)'); q.restore(); }, .012);
+  if (C.coat) H.coatTails = part(hips, .82, .98, .41, .06, (q) => { [[.0, 1], [.47, -1]].forEach(([x, sd]) => { const t = S(p => { p.moveTo(x + .05, 0); p.lineTo(x + .33, 0); p.lineTo(x + (sd > 0 ? .3 : .35), .96); p.lineTo(x + (sd > 0 ? -.02 : .03), .96); p.closePath(); });
+      ink(q, t, C.coat, [x - .02, 0, x + .35, .96], { fabric: true, cel: .26 }); const ex = sd > 0 ? x + .3 : x + .05; line(q, [[ex, .02], [ex + sd * .0, .95]], css(C.coatLining ?? 0x8a1a1a), .03);
+      line(q, [[x - .01, .93], [x + .34, .93]], '#d9a441', .01); line(q, [[x + .16, .1], [x + .16 - sd * .02, .9]], 'rgba(0,0,0,.2)', .005); }); }, -.012);
   const neck = group(spine, [0, .72, .02]); H.neck = neck;
   const head = group(neck, [0, .31, 0]); H.head = head;
   H.headMat = new THREE.MeshBasicMaterial({ alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide });

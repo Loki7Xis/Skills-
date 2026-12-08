@@ -835,3 +835,9 @@ window.POSTFX = ({ u, d, id }) => {
   if (['patio', 'bar'].includes(ACT) && SETS[ACT].visible) LIVE6.forEach(k => contactShadow(k, CH[k], laid.has(CH[k])));
   if (FR.bars) FR.ov.push(() => bars(FR.bars));
 };
+
+// ---- reaproveitado pela Parte 7 (import dinâmico) ----
+export function setAct(a) { ACT = a; }
+export { goldSpin, gsAt, giroLayer, GOLDP, PHI, bands, goldArm, mangaHit, zig, dustBurst, heartbeat, irisMask, sepiaPaper, engravedSpiral, twoShot, faceCam, ballCam, fwdOf,
+  seq, seqV, breathe, mixP, upper, GUARD_D, HOLD_D, WIND_D, REL_D, FOLL_D, LWIND_D, LREL_D, CATCH_D, SLIDE_D, RUN_D, RUN, READY, HURT, KNEE1, LIE, THROW, STRIKE,
+  pulse, sqz, armSmear, contactShadow, groundFix, layDown, lay, daviAt, kaelAt, davi, kael, placeSph, SPH, SPR, sphScreen, handD, scr, BOLA, KST, KR, stoneFly, faceTo, horse2, putH, rideOn, spirit };
