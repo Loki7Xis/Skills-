@@ -36,7 +36,7 @@ if (mode === 'preview') {
   const fps = +(args[0] || 30), start = +(args[1] || 0), end = Math.min(+(args[2] || total), total), out = args[3] || path.join(ROOT, 'build/video.mp4');
   const n0 = Math.round(start * fps), n1 = Math.round(end * fps);
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
-    '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+    '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-g', '30', '-pix_fmt', 'yuv420p', '-movflags', 'frag_keyframe+empty_moov', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   const tStart = Date.now();
   for (let n = n0; n < n1; n++) {
     // recarrega a página a cada 250 quadros: o Chromium acumula memória de GPU e cai em renders longos
