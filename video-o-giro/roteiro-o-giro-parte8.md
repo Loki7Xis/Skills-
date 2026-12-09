@@ -1,4 +1,4 @@
-# O Giro, Parte 8 (final): "Rotação Infinita" (roteiro v1, para aprovação)
+# O Giro, Parte 8 (final): "Rotação Infinita" (roteiro v2, para aprovação)
 
 **Formato:** vertical 1080×1920, cerca de 4:00 (cerca de 1:50 de fala + 2:10 de luta e imagem pura), narração ElevenLabs (mesma voz), legendas de 1 a 3 palavras.
 **Fórmula do final:** gancho "E se tu…" → a queda dentro do Olho → luta em gravidade torta, com o tempo parado ficando cada vez maior → "Na real": um giro sem atrito não para nunca (os pulsares) → o último Golden Spin e a **morte do Davi** → a **Rotação Infinita** do Kael, guiada pelo **contorno do Davi feito de giro** → o Wallace preso no próprio "para sempre" → epílogo.
@@ -91,7 +91,8 @@ O problema das lutas anteriores: os personagens andavam em linha reta para frent
 |---|---|---|---|
 | 30 | (sem fala, cerca de 3 s) | O Wallace entra no anel de luz do centro, mancando, o braço velho pendurado. | Grave fundo. |
 | 31 | "'Agora o mundo vai esperar por mim. Pra sempre.'" | De baixo para cima, contra o anel de luz, ele levanta a bengala. | Silêncio total antes. |
-| 32 | "O Kael levantou a mão." | Close na ponta do dedo do Kael: a unha começa a girar, **toda dourada** pela primeira vez, sem vermelho. | Zumbido fino subindo. |
+| 32 | (sem fala, cerca de 3 s) | **Plano-quadro de mangá (referência do usuário):** o Kael, ferido e sangrando, **caindo de costas em diagonal** entre as ilhas; o braço estendido **direto para a câmera** em escorço extremo, a mão aberta enorme em primeiro plano. **Anéis de rotação dourados sobem em espiral pelo braço** até a ponta do dedo; **retângulos áureos** (quadrados girando em espiral de 137,5°) se abrem em volta do corpo; respingos de sangue e neve no ar; fundo violeta com faixas de luz. Onomatopeia grande vermelha na diagonal. **Atrás dele, enorme e translúcido, o contorno do Davi** feito de linhas de giro, debruçado sobre ele com a mão sobre a dele. | Zumbido fino subindo, coração. |
+| 32b | "'Obrigado… Davi.'" | **Dois painéis em diagonal:** à esquerda, close do rosto do Kael, sangue na testa, uma lágrima e um sorriso; à direita, em sépia, o Davi sorrindo de chapéu (Parte 1). A unha na ponta do dedo começa a girar, **toda dourada** pela primeira vez, sem vermelho. | Silêncio, só o zumbido. Legenda grande. |
 | 33 | (sem fala, cerca de 2 s) | A bengala bate. O contador: **20… 60… ∞.** | Som do usuário, mais grave e mais longo. |
 | 34 | (sem fala, cerca de 4 s) | **O tempo para para sempre.** O funil inteiro congela: neve, ilhas, luz, o Kael com a mão estendida. Tudo azul. **Silêncio absoluto.** | Nenhum som. |
 | 35 | "Mas um giro perfeito carrega o próprio tempo." | Na ponta do dedo congelado do Kael, **uma coisa se mexe**: a unha dourada, girando. Ela se solta e avança. | Um "tic". Depois o zumbido. |
@@ -121,6 +122,9 @@ O problema das lutas anteriores: os personagens andavam em linha reta para frent
 
 ## Regras do Giro respeitadas
 
+- **"Obrigado, Davi":** fala do Kael antes do disparo final (pedido do usuário, homenagem ao "Arigato, Gyro").
+
+
 - O giro nasce na mão; esferas e pedras são **arremessadas**; a unha é **disparada** da ponta do dedo.
 - Sem feixe de energia: o rastro da unha é uma linha fina com anéis de rotação, como na Parte 7.
 - **Sem Stand:** o contorno do Davi é feito só das linhas do giro, **não luta**, só guia a mão, e se desfaz depois do disparo.
@@ -133,6 +137,7 @@ O problema das lutas anteriores: os personagens andavam em linha reta para frent
 - **Profundidade:** três planos de ilhas em velocidades diferentes, neblina entre elas, flocos em primeiro plano desfocados.
 - **Tempo parado:** azul-acinzentado com leve negativo; neve congelada com brilho; **só o giro fica dourado** dentro do tempo parado (o grande contraste visual do final).
 - **Lutas:** tudo da seção "Coreografia nova", mais quadros de impacto de uma cor só, borrão nos braços, sombras de contato, poeira e neve levantando em cada pouso.
+- **A cena do Kael ("Obrigado, Davi"), pedido do usuário com referência do mangá:** a mais épica da série. Composição em diagonal, corpo caindo, mão em escorço gigante vindo para a câmera, anéis de rotação em espiral subindo pelo braço, retângulos áureos girando em volta, sangue e neve suspensos, quadros de mangá inclinados, o contorno do Davi enorme atrás. Tudo no visual da série: **anéis dourados** (não azuis), **sem estrelas**, sem copiar roupa nem personagem; só a energia da página.
 - **Morte do Davi:** sem sangue exagerado; a força está na mão soltando a esfera e na esfera parando de girar.
 - **Som:** música cresce do ato 1 ao 3; **silêncio total** no tempo parado infinito; só o zumbido da unha; o som do tempo parado **invertido** quando o Wallace some.
 - **Revisão obrigatória** antes do render final (poderes fora do lugar, câmeras dentro de objetos, personagens atravessando chão ou ilha, texto em cima de rosto).
