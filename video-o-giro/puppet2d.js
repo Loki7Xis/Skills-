@@ -34,6 +34,7 @@ function ink(g, shapes, color, bb, { fabric = false, rim = true, lw = LW, cel = 
   if (KS && rim) { g.strokeStyle = KS.rimAll ?? 'rgba(255,226,170,.85)'; g.lineWidth = lw * 1.5; shapes.forEach(s => g.stroke(s)); ol = false; }
   if (rim) { g.save(); g.beginPath(); g.rect(x0 - .1, y0 - .1, w * .4 + .1, h * .75 + .1); g.clip(); g.strokeStyle = 'rgba(255,236,190,.95)'; g.lineWidth = lw * (KS ? 2.8 : 2.2); shapes.forEach(s => g.stroke(s)); g.restore(); }
   if (ol) { g.strokeStyle = 'rgba(40,26,20,.22)'; g.lineWidth = lw * .9; shapes.forEach(s => g.stroke(s)); }
+  if (KS) fabric = false;
   const col = typeof color === 'string' ? color : css(color);
   shapes.forEach(s => { g.save(); g.fillStyle = col; g.fill(s); g.clip(s);
     if (fabric) { g.save(); g.scale(1 / P, 1 / P); g.fillStyle = noisePat(g); g.fillRect((x0 - .1) * P, (y0 - .1) * P, (w + .2) * P, (h + .2) * P); g.restore(); }
@@ -43,9 +44,9 @@ function ink(g, shapes, color, bb, { fabric = false, rim = true, lw = LW, cel = 
     g.restore(); });
 }
 
-const line = (g, pts, color = 'rgba(60,30,15,.45)', w = .004, dash = null) => { g.save(); g.strokeStyle = color; g.lineWidth = w; g.lineCap = 'round'; if (dash) g.setLineDash(dash); g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.restore(); };
-const curve = (g, x0, y0, cx, cy, x1, y1, color = 'rgba(60,30,15,.4)', w = .004, dash = null) => { g.save(); g.strokeStyle = color; g.lineWidth = w; g.lineCap = 'round'; if (dash) g.setLineDash(dash); g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cx, cy, x1, y1); g.stroke(); g.restore(); };
-const stitch = (g, p, color = 'rgba(255,240,210,.35)') => { g.save(); g.strokeStyle = color; g.lineWidth = .0035; g.setLineDash([.012, .009]); g.stroke(p); g.restore(); };
+const line = (g, pts, color = 'rgba(60,30,15,.45)', w = .004, dash = null) => { if (KS && color === 'rgba(60,30,15,.45)') return; g.save(); g.strokeStyle = color; g.lineWidth = w; g.lineCap = 'round'; if (dash) g.setLineDash(dash); g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.restore(); };
+const curve = (g, x0, y0, cx, cy, x1, y1, color = 'rgba(60,30,15,.4)', w = .004, dash = null) => { if (KS && (color === 'rgba(60,30,15,.4)' || color === 'rgba(60,30,15,.35)' || color === 'rgba(0,0,0,.2)')) return; g.save(); g.strokeStyle = color; g.lineWidth = w; g.lineCap = 'round'; if (dash) g.setLineDash(dash); g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cx, cy, x1, y1); g.stroke(); g.restore(); };
+const stitch = (g, p, color = 'rgba(255,240,210,.35)') => { if (KS) return; g.save(); g.strokeStyle = color; g.lineWidth = .0035; g.setLineDash([.012, .009]); g.stroke(p); g.restore(); };
 const button = (g, x, y, r = .011, col = '#d9c08a') => { g.save(); g.fillStyle = col; g.strokeStyle = 'rgba(40,26,20,.35)'; g.lineWidth = .003; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.stroke();
   g.fillStyle = 'rgba(0,0,0,.45)'; [[-.35, -.35], [.35, -.35], [-.35, .35], [.35, .35]].forEach(([a, b]) => { g.beginPath(); g.arc(x + a * r, y + b * r, r * .18, 0, TAU); g.fill(); }); g.restore(); };
 
@@ -190,18 +191,18 @@ function kHair(g, C, view, L, cx, cy, X, Y, r) {
     ink(g, sh, hc, bb, { cel: .12 }); hiArc(sh[0]); return; }
   const fx = L.fx, back = PI * (1.0 - sd * .42), shapes = [];
   // calota: do lado de trás (em perfil desce mais) até a testa
-  shapes.push(S(p => { p.arc(cx - sd * .02, cy - .005, R0, back, PI * 2.0 + (sd ? 0 : .02)); const yF = C.hairStyle === 'bowl' || C.hairStyle === 'bun' ? .1 : .2;
+  shapes.push(S(p => { p.arc(cx - sd * .02, cy - .005, R0, back, PI * 2.0 + (sd ? 0 : .02)); const yF = C.hairStyle === 'bowl' || C.hairStyle === 'bun' ? .1 : .15;
     p.lineTo(X(HR * .96), Y(yF - .02)); p.quadraticCurveTo(X(fx + .1), Y(yF + .03), X(fx), Y(yF)); p.quadraticCurveTo(X(fx - .14), Y(yF + .03), X(-HR * (.98 - sd * .1)), Y(yF - .06 - sd * .14)); p.closePath(); }));
   if (sd) shapes.push(pEl(X(-HR * .8 + .02), Y(-.02), .09, .16, .3));
   if (C.hairStyle === 'messy') {   // mechas caindo na testa e espetadas nas laterais
-    for (let k = 0; k < 6; k++) { const x = X(fx - .17 + k * .068), y = Y(.22 - Math.abs(k - 2.5) * .006), tip = .04 + r() * .03, lean = (k - 2.5) * .012 + sd * .02;
-      shapes.push(S(p => { p.moveTo(x - .045, y + .0); p.quadraticCurveTo(x - .02, y + tip * .6, x + lean, y + tip); p.quadraticCurveTo(x + .02, y + tip * .4, x + .045, y); p.closePath(); })); }
-    for (let k = 0; k < 7; k++) { const a = PI * (1.02 + k / 6 * .96) - sd * .3, ox = cx + Math.cos(a) * R0, oy = cy + Math.sin(a) * R0, nx = Math.cos(a), ny = Math.sin(a), L2 = .06 + r() * .05;
+    for (let k = 0; k < 5; k++) { const x = X(fx - .2 + k * .1), y = Y(.17 - Math.abs(k - 2) * .01), tip = .1 + r() * .05, lean = (k - 2) * .025 + sd * .03;
+      shapes.push(S(p => { p.moveTo(x - .065, y + .0); p.quadraticCurveTo(x - .05, y + tip * .7, x + lean, y + tip); p.quadraticCurveTo(x + .05, y + tip * .5, x + .065, y); p.closePath(); })); }
+    for (let k = 0; k < 7; k++) { const a = PI * (1.12 + k / 6 * .76) - sd * .3, ox = cx + Math.cos(a) * R0, oy = cy + Math.sin(a) * R0, nx = Math.cos(a), ny = Math.sin(a), L2 = .035 + r() * .03;
       shapes.push(S(p => { p.moveTo(ox - ny * .05, oy + nx * .05); p.quadraticCurveTo(ox + nx * L2 * .5 + .02, oy + ny * L2 * .5, ox + nx * L2 + ny * .03, oy + ny * L2 - nx * .03); p.lineTo(ox + ny * .05, oy - nx * .05); p.closePath(); })); }
-    if (!sd || sd < 1) [-1, 1].forEach(s2 => { if (sd && s2 > 0) return; shapes.push(S(p => { const x = X(s2 * HR * .95 - sd * .05); p.moveTo(x, Y(.12)); p.quadraticCurveTo(x - s2 * .03, Y(-.02), x - s2 * .0 + s2 * .02, Y(-.12)); p.quadraticCurveTo(x + s2 * .03, Y(0), x + s2 * .04, Y(.12)); p.closePath(); })); }); }
+    if (!sd || sd < 1) [-1, 1].forEach(s2 => { if (sd && s2 > 0) return; shapes.push(S(p => { const x = X(s2 * HR * .97 - sd * .05); p.moveTo(x - s2 * .08, Y(.18)); p.quadraticCurveTo(x - s2 * .04, Y(-.04), x + s2 * .0, Y(-.24)); p.quadraticCurveTo(x + s2 * .06, Y(-.04), x + s2 * .06, Y(.18)); p.closePath(); })); }); }
   if (C.hairStyle === 'bun') shapes.push(pC(cx - sd * .12, cy - HR * .98, .12));
   ink(g, shapes, hc, bb, { cel: .14 });
-  hiArc(shapes[0]);
+  if (C.hairStyle !== 'messy') hiArc(shapes[0]);
   if (C.hairStyle === 'bun') { curve(g, X(fx), Y(.27), X(fx - .1), Y(.2), X(-HR * .9), Y(.1), 'rgba(0,0,0,.18)', .005); curve(g, X(fx), Y(.27), X(fx + .1), Y(.2), X(HR * .9), Y(.1), 'rgba(0,0,0,.18)', .005); }
   if (C.hairStyle === 'messy') { g.save(); g.clip(shapes[0]); for (let k = -4; k <= 4; k++) curve(g, X(fx + k * .05), Y(.16), X(fx + k * .06 - sd * .08), Y(.26), X(fx + k * .04 - sd * .14), Y(.34), 'rgba(0,0,0,.16)', .006); g.restore(); }
 }
@@ -217,8 +218,8 @@ function headTex(C, f, view) {
 function drawTorso(q, C) {
   const shirt = C.shirt, W = .54, sk = css(C.skin);
   // pescoço
-  ink(q, pRR(.215, 0, .11, .19, .02), sk, [.215, 0, .325, .19], { rim: false, cel: .1 });
-  q.fillStyle = 'rgba(70,35,20,.38)'; q.beginPath(); q.ellipse(.27, .02, .072, .038, 0, 0, TAU); q.fill();
+  if (!C.k) { ink(q, pRR(.215, 0, .11, .19, .02), sk, [.215, 0, .325, .19], { rim: false, cel: .1 });
+  q.fillStyle = 'rgba(70,35,20,.38)'; q.beginPath(); q.ellipse(.27, .02, .072, .038, 0, 0, TAU); q.fill(); }
   // corpo da camisa
   const body = pRR(.01, .1, .52, .76, .15, .05);
   ink(q, body, shirt, [.01, .1, .53, .86], { fabric: true, cel: .2 });
@@ -281,6 +282,7 @@ function drawTorso(q, C) {
     ink(q, S(p => { p.moveTo(.13, .2); p.lineTo(.17, .02); p.lineTo(.27, .1); p.lineTo(.37, .02); p.lineTo(.41, .2); p.lineTo(.36, .16); p.lineTo(.27, .2); p.lineTo(.18, .16); p.closePath(); }), C.coat, [.13, .02, .41, .2], { fabric: true, cel: .2 });
     line(q, [[.17, .03], [.27, .1], [.37, .03]], '#d9a441', .006); }
   // gola
+  if (C.k) return;
   ink(q, pEl(.27, .132, .1, .046), C.collar ?? mul(shirt, 1.12), [.17, .086, .37, .178], { rim: false, cel: .1, hi: .1 });
   q.fillStyle = sk; q.beginPath(); q.ellipse(.27, .125, .062, .026, 0, 0, TAU); q.fill(); q.fillStyle = 'rgba(70,35,20,.3)'; q.beginPath(); q.ellipse(.27, .118, .06, .016, 0, 0, TAU); q.fill();
   stitch(q, pEl(.27, .132, .086, .036), 'rgba(0,0,0,.25)');
@@ -300,6 +302,9 @@ function drawForearm(q, C, s) {
 }
 function drawHandSmall(q, C, s) {
   const sk = css(C.gloves ?? C.skin), tx = s > 0 ? .02 : .14;
+  if (C.k) {   // mão de luva: palma arredondada com dedos juntos e polegar
+    ink(q, [pRR(.035, .01, .09, .14, .045, .04), pEl(tx + (s > 0 ? .01 : -.01), .07, .022, .04, s * .4)], sk, [0, 0, .16, .18], { cel: .12 });
+    [.06, .08, .1].forEach(x => line(q, [[x, .11], [x, .145]], rgba(0x8a4a2a, .35), .003)); return; }
   const palm = pEl(.08, .075, .06, .07), th = pEl(tx, .06, .023, .042, s * .5);
   const fingers = [.048, .07, .092, .114].map((x, i) => pCaps(x - .012, .1, .024, .05 - Math.abs(i - 1.5) * .006));
   ink(q, [palm, th, ...fingers], sk, [0, 0, .16, .18], { cel: .18 });
@@ -406,13 +411,12 @@ function makeHuman0(o = {}) {
   const L = arm(1), R = arm(-1);
   Object.assign(H, { lsh: L.sh, lel: L.el, lwr: L.wr, ltip: L.tip, rsh: R.sh, rel: R.el, rwr: R.wr, rtip: R.tip });
   if (C.k) {   // membros em tubo mais finos, mãos grandes, cabeça um pouco maior
-    [H.lsh, H.rsh, H.lel, H.rel].forEach(j => j.children.forEach(m => { if (m.isMesh) m.scale.x = .78; }));
+    [H.lsh, H.rsh, H.lel, H.rel].forEach(j => j.children.forEach(m => { if (m.isMesh) m.scale.x = .95; }));
     [H.lwr, H.rwr].forEach(j => j.children.forEach(m => { if (m.isMesh) m.scale.setScalar(1.05); }));
-    [H.lhip, H.rhip, H.lkn, H.rkn].forEach(j => j.children.forEach(m => { if (m.isMesh && m !== H.shoes[0] && m !== H.shoes[1]) m.scale.x = .82; }));
-    H.torso.scale.x = .86; H.kStretch = 1.2; }
+    [H.lhip, H.rhip, H.lkn, H.rkn].forEach(j => j.children.forEach(m => { if (m.isMesh && m !== H.shoes[0] && m !== H.shoes[1]) m.scale.x = 1.05; }));
+    H.torso.scale.x = .92; H.kStretch = 1.14; }
   if (C.scale) g.scale.set(...(Array.isArray(C.scale) ? C.scale : [C.scale, C.scale, C.scale]));
-  if (H.kStretch) { g.scale.y *= H.kStretch; H.head.scale.set(.86, .86 / H.kStretch, .86); H.head.position.y -= .09;
-    [H.lkn, H.rkn, H.lel, H.rel].forEach(j => j.children.forEach(m => { if (m.isMesh && Math.abs(m.geometry.parameters.width - m.geometry.parameters.height) < .001) m.visible = false; })); }
+  if (H.kStretch) { g.scale.y *= H.kStretch; H.head.scale.set(1.0, 1.0 / H.kStretch, 1.0); H.head.position.y -= .2; }
   H.mats = []; g.traverse(m => { if (m.isMesh) H.mats.push(m.material); });
   H.tex = { torso: { front: H.torso.material.map }, shoe: { front: H.shoes[0].material.map } };
   H.texFor = (kind, view) => withK(C, () => texFor0(kind, view));
