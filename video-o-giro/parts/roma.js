@@ -144,8 +144,123 @@ export function buildRoma(G) {
   for (let c = 0; c < 5; c++) { const z = 5 - c * 9, pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16; pts.push(new THREE.Vector3(-4 + t * 8, 8.6 + c * .3 - Math.sin(t * PI) * .7, z + t * 2)); } S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x141010 }))); }
   // vasos de planta e plantas no chão
   for (let i = 0; i < 5; i++) { const sd = i % 2 ? 1 : -1, z = 4 - i * 5.5; cyl(.25, .2, .45, toon(0xb85a32), { pos: [sd * 3.3, .22, z], parent: S, ol: true, olt: .01 }, 12); mesh(new THREE.SphereGeometry(.38, 12, 8), toon(0x3f7a34), { pos: [sd * 3.3, .7, z], scale: [1, 1.2, 1], parent: S }); }
+  buildCity(G, S, R);
   lights(S, { hemi: [0xffd8b8, 0x6a4a5a, .6], dir: [0xffb070, .9], dpos: [-3, 9, -30], box: 14, target: [0, 0, -6] });
   S.dust = makeParticles({ n: 220, size: .035, color: 0xffd8a0, box: [8, 6, 24], vel: [.04, .06, 0], wob: .2, opacity: .45, add: true, seed: 17 }); S.add(S.dust);
   S.update = (t) => { S.dust.update(t, [0, 3, -6]); S.bulbs.forEach((b, i) => b.material.opacity = .5 + .15 * Math.sin(t * 3 + i)); S.water.scale.y = 1 + Math.sin(t * 30) * .03; S.pigeons.forEach((p, i) => { p.children[1].position.y = .2 + Math.max(0, Math.sin(t * 5 + i * 2)) * .03; p.rotation.y += 0; }); };
   return S;
+}
+
+// =====================================================================
+// A CIDADE DE ROMA EM VOLTA DO BECO (vista do alto na abertura): quarteirões fechados com pátio interno em grade irregular,
+// ruas contínuas (nenhuma termina no vazio), telhados de telha em quatro águas, chaminés, terraços com plantas, antenas,
+// o rio Tibre com muralhas, plátanos e pontes em arco, e os marcos: basílica com cúpula e colunata, Panteão, Coliseu,
+// praça alongada com obelisco e fontes, monumento branco, colina com pinheiros-mansos. Janelas acesas ao entardecer.
+// =====================================================================
+function buildCity(G, S, R) {
+  const { THREE, PI, canvasTex, mesh, group, toon, basic, box, cyl } = G;
+  const TAU = PI * 2, M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), C = new THREE.Color();
+  const city = group(S); S.city = city;
+  // fachada genérica (tons neutros; a cor vem por instância) + mapa das janelas acesas
+  const fac = canvasTex(256, 512, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${R() > .5 ? '255,255,255' : '120,90,70'},${.05 + R() * .08})`; g.beginPath(); g.ellipse(R() * w, R() * h, 20 + R() * 60, 15 + R() * 40, 0, 0, TAU); g.fill(); }
+    g.fillStyle = 'rgba(255,250,240,.9)'; g.fillRect(0, 8, w, 10); for (let f = 0; f < 5; f++) for (let i = 0; i < 4; i++) { const x = 18 + i * 60, y = 40 + f * 92; g.fillStyle = '#efe6d6'; g.fillRect(x - 5, y - 5, 42, 66); g.fillStyle = '#2a2430'; g.fillRect(x, y, 32, 56); g.fillStyle = '#3e6a4a'; g.fillRect(x - 12, y, 10, 56); g.fillRect(x + 34, y, 10, 56); g.fillStyle = '#efe6d6'; g.fillRect(x - 8, y + 58, 48, 6); }
+    g.fillStyle = 'rgba(70,40,30,.35)'; g.fillRect(0, h - 40, w, 40); g.fillStyle = '#3a2418'; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(30 + i * 80, h); g.lineTo(30 + i * 80, h - 30); g.arc(50 + i * 80, h - 30, 20, PI, TAU); g.lineTo(70 + i * 80, h); g.fill(); } });
+  const facE = canvasTex(256, 512, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); for (let f = 0; f < 5; f++) for (let i = 0; i < 4; i++) if (R() > .58) { g.fillStyle = R() > .5 ? '#ffcf7a' : '#ffb85a'; g.fillRect(18 + i * 60, 40 + f * 92, 32, 56); } });
+  const PAL = [0xd9a35a, 0xc7663e, 0xe09a7a, 0xe6c27a, 0xb8583a, 0xd88a5a, 0xe8b46a, 0xd47a52, 0xf0c890, 0xc89060];
+  const bodyMat = new THREE.MeshToonMaterial({ map: fac, emissiveMap: facE, emissive: 0xffffff, emissiveIntensity: .85, gradientMap: toon(0).gradientMap });
+  const roofMat = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: toon(0).gradientMap });
+  const B = [], YARD = [];   // prédios [x, z, w, d, h] e pátios
+  // ---- grade de quarteirões (células de 34 m, ruas de 8 m), sem invadir o beco, a praça da igreja nem o rio ----
+  const riverX = (z) => 105 + 22 * Math.sin(z / 110) + 10 * Math.sin(z / 47);
+  const inRiver = (x, z, pad = 0) => Math.abs(x - riverX(z)) < 30 + pad;
+  const busy = []; const reserve = (x0, z0, x1, z1) => busy.push([x0, z0, x1, z1]);
+  reserve(-12, -70, 12, 24);                        // beco + igreja + rua de entrada
+  reserve(162, -66, 218, 2); reserve(134, 12, 186, 138);   // Panteão / praça alongada
+  reserve(286, -248, 394, -152); reserve(242, -108, 328, -72); // Coliseu / monumento branco
+  reserve(-232, -420, -68, -236);                   // basílica e colunata
+  const free = (x0, z0, x1, z1) => !busy.some(([a, b, c, d]) => x0 < c && x1 > a && z0 < d && z1 > b);
+  for (let gx = -13; gx <= 13; gx++) for (let gz = -13; gz <= 6; gz++) {
+    const X0 = gx >= 0 ? 16 + gx * 34 : -16 + (gx + 1) * 34 - 26, Z0 = 20 + gz * 34, X1 = X0 + 26, Z1 = Z0 + 26, mx = (X0 + X1) / 2, mz = (Z0 + Z1) / 2;
+    if (!free(X0, Z0, X1, Z1)) continue; if (inRiver(mx, mz, 10)) continue; if (Math.hypot(mx, mz + 100) > 520) continue;
+    // quarteirão: prédios ao longo das 4 bordas, pátio no meio
+    const hBase = mx < -180 ? 9 : 13; const side = (ax, az, len, dirx, dirz, nrm) => { let t = 0; while (t < len - 2) { const L = Math.min(len - t, 7 + R() * 6), dep = 8 + R() * 3, H = hBase + R() * 9;
+        const px = ax + dirx * (t + L / 2) + nrm[0] * dep / 2, pz = az + dirz * (t + L / 2) + nrm[1] * dep / 2; B.push([px, pz, dirx ? L : dep, dirx ? dep : L, H]); t += L; } };
+    side(X0, Z0, 26, 1, 0, [0, 1]); side(X0, Z1, 26, 1, 0, [0, -1]); side(X0, Z0 + 8, 10, 0, 1, [1, 0]); side(X1, Z0 + 8, 10, 0, 1, [-1, 0]); YARD.push([mx, mz]);
+  }
+  // ---- prédios (corpo + telhado em quatro águas + chaminés), tudo instanciado ----
+  const bodies = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), bodyMat, B.length); bodies.castShadow = false; bodies.receiveShadow = false;
+  const rg = new THREE.ConeGeometry(.7072, 1, 4, 1); rg.rotateY(PI / 4); rg.translate(0, .5, 0);
+  const roofs = new THREE.InstancedMesh(rg, roofMat, B.length); roofs.castShadow = false;
+  const chim = new THREE.InstancedMesh(new THREE.BoxGeometry(.6, 1.4, .6), toon(0xb8a080), B.length * 2); chim.castShadow = false;
+  const terr = new THREE.InstancedMesh(new THREE.SphereGeometry(.6, 6, 5), toon(0x4a7a3a), B.length); terr.castShadow = false; let nc = 0, nt = 0;
+  B.forEach(([x, z, w, d, h], i) => { M4.compose(V.set(x, h / 2, z), Q.identity(), SC.set(w, h, d)); bodies.setMatrixAt(i, M4); C.setHex(PAL[Math.floor(R() * PAL.length)]); bodies.setColorAt(i, C);
+    const flat = R() < .18; M4.compose(V.set(x, h, z), Q.identity(), SC.set(w * 1.06, flat ? .3 : 2.2 + R() * 1.4, d * 1.06)); roofs.setMatrixAt(i, M4); C.setHSL(.03 + R() * .03, .55, .36 + R() * .1); roofs.setColorAt(i, C);
+    for (let k = 0; k < 2; k++) { M4.compose(V.set(x + (R() - .5) * w * .6, h + 1.4, z + (R() - .5) * d * .6), Q.identity(), SC.set(1, 1, 1)); chim.setMatrixAt(nc++, M4); }
+    if (flat) for (let k = 0; k < 3; k++) { M4.compose(V.set(x + (R() - .5) * w * .7, h + .6, z + (R() - .5) * d * .7), Q.identity(), SC.setScalar(.8 + R())); terr.setMatrixAt(nt++, M4); } });
+  chim.count = nc; terr.count = nt; city.add(bodies, roofs, chim, terr);
+  { const yt = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), toon(0x4f7f3a), YARD.length * 2); yt.castShadow = false; let n = 0; YARD.forEach(([x, z]) => { for (let k = 0; k < 2; k++) { M4.compose(V.set(x + (k - .5) * 4, 5, z + (R() - .5) * 3), Q.identity(), SC.set(3.2, 2.6, 3.2)); yt.setMatrixAt(n++, M4); } }); city.add(yt); }
+  // ---- chão: ruas de pedra por toda parte (nenhum vazio) ----
+  const stT = canvasTex(512, 512, (g, w) => { g.fillStyle = '#8a7868'; g.fillRect(0, 0, w, w); for (let i = 0; i < 1400; i++) { const c = 110 + R() * 30 | 0; g.fillStyle = `rgb(${c + 8},${c + 2},${c - 4})`; g.fillRect(R() * w, R() * w, 6 + R() * 6, 6 + R() * 6); } });
+  stT.wrapS = stT.wrapT = THREE.RepeatWrapping; stT.repeat.set(140, 140);
+  mesh(new THREE.PlaneGeometry(1400, 1400), toon(0xffffff, { map: stT }), { rot: [-PI / 2, 0, 0], pos: [0, -.02, -100], parent: city, shadow: false });
+  // ---- o Tibre: água, muralhas, plátanos e pontes ----
+  { const pts = []; for (let z = -620; z <= 420; z += 10) pts.push(z); const n = pts.length;
+    const wg = new THREE.BufferGeometry(), pos = [], idx = []; pts.forEach((z, i) => { const x = riverX(z); pos.push(x - 22, .2, z, x + 22, .2, z); if (i < n - 1) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); });
+    wg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); wg.setIndex(idx); wg.computeVertexNormals();
+    S.river = new THREE.Mesh(wg, new THREE.MeshPhongMaterial({ color: 0x3f7a80, specular: 0xffe0b0, shininess: 120, emissive: 0x12302e })); city.add(S.river);
+    const wall = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), toon(0xd8c8a0), n * 2), tree = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), toon(0x4a7a34), n * 2), trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.25, .3, 1, 6), toon(0x6a5a44), n * 2); let k = 0, kt = 0;
+    pts.forEach((z, i) => { if (i === n - 1) return; const x = riverX(z), x2 = riverX(z + 10), a = Math.atan2(x2 - x, 10); [-1, 1].forEach(sd => { M4.compose(V.set(x + sd * 23, 1.5, z + 5), Q.setFromAxisAngle(V.clone().set(0, 1, 0), a), SC.set(2, 7, 10.4)); wall.setMatrixAt(k++, M4);
+        if (i % 2 === 0) { M4.compose(V.set(x + sd * 28, 8, z + 5), Q.identity(), SC.set(3.4, 3, 3.4)); tree.setMatrixAt(kt, M4); M4.compose(V.set(x + sd * 28, 3, z + 5), Q.identity(), SC.set(1, 6, 1)); trunk.setMatrixAt(kt++, M4); } }); });
+    wall.count = k; tree.count = kt; trunk.count = kt; [wall, tree, trunk].forEach(m => { m.castShadow = false; city.add(m); });
+    // pontes em arco (travertino), com balaustrada e postes
+    [-260, -60, 120, 300].forEach(z => { const x = riverX(z), br = group(city, [x, 0, z]); box(60, 1.4, 9, toon(0xe0d0b0), { pos: [0, 7.2, 0], parent: br, shadow: false }); [-1, 1].forEach(sd => box(60, 1.1, .5, toon(0xe8dcc0), { pos: [0, 8.4, sd * 4.3], parent: br, shadow: false }));
+      for (let a = 0; a < 3; a++) { const ax = -16 + a * 16; mesh(new THREE.TorusGeometry(6, 1.3, 6, 16, PI), toon(0xd8c8a0), { pos: [ax, 1, 0], scale: [1, 1, 3.4], parent: br, shadow: false }); box(3, 8, 9, toon(0xd8c8a0), { pos: [ax + 8, 3.5, 0], parent: br, shadow: false }); }
+      for (let l = 0; l < 6; l++) [-1, 1].forEach(sd => { cyl(.12, .12, 3.4, toon(0x1a1a1a), { pos: [-25 + l * 10, 9.6, sd * 4.3], parent: br, shadow: false }, 5); mesh(new THREE.SphereGeometry(.35, 8, 6), basic(0xffe0a0), { pos: [-25 + l * 10, 11.4, sd * 4.3], parent: br, shadow: false }); }); }); }
+  // ---- basílica com cúpula grande, lanterna e colunata elíptica com obelisco ----
+  { const bz = group(city, [-150, 0, -330]); box(70, 34, 120, toon(0xe8dcc0), { pos: [0, 17, -30], parent: bz, shadow: false }); box(80, 40, 12, toon(0xeee2c8), { pos: [0, 20, 32], parent: bz, shadow: false });
+    for (let i = 0; i < 12; i++) cyl(1.4, 1.6, 30, toon(0xf4ead8), { pos: [-33 + i * 6, 15, 39], parent: bz, shadow: false }, 10);
+    cyl(22, 23, 18, toon(0xe8dcc0), { pos: [0, 43, -40], parent: bz, shadow: false }, 32); for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; cyl(1, 1, 16, toon(0xf4ead8), { pos: [Math.cos(a) * 23, 43, -40 + Math.sin(a) * 23], parent: bz, shadow: false }, 8); }
+    mesh(new THREE.SphereGeometry(21, 32, 16, 0, TAU, 0, PI / 2), toon(0x8aa4ac), { pos: [0, 52, -40], scale: [1, 1.25, 1], parent: bz, ol: true, olt: .3, shadow: false }); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; mesh(new THREE.TorusGeometry(21.2, .35, 4, 20, PI / 2), toon(0xe8dcc0), { pos: [0, 52, -40], rot: [0, a, PI / 2], scale: [1, 1.25, 1], parent: bz, shadow: false }); }
+    cyl(4, 4.5, 8, toon(0xe8dcc0), { pos: [0, 82, -40], parent: bz, shadow: false }, 16); mesh(new THREE.SphereGeometry(3, 12, 8), toon(0xc8a040), { pos: [0, 88, -40], parent: bz, shadow: false }); cyl(.3, .3, 5, toon(0xc8a040), { pos: [0, 93, -40], parent: bz, shadow: false }, 6);
+    const col = new THREE.InstancedMesh(new THREE.CylinderGeometry(.8, .9, 14, 8), toon(0xf4ead8), 140); col.castShadow = false; let c = 0;
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 70; i++) { const a = PI * .15 + i / 69 * PI * 1.7, rx = 70 + r * 5, rz = 52 + r * 5; M4.compose(V.set(Math.cos(a + PI / 2) * rx, 7, 120 + Math.sin(a + PI / 2) * rz), Q.identity(), SC.set(1, 1, 1)); col.setMatrixAt(c++, M4); }
+    bz.add(col); cyl(1.4, 2, 26, toon(0xe0d4b8), { pos: [0, 13, 120], parent: bz, shadow: false }, 4); }
+  // ---- Panteão: tambor, cúpula baixa com óculo, pórtico de colunas com frontão; praça com fonte ----
+  { const pn = group(city, [190, 0, -40]); cyl(22, 22, 22, toon(0xc8b090), { pos: [0, 11, 0], parent: pn, shadow: false }, 32); mesh(new THREE.SphereGeometry(22, 32, 12, 0, TAU, 0, PI / 2), toon(0x9a9890), { pos: [0, 22, 0], scale: [1, .55, 1], parent: pn, shadow: false });
+    cyl(4, 4, .5, toon(0x2a2a2a), { pos: [0, 34.2, 0], parent: pn, shadow: false }, 16); for (let i = 0; i < 8; i++) cyl(1, 1.1, 14, toon(0xe0d0b0), { pos: [-14 + i * 4, 7, 30], parent: pn, shadow: false }, 10);
+    box(34, 3, 12, toon(0xd8c8a0), { pos: [0, 15.5, 28], parent: pn, shadow: false }); mesh(new THREE.CylinderGeometry(9, 9, 34, 3, 1), toon(0xd8c8a0), { pos: [0, 19, 28], rot: [0, 0, PI / 2], scale: [1, 1, .6], parent: pn, shadow: false });
+    cyl(5, 5.5, 1, toon(0xe0d4c0), { pos: [0, .5, 60], parent: pn, shadow: false }, 20); cyl(.8, 1.2, 12, toon(0xe0d4c0), { pos: [0, 6, 60], parent: pn, shadow: false }, 4); }
+  // ---- praça alongada (como Navona) com obelisco central e duas fontes ----
+  { const pz = group(city, [160, 0, 75]); box(46, .1, 120, toon(0xd8ccb4), { pos: [0, .06, 0], parent: pz, shadow: false });
+    [-40, 0, 40].forEach((z, i) => { cyl(7, 7.5, 1.2, toon(0xe8dcc8), { pos: [0, .6, z], parent: pz, shadow: false }, 24); mesh(new THREE.CircleGeometry(6.6, 24), new THREE.MeshPhongMaterial({ color: 0x6a9aa8, shininess: 90 }), { pos: [0, 1.25, z], rot: [-PI / 2, 0, 0], parent: pz, shadow: false });
+      if (i === 1) { box(5, 6, 5, toon(0xd8c8b0), { pos: [0, 4, z], parent: pz, shadow: false }); cyl(.9, 1.5, 22, toon(0xd0b8a0), { pos: [0, 18, z], parent: pz, shadow: false }, 4); } else cyl(1, 1.4, 4, toon(0xe8dcc8), { pos: [0, 3, z], parent: pz, shadow: false }, 8); });
+    [-1, 1].forEach(sd => { for (let i = 0; i < 8; i++) box(12, 18 + (i % 3) * 3, 14, toon([0xe0a870, 0xd8885a, 0xf0c890][i % 3]), { pos: [sd * 30, 9 + (i % 3) * 1.5, -52 + i * 15], parent: pz, shadow: false }); }); }
+  // ---- Coliseu: anel elíptico de 4 andares com arcos, um lado mais baixo (arruinado) ----
+  { const cT = canvasTex(1024, 256, (g, w, h) => { g.fillStyle = '#d8c09a'; g.fillRect(0, 0, w, h); for (let f = 0; f < 4; f++) for (let i = 0; i < 40; i++) { const x = i * 25.6 + 5, y = f * 64 + 10; g.fillStyle = f === 3 ? 'rgba(120,90,60,.4)' : '#4a3a2a'; if (f === 3) g.fillRect(x + 6, y + 18, 8, 14); else { g.beginPath(); g.moveTo(x, y + 50); g.lineTo(x, y + 18); g.arc(x + 8, y + 18, 8, PI, TAU); g.lineTo(x + 16, y + 50); g.fill(); } }
+      g.fillStyle = 'rgba(255,240,210,.35)'; for (let f = 1; f < 4; f++) g.fillRect(0, f * 64 - 3, w, 5); for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(90,60,40,${R() * .12})`; g.fillRect(R() * w, R() * h, 6, 4); } });
+    cT.wrapS = THREE.RepeatWrapping; cT.repeat.set(4, 1);
+    const co = group(city, [340, 0, -200]); mesh(new THREE.CylinderGeometry(50, 50, 48, 64, 1, true), toon(0xffffff, { map: cT, side: THREE.DoubleSide }), { pos: [0, 24, 0], scale: [1, 1, .8], parent: co, shadow: false });
+    mesh(new THREE.CylinderGeometry(50.2, 50.2, 18, 64, 1, true, PI * .9, PI * .8), toon(0xc8a880, { side: THREE.DoubleSide }), { pos: [0, 9, 0], scale: [1, 1, .8], parent: co, shadow: false });
+    mesh(new THREE.CylinderGeometry(38, 38, 30, 48, 1, true), toon(0xb89a74, { side: THREE.DoubleSide }), { pos: [0, 15, 0], scale: [1, 1, .78], parent: co, shadow: false });
+    mesh(new THREE.CircleGeometry(30, 32), toon(0xa08a6a), { pos: [0, .3, 0], rot: [-PI / 2, 0, 0], scale: [1, .78, 1], parent: co, shadow: false }); }
+  // ---- monumento branco com colunata e quadrigas ----
+  { const vt = group(city, [285, 0, -90]); for (let k = 0; k < 3; k++) box(80 - k * 14, 10, 30 - k * 6, toon(0xf4f0e8), { pos: [0, 5 + k * 10, -k * 4], parent: vt, shadow: false });
+    for (let i = 0; i < 16; i++) cyl(.9, 1, 12, toon(0xffffff), { pos: [-30 + i * 4, 31, -8], parent: vt, shadow: false }, 8); box(68, 3, 8, toon(0xf4f0e8), { pos: [0, 38.5, -8], parent: vt, shadow: false });
+    [-1, 1].forEach(sd => box(6, 5, 4, toon(0x6a8a6a), { pos: [sd * 31, 42.5, -8], parent: vt, shadow: false })); }
+  // ---- colina (Gianicolo) a oeste com pinheiros-mansos e ciprestes; colinas no horizonte ----
+  { const hill = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, TAU, 0, PI / 2), toon(0x5a7a40)); hill.scale.set(160, 45, 420); hill.position.set(-330, -8, -120); hill.castShadow = false; city.add(hill);
+    [[-600, 0, -500, 260, 60], [500, 0, -560, 300, 50], [620, 0, 120, 220, 40], [-560, 0, 320, 240, 45]].forEach(([x, y, z, r, h]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10, 0, TAU, 0, PI / 2), toon(0x6a7a58)); m.scale.set(r, h, r); m.position.set(x, -6, z); city.add(m); });
+    const N = 260, can = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 6), toon(0x3e6a30), N), tr = new THREE.InstancedMesh(new THREE.CylinderGeometry(.35, .5, 1, 6), toon(0x6a4a34), N), cyp = new THREE.InstancedMesh(new THREE.ConeGeometry(1.4, 12, 8), toon(0x2a4a24), 80);
+    for (let i = 0; i < N; i++) { const x = -250 - R() * 140, z = -380 + R() * 560, y = Math.max(0, 45 * Math.sqrt(Math.max(0, 1 - ((x + 330) / 160) ** 2 - ((z + 120) / 420) ** 2))) - 8; const hgt = 9 + R() * 5;
+      M4.compose(V.set(x, y + hgt, z), Q.identity(), SC.set(5 + R() * 2, 1.6, 5 + R() * 2)); can.setMatrixAt(i, M4); M4.compose(V.set(x, y + hgt / 2, z), Q.setFromAxisAngle(V.clone().set(0, 0, 1), (R() - .5) * .2), SC.set(1, hgt, 1)); tr.setMatrixAt(i, M4); }
+    for (let i = 0; i < 80; i++) { const x = -40 + (R() - .5) * 500, z = -380 + R() * 500; if (!free(x - 2, z - 2, x + 2, z + 2) || inRiver(x, z, 4)) { M4.compose(V.set(0, -50, 0), Q.identity(), SC.setScalar(.01)); } else M4.compose(V.set(x, 6, z), Q.identity(), SC.set(1, 1, 1)); cyp.setMatrixAt(i, M4); }
+    [can, tr, cyp].forEach(m => { m.castShadow = false; city.add(m); }); }
+  // ---- luzes da cidade: postes nas ruas (pontos quentes que o bloom acende) ----
+  { const N = 900, lamp = new THREE.InstancedMesh(new THREE.SphereGeometry(.45, 6, 4), basic(0xffd890), N); let n = 0;
+    for (let i = 0; i < N * 3 && n < N; i++) { const x = -420 + R() * 820, z = -560 + R() * 760; const gx = ((x - 16) % 34 + 34) % 34, gz = ((z - 20) % 34 + 34) % 34; if (!(gx > 26 || gz > 26)) continue; if (inRiver(x, z, -6)) continue; M4.compose(V.set(x, 5, z), Q.identity(), SC.set(1, 1, 1)); lamp.setMatrixAt(n++, M4); }
+    lamp.count = n; lamp.castShadow = false; city.add(lamp); }
+  // ruas que continuam o beco: rua transversal na entrada e a praça da igreja ligam o beco à cidade
+  box(300, .04, 12, toon(0x6a625a), { pos: [0, .01, 14], parent: city, shadow: false });
+  box(26, .05, 12, toon(0xd8ccb4), { pos: [0, .02, -54], parent: city, shadow: false });
+  S.cityBounds = B.length;
 }

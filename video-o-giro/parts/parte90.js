@@ -22,7 +22,7 @@ const fT = (a, b) => Math.atan2(b[0] - a[0], b[2] - a[2]);
 // desenha os personagens visíveis para a câmera do quadro (antes do render)
 let RIM = null;
 let LIGHT = null;
-window.POSTFX = () => { scene.updateMatrixWorld(true); FR.aperture = Math.max(FR.aperture, FR.t < 5 ? .0016 : .0028); FR.maxblur = Math.max(FR.maxblur, .014); TL_.forEach(t => t.draw(camera, RIM, [1, .6], LIGHT)); };
+window.POSTFX = () => { scene.updateMatrixWorld(true); if (FR.t >= 12) { FR.aperture = Math.max(FR.aperture, .0028); FR.maxblur = Math.max(FR.maxblur, .014); } TL_.forEach(t => t.draw(camera, RIM, [1, .6], LIGHT)); };
 
 // ---------------- poses (0 = braço/perna para baixo; + = para a frente) ----------------
 const STAND = { lsh: .05, rsh: -.05, lel: .1, rel: .1, lhip: 0, rhip: 0 };
@@ -195,7 +195,7 @@ function breathSquare(t, q, a = 1) { if (a <= .01) return;
       for (let s = 0; s < 4; s++) { const f = clamp(q - s, 0, 1); if (f <= 0) break; ov.lineTo(lerp(P[s][0], P[s + 1][0], f), lerp(P[s][1], P[s + 1][1], f)); } ov.stroke(); });
     ov.restore(); }); }
 function tunnel(k) { if (k <= .01) return; FR.ov.unshift(() => { const g = ov.createRadialGradient(W / 2, H * .42, W * (.55 - .35 * k), W / 2, H * .42, H * .62); g.addColorStop(0, 'rgba(10,0,4,0)'); g.addColorStop(1, `rgba(10,0,4,${.9 * k})`); ov.fillStyle = g; ov.fillRect(0, 0, W, H); }); }
-const common = (t) => { show(ON); T.enzo.prop = null; T.nona.hold = null; FR.grade = { ...GR.warm, vig: .42, expo: 1.12, tint: [1.03, 1.0, .95] }; FR.bloom = .75; S.dust.update(t, [0, 2, 0]); S.dust.visible = true; S.lamp.rotation.z = Math.sin(t * 1.3) * .04; S.rollBarrel.visible = false; RIM = null; LIGHT = { pos: S.lamp.localToWorld(new THREE.Vector3(0, -.16, 0)), col: '#ffd890', shade: 'rgba(40,16,50,.5)', rim: 1.8, halo: .5 }; };
+const common = (t) => { show(ON); camera.far = 900; camera.updateProjectionMatrix(); T.enzo.prop = null; T.nona.hold = null; FR.grade = { ...GR.warm, vig: .42, expo: 1.12, tint: [1.03, 1.0, .95] }; FR.bloom = .75; S.dust.update(t, [0, 2, 0]); S.dust.visible = true; S.lamp.rotation.z = Math.sin(t * 1.3) * .04; S.rollBarrel.visible = false; RIM = null; LIGHT = { pos: S.lamp.localToWorld(new THREE.Vector3(0, -.16, 0)), col: '#ffd890', shade: 'rgba(40,16,50,.5)', rim: 1.8, halo: .5 }; };
 
 // =====================================================================
 // PLANOS
@@ -248,15 +248,30 @@ SH[6] = ({ u, t }) => { common(t);
 const walkT = (u, sp = 1) => { const ph = u * sp * 6.0, a = Math.sin(ph); return { lhip: a * .45, rhip: -a * .45, lkn: Math.max(0, -Math.cos(ph)) * .7, rkn: Math.max(0, Math.cos(ph)) * .7, lsh: .2, rsh: .2, lel: .9, rel: .9, hy: -Math.abs(Math.sin(ph)) * .8, lean: 1 }; };
 // andar carregando peso: passo curto, tronco inclinado para trás para equilibrar a caixa, quique no passo, cabeça acompanhando
 const walkCarry = (u, sp = 1) => { const ph = u * sp * 5.2, a = Math.sin(ph); return { lhip: a * .36, rhip: -a * .36, lkn: Math.max(0, -Math.cos(ph)) * .6 + .08, rkn: Math.max(0, Math.cos(ph)) * .6 + .08, hy: -.6 - Math.abs(Math.sin(ph)) * 1.1, lean: -1.6 + Math.sin(ph * 2) * .25, tilt: Math.sin(ph) * .03 - .04 }; };
-SH[0] = ({ u, t, d }) => { show('roma'); RM.update(t); FR.grade = { ...GR.warm, vig: .45, expo: 1.1, tint: [1.04, .98, .95] }; FR.bloom = .8; RIM = null;
-  const sz = RM.shopZ ?? -6, p0 = [.3, 0, sz - 11], p1 = [-.9, 0, sz + .6], k = clamp(u / (d - .4)), p = [lerp(p0[0], p1[0], k), 0, lerp(p0[2], p1[2], k)];
-  const E = T.enzo; E.g.visible = true; E.g.position.set(...G.wp('roma', p)); E.g.rotation.set(0, Math.atan2(p1[0] - p0[0], p1[2] - p0[2]) + sm(d - .9, d - .3, u) * -1.2, 0); E.setPose(u < d - .4 ? walkCarry(u, .95) : { ...walkCarry(0, 0), hy: -.6 }); E.prop = { kind: 'crate', dy: u < d - .4 ? Math.sin(u * .95 * 5.2 * 2 + .6) * .35 : 0 }; E.setFace({ eyes: 'lid', brows: 'neutral', mouth: 'line' });
+// 0) ABERTURA: a câmera vem do alto sobre Roma ao entardecer (Tibre, pontes, cúpulas, Coliseu), aparece ROMA,
+//    desce sobre os telhados de Trastevere, entra no beco e encontra o Enzo chegando com a caixa de vinho.
+const AIR = { end: 7.6, P: [[470, 190, 110], [270, 140, 150], [70, 70, 80], [2, 24, 26], [1.2, 6, 12]], L: [[200, 0, -200], [70, 0, -120], [0, 0, -40], [0, 3, -25], [0, 2.4, -18]] };
+const airP = new THREE.CatmullRomCurve3(AIR.P.map(p => new THREE.Vector3(...p))), airL = new THREE.CatmullRomCurve3(AIR.L.map(p => new THREE.Vector3(...p)));
+SH[0] = ({ u, t, d }) => { show('roma'); RM.update(t); FR.grade = { ...GR.warm, vig: .42, expo: 1.1, tint: [1.04, .98, .95] }; FR.bloom = .85; RIM = null;
+  const sz = RM.shopZ ?? -6, w0 = AIR.end - .6, p0 = [.3, 0, sz - 11], p1 = [-.9, 0, sz + .6], k = clamp((u - w0) / (d - .4 - w0)), p = [lerp(p0[0], p1[0], k), 0, lerp(p0[2], p1[2], k)];
+  const E = T.enzo; E.g.visible = true; E.g.position.set(...G.wp('roma', p)); E.g.rotation.set(0, Math.atan2(p1[0] - p0[0], p1[2] - p0[2]) + sm(d - .9, d - .3, u) * -1.2, 0);
+  const walking = u < d - .4; E.setPose(walking ? walkCarry(u, .95) : { ...walkCarry(0, 0), hy: -.6 }); E.prop = { kind: 'crate', dy: walking ? Math.sin(u * .95 * 5.2 * 2 + .6) * .35 : 0 }; E.setFace({ eyes: 'lid', brows: 'neutral', mouth: 'line' });
   LIGHT = { pos: new THREE.Vector3(...G.wp('roma', [1, 7, -40])), col: '#ffc890', shade: 'rgba(50,30,70,.45)', rim: 1.8, halo: .5 };
-  // câmera: começa alta no cordão de lâmpadas e desce, recuando à frente do Enzo; a cúpula fica no fundo do beco
-  const cy = lerp(4.6, 1.45, ease(clamp(u / (d * .7)))), cz = p[2] + lerp(6.0, 3.4, ease(u / d));
-  cam('roma', [p[0] + .35, cy, cz], [p[0], lerp(2.6, 1.75, ease(u / d)), p[2] - 5], { fov: 44, ap: .0012 });
-  FR.focus = Math.hypot(.35, cy - 1.2, cz - p[2]); FR.aperture = .0016;
-  if (u > d - 1.2) FR.ov.push(() => G.txt('ROMA', W / 2, H * .18, { size: 130, color: '#ffe0a0', a: sm(d - 1.2, d - .7, u) })); };
+  // câmera da rua (segue o Enzo) e câmera aérea (spline), misturadas na descida final
+  const cy = lerp(4.6, 1.45, ease(clamp((u - w0) / 3))), cz = p[2] + lerp(6.0, 3.4, ease(clamp((u - w0) / (d - w0))));
+  const streetP = new THREE.Vector3(...G.wp('roma', [p[0] + .35, cy, cz])), streetL = new THREE.Vector3(...G.wp('roma', [p[0], lerp(2.6, 1.75, ease(clamp((u - w0) / (d - w0)))), p[2] - 5]));
+  const sa = ease(clamp(u / AIR.end)), ap = airP.getPoint(sa).add(S0V), al = airL.getPoint(sa).add(S0V), mixk = ease(clamp((u - (AIR.end - .8)) / 1.4));
+  camera.position.copy(ap.lerp(streetP, mixk)); camera.up.set(0, 1, 0); camera.lookAt(al.lerp(streetL, mixk)); camera.fov = lerp(50, 44, mixk); camera.far = 2400; camera.near = .05; camera.updateProjectionMatrix();
+  FR.focus = mixk > .5 ? Math.hypot(.35, cy - 1.2, cz - p[2]) : camera.position.distanceTo(al); FR.aperture = lerp(.0002, .0016, mixk); FR.maxblur = lerp(.002, .012, mixk);
+  const fog = SETS.roma.fog, hgt = camera.position.y; fog.near = lerp(30, 520, clamp(hgt / 100)); fog.far = lerp(120, 2600, clamp(hgt / 100)); fog.color.setHex(0xc88a7a);
+  RM.city.visible = true;
+  // título ROMA
+  const ta = sm(.9, 1.6, u) * (1 - sm(4.6, 5.6, u));
+  if (ta > 0) FR.ov.push(() => { ov.save(); ov.globalAlpha = ta; const sc = 1 + (u - .9) * .025; ov.translate(W / 2, H * .3); ov.scale(sc, sc); ov.textAlign = 'center'; ov.textBaseline = 'middle';
+    ov.shadowColor = 'rgba(60,20,10,.6)'; ov.shadowBlur = 30; ov.font = '900 230px serif'; ov.fillStyle = '#ffe2a8'; ov.fillText('ROMA', 0, 0);
+    ov.shadowBlur = 0; ov.strokeStyle = 'rgba(255,240,210,.85)'; ov.lineWidth = 3; ov.beginPath(); ov.moveTo(-260, 130); ov.lineTo(260, 130); ov.stroke();
+    ov.font = '700 52px serif'; ov.fillStyle = '#fff2d8'; ov.fillText('I T A L I A', 0, 190); ov.restore(); }); };
+const S0V = new THREE.Vector3(...G.wp('roma', [0, 0, 0]));
 
 // =====================================================================
 // VERIFICADOR DE COLISÃO (regra: personagem nunca atravessa objeto)
