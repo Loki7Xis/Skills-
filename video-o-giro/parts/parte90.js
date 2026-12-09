@@ -22,8 +22,7 @@ const fT = (a, b) => Math.atan2(b[0] - a[0], b[2] - a[2]);
 // desenha os personagens visíveis para a câmera do quadro (antes do render)
 let RIM = null;
 let LIGHT = null;
-window.POSTFX = () => { scene.updateMatrixWorld(true); FR.aperture = Math.max(FR.aperture, .0028); FR.maxblur = Math.max(FR.maxblur, .014); TL_.forEach(t => t.draw(camera, RIM, [1, .6], LIGHT));
-  if (CRATE.visible) { scene.updateMatrixWorld(true); const E = T.enzo, a = E.joint('rwr'), b = E.joint('lwr'); CRATE.position.copy(a).add(b).multiplyScalar(.5); } };
+window.POSTFX = () => { scene.updateMatrixWorld(true); FR.aperture = Math.max(FR.aperture, FR.t < 5 ? .0016 : .0028); FR.maxblur = Math.max(FR.maxblur, .014); TL_.forEach(t => t.draw(camera, RIM, [1, .6], LIGHT)); };
 
 // ---------------- poses (0 = braço/perna para baixo; + = para a frente) ----------------
 const STAND = { lsh: .05, rsh: -.05, lel: .1, rel: .1, lhip: 0, rhip: 0 };
@@ -152,15 +151,15 @@ function breathSquare(t, q, a = 1) { if (a <= .01) return;
       for (let s = 0; s < 4; s++) { const f = clamp(q - s, 0, 1); if (f <= 0) break; ov.lineTo(lerp(P[s][0], P[s + 1][0], f), lerp(P[s][1], P[s + 1][1], f)); } ov.stroke(); });
     ov.restore(); }); }
 function tunnel(k) { if (k <= .01) return; FR.ov.unshift(() => { const g = ov.createRadialGradient(W / 2, H * .42, W * (.55 - .35 * k), W / 2, H * .42, H * .62); g.addColorStop(0, 'rgba(10,0,4,0)'); g.addColorStop(1, `rgba(10,0,4,${.9 * k})`); ov.fillStyle = g; ov.fillRect(0, 0, W, H); }); }
-const common = (t) => { show(ON); FR.grade = { ...GR.warm, vig: .42, expo: 1.12, tint: [1.03, 1.0, .95] }; FR.bloom = .75; S.dust.update(t, [0, 2, 0]); S.dust.visible = true; S.lamp.rotation.z = Math.sin(t * 1.3) * .04; S.rollBarrel.visible = false; RIM = null; LIGHT = { pos: S.lamp.localToWorld(new THREE.Vector3(0, -.16, 0)), col: '#ffd890', shade: 'rgba(40,16,50,.5)', rim: 1.8, halo: .5 }; };
+const common = (t) => { show(ON); T.enzo.prop = null; T.nona.hold = null; FR.grade = { ...GR.warm, vig: .42, expo: 1.12, tint: [1.03, 1.0, .95] }; FR.bloom = .75; S.dust.update(t, [0, 2, 0]); S.dust.visible = true; S.lamp.rotation.z = Math.sin(t * 1.3) * .04; S.rollBarrel.visible = false; RIM = null; LIGHT = { pos: S.lamp.localToWorld(new THREE.Vector3(0, -.16, 0)), col: '#ffd890', shade: 'rgba(40,16,50,.5)', rim: 1.8, halo: .5 }; };
 
 // =====================================================================
 // PLANOS
 // =====================================================================
-const EZ = [.2, 0, .9], NO = [-2.25, 0, -1.25], GZ = [2.4, 0, -.6];
+const EZ = [.2, 0, .9], NO = [-2.62, 0, -1.6], GZ = [2.4, 0, -.6];
 SH[1] = ({ u, t }) => { common(t);
   const b = breath(u), E = putT(T.enzo, EZ, -.35); E.setPose(mixP(STAND, BREATH, b)); E.setFace({ eyes: u > 1.0 && u < 2.6 ? 'closed' : 'lid', brows: u < 1 ? 'sad' : 'neutral', mouth: b > .6 ? 'o' : 'line', mouthSize: .6 });
-  const N = putT(T.nona, NO, .5); N.setPose(SIT); N.setFace({ eyes: 'dot', brows: 'oneup', mouth: 'smile' }); shadowUnder(0, E); shadowUnder(1, N, .9);
+  const N = putT(T.nona, NO, 1.15); N.setPose(SIT); N.hold = { l: [13, 57], r: [17, 57] }; N.setFace({ eyes: 'dot', brows: 'oneup', mouth: 'smile' }); shadowUnder(0, E); shadowUnder(1, N, .9);
   cam(ON, [EZ[0] + .8, 1.45, EZ[2] + lerp(4.4, 3.7, ease(u / 3.6))], [EZ[0] - .1, 1.15, EZ[2]], { fov: 34, ap: .0018 });
   tunnel(.8 * (1 - sm(.4, 2.2, u))); breathSquare(E, sm(.5, 3.0, u) * 4, sm(.4, .8, u)); ondaArms(E, sm(1.8, 3.2, u), t); };
 SH[2] = ({ u, t }) => { common(t);
@@ -186,9 +185,9 @@ SH[3] = ({ u, t }) => { common(t);
   if (u >= S3.hit) FR.ov.push(() => { const [x, y] = proj(Gd.joint('head').toArray()); focusLines(x, y, .5 * decay(u, S3.hit, 1.6) + .12, { color: 'rgba(255,225,140,', inner: .2 }); onoma('TUM!', W * .62, H * .25, t - u + S3.hit, { size: 190, rot: -.12, dur: .9 }); });
   if (u > S3.hit + .1) { const sw = Math.sin((u - S3.hit) * 60) * .06 * decay(u, S3.hit + .1, 1.4); S.hang.forEach((g, i) => g.rotation.z = sw * (i % 2 ? 1 : -1)); } else S.hang.forEach(g => g.rotation.z = 0); };
 SH[4] = ({ u, t }) => { common(t);
-  const N = putT(T.nona, NO, .5); N.setPose(mixP(SIT, { ...SIT, hy: -20.2, lsh: .6, rsh: .7 }, breath(u * 1.6))); N.setFace({ eyes: u > .6 && u < 1.8 ? 'closed' : 'dot', brows: 'neutral', mouth: 'line' }); shadowUnder(1, N, .9);
+  const N = putT(T.nona, NO, 1.15); N.hold = { l: [13, 57], r: [17, 57] }; N.setPose(mixP(SIT, { ...SIT, hy: -20.2, lsh: .6, rsh: .7 }, breath(u * 1.6))); N.setFace({ eyes: u > .6 && u < 1.8 ? 'closed' : 'dot', brows: 'neutral', mouth: 'line' }); shadowUnder(1, N, .9);
   const vib = sm(1.2, 1.8, u); S.hang.forEach((g, i) => { g.rotation.z = Math.sin(t * 70 + i) * .05 * vib; });
-  cam(ON, [-1.3, 1.45, 2.4 - u * .2], [-2.0, 1.4, -1.4], { fov: 36, ap: .0016 });
+  cam(ON, [-3.9, 1.75, 1.7 - u * .15], [-2.0, 1.55, -1.6], { fov: 44, ap: .0016 });
   if (vib > 0) FR.ov.push(() => { ov.save(); ov.globalCompositeOperation = 'lighter'; S.hang.forEach((g, i) => { const [x, y] = proj(worldOf(g).toArray()); for (let r = 0; r < 3; r++) { const ph = ((t * 2 + r / 3 + i * .1) % 1); ov.strokeStyle = `rgba(255,220,140,${(1 - ph) * .5 * vib})`; ov.lineWidth = 3; ov.beginPath(); ov.arc(x, y + 30, 20 + ph * 70, 0, TAU); ov.stroke(); } }); ov.restore(); });
   if (u > 2.4) FR.ov.push(() => G.txt('A ONDA', W / 2, H * .2, { size: 150, color: '#ffd24a', a: sm(2.4, 2.8, u) })); };
 // 5) ficha: os três de frente
@@ -203,13 +202,14 @@ SH[6] = ({ u, t }) => { common(t);
 
 // 0) abertura: o beco de Roma ao entardecer; o Enzo chega carregando uma caixa de vinho até a ENOTECA DA IDA
 const walkT = (u, sp = 1) => { const ph = u * sp * 6.0, a = Math.sin(ph); return { lhip: a * .45, rhip: -a * .45, lkn: Math.max(0, -Math.cos(ph)) * .7, rkn: Math.max(0, Math.cos(ph)) * .7, lsh: .2, rsh: .2, lel: .9, rel: .9, hy: -Math.abs(Math.sin(ph)) * .8, lean: 1 }; };
-const CRATE = (() => { const g = new THREE.Group(); box(.5, .28, .34, toon(0xb88a52), { parent: g, ol: true, olt: .01 }); for (let i = 0; i < 6; i++) cyl(.035, .035, .26, toon([0x3a1420, 0x1e3a22][i % 2]), { pos: [-.19 + (i % 3) * .19, .2, -.08 + Math.floor(i / 3) * .16], parent: g }, 8); scene.add(g); EXTRA.push(g); return g; })();
+// andar carregando peso: passo curto, tronco inclinado para trás para equilibrar a caixa, quique no passo, cabeça acompanhando
+const walkCarry = (u, sp = 1) => { const ph = u * sp * 5.2, a = Math.sin(ph); return { lhip: a * .36, rhip: -a * .36, lkn: Math.max(0, -Math.cos(ph)) * .6 + .08, rkn: Math.max(0, Math.cos(ph)) * .6 + .08, hy: -.6 - Math.abs(Math.sin(ph)) * 1.1, lean: -1.6 + Math.sin(ph * 2) * .25, tilt: Math.sin(ph) * .03 - .04 }; };
 SH[0] = ({ u, t, d }) => { show('roma'); RM.update(t); FR.grade = { ...GR.warm, vig: .45, expo: 1.1, tint: [1.04, .98, .95] }; FR.bloom = .8; RIM = null;
   const sz = RM.shopZ ?? -6, p0 = [.3, 0, sz - 11], p1 = [-.9, 0, sz + .6], k = clamp(u / (d - .4)), p = [lerp(p0[0], p1[0], k), 0, lerp(p0[2], p1[2], k)];
-  const E = T.enzo; E.g.visible = true; E.g.position.set(...G.wp('roma', p)); E.g.rotation.set(0, Math.atan2(p1[0] - p0[0], p1[2] - p0[2]) + sm(d - .9, d - .3, u) * -1.2, 0); E.setPose(u < d - .4 ? walkT(u, .9) : walkT(0, 0)); E.setFace({ eyes: 'lid', brows: 'neutral', mouth: 'line' });
+  const E = T.enzo; E.g.visible = true; E.g.position.set(...G.wp('roma', p)); E.g.rotation.set(0, Math.atan2(p1[0] - p0[0], p1[2] - p0[2]) + sm(d - .9, d - .3, u) * -1.2, 0); E.setPose(u < d - .4 ? walkCarry(u, .95) : { ...walkCarry(0, 0), hy: -.6 }); E.prop = { kind: 'crate', dy: u < d - .4 ? Math.sin(u * .95 * 5.2 * 2 + .6) * .35 : 0 }; E.setFace({ eyes: 'lid', brows: 'neutral', mouth: 'line' });
   LIGHT = { pos: new THREE.Vector3(...G.wp('roma', [1, 7, -40])), col: '#ffc890', shade: 'rgba(50,30,70,.45)', rim: 1.8, halo: .5 };
   // câmera: começa alta no cordão de lâmpadas e desce, recuando à frente do Enzo; a cúpula fica no fundo do beco
   const cy = lerp(4.6, 1.45, ease(clamp(u / (d * .7)))), cz = p[2] + lerp(6.0, 3.4, ease(u / d));
   cam('roma', [p[0] + .35, cy, cz], [p[0], lerp(2.6, 1.75, ease(u / d)), p[2] - 5], { fov: 44, ap: .0012 });
-  scene.updateMatrixWorld(true); CRATE.visible = true; const hw = E.joint('rwr'), hw2 = E.joint('lwr'); CRATE.position.copy(hw).add(hw2).multiplyScalar(.5); CRATE.position.y += .05; CRATE.rotation.y = E.g.rotation.y;
+  FR.focus = Math.hypot(.35, cy - 1.2, cz - p[2]); FR.aperture = .0016;
   if (u > d - 1.2) FR.ov.push(() => G.txt('ROMA', W / 2, H * .18, { size: 130, color: '#ffe0a0', a: sm(d - 1.2, d - .7, u) })); };

@@ -226,13 +226,21 @@ function drawBody(g, T, view, fd, rimCol, light) {
   // braços
   const arm = (s) => { const sg = sideOff(s), o = [sh[0] + (side ? sg * fd * (sw - 4) * .6 : sg * (sw - 2.4)) * u, sh[1] + 2.6 * u];
     const a = ang(p[s + 'sh'] ?? 0, sg), e0 = p[s + 'el'] ?? 0, el = side ? e0 * fd : (Math.abs(p[s + 'sh'] ?? 0) > 1.2 ? sg * Math.abs(e0) : sg * Math.abs(e0) * .3);
+    const tgt = GRIP && GRIP[s];
+    if (tgt) { const l1 = PR.up * u, l2 = PR.fore * u; let dx = tgt[0] - o[0], dy = tgt[1] - o[1], dd = Math.hypot(dx, dy); const mx = (l1 + l2) * .995; if (dd > mx) { dx *= mx / dd; dy *= mx / dd; dd = mx; }
+      const base = Math.atan2(dy, dx), k = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + dd * dd - l2 * l2) / (2 * l1 * dd))));
+      const cand = [base + k, base - k].map(b => [o[0] + Math.cos(b) * l1, o[1] + Math.sin(b) * l1]);
+      // cotovelo: de frente aponta para fora; de lado aponta para trás/baixo
+      const score = (e) => side ? -(e[0] - o[0]) * fd + (e[1] - o[1]) * .2 : (e[0] - x0) * sg;
+      const e = score(cand[0]) > score(cand[1]) ? cand[0] : cand[1];
+      return [o, e, [o[0] + dx, o[1] + dy]]; }
     return limb(o, a, el, PR.up, PR.fore); };
   const drawArm = (s) => { const pts = arm(s), [o, e, w] = pts;
     const sleeve = C.sleeve ?? C.shirt;
     if (C.longSleeve) tube(g, pts, PR.armW * u, sleeve, S, { cloth: true });
     else { tube(g, pts, PR.armW * u * .82, C.skin, S); const m = [o[0] + (e[0] - o[0]) * .55, o[1] + (e[1] - o[1]) * .55]; tube(g, [o, m], PR.armW * u * 1.12, sleeve, S, { cloth: true }); }
     // mão de luva: palma + polegar; punho fechado = bola com nós
-    const d = Math.atan2(w[0] - e[0], w[1] - e[1]), hd = p[s + 'hand'] ?? 'open', hr = 3.0 * u, hc = [w[0] + Math.sin(d) * hr * .8, w[1] + Math.cos(d) * hr * .8];
+    const d = Math.atan2(w[0] - e[0], w[1] - e[1]), hd = GRIP && GRIP[s] ? (T.prop ? 'fist' : 'open') : (p[s + 'hand'] ?? 'open'), hr = 3.0 * u, hc = [w[0] + Math.sin(d) * hr * .8, w[1] + Math.cos(d) * hr * .8];
     const SS = { ...S, bb: [hc[0] - hr, hc[1] - hr, hc[0] + hr, hc[1] + hr] };
     if (hd === 'fist') { paint(g, () => { g.beginPath(); g.arc(hc[0], hc[1], hr * 1.05, 0, TAU); }, C.skin, SS);
       g.strokeStyle = mul(C.skin, .62); g.lineWidth = u * .35; for (let i = -1; i <= 1; i++) { g.beginPath(); g.arc(hc[0] + Math.sin(d) * hr * .55 + Math.cos(d) * i * hr * .45, hc[1] + Math.cos(d) * hr * .55 - Math.sin(d) * i * hr * .45, hr * .22, 0, TAU); g.stroke(); } }
@@ -248,12 +256,33 @@ function drawBody(g, T, view, fd, rimCol, light) {
     tube(g, [[sh[0] + (side ? fd * .8 * u : 0), sh[1] - 4 * u], [sh[0] + (side ? fd * .8 * u : 0), sh[1] + .5 * u]], 4.6 * u, C.skin, S);
     if (view !== 'back') { g.fillStyle = mul(C.shirt, .72); g.beginPath(); g.ellipse(sh[0] + (side ? fd * 2 * u : 0), sh[1] + .2 * u, 5.2 * u * fsc, 1.9 * u, 0, 0, TAU); g.fill(); }
     if (C.belt) { g.fillStyle = col(C.belt); g.fillRect(hip[0] - hw * u, hip[1] - .5 * u, hw * 2 * u, 2 * u); } };
+  // OBJETO SEGURO (desenhado no mesmo desenho do personagem; as mãos são levadas até as alças por IK)
+  let GRIP = null, drawProp = null;
+  const pr = T.prop;
+  if (pr && pr.kind === 'crate') {
+    const W = (side ? (view === 'side' ? 16 : 24) : 31) * u, Hh = 15 * u, cx = hip[0] + (side ? fd * (view === 'side' ? 12 : 9) : 0) * u + (pr.dx ?? 0) * u, cy = Y(58 + hy + (pr.dy ?? 0));
+    GRIP = side ? { [near]: [cx + fd * W * .38, cy + Hh * .32], [far]: [cx - fd * W * .3, cy + Hh * .1] } : { l: [cx - W * .5 + .6 * u, cy + Hh * .05], r: [cx + W * .5 - .6 * u, cy + Hh * .05] };
+    drawProp = () => { const x = cx - W / 2, y = cy - Hh / 2, SS = { ...S, bb: [x, y, x + W, y + Hh] };
+      // gargalos das garrafas aparecendo por cima
+      for (let i = 0; i < (side ? 3 : 4); i++) { const bx = x + W * (.18 + i * (side ? .3 : .21)), bc = ['#3a1420', '#1e3a22', '#4a1a24', '#2a3a18'][i % 4];
+        paint(g, () => { g.beginPath(); g.roundRect(bx - 1.3 * u, y - 7 * u, 2.6 * u, 8 * u, 1.2 * u); }, bc, SS); g.fillStyle = '#d8b050'; g.fillRect(bx - 1.3 * u, y - 7 * u, 2.6 * u, 1.6 * u); }
+      paint(g, () => { g.beginPath(); g.roundRect(x, y, W, Hh, 1.2 * u); }, '#9a6436', SS, { cloth: false });
+      g.save(); g.beginPath(); g.roundRect(x, y, W, Hh, 1.2 * u); g.clip();
+      g.fillStyle = 'rgba(70,35,15,.35)'; [.33, .66].forEach(k => g.fillRect(x, y + Hh * k - .3 * u, W, .6 * u));
+      g.fillStyle = 'rgba(255,235,200,.18)'; g.fillRect(x, y, W, 1.4 * u);
+      g.fillStyle = 'rgba(40,20,10,.5)'; g.font = `900 ${3.2 * u}px serif`; g.textAlign = 'center'; g.fillText('VINO', cx, cy + 1.2 * u); g.restore();
+      // alças recortadas nas laterais (onde as mãos pegam)
+      if (!side) [-1, 1].forEach(sd => { g.fillStyle = 'rgba(40,20,10,.7)'; g.beginPath(); g.roundRect(cx + sd * (W / 2 - 3 * u) - 1.6 * u, cy - 1.2 * u, 3.2 * u, 2 * u, 1 * u); g.fill(); }); };
+  }
+  // mãos apoiadas em algo do cenário (mesa, balcão, parede): T.hold = { l: [frente, altura], r: [...] } em unidades
+  if (!GRIP && T.hold) { GRIP = {}; for (const k of ['l', 'r']) if (T.hold[k]) { const [dx, yy] = T.hold[k]; GRIP[k] = [hip[0] + (side ? fd * dx : dx) * u, Y(yy)]; } }
+  const holdOpen = !pr;
   // ordem de desenho
   T.J = {};
   if (side) { drawLeg(far); drawArm(far); drawLeg(near); drawTorso(); }
-  else { drawLeg('l'); drawLeg('r'); drawTorso(); drawArm('l'); drawArm('r'); }
+  else { drawLeg('l'); drawLeg('r'); drawTorso(); if (drawProp) drawProp(); drawArm('l'); drawArm('r'); }
   const hc = [sh[0] + lean * .25 * u + (side ? fd * .8 * u : 0), Y(PR.headY + hy) + (f.nod ?? 0) * u];
   drawHead(g, C, { ...f, tilt: p.tilt ?? 0 }, hc, PR.r * u, view, fd, S);
   T.J.head = hc;
-  if (side) drawArm(near);
+  if (side) { if (drawProp) drawProp(); drawArm(near); }
 }
