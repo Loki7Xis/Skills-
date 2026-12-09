@@ -27,6 +27,7 @@ O vídeo existe para explicar a ciência por trás de um poder que o público j�
 ## Regras de ouro
 
 - **TUDO EXTREMAMENTE DETALHADO (regra do usuário).** Independente do tamanho do objeto, da relevância na história ou de ser só cenário: textura, desgaste, etiqueta, parafuso, costura, sujeira, planta, placa. Nada liso ou genérico em cena.
+- **Ciência EXCEPCIONALMENTE detalhada (regra do usuário).** Todo "Na real" e "Isso existe" tem infográfico rico: anatomia/mecanismo em corte com rótulos, números reais e unidades, gráfico ao vivo, cada etapa de causa → efeito mostrada, objeto/equipamento real desenhado nos detalhes. A fala pode ser curta; o detalhe vai na imagem.
 - **Ninguém atravessa nada (regra do usuário).** Antes de todo render: `PART=N node scripts/collide_check.mjs` tem que responder SEM COLISÕES (pisada de cada personagem × caixa de todo objeto sólido, quadro a quadro).
 - **Interação real com objetos (regra do usuário).** O personagem segura de verdade (mão fechada na alça/borda, cotovelo e corpo reagindo ao peso), apoia de verdade (mão na mesa) e nada flutua.
 

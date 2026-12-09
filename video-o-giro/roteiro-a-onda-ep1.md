@@ -54,10 +54,10 @@
 
 | # | Fala | Imagem | Efeito |
 |---|---|---|---|
-| 7 | "Com medo, o coração dispara e a visão fecha." | **Infográfico 1:** silhueta do Enzo com o coração batendo forte (120 bpm), pulmões enchendo pela metade e o campo de visão estreitando em cone. | Batida acelerando. |
-| 8 | "Soltar o ar devagar aciona o nervo vago." | **Infográfico 2:** uma linha dourada desce do cérebro ao coração; ao soltar o ar, ela acende. | Um "ding" suave. |
-| 9 | "É um freio: o coração desacelera e a visão abre." | O contador cai de 120 para 80 bpm e o cone de visão se abre de novo. | A batida desacelera. |
-| 10 | "Puxa quatro, segura quatro, solta quatro." | Quadro simples: **puxa 4, segura 4, solta 4, segura 4**, com um quadrado se desenhando lado por lado. | Tique suave a cada lado. |
+| 7 | "Com medo, o coração dispara e a visão fecha." | **Infográfico 1, corpo em alerta (silhueta do Enzo em corte, estilo prancha de anatomia):** as glândulas suprarrenais acendem em vermelho e soltam pontinhos de **adrenalina** que correm pelas veias até o coração. O coração bate visivelmente mais forte, com o **monitor de ECG** subindo de 70 para **120 bpm** e o traçado ficando apertado. Os pulmões enchem só pela metade (respiração curta, no alto do peito), com o diafragma quase parado. Os olhos ganham um **cone de visão** que estreita de ~180° para ~60°, com o lado de fora esmaecendo (visão de túnel). Etiquetas pequenas: "adrenalina", "120 bpm", "visão de túnel". | Batida acelerando, bipe do monitor. |
+| 8 | "Soltar o ar devagar aciona o nervo vago." | **Infográfico 2, o caminho do nervo vago:** close do tronco do Enzo; uma **linha dourada** nasce no **tronco cerebral**, desce pelo pescoço ao lado da carótida e chega ao **coração** e ao **diafragma**, com rótulo "nervo vago (X par craniano)". Ao lado, o diafragma em corte: na inspiração ele desce e as costelas abrem; na expiração lenta ele sobe devagar, e a cada sopro a linha dourada **pulsa do cérebro até o coração**. Detalhe dos **alvéolos**: bolinhas com O₂ entrando e CO₂ saindo. | Um "ding" suave a cada pulso. |
+| 9 | "É um freio: o coração desacelera e a visão abre." | **Infográfico 3, a balança do corpo:** uma balança de pratos com "acelerador" (simpático, vermelho) de um lado e "freio" (parassimpático, dourado) do outro; a cada expiração lenta, o prato dourado desce. Embaixo, um **gráfico ao vivo da frequência cardíaca**: ela cai em cada expiração e sobe um pouco em cada inspiração (a **arritmia sinusal respiratória**, rotulada), com a média descendo de 120 para **~80 bpm** em 4 respirações. O cone de visão volta a abrir para ~180°. | A batida desacelera junto com o gráfico. |
+| 10 | "Puxa quatro, segura quatro, solta quatro." | **Infográfico 4, a respiração quadrada:** um quadrado dourado se desenha lado por lado, com um cronômetro de 4 s em cada lado: **puxa 4 s** (pulmão enchendo, diafragma descendo), **segura 4 s** (pulmão cheio, ponteiro parado), **solta 4 s** (pulmão esvaziando, linha do nervo vago brilhando), **segura 4 s**. No canto, a fórmula prática: 4 respirações por minuto em vez de 15–20. A cada volta completa, o número do ECG cai. | Tique suave a cada segundo, "ding" a cada lado. |
 
 ### Tentativa e piada (1:00–1:12)
 
@@ -71,7 +71,7 @@
 
 | # | Fala | Imagem | Efeito |
 |---|---|---|---|
-| 14 | "Isso existe: bombeiros e pilotos usam essa respiração quadrada." | **Infográfico 3:** três ícones (um capacete de bombeiro, uma cabine de avião e um mergulhador) com o mesmo quadrado 4-4-4-4 pulsando em cada um. | Rádio de cabine ao fundo. |
+| 14 | "Isso existe: militares e bombeiros usam essa respiração quadrada." | **Infográfico 5, três situações reais com o mesmo quadrado:** (1) um **bombeiro** de equipamento completo (capacete, cilindro de ar, máscara) respirando no quadrado antes de entrar no fogo, com o manômetro do cilindro gastando menos ar; (2) um **soldado** em treino com o monitor cardíaco no pulso caindo de 130 para 90 bpm; (3) um **mergulhador** de apneia na borda da piscina fazendo respirações lentas antes do mergulho. Rodapé com o nome técnico: "respiração quadrada (box breathing)". | Rádio chiando, bolhas de água. |
 
 ### Treino (1:24–1:36)
 
@@ -102,13 +102,17 @@
 
 ---
 
+## Regra das explicações
+
+Toda explicação de ciência é **excepcionalmente detalhada** na imagem: anatomia rotulada, números reais (bpm, segundos, graus de visão), gráfico ao vivo, causa e efeito encadeados passo a passo. A fala continua curta (créditos), e o detalhe vai para o infográfico.
+
 ## Checklist da essência
 
 - [x] **Problema humano:** travar de pânico.
 - [x] **JoJo e o Hamon citados em até 5 s**, só na fala.
 - [x] **Frase-promessa:** "Na real, é física… e biologia."
 - [x] **Ciência real que ajuda o herói:** nervo vago, expiração lenta e visão de túnel no estresse agudo.
-- [x] **Isso existe:** a respiração quadrada, usada por bombeiros, pilotos e mergulhadores.
+- [x] **Isso existe:** a respiração quadrada, usada por militares e bombeiros (e respiração lenta por mergulhadores de apneia).
 - [x] **Fecha sozinho:** problema → falha → treino → vitória → virada.
 - [x] **Pouca coisa em cena:** o herói, a mentora, um objeto (as taças e o vinho) e um poder.
 - [x] **A luta demonstra a ciência:** em pânico ele não vê; respirando, vê e vence.
