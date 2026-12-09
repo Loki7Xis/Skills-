@@ -11,9 +11,9 @@ const RM = buildRoma(G);
 
 // ---------------- personagens ----------------
 const T = {
-  enzo: makeToon({ skin: 0xf0a25c, shirt: 0xe3a838, sleeve: 0xe3a838, longSleeve: true, pants: 0x34466e, shoes: 0xf2efe8, hair: 0x4a2c1c, brow: 0x2c1c14, hairStyle: 'curly', height: 1.72, seed: 3 }),
-  nona: makeToon({ skin: 0xeea068, shirt: 0x7a2c36, longSleeve: true, skirt: 0x2e2630, pants: 0x2e2630, shoes: 0x3a2a24, hair: 0xd4d2ce, brow: 0x9a948c, hairStyle: 'bun', height: 1.5, blush: true }),
-  grandao: makeToon({ skin: 0xc07a40, shirt: 0x262a34, pants: 0x2a2a30, shoes: 0x1c1a20, hair: 0x18141a, brow: 0x18141a, hairStyle: 'bowl', stubble: 0x2a1a14, height: 2.0 }),
+  enzo: makeToon({ skin: 0xf0a25c, shirt: 0xe3a838, sleeve: 0xe3a838, longSleeve: true, logo: 0x2a6a5a, jeans: true, laces: 0xe8e4dc, pants: 0x34466e, shoes: 0xf2efe8, hair: 0x4a2c1c, brow: 0x2c1c14, hairStyle: 'curly', height: 1.72, seed: 3 }),
+  nona: makeToon({ skin: 0xeea068, shirt: 0x7a2c36, longSleeve: true, buttons: 0xe8d8b0, apron: 0xe8dcc4, hem: false, skirt: 0x2e2630, pants: 0x2e2630, shoes: 0x3a2a24, hair: 0xd4d2ce, brow: 0x9a948c, hairStyle: 'bun', height: 1.5, blush: true }),
+  grandao: makeToon({ skin: 0xc07a40, shirt: 0x262a34, chain: true, pants: 0x2a2a30, shoes: 0x1c1a20, hair: 0x18141a, brow: 0x18141a, hairStyle: 'bowl', stubble: 0x2a1a14, height: 2.0 }),
 };
 Object.values(T).forEach(t => { scene.add(t.g); EXTRA.push(t.g); });
 const TL_ = Object.values(T); window.TOONS = T;
@@ -85,13 +85,24 @@ S.fog = new THREE.Fog(0x3a2418, 10, 28);
   mesh(new THREE.PlaneGeometry(1.3, 1.9), basic(0xffffff, { map: winT }), { pos: [2.6, 2.4, -3.97], parent: S, shadow: false });
   // barris deitados em berço, empilhados ao fundo e à esquerda
   const barrelT = canvasTex(512, 256, (g, w, h) => { for (let i = 0; i < 16; i++) { const c = 110 + R() * 30 | 0; g.fillStyle = `rgb(${c + 30},${c - 10},${c - 50})`; g.fillRect(i * 32, 0, 31, h); g.fillStyle = 'rgba(30,10,0,.4)'; g.fillRect(i * 32 + 30, 0, 2, h); }
-    [.12, .3, .7, .88].forEach(y => { g.fillStyle = '#2a2a2e'; g.fillRect(0, y * h - 8, w, 16); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, y * h - 8, w, 3); }); });
+    for (let i = 0; i < 16; i++) for (let k = 0; k < 10; k++) { g.strokeStyle = `rgba(60,30,10,${.08 + R() * .12})`; g.lineWidth = 1 + R() * 1.5; g.beginPath(); const xx = i * 32 + 3 + R() * 26; g.moveTo(xx, 0); g.bezierCurveTo(xx + R() * 6 - 3, h * .3, xx + R() * 6 - 3, h * .7, xx, h); g.stroke(); }
+    for (let i = 0; i < 6; i++) { g.fillStyle = `rgba(90,10,30,${.15 + R() * .2})`; g.beginPath(); g.ellipse(R() * w, h * (.35 + R() * .3), 8 + R() * 14, 14 + R() * 30, 0, 0, TAU); g.fill(); }   // manchas de vinho
+    [.12, .3, .7, .88].forEach(y => { g.fillStyle = '#2a2a2e'; g.fillRect(0, y * h - 8, w, 16); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, y * h - 8, w, 3); g.fillStyle = 'rgba(160,80,40,.35)'; for (let x = 0; x < w; x += 9) if (R() > .6) g.fillRect(x, y * h - 8, 6, 16);
+      g.fillStyle = '#8a8a90'; for (let x = 16; x < w; x += 32) { g.beginPath(); g.arc(x, y * h, 3.2, 0, TAU); g.fill(); } }); });
+  const capT = (lab) => canvasTex(256, 256, (g, w) => { g.fillStyle = '#8a5a34'; g.fillRect(0, 0, w, w); for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? 'rgba(255,220,170,.08)' : 'rgba(40,20,5,.08)'; g.fillRect(0, i * w / 6, w, w / 6); g.fillStyle = 'rgba(40,20,5,.5)'; g.fillRect(0, (i + 1) * w / 6 - 2, w, 3); }
+    for (let k = 0; k < 30; k++) { g.strokeStyle = 'rgba(60,30,10,.18)'; g.lineWidth = 1; g.beginPath(); const yy = R() * w; g.moveTo(0, yy); g.bezierCurveTo(w * .3, yy + 4, w * .6, yy - 4, w, yy); g.stroke(); }
+    g.strokeStyle = '#2a2a2e'; g.lineWidth = 14; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 8, 0, TAU); g.stroke();
+    if (lab) { g.save(); g.translate(w / 2, w / 2 - 20); g.rotate(-.08); g.fillStyle = 'rgba(245,240,230,.85)'; g.font = '700 30px serif'; g.textAlign = 'center'; g.fillText(lab[0], 0, 0); g.font = '400 22px serif'; g.fillText(lab[1], 0, 32); g.restore(); } });
+  const LABS = [['ROSSO', '2023'], ['CESANESE', 'N° 4'], ['BIANCO', 'FRASCATI'], ['ROSSO', 'RISERVA'], null, ['2021', 'NON TOCCARE!'], ['MERLOT', '2022'], null, ['IDA', '1962']]; let li = 0;
   const barrelM = toon(0xffffff, { map: barrelT }), capM = toon(0x8a5a34);
   const barrel = (p, ry = 0, s = 1) => { const g = group(S, p); g.rotation.y = ry; g.scale.setScalar(s);
     const geo = new THREE.CylinderGeometry(.5, .5, 1.1, 24, 6); const a = geo.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i), k = 1 + .14 * Math.cos(y / .55 * PI / 2); a.setX(i, a.getX(i) * k); a.setZ(i, a.getZ(i) * k); } geo.computeVertexNormals();
     mesh(geo, barrelM, { rot: [0, 0, PI / 2], parent: g, ol: true, olt: .012 });
-    [-1, 1].forEach(sd => { mesh(new THREE.CircleGeometry(.5, 24), capM, { pos: [sd * .551, 0, 0], rot: [0, sd * PI / 2, 0], parent: g });
-      mesh(new THREE.CircleGeometry(.08, 12), toon(0x3a2010), { pos: [sd * .553, -.2, 0], rot: [0, sd * PI / 2, 0], parent: g }); });
+    const lab = LABS[li++ % LABS.length];
+    [-1, 1].forEach(sd => { mesh(new THREE.CircleGeometry(.5, 24), toon(0xffffff, { map: capT(sd > 0 ? lab : null) }), { pos: [sd * .551, 0, 0], rot: [0, sd * PI / 2, 0], parent: g });
+      // torneira de latão
+      if (sd > 0) { cyl(.035, .04, .12, toon(0xc89a40), { pos: [.62, -.22, 0], rot: [0, 0, PI / 2], parent: g, ol: true, olt: .004 }, 10); cyl(.025, .02, .1, toon(0xc89a40), { pos: [.68, -.28, 0], parent: g }, 8); box(.03, .08, .02, toon(0xc89a40), { pos: [.66, -.15, 0], parent: g }); mesh(new THREE.SphereGeometry(.012, 6, 5), toon(0x6a0a1a), { pos: [.68, -.34, 0], parent: g }); }
+      else mesh(new THREE.CircleGeometry(.06, 12), toon(0x3a2010), { pos: [sd * .553, .3, 0], rot: [0, sd * PI / 2, 0], parent: g }); });
     box(.12, .3, .9, toon(0x3a2416), { pos: [-.35, -.42, 0], parent: g, ol: true, olt: .006 }); box(.12, .3, .9, toon(0x3a2416), { pos: [.35, -.42, 0], parent: g, ol: true, olt: .006 }); return g; };
   [[-3.6, .62, -3.2, 0], [-2.4, .62, -3.2, 0], [-1.2, .62, -3.2, 0], [-3.0, 1.62, -3.2, 0], [-1.8, 1.62, -3.2, 0], [-4.2, .62, -1.6, PI / 2], [-4.2, .62, -.4, PI / 2], [-4.2, 1.62, -1.0, PI / 2]].forEach(([x, y, z, r]) => barrel([x, y, z], r));
   S.rollBarrel = barrel([1.9, .62, .6], .2);
@@ -112,9 +123,14 @@ S.fog = new THREE.Fog(0x3a2418, 10, 28);
   // taças: vidro + vinho; algumas penduradas numa régua acima da mesa (vibram no fim)
   const glassM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .35, roughness: .05, metalness: 0, depthWrite: false });
   const wineM = toon(0x7a1028, { emissive: 0x2a0008 });
+  // taça de verdade: torno (bojo, haste, pé) em vidro fino, borda com brilho, vinho dentro
+  const glassProfile = [[0, 0], [.045, 0], [.046, .004], [.008, .012], [.006, .1], [.012, .115], [.045, .15], [.058, .19], [.06, .235], [.058, .236], [.055, .19], [.042, .152], [.01, .12], [0, .118]].map(([x, y]) => new THREE.Vector2(x, y));
+  const glassGeo = new THREE.LatheGeometry(glassProfile, 24), rimGeo = new THREE.TorusGeometry(.059, .0025, 4, 24);
+  const glassMat = new THREE.MeshPhongMaterial({ color: 0xe8f2ff, specular: 0xffffff, shininess: 160, transparent: true, opacity: .42, depthWrite: false, side: THREE.DoubleSide });
   const taca = (parent, p, wine = true, flip = false) => { const g = group(parent, p); if (flip) g.rotation.x = PI;
-    mesh(new THREE.CylinderGeometry(.07, .03, .13, 16, 1, true), glassM, { pos: [0, .2, 0], parent: g, shadow: false }); cyl(.006, .006, .14, glassM, { pos: [0, .07, 0], parent: g, shadow: false }, 6); cyl(.045, .045, .005, glassM, { pos: [0, 0, 0], parent: g, shadow: false }, 16);
-    if (wine) cyl(.058, .035, .06, wineM, { pos: [0, .17, 0], parent: g, shadow: false }, 16); return g; };
+    mesh(glassGeo, glassMat, { parent: g, shadow: false }); mesh(rimGeo, basic(0xffffff, { transparent: true, opacity: .7 }), { pos: [0, .235, 0], rot: [PI / 2, 0, 0], parent: g, shadow: false });
+    if (wine) { mesh(new THREE.LatheGeometry([[0, .12], [.012, .121], [.04, .15], [.05, .175], [0, .175]].map(([x, y]) => new THREE.Vector2(x, y)), 20), toon(0x7a1028, { emissive: 0x2a0008 }), { parent: g, shadow: false }); }
+    return g; };
   S.tacas = [taca(S.table, [-.1, .84, .1]), taca(S.table, [.05, .84, -.15])];
   box(1.8, .05, .08, toon(0x4a3020), { pos: [-1.7, 2.35, -1.6], parent: S });
   S.hang = []; for (let i = 0; i < 7; i++) S.hang.push(taca(S, [-2.4 + i * .23, 2.32, -1.6], false, true));
@@ -125,6 +141,34 @@ S.fog = new THREE.Fog(0x3a2418, 10, 28);
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xffb860, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false })); glow.scale.setScalar(1.6); glow.position.y = -.16; S.lamp.add(glow);
   const pl = new THREE.PointLight(0xffb070, 22, 9, 1.6); pl.position.set(0, -.2, 0); pl.castShadow = true; pl.shadow.mapSize.set(1024, 1024); pl.shadow.bias = -.002; S.lamp.add(pl);
   lights(S, { hemi: [0x8a90c8, 0x3a2418, .38], dir: [0x9ab0ff, .45], dpos: [5, 7, -3], box: 7 });
+  // ---------- DETALHES (regra: tudo extremamente detalhado) ----------
+  // mesa: cesta de pão, vela na garrafa com cera escorrida, galheteiro de azeite, guardanapo, rolhas, saca-rolhas
+  { const T0 = S.table; const bk = group(T0, [-.55, .87, -.15]); cyl(.16, .12, .1, toon(0xb88a4a), { pos: [0, .05, 0], parent: bk, ol: true, olt: .004 }, 14);
+    for (let i = 0; i < 5; i++) mesh(new THREE.CapsuleGeometry(.035, .12, 4, 8), toon(0xe0b070), { pos: [-.08 + i * .04, .12, (i % 2 - .5) * .06], rot: [PI / 2, 0, .3 * i], parent: bk });
+    const cb = group(T0, [.55, .87, .18]); cyl(.05, .06, .22, toon(0x2a4a2a, { transparent: true, opacity: .9 }), { pos: [0, .11, 0], parent: cb, ol: true, olt: .004 }, 12); cyl(.02, .03, .06, toon(0x2a4a2a), { pos: [0, .25, 0], parent: cb }, 8);
+    for (let i = 0; i < 6; i++) cyl(.012, .006, .08 + R() * .08, toon([0xe8d0a0, 0xd84a3a, 0xf0e8d8][i % 3]), { pos: [Math.cos(i) * .045, .22 - i * .02, Math.sin(i) * .045], parent: cb }, 6);
+    cyl(.018, .018, .1, toon(0xf4ecd8), { pos: [0, .33, 0], parent: cb }, 8); S.flame = mesh(new THREE.SphereGeometry(.022, 8, 6), basic(0xffd070), { pos: [0, .4, 0], scale: [1, 1.8, 1], parent: cb, shadow: false });
+    const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xffb050, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false })); fl.scale.setScalar(.35); fl.position.set(0, .4, 0); cb.add(fl);
+    const oil = group(T0, [.65, .87, -.25]); cyl(.04, .05, .16, toon(0xb8a030, { transparent: true, opacity: .85 }), { pos: [0, .08, 0], parent: oil }, 12); cyl(.008, .012, .08, toon(0xc0c0c0), { pos: [0, .2, 0], rot: [0, 0, .4], parent: oil }, 6);
+    box(.22, .01, .22, toon(0xf4ece0), { pos: [-.15, .875, .3], rot: [0, .4, 0], parent: T0 }); for (let i = 0; i < 3; i++) cyl(.014, .014, .04, toon(0xc8a070), { pos: [.15 + i * .05, .88, .32], rot: [0, 0, PI / 2], parent: T0 }, 8);
+    const cs = group(T0, [-.3, .88, .05]); box(.12, .012, .02, toon(0x5a3a22), { parent: cs }); cyl(.004, .004, .06, toon(0xc0c0c0), { pos: [0, -.0, .03], rot: [PI / 2, 0, 0], parent: cs }, 5); }
+  // tranças de alho e pimentas secas penduradas, panelas de cobre, relógio de parede, sino da porta
+  { for (let k = 0; k < 2; k++) { const gb = group(S, [-4.8, 2.6, -2.6 + k * .5]); cyl(.006, .006, .7, toon(0xd8c090), { pos: [0, -.35, 0], parent: gb }, 4);
+      for (let i = 0; i < 8; i++) mesh(new THREE.SphereGeometry(.05, 8, 6), toon(k ? 0xc83a2a : 0xf0e8d8), { pos: [(i % 2 - .5) * .06, -.08 - i * .08, 0], scale: k ? [.6, 1.6, .6] : [1, .9, 1], parent: gb }); }
+    [[-4.9, 3.0, 2.6, .22], [-4.9, 2.95, 3.2, .17], [-4.9, 2.9, 3.7, .13]].forEach(([x, y, z, r]) => { const pn = group(S, [x + .08, y, z]); cyl(r, r * .85, r * .6, toon(0xc8703a, { emissive: 0x2a0a00 }), { pos: [0, 0, 0], rot: [0, 0, PI / 2], parent: pn, ol: true, olt: .006 }, 18); cyl(.012, .012, r * 1.4, toon(0x6a3a1a), { pos: [0, -r * 1.1, 0], parent: pn }, 5); });
+    const clT = canvasTex(256, 256, (g, w) => { g.fillStyle = '#f4ecd8'; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 6, 0, TAU); g.fill(); g.strokeStyle = '#3a2618'; g.lineWidth = 12; g.stroke(); g.fillStyle = '#2a1a10'; g.font = '700 26px serif'; g.textAlign = 'center'; ['XII', 'III', 'VI', 'IX'].forEach((n, i) => { const a = i * PI / 2 - PI / 2; g.fillText(n, w / 2 + Math.cos(a) * 92, w / 2 + Math.sin(a) * 92 + 9); });
+      for (let i = 0; i < 60; i++) { const a = i / 60 * TAU; g.fillRect(w / 2 + Math.cos(a) * 112 - 1, w / 2 + Math.sin(a) * 112 - 1, i % 5 ? 2 : 5, i % 5 ? 2 : 5); } g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(w / 2, w / 2); g.lineTo(w / 2 + 50, w / 2 - 30); g.moveTo(w / 2, w / 2); g.lineTo(w / 2 - 10, w / 2 - 85); g.stroke(); });
+    mesh(new THREE.CircleGeometry(.32, 32), toon(0xffffff, { map: clT }), { pos: [1.2, 3.1, -3.96], parent: S, shadow: false });
+    // balcão com caixa registradora antiga
+    const ct = group(S, [3.6, 0, .9]); ct.rotation.y = -PI / 2; box(1.8, 1.0, .6, toon(0x6a3a22), { pos: [0, .5, 0], parent: ct, ol: true, olt: .01 }); box(1.9, .06, .7, toon(0x3a2418), { pos: [0, 1.03, 0], parent: ct });
+    for (let i = 0; i < 3; i++) box(.5, .7, .02, toon(0x5a2e1a), { pos: [-.6 + i * .6, .5, .31], parent: ct, ol: true, olt: .004 });
+    const reg = group(ct, [.4, 1.06, 0]); box(.45, .28, .35, toon(0xc8a050, { emissive: 0x2a1a00 }), { pos: [0, .14, 0], parent: reg, ol: true, olt: .004 }); box(.45, .12, .2, toon(0xb89040), { pos: [0, .34, -.08], parent: reg });
+    for (let r2 = 0; r2 < 3; r2++) for (let c2 = 0; c2 < 5; c2++) mesh(new THREE.CylinderGeometry(.018, .018, .02, 8), toon(0xf4ecd8), { pos: [-.16 + c2 * .08, .3, .05 + r2 * .05], parent: reg }); cyl(.01, .01, .2, toon(0x8a8a90), { pos: [.27, .25, 0], rot: [0, 0, -.4], parent: reg }, 5);
+    for (let i = 0; i < 5; i++) cyl(.035, .035, .3, toon([0x3a1420, 0x1e3a22, 0x4a1a24][i % 3]), { pos: [-.7 + i * .12, 1.21, -.1], parent: ct }, 10); }
+  // cordão de lampadinhas ao longo da abóbada
+  { const pts = []; for (let i = 0; i <= 30; i++) { const t = i / 30, a = -PI / 2 + t * PI; pts.push(new THREE.Vector3(Math.sin(a) * 4.4, 4.0 + Math.cos(a) * 4.4 * .45 - .2, -2.5 + t * 0)); }
+    for (let z of [-2.5, .5]) { const pp = pts.map(p => new THREE.Vector3(p.x, p.y, z)); S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pp), new THREE.LineBasicMaterial({ color: 0x1a1210 })));
+      for (let i = 2; i < 30; i += 3) { const p = pp[i]; mesh(new THREE.SphereGeometry(.04, 8, 6), basic(0xffe0a0), { pos: [p.x, p.y - .05, p.z], parent: S, shadow: false }); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xffc070, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false })); sp.scale.setScalar(.4); sp.position.set(p.x, p.y - .05, p.z); S.add(sp); } } }
   // poeira dourada no ar
   S.dust = makeParticles({ n: 260, size: .03, color: 0xffd8a0, box: [8, 4, 6], vel: [.05, .08, 0], wob: .15, opacity: .55, add: true, seed: 9 }); S.add(S.dust);
 }
