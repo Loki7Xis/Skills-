@@ -27,6 +27,7 @@ O vídeo existe para explicar a ciência por trás de um poder que o público j�
 ## Regras de ouro
 
 - **TUDO EXTREMAMENTE DETALHADO (regra do usuário).** Independente do tamanho do objeto, da relevância na história ou de ser só cenário: textura, desgaste, etiqueta, parafuso, costura, sujeira, planta, placa. Nada liso ou genérico em cena.
+- **Ninguém atravessa nada (regra do usuário).** Antes de todo render: `PART=N node scripts/collide_check.mjs` tem que responder SEM COLISÕES (pisada de cada personagem × caixa de todo objeto sólido, quadro a quadro).
 - **Interação real com objetos (regra do usuário).** O personagem segura de verdade (mão fechada na alça/borda, cotovelo e corpo reagindo ao peso), apoia de verdade (mão na mesa) e nada flutua.
 
 - **Física possível.** Nada de voltar no tempo, apagar metade do mundo ou poderes sem explicação real. Exagero de anime pode, mas a base tem que ser física verdadeira e explicada.

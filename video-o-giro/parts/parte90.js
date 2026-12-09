@@ -12,7 +12,7 @@ const RM = buildRoma(G);
 // ---------------- personagens ----------------
 const T = {
   enzo: makeToon({ skin: 0xf0a25c, shirt: 0xe3a838, sleeve: 0xe3a838, longSleeve: true, logo: 0x2a6a5a, jeans: true, laces: 0xe8e4dc, pants: 0x34466e, shoes: 0xf2efe8, hair: 0x4a2c1c, brow: 0x2c1c14, hairStyle: 'curly', height: 1.72, seed: 3 }),
-  nona: makeToon({ skin: 0xeea068, shirt: 0x7a2c36, longSleeve: true, buttons: 0xe8d8b0, apron: 0xe8dcc4, hem: false, skirt: 0x2e2630, pants: 0x2e2630, shoes: 0x3a2a24, hair: 0xd4d2ce, brow: 0x9a948c, hairStyle: 'bun', height: 1.5, blush: true }),
+  nona: makeToon({ seated: true, skin: 0xeea068, shirt: 0x7a2c36, longSleeve: true, buttons: 0xe8d8b0, apron: 0xe8dcc4, hem: false, skirt: 0x2e2630, pants: 0x2e2630, shoes: 0x3a2a24, hair: 0xd4d2ce, brow: 0x9a948c, hairStyle: 'bun', height: 1.5, blush: true }),
   grandao: makeToon({ skin: 0xc07a40, shirt: 0x262a34, chain: true, pants: 0x2a2a30, shoes: 0x1c1a20, hair: 0x18141a, brow: 0x18141a, hairStyle: 'bowl', stubble: 0x2a1a14, height: 2.0 }),
 };
 Object.values(T).forEach(t => { scene.add(t.g); EXTRA.push(t.g); });
@@ -67,7 +67,7 @@ S.fog = new THREE.Fog(0x3a2418, 10, 28);
   // vigas do teto
   const brickT = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#8a5a40'; g.fillRect(0, 0, w, h); for (let row = 0; row * 34 < h; row++) for (let x = -(row % 2) * 40; x < w; x += 80) { const c = R(); g.fillStyle = `rgb(${150 + c * 50 | 0},${80 + c * 30 | 0},${52 + c * 22 | 0})`; g.fillRect(x + 3, row * 34 + 3, 74, 28); } });
   brickT.wrapS = brickT.wrapT = THREE.RepeatWrapping; brickT.repeat.set(4, 3);
-  mesh(new THREE.CylinderGeometry(5, 5, 12, 40, 1, true, -PI / 2, PI), toon(0xffffff, { map: brickT, side: THREE.BackSide }), { pos: [0, 4.0, 2], rot: [PI / 2, 0, 0], scale: [1, 1, .45], parent: S, shadow: false });
+  mesh(new THREE.CylinderGeometry(5, 5, 12, 40, 1, true, -PI / 2, PI), toon(0xffffff, { map: brickT, side: THREE.BackSide }), { pos: [0, 3.4, 2], rot: [-PI / 2, 0, 0], scale: [1, 1, .45], parent: S, shadow: false }).userData.nocollide = true;
   // arcos de tijolo na parede do fundo (nichos com garrafas)
   [-2.9, -.2, 2.5].forEach(x => { const a = group(S, [x, 0, -3.95]); mesh(new THREE.PlaneGeometry(1.9, 2.6), toon(0x2a1a12), { pos: [0, 1.3, .01], parent: a, shadow: false }); mesh(new THREE.CircleGeometry(.95, 20, 0, PI), toon(0x2a1a12), { pos: [0, 2.6, .01], parent: a, shadow: false });
     mesh(new THREE.TorusGeometry(1.05, .12, 6, 20, PI), toon(0xb06a46), { pos: [0, 2.6, .05], parent: a }); [-1, 1].forEach(sd => box(.24, 2.6, .12, toon(0xb06a46), { pos: [sd * 1.05, 1.3, .05], parent: a }));
@@ -119,7 +119,7 @@ S.fog = new THREE.Fog(0x3a2418, 10, 28);
     box(1.75, .02, 1.05, toon(0xffffff, { map: ckT }), { pos: [0, .85, 0], parent: S.table }); [-1, 1].forEach(sd => box(1.75, .3, .01, toon(0xffffff, { map: ckT }), { pos: [0, .7, sd * .525], parent: S.table })); }
   cyl(.08, .08, .34, toon(0x3a1420), { pos: [.3, 1.01, -.1], parent: S.table, ol: true, olt: .005 }, 12);
   for (let i = 0; i < 9; i++) mesh(new THREE.SphereGeometry(.045, 10, 8), toon(0x5a2a6a), { pos: [-.4 + (i % 3) * .07 - Math.floor(i / 3) * .03, .87 + (2 - Math.floor(i / 3)) * .06, .15 + (i % 2) * .04], parent: S.table });
-  box(.6, .55, .5, toon(0x5a3a22), { pos: [-2.6, .28, -1.6], parent: S, ol: true, olt: .01 });   // banquinho da Nona
+  box(.6, .55, .5, toon(0x5a3a22), { pos: [-2.75, .28, -1.6], parent: S, ol: true, olt: .01 }).userData.seat = true;   // banquinho da Nona
   // taças: vidro + vinho; algumas penduradas numa régua acima da mesa (vibram no fim)
   const glassM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .35, roughness: .05, metalness: 0, depthWrite: false });
   const wineM = toon(0x7a1028, { emissive: 0x2a0008 });
@@ -200,7 +200,7 @@ const common = (t) => { show(ON); T.enzo.prop = null; T.nona.hold = null; FR.gra
 // =====================================================================
 // PLANOS
 // =====================================================================
-const EZ = [.2, 0, .9], NO = [-2.62, 0, -1.6], GZ = [2.4, 0, -.6];
+const EZ = [.2, 0, .9], NO = [-2.78, 0, -1.6], GZ = [2.4, 0, -.6];
 SH[1] = ({ u, t }) => { common(t);
   const b = breath(u), E = putT(T.enzo, EZ, -.35); E.setPose(mixP(STAND, BREATH, b)); E.setFace({ eyes: u > 1.0 && u < 2.6 ? 'closed' : 'lid', brows: u < 1 ? 'sad' : 'neutral', mouth: b > .6 ? 'o' : 'line', mouthSize: .6 });
   const N = putT(T.nona, NO, 1.15); N.setPose(SIT); N.hold = { l: [13, 57], r: [17, 57] }; N.setFace({ eyes: 'dot', brows: 'oneup', mouth: 'smile' }); shadowUnder(0, E); shadowUnder(1, N, .9);
@@ -257,3 +257,21 @@ SH[0] = ({ u, t, d }) => { show('roma'); RM.update(t); FR.grade = { ...GR.warm, 
   cam('roma', [p[0] + .35, cy, cz], [p[0], lerp(2.6, 1.75, ease(u / d)), p[2] - 5], { fov: 44, ap: .0012 });
   FR.focus = Math.hypot(.35, cy - 1.2, cz - p[2]); FR.aperture = .0016;
   if (u > d - 1.2) FR.ov.push(() => G.txt('ROMA', W / 2, H * .18, { size: 130, color: '#ffe0a0', a: sm(d - 1.2, d - .7, u) })); };
+
+// =====================================================================
+// VERIFICADOR DE COLISÃO (regra: personagem nunca atravessa objeto)
+// pisada de cada personagem visível (círculo no chão, raio proporcional à altura) contra a caixa de todo objeto sólido visível
+// do cenário que ocupe a altura do corpo. Chãos, paredes de fundo muito finas, partículas, luzes e decalques ficam de fora;
+// o assento de quem está sentado (userData.seat) também.
+// =====================================================================
+const BB = new THREE.Box3();
+window.COLLIDE = () => {
+  const out = []; scene.updateMatrixWorld(true);
+  const solids = []; for (const k in SETS) { const S2 = SETS[k]; if (!S2.visible) continue;
+    S2.traverse(o => { if (!o.isMesh || !o.visible || o.userData.seat || o.userData.nocollide || o.parent?.userData.seat || o.parent?.userData.nocollide) return; let v = o; while (v) { if (!v.visible) return; v = v.parent; }
+      BB.setFromObject(o); const sz = BB.getSize(new THREE.Vector3()); if (sz.y < .06 || sz.x > 40 || sz.z > 40) return; if (Math.min(sz.x, sz.z) < .015 && sz.y < .5) return; solids.push({ b: BB.clone(), n: o.geometry.type + ' ' + sz.toArray().map(x => x.toFixed(2)).join('x') }); }); }
+  for (const [name, t] of Object.entries(T)) { if (!t.g.visible) continue; const p = t.g.position, r = .16 * t.C.height / 1.75, top = p.y + t.C.height * (t.seated ? .75 : .95), bot = p.y + (t.seated ? .5 : .03);
+    for (const s2 of solids) { const b = s2.b; if (b.max.y < bot || b.min.y > top) continue; const cx = Math.max(b.min.x, Math.min(p.x, b.max.x)), cz = Math.max(b.min.z, Math.min(p.z, b.max.z)); const d = Math.hypot(p.x - cx, p.z - cz);
+      if (d < r) out.push(`${name} x ${s2.n} (pen ${(r - d).toFixed(2)}m) @ ${(p.x % 100).toFixed(2)},${p.z.toFixed(2)}`); } }
+  return out;
+};

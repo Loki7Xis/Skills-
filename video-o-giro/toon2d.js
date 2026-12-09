@@ -148,7 +148,7 @@ export function makeToon(o = {}) {
   const k = C.height / HPX;                       // metros por pixel
   const grp = new THREE.Group(), pivot = new THREE.Group(); grp.add(pivot);
   const plane = new THREE.Mesh(new THREE.PlaneGeometry(CW * k, CH * k), mat); plane.position.set(0, (CH / 2 - (CH - FEET)) * k, 0); plane.castShadow = true; pivot.add(plane);
-  const T = { g: grp, C, canvas, tex, mat, plane, pose: {}, face: {}, view: 'front', fd: 1, J: {}, k, isToon: true };
+  const T = { g: grp, C, canvas, tex, mat, plane, pose: {}, face: {}, view: 'front', fd: 1, J: {}, k, isToon: true, seated: !!C.seated };
   T.setPose = (p) => { T.pose = p; }; T.setFace = (f) => { T.face = f; };
   // desenha para a câmera atual: escolhe a vista pela direção para onde ele olha (g.rotation.y) e a posição da câmera
   T.draw = (camera, rimCol = null, light = [1, .6], LT = null) => {
