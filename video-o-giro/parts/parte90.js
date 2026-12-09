@@ -9,7 +9,7 @@ const { makeToon } = await import('../toon2d.js');
 
 // ---------------- personagens ----------------
 const T = {
-  enzo: makeToon({ skin: 0xf0a25c, shirt: 0xe3a838, sleeve: 0xe3a838, longSleeve: true, pants: 0x34466e, shoes: 0xf2efe8, hair: 0x4a2c1c, brow: 0x2c1c14, hairStyle: 'mop', height: 1.72, seed: 3 }),
+  enzo: makeToon({ skin: 0xf0a25c, shirt: 0xe3a838, sleeve: 0xe3a838, longSleeve: true, pants: 0x34466e, shoes: 0xf2efe8, hair: 0x4a2c1c, brow: 0x2c1c14, hairStyle: 'curly', height: 1.72, seed: 3 }),
   nona: makeToon({ skin: 0xeea068, shirt: 0x7a2c36, longSleeve: true, skirt: 0x2e2630, pants: 0x2e2630, shoes: 0x3a2a24, hair: 0xd4d2ce, brow: 0x9a948c, hairStyle: 'bun', height: 1.5, blush: true }),
   grandao: makeToon({ skin: 0xc07a40, shirt: 0x262a34, pants: 0x2a2a30, shoes: 0x1c1a20, hair: 0x18141a, brow: 0x18141a, hairStyle: 'bowl', stubble: 0x2a1a14, height: 2.0 }),
 };
@@ -128,14 +128,14 @@ function breathSquare(t, q, a = 1) { if (a <= .01) return;
       for (let s = 0; s < 4; s++) { const f = clamp(q - s, 0, 1); if (f <= 0) break; ov.lineTo(lerp(P[s][0], P[s + 1][0], f), lerp(P[s][1], P[s + 1][1], f)); } ov.stroke(); });
     ov.restore(); }); }
 function tunnel(k) { if (k <= .01) return; FR.ov.unshift(() => { const g = ov.createRadialGradient(W / 2, H * .42, W * (.55 - .35 * k), W / 2, H * .42, H * .62); g.addColorStop(0, 'rgba(10,0,4,0)'); g.addColorStop(1, `rgba(10,0,4,${.9 * k})`); ov.fillStyle = g; ov.fillRect(0, 0, W, H); }); }
-const common = (t) => { show(ON); FR.grade = { ...GR.warm, vig: .6, expo: 1.02, tint: [1.04, .99, .93] }; FR.bloom = .6; S.dust.update(t, [0, 2, 0]); S.dust.visible = true; S.lamp.rotation.z = Math.sin(t * 1.3) * .04; S.rollBarrel.visible = false; RIM = null; };
+const common = (t) => { show(ON); FR.grade = { ...GR.warm, vig: .42, expo: 1.12, tint: [1.03, 1.0, .95] }; FR.bloom = .75; S.dust.update(t, [0, 2, 0]); S.dust.visible = true; S.lamp.rotation.z = Math.sin(t * 1.3) * .04; S.rollBarrel.visible = false; RIM = null; };
 
 // =====================================================================
 // PLANOS
 // =====================================================================
 const EZ = [.2, 0, .9], NO = [-2.25, 0, -1.25], GZ = [2.4, 0, -.6];
 SH[1] = ({ u, t }) => { common(t);
-  const b = breath(u), E = putT(T.enzo, EZ, -.35); E.setPose(mixP(STAND, BREATH, b)); E.setFace({ eyes: u > 1.0 && u < 2.6 ? 'closed' : 'dot', brows: u < 1 ? 'sad' : 'neutral', mouth: b > .6 ? 'o' : 'line', mouthSize: .6 });
+  const b = breath(u), E = putT(T.enzo, EZ, -.35); E.setPose(mixP(STAND, BREATH, b)); E.setFace({ eyes: u > 1.0 && u < 2.6 ? 'closed' : 'lid', brows: u < 1 ? 'sad' : 'neutral', mouth: b > .6 ? 'o' : 'line', mouthSize: .6 });
   const N = putT(T.nona, NO, .5); N.setPose(SIT); N.setFace({ eyes: 'dot', brows: 'oneup', mouth: 'smile' }); shadowUnder(0, E); shadowUnder(1, N, .9);
   cam(ON, [EZ[0] + .8, 1.45, EZ[2] + lerp(4.4, 3.7, ease(u / 3.6))], [EZ[0] - .1, 1.15, EZ[2]], { fov: 34, ap: .0018 });
   tunnel(.8 * (1 - sm(.4, 2.2, u))); breathSquare(E, sm(.5, 3.0, u) * 4, sm(.4, .8, u)); ondaArms(E, sm(1.8, 3.2, u), t); };
@@ -171,3 +171,8 @@ SH[4] = ({ u, t }) => { common(t);
 SH[5] = ({ u, t }) => { common(t);
   [['nona', -.8], ['enzo', 0], ['grandao', .9]].forEach(([k, x]) => { const t2 = putT(T[k], [x, 0, 1.2], 0); t2.setPose(STAND); t2.setFace({ eyes: 'dot', brows: k === 'grandao' ? 'angry' : 'neutral', mouth: k === 'nona' ? 'smile' : 'line' }); });
   cam(ON, [0, 1.3, 8.8], [0, 1.15, 1.2], { fov: 30, ap: .0003 }); };
+
+// 6) comparação com a referência: Enzo de frente acenando, do peito para cima
+SH[6] = ({ u, t }) => { common(t);
+  const E = putT(T.enzo, [0, 0, 1.2], 0); E.setPose({ ...STAND, lsh: -2.3, lel: -.9 }); E.setFace({ eyes: 'lid', brows: 'oneup', mouth: 'smile' });
+  cam(ON, [0, 1.35, 3.0], [-.08, 1.22, 1.2], { fov: 34, ap: .0008 }); };
