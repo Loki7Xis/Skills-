@@ -429,3 +429,6 @@ window.POSTFX = ({ u, d, id }) => {
   if (SETS.neve.visible) LIVE7.forEach(k => contactShadow(k, CH[k], laid.has(CH[k])));
   if (FR.bars) FR.ov.push(() => bars(FR.bars));
 };
+
+// ---- reaproveitado pela Parte 8 (import dinâmico) ----
+export { wal, CANE, caneAt, timeStop, NAILS, nailAt, nailFX, CRIM, STAND_W, STRIKE_W, STRIKE_W2, REACH_W, TAP_UP, TAP_DN, SHOOT_K, FLIGHT_K, WALK_W, AIR, handPower, drawNailHand, nailDisk };
