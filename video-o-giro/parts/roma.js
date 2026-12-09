@@ -1,3 +1,4 @@
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 // ROMA (Trastevere) — beco ao entardecer: fachadas em ocre/terracota/salmão com persianas verdes, varandas com gerânios, hera,
 // varal, cordão de lâmpadas cruzando o beco, calçamento de sampietrini, "nasone" (bebedouro de ferro), lambreta, mesas na calçada,
 // a fachada da ENOTECA DA IDA com luz quente saindo da porta, e uma cúpula no fim do beco contra o céu laranja-rosado.
@@ -109,7 +110,7 @@ export function buildRoma(G) {
   { const n = group(S, [2.9, 0, -2.5]); cyl(.18, .22, 1.0, toon(0x2a2e2a), { pos: [0, .5, 0], parent: n, ol: true, olt: .01 }, 14); cyl(.04, .04, .2, toon(0x2a2e2a), { pos: [-.2, .85, 0], rot: [0, 0, PI / 2], parent: n }, 6);
     S.water = mesh(new THREE.CylinderGeometry(.012, .012, .8, 6), basic(0xbfe8ff, { transparent: true, opacity: .7 }), { pos: [-.29, .42, 0], parent: n, shadow: false }); }
   // lambreta estacionada (genérica)
-  { const v = group(S, [2.3, 0, -6]); v.rotation.y = .3; const m1 = toon(0x6ab0a0), m2 = toon(0x1a1a1a);
+  { const v = group(S, [3.05, 0, -6]); v.rotation.y = .15; const m1 = toon(0x6ab0a0), m2 = toon(0x1a1a1a);
     mesh(new THREE.CapsuleGeometry(.28, .7, 6, 12), m1, { pos: [0, .55, 0], rot: [PI / 2, 0, 0], scale: [1, 1, .9], parent: v, ol: true, olt: .015 });
     [-.55, .55].forEach(z => mesh(new THREE.TorusGeometry(.2, .07, 8, 18), m2, { pos: [0, .22, z], rot: [0, PI / 2, 0], parent: v }));
     box(.36, .1, .55, toon(0x3a2418), { pos: [0, .86, .15], parent: v }); cyl(.03, .03, .8, m2, { pos: [0, 1.0, -.55], rot: [.3, 0, 0], parent: v }, 6); cyl(.025, .025, .6, m2, { pos: [0, 1.38, -.66], rot: [0, 0, PI / 2], parent: v }, 6);
@@ -139,7 +140,7 @@ export function buildRoma(G) {
     mesh(new THREE.CircleGeometry(.35, 24), toon(0xffffff, { map: mT, transparent: true }), { pos: [.4, .012, -4.5], rot: [-PI / 2, 0, 0], parent: S, shadow: false });
     mesh(new THREE.CircleGeometry(.9, 24), new THREE.MeshPhongMaterial({ color: 0x2a3040, shininess: 120, transparent: true, opacity: .55 }), { pos: [-.8, .011, -12], rot: [-PI / 2, 0, 0], scale: [1.6, 1, 1], parent: S, shadow: false }); }
   S.pigeons = []; for (let i = 0; i < 5; i++) { const pg = group(S, [-1 + (i % 3) * .5 + R() * .2, 0, -15 + Math.floor(i / 3) * .6]); pg.rotation.y = R() * 6;
-    mesh(new THREE.SphereGeometry(.09, 10, 8), toon(0x8a8a98), { pos: [0, .12, 0], scale: [1, .85, 1.4], parent: pg }); mesh(new THREE.SphereGeometry(.05, 8, 6), toon(0x6a6a80), { pos: [0, .2, .1], parent: pg }); mesh(new THREE.SphereGeometry(.035, 6, 5), toon(0x4a8a6a), { pos: [0, .16, .07], parent: pg }); box(.02, .02, .05, toon(0xd8a040), { pos: [0, .2, .16], parent: pg }); S.pigeons.push(pg); }
+    mesh(new THREE.SphereGeometry(.09, 10, 8), toon(0x8a8a98), { pos: [0, .12, 0], scale: [1, .85, 1.4], parent: pg }); mesh(new THREE.SphereGeometry(.05, 8, 6), toon(0x6a6a80), { pos: [0, .2, .1], parent: pg }); mesh(new THREE.SphereGeometry(.035, 6, 5), toon(0x4a8a6a), { pos: [0, .16, .07], parent: pg }); box(.02, .02, .05, toon(0xd8a040), { pos: [0, .2, .16], parent: pg }); pg.userData.home = pg.position.clone(); S.pigeons.push(pg); }
   // fios elétricos entre os prédios
   for (let c = 0; c < 5; c++) { const z = 5 - c * 9, pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16; pts.push(new THREE.Vector3(-4 + t * 8, 8.6 + c * .3 - Math.sin(t * PI) * .7, z + t * 2)); } S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x141010 }))); }
   // vasos de planta e plantas no chão
@@ -147,7 +148,7 @@ export function buildRoma(G) {
   buildCity(G, S, R);
   lights(S, { hemi: [0xffd8b8, 0x6a4a5a, .6], dir: [0xffb070, .9], dpos: [-3, 9, -30], box: 14, target: [0, 0, -6] });
   S.dust = makeParticles({ n: 220, size: .035, color: 0xffd8a0, box: [8, 6, 24], vel: [.04, .06, 0], wob: .2, opacity: .45, add: true, seed: 17 }); S.add(S.dust);
-  S.update = (t) => { S.dust.update(t, [0, 3, -6]); S.bulbs.forEach((b, i) => b.material.opacity = .5 + .15 * Math.sin(t * 3 + i)); S.water.scale.y = 1 + Math.sin(t * 30) * .03; S.pigeons.forEach((p, i) => { p.children[1].position.y = .2 + Math.max(0, Math.sin(t * 5 + i * 2)) * .03; p.rotation.y += 0; }); };
+  S.update = (t) => { if (S.life) S.life(t); S.dust.update(t, [0, 3, -6]); S.bulbs.forEach((b, i) => b.material.opacity = .5 + .15 * Math.sin(t * 3 + i)); S.water.scale.y = 1 + Math.sin(t * 30) * .03; S.pigeons.forEach((p, i) => { p.children[1].position.y = .2 + Math.max(0, Math.sin(t * 5 + i * 2)) * .03; p.rotation.y += 0; }); };
   return S;
 }
 
@@ -263,4 +264,71 @@ function buildCity(G, S, R) {
   box(300, .04, 12, toon(0x6a625a), { pos: [0, .01, 14], parent: city, shadow: false });
   box(26, .05, 12, toon(0xd8ccb4), { pos: [0, .02, -54], parent: city, shadow: false });
   S.cityBounds = B.length;
+  buildLife(G, S, R, B, busy, riverX, inRiver, city);
+}
+
+// =====================================================================
+// VIDA NA CIDADE: carros (Fiat pequenos, sedãs, táxis brancos) e ônibus laranja rodando nas ruas e nas margens do Tibre,
+// com faróis acesos; carros estacionados; pedestres andando nas calçadas, praças e pontes; barcos no rio;
+// revoada de estorninhos sobre os telhados. Nada atravessa prédio: as faixas de rua são testadas contra cada prédio e marco.
+// =====================================================================
+function buildLife(G, S, R, B, busy, riverX, inRiver, city) {
+  const { THREE, PI, basic, toon } = G; const TAU = PI * 2;
+  const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), C = new THREE.Color(), UP = new THREE.Vector3(0, 1, 0);
+  const vc = (geo, hex) => { const c = new THREE.Color(hex), n = geo.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); return geo; };
+  const part = (geo, hex, x, y, z, rx = 0, rz = 0) => { geo.rotateX(rx); geo.rotateZ(rz); geo.translate(x, y, z); return vc(geo.toNonIndexed ? geo.toNonIndexed() : geo, hex); };
+  // carro pequeno (comprimento ~3.6 m) com cabine, vidros, rodas, para-choques; corpo branco = recebe a cor por instância
+  const carGeo = (len, hgt, cab) => mergeGeometries([
+    part(new THREE.BoxGeometry(len, hgt * .45, 1.7), 0xffffff, 0, .55, 0), part(new THREE.BoxGeometry(len * cab, hgt * .4, 1.55), 0xffffff, -len * .05, .55 + hgt * .42, 0),
+    part(new THREE.BoxGeometry(len * cab * .96, hgt * .3, 1.6), 0x1e2a36, -len * .05, .55 + hgt * .43, 0), part(new THREE.BoxGeometry(len + .1, .14, 1.74), 0x2a2a2a, 0, .36, 0),
+    ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => part(new THREE.CylinderGeometry(.33, .33, .24, 10), 0x141414, a * len * .32, .33, b * .8, PI / 2)),
+  ].map(g => g.index ? g.toNonIndexed() : g));
+  const kinds = [{ geo: carGeo(3.6, 1.5, .6), n: 420, cols: [0xc83a2a, 0xf0e8d8, 0x2a4a7a, 0x6ab0a0, 0xe8c050, 0x3a3a3a, 0xa0a8b0] }, { geo: carGeo(4.4, 1.45, .55), n: 160, cols: [0xf4f4f0] }, { geo: carGeo(11, 3.0, .92), n: 30, cols: [0xe8782a] }];
+  const lightG = new THREE.SphereGeometry(.16, 6, 4), headL = [], tailL = [];
+  // faixas de rua válidas: linhas da grade + margens do Tibre + rua da entrada do beco, cortadas onde houver prédio, marco ou rio
+  const blocked = (x, z) => busy.some(([a, b, c, d]) => x > a - 2 && x < c + 2 && z > b - 2 && z < d + 2) || inRiver(x, z, 2) || B.some(([bx, bz, w, d]) => Math.abs(x - bx) < w / 2 + 1.2 && Math.abs(z - bz) < d / 2 + 1.2) || Math.hypot(x, z + 100) > 520;
+  const runs = []; const addLine = (f, a0, a1, step = 4) => { let cur = null; for (let a = a0; a <= a1; a += step) { const [x, z] = f(a); if (blocked(x, z)) { if (cur && cur.pts.length > 10) runs.push(cur); cur = null; } else { (cur ||= { pts: [] }).pts.push([x, z]); } } if (cur && cur.pts.length > 10) runs.push(cur); };
+  for (let k = -12; k <= 12; k++) { const xc = k === 0 ? null : (k > 0 ? 12 + (k - 1) * 34 : -12 - (-k - 1) * 34); if (xc !== null) addLine(a => [xc, a], -560, 420); }
+  for (let m = -17; m <= 12; m++) { const zc = 16 + m * 34; addLine(a => [a, zc], -480, 480); }
+  [-1, 1].forEach(sd => addLine(a => [riverX(a) + sd * 33, a], -600, 400, 3));
+  runs.forEach(r => { let L = 0; r.cum = [0]; for (let i = 1; i < r.pts.length; i++) { L += Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1]); r.cum.push(L); } r.len = L; });
+  const along = (r, s) => { s = ((s % r.len) + r.len) % r.len; let i = 1; while (i < r.cum.length - 1 && r.cum[i] < s) i++; const k = (s - r.cum[i - 1]) / (r.cum[i] - r.cum[i - 1] || 1), a = r.pts[i - 1], b = r.pts[i]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.atan2(b[0] - a[0], b[1] - a[1])]; };
+  const cars = []; S.lifeRuns = runs.length;
+  kinds.forEach((K, ki) => { const im = new THREE.InstancedMesh(K.geo, new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toon(0).gradientMap }), K.n); im.castShadow = false; city.add(im);
+    for (let i = 0; i < K.n; i++) { const r = runs[Math.floor(R() * runs.length)], parked = ki === 0 && R() < .35, dir = R() < .5 ? 1 : -1; C.setHex(K.cols[Math.floor(R() * K.cols.length)]); im.setColorAt(i, C);
+      cars.push({ im, i, r, s: R() * r.len, v: parked ? 0 : (ki === 2 ? 7 : 9 + R() * 6) * dir, lane: parked ? 3.2 * (R() < .5 ? 1 : -1) : 1.6 * dir, len: ki === 2 ? 11 : ki === 1 ? 4.4 : 3.6 }); } });
+  const hl = new THREE.InstancedMesh(lightG, basic(0xfff2c0), cars.length * 2), tl = new THREE.InstancedMesh(lightG, basic(0xff3020), cars.length * 2); hl.castShadow = tl.castShadow = false; city.add(hl, tl);
+  // pedestres: corpo (cápsula) + cabeça, cores variadas, andando nas calçadas (afastados da pista) e nas praças/pontes
+  const NP = 1600, pb = new THREE.InstancedMesh(new THREE.CapsuleGeometry(.24, .9, 3, 6), toon(0xffffff), NP), ph = new THREE.InstancedMesh(new THREE.SphereGeometry(.17, 8, 6), toon(0xf0a868), NP); pb.castShadow = ph.castShadow = false; city.add(pb, ph);
+  const peds = []; const SHIRT = [0xc83a3a, 0x3a6aa8, 0xe8c050, 0xf4f0e8, 0x2a2a2a, 0x6a9a5a, 0xd88a5a, 0x8a5aa8, 0x4ab0c0];
+  for (let i = 0; i < NP; i++) { const r = runs[Math.floor(R() * runs.length)]; C.setHex(SHIRT[Math.floor(R() * SHIRT.length)]); pb.setColorAt(i, C); C.setHSL(.06, .5, .45 + R() * .25); ph.setColorAt(i, C);
+    peds.push({ r, s: R() * r.len, v: (1.1 + R() * .6) * (R() < .5 ? 1 : -1), side: (R() < .5 ? 1 : -1) * (4.6 + R() * .6), ph: R() * 6 }); }
+  // gente nas praças (Navona e Panteão) passeando em volta das fontes
+  const plaza = []; for (let i = 0; i < 420; i++) plaza.push({ c: i % 2 ? [160, 75] : [190, 25], rx: 6 + R() * 16, rz: i % 2 ? 10 + R() * 45 : 6 + R() * 14, a: R() * TAU, v: (.04 + R() * .05) * (R() < .5 ? 1 : -1) });
+  const qb = new THREE.InstancedMesh(new THREE.CapsuleGeometry(.24, .9, 3, 6), toon(0xffffff), plaza.length), qh = new THREE.InstancedMesh(new THREE.SphereGeometry(.17, 8, 6), toon(0xf0a868), plaza.length); qb.castShadow = qh.castShadow = false; city.add(qb, qh);
+  plaza.forEach((p, i) => { C.setHex(SHIRT[i % SHIRT.length]); qb.setColorAt(i, C); });
+  // barcos no Tibre
+  const boats = []; for (let i = 0; i < 4; i++) { const g = new THREE.Group(); const hull = new THREE.Mesh(new THREE.BoxGeometry(3, 1.2, 12), toon(0xf4f0e8)); hull.position.y = .8; const cab = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.4, 4), toon(0x2a5a7a)); cab.position.set(0, 2, -1);
+    const l = new THREE.Mesh(new THREE.SphereGeometry(.2, 6, 4), basic(0xfff2c0)); l.position.set(0, 2.9, 2); g.add(hull, cab, l); city.add(g); boats.push({ g, z: -500 + i * 230, v: (i % 2 ? 1 : -1) * 3 }); }
+  // revoada de estorninhos (murmuração) sobre os telhados
+  const NB = 1800, bg = new THREE.BufferGeometry(), bp = new Float32Array(NB * 3), bseed = new Float32Array(NB * 3); for (let i = 0; i < NB * 3; i++) bseed[i] = R();
+  bg.setAttribute('position', new THREE.BufferAttribute(bp, 3)); const birds = new THREE.Points(bg, new THREE.PointsMaterial({ color: 0x1a1418, size: .9, sizeAttenuation: true, transparent: true, opacity: .85, depthWrite: false })); birds.frustumCulled = false; city.add(birds);
+  const setCar = (c, t, upd = true) => { const s = c.s + c.v * t, [x, z, a] = along(c.r, s), ang = a + (c.v < 0 ? PI : 0), off = c.lane; const nx = Math.cos(a), nz = -Math.sin(a);
+    M4.compose(V.set(x + nx * off, 0, z + nz * off), Q.setFromAxisAngle(UP, ang - PI / 2), SC.set(1, 1, 1)); c.im.setMatrixAt(c.i, M4); return [x + nx * off, z + nz * off, ang]; };
+  S.life = (t) => { let h = 0;
+    cars.forEach(c => { const [x, z, ang] = setCar(c, t); const fx = Math.sin(ang), fz = Math.cos(ang), sx = Math.cos(ang), sz = -Math.sin(ang), L = c.len / 2;
+      [-1, 1].forEach(sd => { M4.compose(V.set(x + fx * L + sx * sd * .6, .65, z + fz * L + sz * sd * .6), Q.identity(), SC.setScalar(c.v ? 1 : .01)); hl.setMatrixAt(h, M4); M4.compose(V.set(x - fx * L + sx * sd * .6, .65, z - fz * L + sz * sd * .6), Q.identity(), SC.setScalar(c.v ? .8 : .01)); tl.setMatrixAt(h++, M4); }); });
+    kinds.forEach((K, i) => {}); cars.forEach(c => c.im.instanceMatrix.needsUpdate = true); hl.instanceMatrix.needsUpdate = tl.instanceMatrix.needsUpdate = true;
+    peds.forEach((p, i) => { const s = p.s + p.v * t, [x, z, a] = along(p.r, s), nx = Math.cos(a), nz = -Math.sin(a), bob = Math.abs(Math.sin(t * 6 + p.ph)) * .06;
+      M4.compose(V.set(x + nx * p.side, .7 + bob, z + nz * p.side), Q.identity(), SC.set(1, 1, 1)); pb.setMatrixAt(i, M4); M4.compose(V.set(x + nx * p.side, 1.55 + bob, z + nz * p.side), Q.identity(), SC.set(1, 1, 1)); ph.setMatrixAt(i, M4); });
+    pb.instanceMatrix.needsUpdate = ph.instanceMatrix.needsUpdate = true;
+    plaza.forEach((p, i) => { const a = p.a + p.v * t, x = p.c[0] + Math.cos(a) * p.rx, z = p.c[1] + Math.sin(a) * p.rz, bob = Math.abs(Math.sin(t * 6 + i)) * .06; M4.compose(V.set(x, .7 + bob, z), Q.identity(), SC.set(1, 1, 1)); qb.setMatrixAt(i, M4); M4.compose(V.set(x, 1.55 + bob, z), Q.identity(), SC.set(1, 1, 1)); qh.setMatrixAt(i, M4); });
+    qb.instanceMatrix.needsUpdate = qh.instanceMatrix.needsUpdate = true;
+    boats.forEach(b => { let z = b.z + b.v * t; z = ((z + 600) % 1000 + 1000) % 1000 - 600; b.g.position.set(riverX(z) + (b.v > 0 ? 6 : -6), 0, z); b.g.rotation.y = b.v > 0 ? 0 : PI; });
+    // murmuração: nuvem que se dobra e muda de forma (soma de senos), a ~70–110 m de altura sobre Trastevere
+    const cx = 40 + 60 * Math.sin(t * .15), cz = -120 + 40 * Math.cos(t * .11), cy = 85 + 10 * Math.sin(t * .3);
+    for (let i = 0; i < NB; i++) { const u = bseed[i * 3], v = bseed[i * 3 + 1], w = bseed[i * 3 + 2], a = u * TAU + t * .4, b = v * PI;
+      const rr = 18 + 14 * Math.sin(a * 2 + t * .9 + w * 3) + 6 * Math.sin(b * 3 - t);
+      bp[i * 3] = cx + Math.cos(a) * Math.sin(b) * rr * 1.8 + Math.sin(t * .7 + w * 6) * 6; bp[i * 3 + 1] = cy + Math.cos(b) * rr * .5 + Math.sin(a * 3 + t) * 4; bp[i * 3 + 2] = cz + Math.sin(a) * Math.sin(b) * rr + Math.cos(t * .5 + u * 5) * 6; }
+    bg.attributes.position.needsUpdate = true; };
 }

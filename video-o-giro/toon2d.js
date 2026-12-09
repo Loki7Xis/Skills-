@@ -214,7 +214,11 @@ function drawBody(g, T, view, fd, rimCol, light) {
   const sideOff = (s) => s === 'l' ? -1 : 1;
   // pernas
   const leg = (s) => { const sg = sideOff(s), o = [hip[0] + (side ? sg * fd * PR.hipOff * .45 : sg * PR.hipOff) * u, hip[1]];
-    const a = ang(p[s + 'hip'] ?? 0, sg), kn = side ? -(p[s + 'kn'] ?? 0) * fd : (view === 'front' ? -sg * (p[s + 'kn'] ?? 0) * .15 : 0);
+    const h0 = p[s + 'hip'] ?? 0;
+    if (!side) { // de frente/costas: coxa para a frente encurta (escorço) em vez de abrir para o lado
+      const fl = Math.max(.25, Math.abs(Math.cos(h0))), a = sg * (.04 + Math.min(.25, Math.abs(h0) * .08)), kn = -sg * (p[s + 'kn'] ?? 0) * .08;
+      return limb(o, a, kn, PR.thigh * fl, PR.shin); }
+    const a = ang(h0, sg), kn = -(p[s + 'kn'] ?? 0) * fd;
     return limb(o, a, kn, PR.thigh, PR.shin); };
   const drawLeg = (s) => { const pts = leg(s), w = pts[2];
     tube(g, pts, PR.legW * u, C.pants, S, { cloth: true });
@@ -317,7 +321,7 @@ function drawBody(g, T, view, fd, rimCol, light) {
       if (!side) [-1, 1].forEach(sd => { g.fillStyle = 'rgba(30,14,6,.85)'; g.beginPath(); g.roundRect(cx + sd * (W / 2 - 3 * u) - 1.6 * u, cy - 1.2 * u, 3.2 * u, 2 * u, 1 * u); g.fill(); }); };
   }
   // mãos apoiadas em algo do cenário (mesa, balcão, parede): T.hold = { l: [frente, altura], r: [...] } em unidades
-  if (!GRIP && T.hold) { GRIP = {}; for (const k of ['l', 'r']) if (T.hold[k]) { const [dx, yy] = T.hold[k]; GRIP[k] = [hip[0] + (side ? fd * dx : dx) * u, Y(yy)]; } }
+  if (!GRIP && T.hold) { GRIP = {}; for (const k of ['l', 'r']) if (T.hold[k]) { const [dx, yy] = T.hold[k]; GRIP[k] = [hip[0] + (side ? fd * dx : (k === 'l' ? -1 : 1) * (4 + Math.abs(dx) * .35)) * u, Y(yy)]; } }
   const holdOpen = !pr;
   // ordem de desenho
   T.J = {};

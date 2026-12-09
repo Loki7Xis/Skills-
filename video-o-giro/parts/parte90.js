@@ -14,6 +14,12 @@ const T = {
   enzo: makeToon({ skin: 0xf0a25c, shirt: 0xe3a838, sleeve: 0xe3a838, longSleeve: true, logo: 0x2a6a5a, jeans: true, laces: 0xe8e4dc, pants: 0x34466e, shoes: 0xf2efe8, hair: 0x4a2c1c, brow: 0x2c1c14, hairStyle: 'curly', height: 1.72, seed: 3 }),
   nona: makeToon({ seated: true, skin: 0xeea068, shirt: 0x7a2c36, longSleeve: true, buttons: 0xe8d8b0, apron: 0xe8dcc4, hem: false, skirt: 0x2e2630, pants: 0x2e2630, shoes: 0x3a2a24, hair: 0xd4d2ce, brow: 0x9a948c, hairStyle: 'bun', height: 1.5, blush: true }),
   grandao: makeToon({ skin: 0xc07a40, shirt: 0x262a34, chain: true, pants: 0x2a2a30, shoes: 0x1c1a20, hair: 0x18141a, brow: 0x18141a, hairStyle: 'bowl', stubble: 0x2a1a14, height: 2.0 }),
+  // gente do beco (Trastevere vivo): dois velhinhos jogando cartas na mesa da calçada, uma senhora com sacola, um menino correndo, um motoqueiro
+  vecchio1: makeToon({ seated: true, skin: 0xe8a070, shirt: 0xd8d0c0, longSleeve: true, buttons: 0x8a7a60, pants: 0x5a5048, shoes: 0x3a2a20, hair: 0xd8d4d0, brow: 0xb8b4b0, hairStyle: 'bald', height: 1.68 }),
+  vecchio2: makeToon({ seated: true, skin: 0xd8925a, shirt: 0x6a7a5a, longSleeve: true, pants: 0x3a3a40, shoes: 0x2a2020, hair: 0x9a9690, brow: 0x6a6660, hairStyle: 'bowl', stubble: 0x8a8480, height: 1.7 }),
+  signora: makeToon({ skin: 0xf0aa78, shirt: 0x3a6a9a, longSleeve: true, skirt: 0x2a2a3a, pants: 0x2a2a3a, shoes: 0x4a2a20, hair: 0x5a3020, brow: 0x3a2014, hairStyle: 'bun', height: 1.62 }),
+  bimbo: makeToon({ skin: 0xf0a868, shirt: 0xd83a3a, pants: 0x3a5a8a, jeans: true, shoes: 0xf0f0f0, hair: 0x2a1a10, brow: 0x2a1a10, hairStyle: 'curly', height: 1.25, seed: 9 }),
+  moto: makeToon({ seated: true, skin: 0xe0985a, shirt: 0x2a2a2a, longSleeve: true, pants: 0x3a4a6a, shoes: 0x1a1a1a, hair: 0x1a1a1a, brow: 0x1a1a1a, hairStyle: 'bowl', height: 1.75 }),
 };
 Object.values(T).forEach(t => { scene.add(t.g); EXTRA.push(t.g); });
 const TL_ = Object.values(T); window.TOONS = T;
@@ -195,7 +201,7 @@ function breathSquare(t, q, a = 1) { if (a <= .01) return;
       for (let s = 0; s < 4; s++) { const f = clamp(q - s, 0, 1); if (f <= 0) break; ov.lineTo(lerp(P[s][0], P[s + 1][0], f), lerp(P[s][1], P[s + 1][1], f)); } ov.stroke(); });
     ov.restore(); }); }
 function tunnel(k) { if (k <= .01) return; FR.ov.unshift(() => { const g = ov.createRadialGradient(W / 2, H * .42, W * (.55 - .35 * k), W / 2, H * .42, H * .62); g.addColorStop(0, 'rgba(10,0,4,0)'); g.addColorStop(1, `rgba(10,0,4,${.9 * k})`); ov.fillStyle = g; ov.fillRect(0, 0, W, H); }); }
-const common = (t) => { show(ON); camera.far = 900; camera.updateProjectionMatrix(); T.enzo.prop = null; T.nona.hold = null; FR.grade = { ...GR.warm, vig: .42, expo: 1.12, tint: [1.03, 1.0, .95] }; FR.bloom = .75; S.dust.update(t, [0, 2, 0]); S.dust.visible = true; S.lamp.rotation.z = Math.sin(t * 1.3) * .04; S.rollBarrel.visible = false; RIM = null; LIGHT = { pos: S.lamp.localToWorld(new THREE.Vector3(0, -.16, 0)), col: '#ffd890', shade: 'rgba(40,16,50,.5)', rim: 1.8, halo: .5 }; };
+const common = (t) => { show(ON); camera.far = 900; camera.updateProjectionMatrix(); T.enzo.prop = null; T.nona.hold = null; VESPA.visible = false; FR.grade = { ...GR.warm, vig: .42, expo: 1.12, tint: [1.03, 1.0, .95] }; FR.bloom = .75; S.dust.update(t, [0, 2, 0]); S.dust.visible = true; S.lamp.rotation.z = Math.sin(t * 1.3) * .04; S.rollBarrel.visible = false; RIM = null; LIGHT = { pos: S.lamp.localToWorld(new THREE.Vector3(0, -.16, 0)), col: '#ffd890', shade: 'rgba(40,16,50,.5)', rim: 1.8, halo: .5 }; };
 
 // =====================================================================
 // PLANOS
@@ -264,7 +270,7 @@ SH[0] = ({ u, t, d }) => { show('roma'); RM.update(t); FR.grade = { ...GR.warm, 
   camera.position.copy(ap.lerp(streetP, mixk)); camera.up.set(0, 1, 0); camera.lookAt(al.lerp(streetL, mixk)); camera.fov = lerp(50, 44, mixk); camera.far = 2400; camera.near = .05; camera.updateProjectionMatrix();
   FR.focus = mixk > .5 ? Math.hypot(.35, cy - 1.2, cz - p[2]) : camera.position.distanceTo(al); FR.aperture = lerp(.0002, .0016, mixk); FR.maxblur = lerp(.002, .012, mixk);
   const fog = SETS.roma.fog, hgt = camera.position.y; fog.near = lerp(30, 520, clamp(hgt / 100)); fog.far = lerp(120, 2600, clamp(hgt / 100)); fog.color.setHex(0xc88a7a);
-  RM.city.visible = true;
+  RM.city.visible = true; lifeAlley(u, d, (q) => { const kq = clamp((q - w0) / (d - .4 - w0)); return [lerp(p0[0], p1[0], kq), 0, lerp(p0[2], p1[2], kq)]; });
   // título ROMA
   const ta = sm(.9, 1.6, u) * (1 - sm(4.6, 5.6, u));
   if (ta > 0) FR.ov.push(() => { ov.save(); ov.globalAlpha = ta; const sc = 1 + (u - .9) * .025; ov.translate(W / 2, H * .3); ov.scale(sc, sc); ov.textAlign = 'center'; ov.textBaseline = 'middle';
@@ -272,6 +278,33 @@ SH[0] = ({ u, t, d }) => { show('roma'); RM.update(t); FR.grade = { ...GR.warm, 
     ov.shadowBlur = 0; ov.strokeStyle = 'rgba(255,240,210,.85)'; ov.lineWidth = 3; ov.beginPath(); ov.moveTo(-260, 130); ov.lineTo(260, 130); ov.stroke();
     ov.font = '700 52px serif'; ov.fillStyle = '#fff2d8'; ov.fillText('I T A L I A', 0, 190); ov.restore(); }); };
 const S0V = new THREE.Vector3(...G.wp('roma', [0, 0, 0]));
+const VESPA = (() => { const v = new THREE.Group(), m1 = toon(0xc83a3a), m2 = toon(0x1a1a1a);
+  mesh(new THREE.CapsuleGeometry(.28, .7, 6, 12), m1, { pos: [0, .55, 0], rot: [PI / 2, 0, 0], scale: [1, 1, .9], parent: v, ol: true, olt: .015 });
+  v.wheels = [-.55, .55].map(z => mesh(new THREE.TorusGeometry(.2, .07, 8, 18), m2, { pos: [0, .22, z], rot: [0, PI / 2, 0], parent: v }));
+  box(.36, .1, .55, toon(0x3a2418), { pos: [0, .86, .15], parent: v }); cyl(.03, .03, .8, m2, { pos: [0, 1.0, -.55], rot: [.3, 0, 0], parent: v }, 6); cyl(.025, .025, .6, m2, { pos: [0, 1.38, -.66], rot: [0, 0, PI / 2], parent: v }, 6);
+  mesh(new THREE.SphereGeometry(.08, 10, 8), basic(0xfff2c0), { pos: [0, 1.15, -.72], parent: v, shadow: false }); scene.add(v); EXTRA.push(v); return v; })();
+function lifeAlley(u, d, enzoP) {
+  const sz = RM.shopZ ?? -6;
+  // velhinhos sentados frente a frente na mesa de fora, mãos na toalha segurando as cartas
+  const tb = [-2.6, sz - 2.4];
+  [[T.vecchio1, -.66, PI / 2], [T.vecchio2, .66, -PI / 2]].forEach(([t, dx, ry], i) => { putR(t, [tb[0] + dx, 0, tb[1]], ry); t.setPose({ hy: -21, lhip: 1.45, rhip: 1.35, lkn: -1.5, rkn: -1.45, tilt: Math.sin(u * 1.3 + i) * .04 }); t.hold = { l: [14, 50], r: [17, 51] };
+    t.setFace({ eyes: i ? 'dot' : 'lid', brows: i ? 'angry' : 'up', mouth: Math.sin(u * 2 + i * 2) > .6 ? 'o' : 'line', mouthSize: .5 }); });
+  // senhora com sacola andando para o fundo do beco pela direita
+  { const k = clamp(u / d), p = [1.95, 0, lerp(sz + 1, sz - 22, k)]; putR(T.signora, p, PI); T.signora.setPose(walkLite(u, 1.0)); T.signora.setFace({ eyes: 'dot', mouth: 'line' }); }
+  // menino atravessando correndo
+  { const k = clamp((u - 8.6) / 1.6), p = [lerp(-2.0, 2.4, k), 0, sz - 7]; if (k > 0 && k < 1) { putR(T.bimbo, p, PI / 2); T.bimbo.setPose(runLite(u)); T.bimbo.setFace({ eyes: 'dot', mouth: 'smile' }); } }
+  // motoqueiro passando por trás da câmera e seguindo beco adentro
+  { const k = clamp((u - 8.8) / 2.6), z = lerp(sz + 14, sz - 30, k); if (k > 0 && k < 1) { VESPA.visible = true; VESPA.position.set(...G.wp('roma', [.95, 0, z])); VESPA.rotation.y = 0; VESPA.wheels.forEach(w => w.rotation.x = u * 20);
+      putR(T.moto, [.95, .45, z + .05], PI); T.moto.setPose({ hy: -24, lhip: 1.4, rhip: 1.4, lkn: -1.2, rkn: -1.2, lean: 1.5 }); T.moto.hold = { l: [22, 53], r: [22, 53] }; T.moto.setFace({ eyes: 'dot', brows: 'neutral', mouth: 'line' }); } }
+  // pombos levantam voo quando o Enzo chega perto
+  RM.pigeons.forEach((pg, i) => { const h = pg.userData.home; let tf = null;   // instante em que o Enzo chega a 3,2 m (calculado, sem estado entre quadros)
+    for (let q = 0; q <= u; q += .05) { const e = enzoP(q); if (Math.hypot(h.x - S0V.x - e[0], h.z - S0V.z - e[2]) < 3.2) { tf = q; break; } }
+    const f = tf === null ? 0 : u - tf;
+    pg.position.set(h.x + f * (1.5 + i * .3), h.y + f * f * 2.5 + f * 1.5, h.z - f * (2 + i * .2)); pg.scale.setScalar(1); pg.children.forEach((c, j) => { if (j === 0 && f > 0) c.scale.set(1 + Math.abs(Math.sin(u * 30 + i)) * .8, .85, 1.4); }); });
+}
+const putR = (t, p, ry) => { t.g.visible = true; t.g.position.set(...G.wp('roma', p)); t.g.rotation.set(0, ry, 0); return t; };
+const walkLite = (u, sp = 1) => { const ph = u * sp * 6, a = Math.sin(ph); return { lhip: a * .4, rhip: -a * .4, lkn: Math.max(0, -Math.cos(ph)) * .6, rkn: Math.max(0, Math.cos(ph)) * .6, lsh: -a * .35, rsh: a * .35, lel: .3, rel: .3, hy: -Math.abs(Math.sin(ph)) * .6 }; };
+const runLite = (u) => { const ph = u * 11, a = Math.sin(ph); return { lhip: a * .8, rhip: -a * .8, lkn: Math.max(0, -Math.cos(ph)) * 1.3, rkn: Math.max(0, Math.cos(ph)) * 1.3, lsh: -a * .9, rsh: a * .9, lel: 1.3, rel: 1.3, lean: 3, hy: -Math.abs(Math.sin(ph)) * 2 }; };
 
 // =====================================================================
 // VERIFICADOR DE COLISÃO (regra: personagem nunca atravessa objeto)
