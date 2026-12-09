@@ -1,4 +1,5 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { makeVehicleGeo, makeVehicle, VEH_SPEC } from './veicoli.js';
 // ROMA (Trastevere) — beco ao entardecer: fachadas em ocre/terracota/salmão com persianas verdes, varandas com gerânios, hera,
 // varal, cordão de lâmpadas cruzando o beco, calçamento de sampietrini, "nasone" (bebedouro de ferro), lambreta, mesas na calçada,
 // a fachada da ENOTECA DA IDA com luz quente saindo da porta, e uma cúpula no fim do beco contra o céu laranja-rosado.
@@ -115,6 +116,9 @@ export function buildRoma(G) {
     [-.55, .55].forEach(z => mesh(new THREE.TorusGeometry(.2, .07, 8, 18), m2, { pos: [0, .22, z], rot: [0, PI / 2, 0], parent: v }));
     box(.36, .1, .55, toon(0x3a2418), { pos: [0, .86, .15], parent: v }); cyl(.03, .03, .8, m2, { pos: [0, 1.0, -.55], rot: [.3, 0, 0], parent: v }, 6); cyl(.025, .025, .6, m2, { pos: [0, 1.38, -.66], rot: [0, 0, PI / 2], parent: v }, 6);
     mesh(new THREE.SphereGeometry(.08, 10, 8), basic(0xfff2c0), { pos: [0, 1.15, -.72], parent: v, shadow: false }); }
+  // carros estacionados NO BECO (modelos completos com placa): lado esquerdo, em paralelo, encostados no meio-fio (0,3 m),
+  // longe da porta da enoteca e das mesas, entre o vaso de planta e a lixeira
+  S.parked = [['compacto', 0xe8c050, 'FR 482 KL', -10.2], ['compacto', 0x6ab0a0, 'RM 917 CA', -14.6]].map(([t, c, pl, z]) => { const v = makeVehicle(t, c, pl); v.position.set(-(3.15 - .3 - VEH_SPEC[t].W / 2), 0, z); v.rotation.y = PI / 2; S.add(v); return v; });
   // mesas na calçada em frente à enoteca (toalha xadrez)
   const checkT = canvasTex(256, 256, (g, w) => { g.fillStyle = '#f4ece0'; g.fillRect(0, 0, w, w); g.fillStyle = 'rgba(200,40,40,.85)'; for (let i = 0; i < 8; i++) { g.fillRect(i * 32, 0, 16, w); g.fillRect(0, i * 32, w, 16); } });
   S.checkT = checkT;
@@ -139,7 +143,7 @@ export function buildRoma(G) {
   { const mT = canvasTex(256, 256, (g, w) => { g.fillStyle = '#2a2826'; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 4, 0, TAU); g.fill(); g.strokeStyle = '#4a4642'; g.lineWidth = 8; for (let r2 = 40; r2 < 120; r2 += 22) { g.beginPath(); g.arc(w / 2, w / 2, r2, 0, TAU); g.stroke(); } g.fillStyle = '#8a8478'; g.font = '900 52px serif'; g.textAlign = 'center'; g.fillText('S·P·Q·R', w / 2, w / 2 + 18); });
     mesh(new THREE.CircleGeometry(.35, 24), toon(0xffffff, { map: mT, transparent: true }), { pos: [.4, .012, -4.5], rot: [-PI / 2, 0, 0], parent: S, shadow: false });
     mesh(new THREE.CircleGeometry(.9, 24), new THREE.MeshPhongMaterial({ color: 0x2a3040, shininess: 120, transparent: true, opacity: .55 }), { pos: [-.8, .011, -12], rot: [-PI / 2, 0, 0], scale: [1.6, 1, 1], parent: S, shadow: false }); }
-  S.pigeons = []; for (let i = 0; i < 5; i++) { const pg = group(S, [-1 + (i % 3) * .5 + R() * .2, 0, -15 + Math.floor(i / 3) * .6]); pg.rotation.y = R() * 6;
+  S.pigeons = []; for (let i = 0; i < 5; i++) { const pg = group(S, [.3 + (i % 3) * .45 + R() * .15, 0, -16.5 + Math.floor(i / 3) * .6]); pg.rotation.y = R() * 6;
     mesh(new THREE.SphereGeometry(.09, 10, 8), toon(0x8a8a98), { pos: [0, .12, 0], scale: [1, .85, 1.4], parent: pg }); mesh(new THREE.SphereGeometry(.05, 8, 6), toon(0x6a6a80), { pos: [0, .2, .1], parent: pg }); mesh(new THREE.SphereGeometry(.035, 6, 5), toon(0x4a8a6a), { pos: [0, .16, .07], parent: pg }); box(.02, .02, .05, toon(0xd8a040), { pos: [0, .2, .16], parent: pg }); pg.userData.home = pg.position.clone(); S.pigeons.push(pg); }
   // fios elétricos entre os prédios
   for (let c = 0; c < 5; c++) { const z = 5 - c * 9, pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16; pts.push(new THREE.Vector3(-4 + t * 8, 8.6 + c * .3 - Math.sin(t * PI) * .7, z + t * 2)); } S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x141010 }))); }
@@ -283,26 +287,38 @@ function buildLife(G, S, R, B, busy, riverX, inRiver, city) {
     part(new THREE.BoxGeometry(len * cab * .96, hgt * .3, 1.6), 0x1e2a36, -len * .05, .55 + hgt * .43, 0), part(new THREE.BoxGeometry(len + .1, .14, 1.74), 0x2a2a2a, 0, .36, 0),
     ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => part(new THREE.CylinderGeometry(.33, .33, .24, 10), 0x141414, a * len * .32, .33, b * .8, PI / 2)),
   ].map(g => g.index ? g.toNonIndexed() : g));
-  const kinds = [{ geo: carGeo(3.6, 1.5, .6), n: 420, cols: [0xc83a2a, 0xf0e8d8, 0x2a4a7a, 0x6ab0a0, 0xe8c050, 0x3a3a3a, 0xa0a8b0] }, { geo: carGeo(4.4, 1.45, .55), n: 160, cols: [0xf4f4f0] }, { geo: carGeo(11, 3.0, .92), n: 30, cols: [0xe8782a] }];
-  const lightG = new THREE.SphereGeometry(.16, 6, 4), headL = [], tailL = [];
-  // faixas de rua válidas: linhas da grade + margens do Tibre + rua da entrada do beco, cortadas onde houver prédio, marco ou rio
+  const lightG = new THREE.SphereGeometry(.16, 6, 4);
+  // faixas de rua válidas: linhas da grade + margens do Tibre, cortadas onde houver prédio, marco ou rio
   const blocked = (x, z) => busy.some(([a, b, c, d]) => x > a - 2 && x < c + 2 && z > b - 2 && z < d + 2) || inRiver(x, z, 2) || B.some(([bx, bz, w, d]) => Math.abs(x - bx) < w / 2 + 1.2 && Math.abs(z - bz) < d / 2 + 1.2) || Math.hypot(x, z + 100) > 520;
-  const runs = []; const addLine = (f, a0, a1, step = 4) => { let cur = null; for (let a = a0; a <= a1; a += step) { const [x, z] = f(a); if (blocked(x, z)) { if (cur && cur.pts.length > 10) runs.push(cur); cur = null; } else { (cur ||= { pts: [] }).pts.push([x, z]); } } if (cur && cur.pts.length > 10) runs.push(cur); };
-  for (let k = -12; k <= 12; k++) { const xc = k === 0 ? null : (k > 0 ? 12 + (k - 1) * 34 : -12 - (-k - 1) * 34); if (xc !== null) addLine(a => [xc, a], -560, 420); }
-  for (let m = -17; m <= 12; m++) { const zc = 16 + m * 34; addLine(a => [a, zc], -480, 480); }
-  [-1, 1].forEach(sd => addLine(a => [riverX(a) + sd * 33, a], -600, 400, 3));
-  runs.forEach(r => { let L = 0; r.cum = [0]; for (let i = 1; i < r.pts.length; i++) { L += Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1]); r.cum.push(L); } r.len = L; });
+  const runs = []; const addLine = (f, a0, a1, step = 4, kind = 'grade') => { let cur = null; for (let a = a0; a <= a1; a += step) { const [x, z] = f(a); if (blocked(x, z)) { if (cur && cur.pts.length > 10) runs.push(cur); cur = null; } else { (cur ||= { pts: [], kind, along: [] }).pts.push([x, z]); cur.along.push(a); } } if (cur && cur.pts.length > 10) runs.push(cur); };
+  for (let k = -12; k <= 12; k++) { const xc = k === 0 ? null : (k > 0 ? 12 + (k - 1) * 34 : -12 - (-k - 1) * 34); if (xc !== null) addLine(a => [xc, a], -560, 420, 4, 'x'); }
+  for (let m = -17; m <= 12; m++) { const zc = 16 + m * 34; addLine(a => [a, zc], -480, 480, 4, 'z'); }
+  [-1, 1].forEach(sd => addLine(a => [riverX(a) + sd * 33, a], -600, 400, 3, 'rio'));
+  runs.forEach((r, ri) => { let L = 0; r.cum = [0]; for (let i = 1; i < r.pts.length; i++) { L += Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1]); r.cum.push(L); } r.len = L; r.dir = ri % 2 ? 1 : -1; });   // mão única, alternando
   const along = (r, s) => { s = ((s % r.len) + r.len) % r.len; let i = 1; while (i < r.cum.length - 1 && r.cum[i] < s) i++; const k = (s - r.cum[i - 1]) / (r.cum[i] - r.cum[i - 1] || 1), a = r.pts[i - 1], b = r.pts[i]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.atan2(b[0] - a[0], b[1] - a[1])]; };
+  // perto de cruzamento? (linhas da grade a cada 34 m) — ninguém estaciona a menos de 9 m da esquina
+  const nearCross = (r, s) => { if (r.kind === 'rio') return false; const [x, z] = along(r, s); const v = r.kind === 'x' ? z : x, m = (((v - (r.kind === 'x' ? 16 : 12)) % 34) + 34) % 34; return m < 9 || m > 34 - 9 || (r.kind === 'z' && (Math.abs(x) % 34 < 9)); };
+  const TYPES = [['compacto', .5, [0xc83a2a, 0xf0e8d8, 0x2a4a7a, 0x6ab0a0, 0xe8c050, 0x3a3a3a, 0xa0a8b0, 0x8a2a3a]], ['sedan', .25, [0x2a2a2a, 0xa0a8b0, 0x3a4a6a, 0xf0f0ec, 0x5a2a2a]], ['taxi', .13, [0xf4f4f0]], ['utilitario', .12, [0xf0f0ec, 0x3a5a8a, 0x9a9a9a]]];
+  const IM = {}; [...TYPES.map(t => t[0]), 'onibus'].forEach(t => { IM[t] = { geo: makeVehicleGeo(t), list: [] }; });
+  const pick = () => { let r0 = R(); for (const t of TYPES) { if ((r0 -= t[1]) < 0) return t; } return TYPES[0]; };
   const cars = []; S.lifeRuns = runs.length;
-  kinds.forEach((K, ki) => { const im = new THREE.InstancedMesh(K.geo, new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toon(0).gradientMap }), K.n); im.castShadow = false; city.add(im);
-    for (let i = 0; i < K.n; i++) { const r = runs[Math.floor(R() * runs.length)], parked = ki === 0 && R() < .35, dir = R() < .5 ? 1 : -1; C.setHex(K.cols[Math.floor(R() * K.cols.length)]); im.setColorAt(i, C);
-      cars.push({ im, i, r, s: R() * r.len, v: parked ? 0 : (ki === 2 ? 7 : 9 + R() * 6) * dir, lane: parked ? 3.2 * (R() < .5 ? 1 : -1) : 1.6 * dir, len: ki === 2 ? 11 : ki === 1 ? 4.4 : 3.6 }); } });
-  const hl = new THREE.InstancedMesh(lightG, basic(0xfff2c0), cars.length * 2), tl = new THREE.InstancedMesh(lightG, basic(0xff3020), cars.length * 2); hl.castShadow = tl.castShadow = false; city.add(hl, tl);
+  // ESTACIONADOS: em paralelo, encostados no meio-fio do lado direito da via (0,3 m), alinhados no sentido do trânsito,
+  // um atrás do outro com 0,8–1,6 m de folga, vagas vazias aqui e ali, nunca perto de esquina
+  runs.forEach(r => { let s = 6; while (s < r.len - 6) { const T0 = pick(), L = VEH_SPEC[T0[0]].L, W = VEH_SPEC[T0[0]].W; if (R() < .22 || nearCross(r, s + L / 2)) { s += 4; continue; }
+      const off = r.kind === 'rio' ? 2.4 : (2.7 - .3 - W / 2); cars.push({ t: T0[0], col: T0[2][Math.floor(R() * T0[2].length)], r, s: s + L / 2, v: 0, lane: off * r.dir, len: L }); s += L + .8 + R() * .8; } });
+  // EM MOVIMENTO: na faixa de rolamento (mão única), espaçados ≥ 14 m, mesma velocidade na via (ninguém atravessa ninguém)
+  runs.forEach(r => { const n = Math.floor(r.len / 38), v = (r.kind === 'rio' ? 12 : 8) + R() * 2; for (let i = 0; i < n; i++) { const bus = r.kind !== 'x' && R() < .08, T0 = bus ? ['onibus', 0, [0xe8782a]] : pick();
+      cars.push({ t: T0[0], col: T0[2][Math.floor(R() * T0[2].length)], r, s: i * r.len / n + R() * 4, v: v * r.dir, lane: (r.kind === 'rio' ? -1.2 : -.8) * r.dir, len: VEH_SPEC[T0[0]].L }); } });
+  Object.entries(IM).forEach(([t, o]) => { const lst = cars.filter(c => c.t === t); if (!lst.length) return;
+    const im = new THREE.InstancedMesh(o.geo.body, new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toon(0).gradientMap }), lst.length), dm = new THREE.InstancedMesh(o.geo.detail, new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toon(0).gradientMap }), lst.length);
+    im.castShadow = dm.castShadow = false; city.add(im, dm); lst.forEach((c, i) => { c.im = im; c.dm = dm; c.i = i; C.setHex(c.col); im.setColorAt(i, C); }); });
+  S.carCount = cars.length;
+  const hl = new THREE.InstancedMesh(lightG, basic(0xfff2c0), cars.length * 2), tl = new THREE.InstancedMesh(lightG, basic(0xff3020), cars.length * 2); hl.frustumCulled = tl.frustumCulled = false; hl.castShadow = tl.castShadow = false; city.add(hl, tl);
   // pedestres: corpo (cápsula) + cabeça, cores variadas, andando nas calçadas (afastados da pista) e nas praças/pontes
   const NP = 1600, pb = new THREE.InstancedMesh(new THREE.CapsuleGeometry(.24, .9, 3, 6), toon(0xffffff), NP), ph = new THREE.InstancedMesh(new THREE.SphereGeometry(.17, 8, 6), toon(0xf0a868), NP); pb.castShadow = ph.castShadow = false; city.add(pb, ph);
   const peds = []; const SHIRT = [0xc83a3a, 0x3a6aa8, 0xe8c050, 0xf4f0e8, 0x2a2a2a, 0x6a9a5a, 0xd88a5a, 0x8a5aa8, 0x4ab0c0];
   for (let i = 0; i < NP; i++) { const r = runs[Math.floor(R() * runs.length)]; C.setHex(SHIRT[Math.floor(R() * SHIRT.length)]); pb.setColorAt(i, C); C.setHSL(.06, .5, .45 + R() * .25); ph.setColorAt(i, C);
-    peds.push({ r, s: R() * r.len, v: (1.1 + R() * .6) * (R() < .5 ? 1 : -1), side: (R() < .5 ? 1 : -1) * (4.6 + R() * .6), ph: R() * 6 }); }
+    peds.push({ r, s: R() * r.len, v: (1.1 + R() * .6) * (R() < .5 ? 1 : -1), side: (R() < .5 ? 1 : -1) * (r.kind === 'rio' ? 5.2 : 3.35 + R() * .3), ph: R() * 6 }); }
   // gente nas praças (Navona e Panteão) passeando em volta das fontes
   const plaza = []; for (let i = 0; i < 420; i++) plaza.push({ c: i % 2 ? [160, 75] : [190, 25], rx: 6 + R() * 16, rz: i % 2 ? 10 + R() * 45 : 6 + R() * 14, a: R() * TAU, v: (.04 + R() * .05) * (R() < .5 ? 1 : -1) });
   const qb = new THREE.InstancedMesh(new THREE.CapsuleGeometry(.24, .9, 3, 6), toon(0xffffff), plaza.length), qh = new THREE.InstancedMesh(new THREE.SphereGeometry(.17, 8, 6), toon(0xf0a868), plaza.length); qb.castShadow = qh.castShadow = false; city.add(qb, qh);
@@ -314,11 +330,11 @@ function buildLife(G, S, R, B, busy, riverX, inRiver, city) {
   const NB = 1800, bg = new THREE.BufferGeometry(), bp = new Float32Array(NB * 3), bseed = new Float32Array(NB * 3); for (let i = 0; i < NB * 3; i++) bseed[i] = R();
   bg.setAttribute('position', new THREE.BufferAttribute(bp, 3)); const birds = new THREE.Points(bg, new THREE.PointsMaterial({ color: 0x1a1418, size: .9, sizeAttenuation: true, transparent: true, opacity: .85, depthWrite: false })); birds.frustumCulled = false; city.add(birds);
   const setCar = (c, t, upd = true) => { const s = c.s + c.v * t, [x, z, a] = along(c.r, s), ang = a + (c.v < 0 ? PI : 0), off = c.lane; const nx = Math.cos(a), nz = -Math.sin(a);
-    M4.compose(V.set(x + nx * off, 0, z + nz * off), Q.setFromAxisAngle(UP, ang - PI / 2), SC.set(1, 1, 1)); c.im.setMatrixAt(c.i, M4); return [x + nx * off, z + nz * off, ang]; };
+    M4.compose(V.set(x + nx * off, 0, z + nz * off), Q.setFromAxisAngle(UP, ang - PI / 2), SC.set(1, 1, 1)); c.im.setMatrixAt(c.i, M4); c.dm.setMatrixAt(c.i, M4); return [x + nx * off, z + nz * off, ang]; };
   S.life = (t) => { let h = 0;
     cars.forEach(c => { const [x, z, ang] = setCar(c, t); const fx = Math.sin(ang), fz = Math.cos(ang), sx = Math.cos(ang), sz = -Math.sin(ang), L = c.len / 2;
       [-1, 1].forEach(sd => { M4.compose(V.set(x + fx * L + sx * sd * .6, .65, z + fz * L + sz * sd * .6), Q.identity(), SC.setScalar(c.v ? 1 : .01)); hl.setMatrixAt(h, M4); M4.compose(V.set(x - fx * L + sx * sd * .6, .65, z - fz * L + sz * sd * .6), Q.identity(), SC.setScalar(c.v ? .8 : .01)); tl.setMatrixAt(h++, M4); }); });
-    kinds.forEach((K, i) => {}); cars.forEach(c => c.im.instanceMatrix.needsUpdate = true); hl.instanceMatrix.needsUpdate = tl.instanceMatrix.needsUpdate = true;
+    cars.forEach(c => { c.im.instanceMatrix.needsUpdate = true; c.dm.instanceMatrix.needsUpdate = true; }); hl.instanceMatrix.needsUpdate = tl.instanceMatrix.needsUpdate = true;
     peds.forEach((p, i) => { const s = p.s + p.v * t, [x, z, a] = along(p.r, s), nx = Math.cos(a), nz = -Math.sin(a), bob = Math.abs(Math.sin(t * 6 + p.ph)) * .06;
       M4.compose(V.set(x + nx * p.side, .7 + bob, z + nz * p.side), Q.identity(), SC.set(1, 1, 1)); pb.setMatrixAt(i, M4); M4.compose(V.set(x + nx * p.side, 1.55 + bob, z + nz * p.side), Q.identity(), SC.set(1, 1, 1)); ph.setMatrixAt(i, M4); });
     pb.instanceMatrix.needsUpdate = ph.instanceMatrix.needsUpdate = true;

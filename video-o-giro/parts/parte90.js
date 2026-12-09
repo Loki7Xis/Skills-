@@ -19,6 +19,11 @@ const T = {
   vecchio2: makeToon({ seated: true, skin: 0xd8925a, shirt: 0x6a7a5a, longSleeve: true, pants: 0x3a3a40, shoes: 0x2a2020, hair: 0x9a9690, brow: 0x6a6660, hairStyle: 'bowl', stubble: 0x8a8480, height: 1.7 }),
   signora: makeToon({ skin: 0xf0aa78, shirt: 0x3a6a9a, longSleeve: true, skirt: 0x2a2a3a, pants: 0x2a2a3a, shoes: 0x4a2a20, hair: 0x5a3020, brow: 0x3a2014, hairStyle: 'bun', height: 1.62 }),
   bimbo: makeToon({ skin: 0xf0a868, shirt: 0xd83a3a, pants: 0x3a5a8a, jeans: true, shoes: 0xf0f0f0, hair: 0x2a1a10, brow: 0x2a1a10, hairStyle: 'curly', height: 1.25, seed: 9 }),
+  garcom: makeToon({ skin: 0xe8a070, shirt: 0xf4f2ee, longSleeve: true, buttons: 0x2a2a2a, apron: 0x2a2a2a, pants: 0x1e1e22, shoes: 0x141414, hair: 0x2a1a10, brow: 0x2a1a10, hairStyle: 'bowl', height: 1.78 }),
+  turista1: makeToon({ skin: 0xf4c8a0, shirt: 0x4ab0c0, pants: 0xd8c8a0, shoes: 0xf0f0f0, hair: 0xe8c878, brow: 0xb89858, hairStyle: 'bun', height: 1.66, blush: true }),
+  turista2: makeToon({ skin: 0xf0c098, shirt: 0xf0f0ec, pants: 0x3a4a6a, jeans: true, shoes: 0x8a5a3a, hair: 0xb87a3a, brow: 0x8a5a2a, hairStyle: 'curly', height: 1.84, seed: 4 }),
+  amiga1: makeToon({ skin: 0xc88050, shirt: 0xe85a7a, longSleeve: true, skirt: 0x2a2a3a, pants: 0x2a2a3a, shoes: 0x2a2020, hair: 0x1a1210, brow: 0x1a1210, hairStyle: 'bun', height: 1.64 }),
+  amiga2: makeToon({ skin: 0xf0aa78, shirt: 0x8ab84a, pants: 0x4a4a5a, shoes: 0xe8e8e8, hair: 0x6a3a20, brow: 0x4a2a14, hairStyle: 'bowl', height: 1.68 }),
   moto: makeToon({ seated: true, skin: 0xe0985a, shirt: 0x2a2a2a, longSleeve: true, pants: 0x3a4a6a, shoes: 0x1a1a1a, hair: 0x1a1a1a, brow: 0x1a1a1a, hairStyle: 'bowl', height: 1.75 }),
 };
 Object.values(T).forEach(t => { scene.add(t.g); EXTRA.push(t.g); });
@@ -292,10 +297,17 @@ function lifeAlley(u, d, enzoP) {
   // senhora com sacola andando para o fundo do beco pela direita
   { const k = clamp(u / d), p = [1.95, 0, lerp(sz + 1, sz - 22, k)]; putR(T.signora, p, PI); T.signora.setPose(walkLite(u, 1.0)); T.signora.setFace({ eyes: 'dot', mouth: 'line' }); }
   // menino atravessando correndo
-  { const k = clamp((u - 8.6) / 1.6), p = [lerp(-2.0, 2.4, k), 0, sz - 7]; if (k > 0 && k < 1) { putR(T.bimbo, p, PI / 2); T.bimbo.setPose(runLite(u)); T.bimbo.setFace({ eyes: 'dot', mouth: 'smile' }); } }
+  { const k = clamp((u - 8.6) / 1.6), p = [lerp(-2.0, 2.3, k), 0, sz - 4.6]; if (k > 0 && k < 1) { putR(T.bimbo, p, PI / 2); T.bimbo.setPose(runLite(u)); T.bimbo.setFace({ eyes: 'dot', mouth: 'smile' }); } }
   // motoqueiro passando por trás da câmera e seguindo beco adentro
   { const k = clamp((u - 8.8) / 2.6), z = lerp(sz + 14, sz - 30, k); if (k > 0 && k < 1) { VESPA.visible = true; VESPA.position.set(...G.wp('roma', [.95, 0, z])); VESPA.rotation.y = 0; VESPA.wheels.forEach(w => w.rotation.x = u * 20);
       putR(T.moto, [.95, .45, z + .05], PI); T.moto.setPose({ hy: -24, lhip: 1.4, rhip: 1.4, lkn: -1.2, rkn: -1.2, lean: 1.5 }); T.moto.hold = { l: [22, 53], r: [22, 53] }; T.moto.setFace({ eyes: 'dot', brows: 'neutral', mouth: 'line' }); } }
+  // garçom na porta da enoteca com a bandeja (mão por baixo, a outra segurando a borda)
+  { putR(T.garcom, [-2.55, 0, sz - .4], .9); T.garcom.setPose({ lsh: .1, rsh: .05 }); T.garcom.hold = { l: [9, 62], r: [15, 64] }; T.garcom.setFace({ eyes: 'dot', brows: 'up', mouth: 'smile' }); }
+  // casal de turistas vindo pela direita, ela apontando o celular para as casas
+  { const k = clamp(u / d), z = lerp(sz - 30, sz - 15.5, ease(k)); putR(T.turista1, [2.25, 0, z], .2); T.turista1.setPose(k < .98 ? walkLite(u, .7) : {}); T.turista1.hold = { r: [12, 72], l: [10, 62] }; T.turista1.setFace({ eyes: 'dot', brows: 'up', mouth: 'o', mouthSize: .5, look: 1 });
+    putR(T.turista2, [1.6, 0, z - .9], -.1); T.turista2.setPose(k < .98 ? walkLite(u + .3, .7) : {}); T.turista2.setFace({ eyes: 'dot', mouth: 'smile' }); }
+  // duas amigas conversando paradas junto à parede da direita
+  [[T.amiga1, [-2.5, 0, sz - 23.5], 2.2], [T.amiga2, [-1.8, 0, sz - 24.3], -.8]].forEach(([t, p, ry], i) => { putR(t, p, ry); t.setPose({ lsh: .1 + Math.sin(u * 2 + i) * .1, rsh: i ? .8 : .1, rel: i ? 1.6 : .2, tilt: Math.sin(u * 1.5 + i) * .05 }); t.setFace({ eyes: Math.sin(u * 3 + i) > .9 ? 'closed' : 'dot', mouth: Math.sin(u * 7 + i * 2) > 0 ? 'o' : 'smile', mouthSize: .4, brows: 'up' }); });
   // pombos levantam voo quando o Enzo chega perto
   RM.pigeons.forEach((pg, i) => { const h = pg.userData.home; let tf = null;   // instante em que o Enzo chega a 3,2 m (calculado, sem estado entre quadros)
     for (let q = 0; q <= u; q += .05) { const e = enzoP(q); if (Math.hypot(h.x - S0V.x - e[0], h.z - S0V.z - e[2]) < 3.2) { tf = q; break; } }
@@ -318,8 +330,14 @@ window.COLLIDE = () => {
   const solids = []; for (const k in SETS) { const S2 = SETS[k]; if (!S2.visible) continue;
     S2.traverse(o => { if (!o.isMesh || !o.visible || o.userData.seat || o.userData.nocollide || o.parent?.userData.seat || o.parent?.userData.nocollide) return; let v = o; while (v) { if (!v.visible) return; v = v.parent; }
       BB.setFromObject(o); const sz = BB.getSize(new THREE.Vector3()); if (sz.y < .06 || sz.x > 40 || sz.z > 40) return; if (Math.min(sz.x, sz.z) < .015 && sz.y < .5) return; solids.push({ b: BB.clone(), n: o.geometry.type + ' ' + sz.toArray().map(x => x.toFixed(2)).join('x') }); }); }
+  const vis = Object.entries(T).filter(([, t]) => t.g.visible);
+  for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) { const [a, A] = vis[i], [b, Bt] = vis[j], d = Math.hypot(A.g.position.x - Bt.g.position.x, A.g.position.z - Bt.g.position.z), rr = .16 * (A.C.height + Bt.C.height) / 1.75;
+    if (d < rr && !(FR.contact && FR.contact.includes(a) && FR.contact.includes(b))) out.push(`${a} x ${b} (pen ${(rr - d).toFixed(2)}m)`); }
   for (const [name, t] of Object.entries(T)) { if (!t.g.visible) continue; const p = t.g.position, r = .16 * t.C.height / 1.75, top = p.y + t.C.height * (t.seated ? .75 : .95), bot = p.y + (t.seated ? .5 : .03);
     for (const s2 of solids) { const b = s2.b; if (b.max.y < bot || b.min.y > top) continue; const cx = Math.max(b.min.x, Math.min(p.x, b.max.x)), cz = Math.max(b.min.z, Math.min(p.z, b.max.z)); const d = Math.hypot(p.x - cx, p.z - cz);
       if (d < r) out.push(`${name} x ${s2.n} (pen ${(r - d).toFixed(2)}m) @ ${(p.x % 100).toFixed(2)},${p.z.toFixed(2)}`); } }
   return out;
 };
+// 7) (conferência) close nos carros estacionados do beco
+SH[7] = ({ u, t }) => { show('roma'); RM.update(t); FR.grade = { ...GR.warm, vig: .4, expo: 1.1 }; FR.bloom = .7; RM.city.visible = true; RIM = null; LIGHT = null;
+  cam('roma', [.6, 1.3, -6.0], [-2.0, .7, -11.5], { fov: 42, ap: .0004 }); camera.far = 2400; camera.updateProjectionMatrix(); };
