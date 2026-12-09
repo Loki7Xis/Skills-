@@ -114,11 +114,11 @@ function drawHead(g, C, f, view) {
   }
   // olhos, sobrancelhas, nariz e boca conforme a vista
   const eyes = f.eyes ?? C.eyes ?? 'dot', look = (f.look ?? 0) * .016, lookY = -(f.lookY ?? 0) * .016;
-  L.eyes.forEach(([ex, sx], i) => { const x = X(ex), y = Y(.03), s = i ? 1 : -1;
+  L.eyes.forEach(([ex, sx], i) => { const x = X(ex), y = Y(C.k ? -.005 : .03), s = i ? 1 : -1;
     g.save(); g.translate(x, y); g.scale(sx, 1); g.translate(-x, -y);
     if (eyes === 'big') { g.fillStyle = '#fbf8f2'; g.strokeStyle = '#7a6e66'; g.lineWidth = .007; g.beginPath(); g.ellipse(x, y, .058, .062, 0, 0, TAU); g.fill(); g.stroke();
       g.fillStyle = '#1d1612'; g.beginPath(); g.arc(x + look * 1.4 + (view === 'front' ? 0 : .012), y + lookY * 1.4, .018, 0, TAU); g.fill(); }
-    else if (eyes === 'lid') { const ew = .034, eh = .03, lid = f.lid ?? C.lid ?? .42; const eb = pEl(x, y, ew, eh); g.fillStyle = '#fbf6ee'; g.fill(eb); g.save(); g.clip(eb);
+    else if (eyes === 'lid') { const ew = C.k ? .026 : .034, eh = C.k ? .022 : .03, lid = f.lid ?? C.lid ?? .42; const eb = pEl(x, y, ew, eh); g.fillStyle = '#fbf6ee'; g.fill(eb); g.save(); g.clip(eb);
       g.fillStyle = '#1d1612'; g.beginPath(); g.arc(x + look * 1.2 + (view === 'front' ? 0 : .008), y + lookY + .004, .018, 0, TAU); g.fill();
       g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(x + look * 1.2 - .006, y - .004, .005, 0, TAU); g.fill();
       g.fillStyle = skin; g.fillRect(x - ew - .01, y - eh - .01, ew * 2 + .02, eh * 2 * lid + .01); g.restore();
@@ -132,13 +132,13 @@ function drawHead(g, C, f, view) {
     let rz = 0, dy = 0; if (b === 'angry') rz = ss * .42; if (b === 'sad') rz = -ss * .36; if (b === 'up') dy = -.028; if (b === 'oneup' && ss > 0) { dy = -.04; rz = -.2; }
     if (C.longBrows) rz -= ss * .42; const BL = (C.longBrows ? .095 : .062) * sx;
     if (eyes === 'big') { dy -= .022; rz *= .55; }
-    g.save(); g.translate(x, Y(.145) + dy); g.rotate(rz); g.fillStyle = css(C.brow);
-    if (C.k) { g.beginPath(); g.moveTo(-BL * 1.1, .012); g.quadraticCurveTo(0, -.026, BL * 1.1, .006); g.lineTo(BL, .03); g.quadraticCurveTo(0, .002, -BL, .032); g.closePath(); g.fill(); }
+    g.save(); g.translate(x, Y(C.k ? .058 : .145) + dy); g.rotate(rz); g.fillStyle = css(C.brow);
+    if (C.k) { const b2 = BL * .8; g.beginPath(); g.moveTo(-b2, .004); g.quadraticCurveTo(0, -.012, b2, .004); g.lineTo(b2, .024); g.quadraticCurveTo(0, .01, -b2, .024); g.closePath(); g.fill(); }
     else { g.beginPath(); g.moveTo(-BL, .008); g.quadraticCurveTo(0, -.02, BL, .008); g.lineTo(BL * .92, .02); g.quadraticCurveTo(0, -.004, -BL * .92, .02); g.closePath(); g.fill(); } g.restore(); });
   if (view === 'front') curve(g, X(.004), Y(-.018), X(-.022), Y(-.04), X(.004), Y(-.06), rgba(0xb0603a, .7), .006);
   if (view === 'q3') { curve(g, X(L.nose - .01), Y(-.015), X(L.nose + .03), Y(-.045), X(L.nose - .008), Y(-.06), rgba(0xb0603a, .7), .006); }
   const mo = f.mouth ?? 'line', mx = X(L.mouth[0]), my = Y(-.12), sz = (f.mouthSize ?? 1), mw = L.mouth[1], MC = '#4a1e2a';
-  if (mo === 'line') curve(g, mx - .028 * mw, my, mx, my + .004, mx + .028 * mw, my, MC, .009);
+  if (mo === 'line') { const k2 = C.k ? .7 : 1; curve(g, mx - .028 * mw * k2, my, mx, my + .004, mx + .028 * mw * k2, my, MC, .009); }
   if (mo === 'smile') curve(g, mx - .05 * mw, my - .014, mx, my + .036, mx + .05 * mw, my - .014, MC, .01);
   if (mo === 'sad') curve(g, mx - .038 * mw, my + .014, mx, my - .02, mx + .038 * mw, my + .014, MC, .009);
   if (mo === 'o') { const m = pEl(mx, my + .012, .036 * sz * mw, .052 * sz); g.fillStyle = '#4e1a34'; g.fill(m); g.save(); g.clip(m);
@@ -190,7 +190,7 @@ function kHair(g, C, view, L, cx, cy, X, Y, r) {
     ink(g, sh, hc, bb, { cel: .12 }); hiArc(sh[0]); return; }
   const fx = L.fx, back = PI * (1.0 - sd * .42), shapes = [];
   // calota: do lado de trás (em perfil desce mais) até a testa
-  shapes.push(S(p => { p.arc(cx - sd * .02, cy - .005, R0, back, PI * 2.0 + (sd ? 0 : .02)); const yF = C.hairStyle === 'bowl' ? .16 : .2;
+  shapes.push(S(p => { p.arc(cx - sd * .02, cy - .005, R0, back, PI * 2.0 + (sd ? 0 : .02)); const yF = C.hairStyle === 'bowl' || C.hairStyle === 'bun' ? .1 : .2;
     p.lineTo(X(HR * .96), Y(yF - .02)); p.quadraticCurveTo(X(fx + .1), Y(yF + .03), X(fx), Y(yF)); p.quadraticCurveTo(X(fx - .14), Y(yF + .03), X(-HR * (.98 - sd * .1)), Y(yF - .06 - sd * .14)); p.closePath(); }));
   if (sd) shapes.push(pEl(X(-HR * .8 + .02), Y(-.02), .09, .16, .3));
   if (C.hairStyle === 'messy') {   // mechas caindo na testa e espetadas nas laterais
@@ -407,10 +407,12 @@ function makeHuman0(o = {}) {
   Object.assign(H, { lsh: L.sh, lel: L.el, lwr: L.wr, ltip: L.tip, rsh: R.sh, rel: R.el, rwr: R.wr, rtip: R.tip });
   if (C.k) {   // membros em tubo mais finos, mãos grandes, cabeça um pouco maior
     [H.lsh, H.rsh, H.lel, H.rel].forEach(j => j.children.forEach(m => { if (m.isMesh) m.scale.x = .78; }));
-    [H.lwr, H.rwr].forEach(j => j.children.forEach(m => { if (m.isMesh) m.scale.setScalar(1.4); }));
+    [H.lwr, H.rwr].forEach(j => j.children.forEach(m => { if (m.isMesh) m.scale.setScalar(1.05); }));
     [H.lhip, H.rhip, H.lkn, H.rkn].forEach(j => j.children.forEach(m => { if (m.isMesh && m !== H.shoes[0] && m !== H.shoes[1]) m.scale.x = .82; }));
-    H.head.scale.setScalar(1.14); H.head.position.y += .03; H.torso.scale.x = .9; }
+    H.torso.scale.x = .86; H.kStretch = 1.2; }
   if (C.scale) g.scale.set(...(Array.isArray(C.scale) ? C.scale : [C.scale, C.scale, C.scale]));
+  if (H.kStretch) { g.scale.y *= H.kStretch; H.head.scale.set(.86, .86 / H.kStretch, .86); H.head.position.y -= .09;
+    [H.lkn, H.rkn, H.lel, H.rel].forEach(j => j.children.forEach(m => { if (m.isMesh && Math.abs(m.geometry.parameters.width - m.geometry.parameters.height) < .001) m.visible = false; })); }
   H.mats = []; g.traverse(m => { if (m.isMesh) H.mats.push(m.material); });
   H.tex = { torso: { front: H.torso.material.map }, shoe: { front: H.shoes[0].material.map } };
   H.texFor = (kind, view) => withK(C, () => texFor0(kind, view));

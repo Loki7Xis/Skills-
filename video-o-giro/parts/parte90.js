@@ -9,9 +9,9 @@ const easeOut = (x) => 1 - (1 - x) ** 3, easeIn = (x) => x * x * x;
 
 // ---------------- personagens no estilo novo ----------------
 const SK = 0xf2b98a;
-CH.enzo = makeHuman({ k: true, skin: SK, shirt: 0xe0a63a, pants: 0x34466e, shoes: 0xf2efe8, laces: true, hair: 0x2c1c14, brow: 0x2c1c14, hairStyle: 'messy', eyes: 'lid', lid: .36 });
+CH.enzo = makeHuman({ k: true, skin: SK, shirt: 0xe0a63a, pants: 0x34466e, shoes: 0xf2efe8, laces: true, hair: 0x2c1c14, brow: 0x2c1c14, hairStyle: 'bowl', eyes: 'lid', lid: .36 });
 CH.nona = makeHuman({ k: true, skin: 0xeeb48c, shirt: 0x6a2a32, sleeve: 0x6a2a32, longSleeve: true, skirt: 0x2e2630, pants: 0x2e2630, shoes: 0x3a2a24, hair: 0xd8d6d2, brow: 0xb8b4ae, hairStyle: 'bun', eyes: 'lid', lid: .55, age: true, scale: .86 });
-CH.grandao = makeHuman({ k: true, skin: 0xc98a62, shirt: 0x24262e, pants: 0x2a2a30, shoes: 0x16141a, hair: 0x18141a, brow: 0x18141a, hairStyle: 'bowl', beard: 0x2a1a14, eyes: 'lid', lid: .5, scale: [1.22, 1.16, 1.22] });
+CH.grandao = makeHuman({ k: true, skin: 0xc98a62, shirt: 0x24262e, pants: 0x2a2a30, shoes: 0x16141a, hair: 0x18141a, brow: 0x18141a, hairStyle: 'bald', beard: 0x2a1a14, eyes: 'lid', lid: .5, scale: [1.22, 1.16, 1.22] });
 ['enzo', 'nona', 'grandao'].forEach(k => scene.add(CH[k].g));
 
 // ---------------- poses ----------------
@@ -121,7 +121,7 @@ function ondaArms(Hm, k, t) {
 function breathSquare(Hm, q, a = 1, sizeM = .5) {
   if (a <= .01) return;
   FR.ov.push(() => { const c = worldOf(Hm.head), up = camera.up.clone(), right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
-    const p0 = proj(c.toArray()), p1 = proj(c.clone().add(right.multiplyScalar(sizeM / 2)).toArray()); const r = Math.abs(p1[0] - p0[0]), cx = p0[0], cy = p0[1] + r * .08;
+    const p0 = proj(c.toArray()), p1 = proj(c.clone().add(right.multiplyScalar(sizeM / 2)).toArray()); const r = Math.abs(p1[0] - p0[0]), cx = p0[0], cy = p0[1] + r * .2;
     const P = [[cx - r, cy - r * .45], [cx + r, cy - r * .45], [cx + r, cy + r * .45], [cx - r, cy + r * .45], [cx - r, cy - r * .45]];
     ov.save(); ov.globalCompositeOperation = 'lighter'; ov.lineCap = 'round';
     [[14, `rgba(255,170,40,${.25 * a})`], [5, `rgba(255,220,110,${.8 * a})`], [2, `rgba(255,255,235,${a})`]].forEach(([lw, col]) => { ov.lineWidth = lw; ov.strokeStyle = col; ov.beginPath(); ov.moveTo(...P[0]);
@@ -183,3 +183,8 @@ SH[4] = ({ u, t }) => { common(t);
   cam(ON, [-1.3, 1.55, 2.4 - u * .2], [-2.0, 1.55, -1.4], { fov: 36, ap: .0016 });
   if (vib > 0) FR.ov.push(() => { ov.save(); ov.globalCompositeOperation = 'lighter'; S.hang.forEach((g, i) => { const [x, y] = proj(worldOf(g).toArray()); for (let r = 0; r < 3; r++) { const ph = ((t * 2 + r / 3 + i * .1) % 1); ov.strokeStyle = `rgba(255,220,140,${(1 - ph) * .5 * vib})`; ov.lineWidth = 3; ov.beginPath(); ov.arc(x, y + 30, 20 + ph * 70, 0, TAU); ov.stroke(); } }); ov.restore(); });
   if (u > 2.4) FR.ov.push(() => G.txt('A ONDA', W / 2, H * .2, { size: 150, color: '#ffd24a', a: sm(2.4, 2.8, u) })); };
+
+// 5) Ficha: os três lado a lado, de frente (só para conferir o design)
+SH[5] = ({ u, t }) => { common(t);
+  [['nona', [-.75, 0, 0]], ['enzo', [0, 0, 0]], ['grandao', [.85, 0, 0]]].forEach(([k, p]) => { const Hm = put(CH[k], ON, [p[0], 0, 1.2], 0); pose(Hm, STAND); face(Hm, { eyes: 'lid', brows: k === 'grandao' ? 'angry' : 'neutral', mouth: 'line' }); });
+  cam(ON, [0, 1.4, 9.5], [0, 1.25, 1.2], { fov: 30, ap: .0003 }); };
