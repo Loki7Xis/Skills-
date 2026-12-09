@@ -88,7 +88,7 @@ S.fog = new THREE.Fog(0x5a3a6a, 16, 80);
   S.ringGlow = mesh(new THREE.PlaneGeometry(9, 9), basic(0xffffff, { map: glowT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), { rot: [-PI / 2, 0, 0], pos: [0, .05, 0], parent: S.ring, shadow: false });
 }
 let SETN = 'olho';
-const OS = (o = {}) => { SETN = 'olho'; setAct('olho'); const s = show('olho', o); FR.grade = { sat: 1.02, tint: [1.04, .97, 1.04], vig: .62, grain: .024, ca: .01, expo: 1.04 }; FR.bloom = .9; FR.dust = false; return s; };
+const OS = (o = {}) => { SETN = 'olho'; setAct('olho'); S.ring.children[1].visible = true; S.ringGlow.material.opacity = 1; const s = show('olho', o); FR.grade = { sat: 1.02, tint: [1.04, .97, 1.04], vig: .62, grain: .024, ca: .01, expo: 1.04 }; FR.bloom = .9; FR.dust = false; return s; };
 
 // =====================================================================
 // FERRAMENTAS DE COREOGRAFIA: arcos, órbitas, direção pelo movimento, inclinação na curva, câmera na mão, giro no ar
@@ -452,7 +452,7 @@ SH[5] = ({ u, d }) => { const S0 = d - POST(5);
       dA(D0, faceTo(D0, wp), breathe(GUARD_D, v)(v), { eyes: 'squint' }); kA(K0, faceTo(K0, wp), breathe(GUARD_D, v)(v), { eyes: 'squint' }); onFloor(dv(), 0); onFloor(kael(), 0);
       hcam([lerp(.2, .1, k), lerp(2.0, 1.8, k), lerp(7.0, 6.0, k)], [lerp(1.6, .6, k), 1.3, -2.8], { fov: 46, hand: .02 }); FR.bars = 1; }],
     [1.0, (v) => { OS(); dA(D0, faceTo(D0, W0), GUARD_D, { eyes: 'squint', brows: 'angry' }); wA(W0, faceTo(W0, [0, 0, 1.4]), STAND_W); onFloor(dv(), 0); P6.faceCam(dv(), { dist: 1.2 - v * .1, fov: 16, strip: 1 }); FR.ov.push(() => speedStreaks(0, .35, {})); }],
-    [1.0, (v) => { OS(); kA(K0, faceTo(K0, W0), GUARD_D, { eyes: 'squint', brows: 'angry' }); wA(W0, faceTo(W0, [0, 0, 1.4]), STAND_W); onFloor(kael(), 0); P6.faceCam(kael(), { dist: 1.2 - v * .1, fov: 16, strip: 1 }); FR.ov.push(() => speedStreaks(0, .35, {})); }],
+    [1.0, (v) => { OS(); kA(K0, faceTo(K0, W0), GUARD_D, { eyes: 'squint', brows: 'angry' }); wA(W0, faceTo(W0, [0, 0, 1.4]), STAND_W); onFloor(kael(), 0); P6.faceCam(kael(), { dist: 1.6 - v * .1, fov: 18, dy: .1, strip: 1 }); FR.ov.push(() => speedStreaks(0, .35, {})); }],
     [3.6, (v) => B.rush(v)], [3.0, (v) => B.orbit(v)], [9, (v) => B.throw(Math.min(v, 1.55))]]); };
 // 8 — tempo parado de nove segundos (longo), KRAC, contra-ataque em círculo
 SH[8] = ({ u, d }) => { const L = 8.5; sub(u, [[L + .3, (v) => B.stop9(v, L)], [1.8, (v) => B.krac(v)], [9, (v) => B.counter(Math.min(v, 3.55))]]); };
@@ -542,7 +542,7 @@ SH[23] = ({ u, d }) => { const S0 = d - POST(23), STRK = S0 + 2.6, RES = S0 + 3.
   if (u < S0) frameCam([wp], { hint: faceTo(wp, dAir) - .8, pull: 1, fov: 36, elev: .0, minD: 3.6, hand: .01, lookY: .7, h: .6 });
   else if (u < STRK) frameCam([wp, dAir], { hint: faceTo(wp, dAir) + PI / 2, pull: .4, fov: 46, elev: .1, minD: 5.5, hand: .01 });
   else if (u < RES) { FR.black = 1; FR.flash = u < STRK + .06 ? 1 : 0; }
-  else frameCam([dp, wp], { hint: .4, pull: .4, fov: 46, elev: .15, minD: 6, hand: .02 });
+  else frameCam([dp, wp], { hint: 1.3, pull: .6, fov: 46, elev: .2, minD: 6, hand: .02 });
   FR.shake = .05 * decay(u, RES + .55, 6); if (u > RES + .53 && u < RES + .6) sqz(dv(), -.15); snowBurst(DD, u, RES + .55, { n: 50 });
   if (u >= RES) { kA(KLY, 0, LIE, { eyes: 'closed', hurt: 3 }); lay(kael(), 1.45); air(kael()); }
   FR.bars = 1; };
@@ -585,7 +585,7 @@ function epicKael(v, L) { OS(); FR.grade = { sat: 1.12, tint: [1.0, .9, 1.12], v
     goldSpin(h.fx, h.fy, 70, 1, { grow: 1, perfect: 1 }); onoma('VRRRRM', W * .72, H * .62, FR.t - v + .3, { size: 140, rot: -.6, c1: '#ff7a5a', c2: '#c8100c', dur: L }); }); FR.bars = 1; }
 SH[31] = ({ u, d }) => { const S0 = d - POST(31);
   if (u < S0) { OS(); wA(WR, faceTo(WR, [0, 0, 2]), seq(u, [[0, STAND_W], [S0 * .7, STAND_W], [S0, TAP_UP]]), { eyes: 'squint', mouth: Math.sin(u * 13) > 0 && u < S0 - .3 ? 'o' : 'line' }); onFloor(wal(), WR[1]); agedArm(1); S.ringGlow.material.opacity = .12;
-    hcam(add3(WR, [1.4, .5, 4.2]), add3(WR, [0, 1.9, 0]), { fov: 46, hand: .02 }); FR.bloom = .9; FR.bars = 1; return; }
+    hcam(add3(WR, [1.4, .5, 4.2]), add3(WR, [0, 1.9, 0]), { fov: 46, hand: .02 }); FR.bloom = .6; S.ring.children[1].visible = false; FR.bars = 1; return; }
   epicKael(u - S0, d - S0); };
 // 32 — "Obrigado… Davi." (dois painéis) e o tempo parado para sempre: 20… 60… ∞
 const STOPINF = () => TLS[32].start + (TLS[32].dur - POST(32)) + 1.6;
@@ -624,7 +624,7 @@ SH[36] = ({ u, d }) => { OS({ freezeT: STOPINF() }); FR.grade = { sat: .15, tint
   FR.bars = 1; };
 // 39 — o Wallace começa a girar e é puxado para o centro; o contorno do Davi se desfaz em espiral
 SH[39] = ({ u, d }) => { OS({ freezeT: STOPINF() }); const k = clamp(u / (d - .6)); FR.grade = mixGrade({ sat: .15, tint: [.78, .9, 1.22], vig: .88, grain: .035, ca: .02, expo: .88 }, { sat: 1.0, tint: [1.08, .98, .9], vig: .7, grain: .024, ca: .01, expo: 1.05 }, sm(d - 1.2, d - .3, u));
-  const c0 = V(WR), c1 = V([AX[0], -40, AX[2]]); const r = 2.2 * (1 - k), an = k * 14; const p = c0.clone().lerp(c1, easeIn(k)).add(V([Math.cos(an) * r, 0, Math.sin(an) * r])).toArray();
+  const c0 = V(WR), c1 = V([AX[0], -20, AX[2]]); const r = 2.2 * (1 - k), an = k * 14; const p = c0.clone().lerp(c1, easeIn(k)).add(V([Math.cos(an) * r, 0, Math.sin(an) * r])).toArray();
   wA(p, an, { ...HIT_P, hy: .95 }, { eyes: 'big', mouth: 'o' }); air(wal()); spinAir(wal(), u * u * 9); wal().g.scale.multiplyScalar(Math.max(.05, 1 - k * .9)); CANE.visible = false;
   const g = CH.daviGhost; const gp = add3(KD, [-.7, .05, -.7]); put(g, 'olho', gp, faceTo(KD, WR)); g.g.scale.multiplyScalar(1.3); pose(g, { ...SHOOT_K, spine: [.25, 0, 0] }); face(g, { eyes: 'closed', mouth: 'smile' }); onFloor(g, 0); g.mats.forEach(m => m.opacity = .3 * (1 - sm(.5, 2.2, u))); ghostLines(1 - sm(.3, 2.4, u), u * 3);
   kA(KD, faceTo(KD, WR), SHOOT_K, { eyes: 'squint', hurt: 3 }); onFloor(kael(), 0);
@@ -651,7 +651,7 @@ SH[43] = ({ u, d }) => { NS8(); GRAVE.visible = true; HAT.visible = true; HAT.po
   cam('neve', [lerp(10.6, 10.2, u / d), 1.0, 10.6], [lerp(7.6, 6.5, u / d), lerp(1.6, 4.0, u / d), 3.0], { fov: 46 }); FR.bars = 1; };
 // 44 — O GIRO NUNCA PARA. FIM.
 SH[44] = ({ u, d }) => { NS8(); cam('neve', [0, 6, 4], [8, 18, -40], { fov: 50 });
-  FR.ov.push(() => { ov.fillStyle = '#000'; ov.fillRect(0, 0, W, H); const a = sm(.3, 1.0, u) * (1 - sm(d - 1.2, d - .2, u)); txt('O GIRO', W / 2, H * .42, { size: 150, color: '#ffd34a', a, stroke: 14 }); txt('NUNCA PARA.', W / 2, H * .5, { size: 120, color: '#ffd34a', a, stroke: 14 }); txt('FIM', W / 2, H * .62, { size: 60, color: '#e8e0d0', a: a * sm(2.0, 2.6, u) }); }); };
+  FR.ov.push(() => { ov.fillStyle = '#000'; ov.fillRect(0, 0, W, H); const a = sm(.3, 1.0, u) * (1 - sm(d - 1.2, d - .2, u)); const a2 = a * sm(2.9, 3.4, u); txt('O GIRO', W / 2, H * .42, { size: 150, color: '#ffd34a', a: a2, stroke: 14 }); txt('NUNCA PARA.', W / 2, H * .5, { size: 120, color: '#ffd34a', a: a2, stroke: 14 }); txt('FIM', W / 2, H * .62, { size: 60, color: '#e8e0d0', a: a * sm(3.6, 4.2, u) }); }); };
 
 // =====================================================================
 // PÓS DE CENA: giro no ar, achatamento, pés colados no chão da ilha certa, sombras de contato só na ilha principal
