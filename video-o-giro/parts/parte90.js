@@ -7,7 +7,7 @@ const TAU = PI * 2;
 const easeOut = (x) => 1 - (1 - x) ** 3;
 const { makeToon } = await import('../toon2d.js');
 const { buildRoma } = await import('./roma.js');
-const RM = buildRoma(G);
+const RM = buildRoma(G); window.RM = RM;
 
 // ---------------- personagens ----------------
 const T = {
@@ -275,7 +275,7 @@ SH[0] = ({ u, t, d }) => { show('roma'); RM.update(t); FR.grade = { ...GR.warm, 
   camera.position.copy(ap.lerp(streetP, mixk)); camera.up.set(0, 1, 0); camera.lookAt(al.lerp(streetL, mixk)); camera.fov = lerp(50, 44, mixk); camera.far = 2400; camera.near = .05; camera.updateProjectionMatrix();
   FR.focus = mixk > .5 ? Math.hypot(.35, cy - 1.2, cz - p[2]) : camera.position.distanceTo(al); FR.aperture = lerp(.0002, .0016, mixk); FR.maxblur = lerp(.002, .012, mixk);
   const fog = SETS.roma.fog, hgt = camera.position.y; fog.near = lerp(30, 520, clamp(hgt / 100)); fog.far = lerp(120, 2600, clamp(hgt / 100)); fog.color.setHex(0xc88a7a);
-  RM.city.visible = true; lifeAlley(u, d, (q) => { const kq = clamp((q - w0) / (d - .4 - w0)); return [lerp(p0[0], p1[0], kq), 0, lerp(p0[2], p1[2], kq)]; });
+  RM.city.visible = true; RM.camLocal = camera.position.clone().sub(S0V); lifeAlley(u, d, (q) => { const kq = clamp((q - w0) / (d - .4 - w0)); return [lerp(p0[0], p1[0], kq), 0, lerp(p0[2], p1[2], kq)]; });
   // título ROMA
   const ta = sm(.9, 1.6, u) * (1 - sm(4.6, 5.6, u));
   if (ta > 0) FR.ov.push(() => { ov.save(); ov.globalAlpha = ta; const sc = 1 + (u - .9) * .025; ov.translate(W / 2, H * .3); ov.scale(sc, sc); ov.textAlign = 'center'; ov.textBaseline = 'middle';

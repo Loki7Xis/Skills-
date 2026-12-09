@@ -278,7 +278,7 @@ function buildCity(G, S, R) {
 // =====================================================================
 function buildLife(G, S, R, B, busy, riverX, inRiver, city) {
   const { THREE, PI, basic, toon } = G; const TAU = PI * 2;
-  const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), C = new THREE.Color(), UP = new THREE.Vector3(0, 1, 0);
+  const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), C = new THREE.Color(), UP = new THREE.Vector3(0, 1, 0), ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
   const vc = (geo, hex) => { const c = new THREE.Color(hex), n = geo.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); return geo; };
   const part = (geo, hex, x, y, z, rx = 0, rz = 0) => { geo.rotateX(rx); geo.rotateZ(rz); geo.translate(x, y, z); return vc(geo.toNonIndexed ? geo.toNonIndexed() : geo, hex); };
   // carro pequeno (comprimento ~3.6 m) com cabine, vidros, rodas, para-choques; corpo branco = recebe a cor por instância
@@ -295,7 +295,7 @@ function buildLife(G, S, R, B, busy, riverX, inRiver, city) {
   for (let m = -17; m <= 12; m++) { const zc = 16 + m * 34; addLine(a => [a, zc], -480, 480, 4, 'z'); }
   [-1, 1].forEach(sd => addLine(a => [riverX(a) + sd * 33, a], -600, 400, 3, 'rio'));
   runs.forEach((r, ri) => { let L = 0; r.cum = [0]; for (let i = 1; i < r.pts.length; i++) { L += Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1]); r.cum.push(L); } r.len = L; r.dir = ri % 2 ? 1 : -1; });   // mão única, alternando
-  const along = (r, s) => { s = ((s % r.len) + r.len) % r.len; let i = 1; while (i < r.cum.length - 1 && r.cum[i] < s) i++; const k = (s - r.cum[i - 1]) / (r.cum[i] - r.cum[i - 1] || 1), a = r.pts[i - 1], b = r.pts[i]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.atan2(b[0] - a[0], b[1] - a[1])]; };
+  const along = (r, s) => { s = ((s % r.len) + r.len) % r.len; let i = Math.min(r.cum.length - 1, Math.max(1, Math.floor(s / (r.len / (r.cum.length - 1))) + 1)); while (i > 1 && r.cum[i - 1] > s) i--; while (i < r.cum.length - 1 && r.cum[i] < s) i++; const k = (s - r.cum[i - 1]) / (r.cum[i] - r.cum[i - 1] || 1), a = r.pts[i - 1], b = r.pts[i]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.atan2(b[0] - a[0], b[1] - a[1])]; };
   // perto de cruzamento? (linhas da grade a cada 34 m) — ninguém estaciona a menos de 9 m da esquina
   const nearCross = (r, s) => { if (r.kind === 'rio') return false; const [x, z] = along(r, s); const v = r.kind === 'x' ? z : x, m = (((v - (r.kind === 'x' ? 16 : 12)) % 34) + 34) % 34; return m < 9 || m > 34 - 9 || (r.kind === 'z' && (Math.abs(x) % 34 < 9)); };
   const TYPES = [['compacto', .5, [0xc83a2a, 0xf0e8d8, 0x2a4a7a, 0x6ab0a0, 0xe8c050, 0x3a3a3a, 0xa0a8b0, 0x8a2a3a]], ['sedan', .25, [0x2a2a2a, 0xa0a8b0, 0x3a4a6a, 0xf0f0ec, 0x5a2a2a]], ['taxi', .13, [0xf4f4f0]], ['utilitario', .12, [0xf0f0ec, 0x3a5a8a, 0x9a9a9a]]];
@@ -309,7 +309,11 @@ function buildLife(G, S, R, B, busy, riverX, inRiver, city) {
   // EM MOVIMENTO: na faixa de rolamento (mão única), espaçados ≥ 14 m, mesma velocidade na via (ninguém atravessa ninguém)
   runs.forEach(r => { const n = Math.floor(r.len / 38), v = (r.kind === 'rio' ? 12 : 8) + R() * 2; for (let i = 0; i < n; i++) { const bus = r.kind !== 'x' && R() < .08, T0 = bus ? ['onibus', 0, [0xe8782a]] : pick();
       cars.push({ t: T0[0], col: T0[2][Math.floor(R() * T0[2].length)], r, s: i * r.len / n + R() * 4, v: v * r.dir, lane: (r.kind === 'rio' ? -1.2 : -.8) * r.dir, len: VEH_SPEC[T0[0]].L }); } });
+  const lowGeo = (t) => { const S2 = VEH_SPEC[t], L = S2.L, W = S2.W, H = S2.H; const a = new THREE.BoxGeometry(L, H * .55, W); a.translate(0, H * .3 + .1, 0); const b = new THREE.BoxGeometry(L * .55, H * .4, W * .92); b.translate(-L * .05, H * .72, 0);
+    const c2 = (g, hex) => { const cc = new THREE.Color(hex), n = g.attributes.position.count, arr = new Float32Array(n * 3); for (let i = 0; i < n; i++) { arr[i * 3] = cc.r; arr[i * 3 + 1] = cc.g; arr[i * 3 + 2] = cc.b; } g.setAttribute('color', new THREE.BufferAttribute(arr, 3)); g.deleteAttribute('uv'); return g.toNonIndexed(); };
+    return mergeGeometries([c2(a, 0xffffff), c2(b, 0x8a9aaa)]); };
   Object.entries(IM).forEach(([t, o]) => { const lst = cars.filter(c => c.t === t); if (!lst.length) return;
+    const lm = new THREE.InstancedMesh(lowGeo(t), new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toon(0).gradientMap }), lst.length); lm.castShadow = false; city.add(lm); lst.forEach((c, i) => { c.lm = lm; C.setHex(c.col); lm.setColorAt(i, C); });
     const im = new THREE.InstancedMesh(o.geo.body, new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toon(0).gradientMap }), lst.length), dm = new THREE.InstancedMesh(o.geo.detail, new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toon(0).gradientMap }), lst.length);
     im.castShadow = dm.castShadow = false; city.add(im, dm); lst.forEach((c, i) => { c.im = im; c.dm = dm; c.i = i; C.setHex(c.col); im.setColorAt(i, C); }); });
   S.carCount = cars.length;
@@ -330,11 +334,11 @@ function buildLife(G, S, R, B, busy, riverX, inRiver, city) {
   const NB = 1800, bg = new THREE.BufferGeometry(), bp = new Float32Array(NB * 3), bseed = new Float32Array(NB * 3); for (let i = 0; i < NB * 3; i++) bseed[i] = R();
   bg.setAttribute('position', new THREE.BufferAttribute(bp, 3)); const birds = new THREE.Points(bg, new THREE.PointsMaterial({ color: 0x1a1418, size: .9, sizeAttenuation: true, transparent: true, opacity: .85, depthWrite: false })); birds.frustumCulled = false; city.add(birds);
   const setCar = (c, t, upd = true) => { const s = c.s + c.v * t, [x, z, a] = along(c.r, s), ang = a + (c.v < 0 ? PI : 0), off = c.lane; const nx = Math.cos(a), nz = -Math.sin(a);
-    M4.compose(V.set(x + nx * off, 0, z + nz * off), Q.setFromAxisAngle(UP, ang - PI / 2), SC.set(1, 1, 1)); c.im.setMatrixAt(c.i, M4); c.dm.setMatrixAt(c.i, M4); return [x + nx * off, z + nz * off, ang]; };
+    M4.compose(V.set(x + nx * off, 0, z + nz * off), Q.setFromAxisAngle(UP, ang - PI / 2), SC.set(1, 1, 1)); const far = S.camLocal ? (Math.hypot(x + nx * off - S.camLocal.x, z + nz * off - S.camLocal.z) > 90) : false; c.lm.setMatrixAt(c.i, far ? M4 : ZERO); c.im.setMatrixAt(c.i, far ? ZERO : M4); c.dm.setMatrixAt(c.i, far ? ZERO : M4); return [x + nx * off, z + nz * off, ang]; };
   S.life = (t) => { let h = 0;
     cars.forEach(c => { const [x, z, ang] = setCar(c, t); const fx = Math.sin(ang), fz = Math.cos(ang), sx = Math.cos(ang), sz = -Math.sin(ang), L = c.len / 2;
       [-1, 1].forEach(sd => { M4.compose(V.set(x + fx * L + sx * sd * .6, .65, z + fz * L + sz * sd * .6), Q.identity(), SC.setScalar(c.v ? 1 : .01)); hl.setMatrixAt(h, M4); M4.compose(V.set(x - fx * L + sx * sd * .6, .65, z - fz * L + sz * sd * .6), Q.identity(), SC.setScalar(c.v ? .8 : .01)); tl.setMatrixAt(h++, M4); }); });
-    cars.forEach(c => { c.im.instanceMatrix.needsUpdate = true; c.dm.instanceMatrix.needsUpdate = true; }); hl.instanceMatrix.needsUpdate = tl.instanceMatrix.needsUpdate = true;
+    cars.forEach(c => { c.im.instanceMatrix.needsUpdate = true; c.dm.instanceMatrix.needsUpdate = true; c.lm.instanceMatrix.needsUpdate = true; }); hl.instanceMatrix.needsUpdate = tl.instanceMatrix.needsUpdate = true;
     peds.forEach((p, i) => { const s = p.s + p.v * t, [x, z, a] = along(p.r, s), nx = Math.cos(a), nz = -Math.sin(a), bob = Math.abs(Math.sin(t * 6 + p.ph)) * .06;
       M4.compose(V.set(x + nx * p.side, .7 + bob, z + nz * p.side), Q.identity(), SC.set(1, 1, 1)); pb.setMatrixAt(i, M4); M4.compose(V.set(x + nx * p.side, 1.55 + bob, z + nz * p.side), Q.identity(), SC.set(1, 1, 1)); ph.setMatrixAt(i, M4); });
     pb.instanceMatrix.needsUpdate = ph.instanceMatrix.needsUpdate = true;

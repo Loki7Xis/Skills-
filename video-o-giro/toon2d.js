@@ -169,10 +169,14 @@ export function makeToon(o = {}) {
     T.view = view; T.fd = fd;
     pivot.rotation.y = camAng - grp.rotation.y;
     // luz vem do alto à esquerda da tela (L = deslocamento da borda iluminada, em unidades, com sinal na tela)
+    // fora da tela ou muito pequeno: não gasta desenho (o render da cidade inteira fica viável)
+    { const fpt = wp.clone().project(camera), hpt = wp.clone().add(new THREE.Vector3(0, C.height, 0)).project(camera);
+      const off = (Math.min(fpt.x, hpt.x) > 1.15 || Math.max(fpt.x, hpt.x) < -1.15 || Math.min(fpt.y, hpt.y) > 1.15 || Math.max(fpt.y, hpt.y) < -1.15 || fpt.z > 1 || hpt.z > 1);
+      T.screenH = Math.abs(hpt.y - fpt.y) * 960; plane.visible = !off; if (off) return; }
     if (LT && LT.pos) { const h = wp.clone().add(new THREE.Vector3(0, C.height * .85, 0)), a = h.clone().project(camera), b = LT.pos.clone().project(camera);
       let dx = b.x - a.x, dy = -(b.y - a.y); const n = Math.hypot(dx, dy) || 1; light = [dx / n, dy / n]; }
     drawBody(g, T, view, fd, rimCol, light);
-    if (LT) lightPass(T, light, LT);
+    if (LT && T.screenH > 90) lightPass(T, light, LT);
     tex.needsUpdate = true;
   };
   // posição de mundo de um ponto (px do canvas)
