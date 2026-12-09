@@ -6,6 +6,8 @@ for (const k in SH) delete SH[k];
 const TAU = PI * 2;
 const easeOut = (x) => 1 - (1 - x) ** 3;
 const { makeToon } = await import('../toon2d.js');
+const { buildRoma } = await import('./roma.js');
+const RM = buildRoma(G);
 
 // ---------------- personagens ----------------
 const T = {
@@ -14,13 +16,14 @@ const T = {
   grandao: makeToon({ skin: 0xc07a40, shirt: 0x262a34, pants: 0x2a2a30, shoes: 0x1c1a20, hair: 0x18141a, brow: 0x18141a, hairStyle: 'bowl', stubble: 0x2a1a14, height: 2.0 }),
 };
 Object.values(T).forEach(t => { scene.add(t.g); EXTRA.push(t.g); });
-const TL_ = Object.values(T);
+const TL_ = Object.values(T); window.TOONS = T;
 const putT = (t, p, ry) => { t.g.visible = true; t.g.position.set(...wp(ON, p)); t.g.rotation.set(0, ry, 0); return t; };
 const fT = (a, b) => Math.atan2(b[0] - a[0], b[2] - a[2]);
 // desenha os personagens visíveis para a câmera do quadro (antes do render)
 let RIM = null;
 let LIGHT = null;
-window.POSTFX = () => { scene.updateMatrixWorld(true); FR.aperture = Math.max(FR.aperture, .0028); FR.maxblur = Math.max(FR.maxblur, .014); TL_.forEach(t => t.draw(camera, RIM, [1, .6], LIGHT)); };
+window.POSTFX = () => { scene.updateMatrixWorld(true); FR.aperture = Math.max(FR.aperture, .0028); FR.maxblur = Math.max(FR.maxblur, .014); TL_.forEach(t => t.draw(camera, RIM, [1, .6], LIGHT));
+  if (CRATE.visible) { scene.updateMatrixWorld(true); const E = T.enzo, a = E.joint('rwr'), b = E.joint('lwr'); CRATE.position.copy(a).add(b).multiplyScalar(.5); } };
 
 // ---------------- poses (0 = braço/perna para baixo; + = para a frente) ----------------
 const STAND = { lsh: .05, rsh: -.05, lel: .1, rel: .1, lhip: 0, rhip: 0 };
@@ -38,30 +41,48 @@ const seq = (u, keys) => { if (u <= keys[0][0]) return keys[0][1]; for (let i = 
 const breath = (u) => .5 - .5 * Math.cos(clamp(u / 3.2, 0, 1) * TAU);
 
 // =====================================================================
-// CANTINA DE PEDRA: paredes de pedra, chão de tábua, barris deitados, prateleira de garrafas, taças penduradas, lamparina, janela azul
+// ENOTECA DA IDA (Roma, Trastevere): abóbada de tijolo, nichos em arco com garrafas, chão de cotto, lousa, toalha xadrez, barris deitados, prateleira de garrafas, taças penduradas, lamparina, janela azul
 // =====================================================================
 const S = newSet('cantina', [5200, 0, 0], gradientBg([[0, '#0c1024'], [1, '#1c2440']]));
-S.fog = new THREE.Fog(0x2a1e1a, 9, 26);
+S.fog = new THREE.Fog(0x3a2418, 10, 28);
 { const R = rng(90);
-  const stoneT = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#6a5446'; g.fillRect(0, 0, w, h);
+  const stoneT = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#c88a5a'; g.fillRect(0, 0, w, h); if (0)
     for (let row = 0, y = 0; y < h; row++) { const rh = 40 + R() * 30; for (let x = -(row % 2) * 50; x < w; ) { const sw = 70 + R() * 90; const c = 90 + R() * 50 | 0;
       g.fillStyle = `rgb(${c + 18},${c - 2},${c - 22})`; g.beginPath(); g.roundRect(x + 4, y + 4, sw - 8, rh - 8, 14); g.fill();
       const gr = g.createLinearGradient(0, y, 0, y + rh); gr.addColorStop(0, 'rgba(255,230,200,.16)'); gr.addColorStop(1, 'rgba(40,20,10,.25)'); g.fillStyle = gr; g.fill(); x += sw; } y += rh; } });
-  stoneT.wrapS = stoneT.wrapT = THREE.RepeatWrapping; stoneT.repeat.set(3, 1.6);
+  stoneT.wrapS = stoneT.wrapT = THREE.RepeatWrapping; stoneT.repeat.set(2, 1);
+  { const c = stoneT.canvas, g = c.getContext('2d'); for (let i = 0; i < 50; i++) { g.fillStyle = `rgba(${R() > .5 ? '255,235,200' : '110,60,30'},${.05 + R() * .08})`; g.beginPath(); g.ellipse(R() * c.width, R() * c.height, 40 + R() * 120, 30 + R() * 80, R() * 3, 0, TAU); g.fill(); }
+    for (let p = 0; p < 4; p++) { const px = R() * c.width, py = R() * c.height; g.save(); g.beginPath(); g.ellipse(px, py, 90 + R() * 60, 50 + R() * 40, R(), 0, TAU); g.clip(); for (let row = 0; row < 30; row++) for (let x = -40 * (row % 2); x < c.width; x += 70) { const k2 = R(); g.fillStyle = `rgb(${150 + k2 * 40 | 0},${80 + k2 * 25 | 0},${50 + k2 * 20 | 0})`; g.fillRect(x + 2, row * 26 + 2, 66, 22); } g.restore(); }
+    stoneT.needsUpdate = true; }
   const woodT = canvasTex(512, 512, (g, w, h) => { for (let i = 0; i < 8; i++) { const c = 92 + R() * 30 | 0; g.fillStyle = `rgb(${c + 40},${c + 6},${c - 30})`; g.fillRect(0, i * 64, w, 62); g.fillStyle = 'rgba(30,15,5,.5)'; g.fillRect(0, i * 64 + 62, w, 2);
     for (let k = 0; k < 14; k++) { g.strokeStyle = `rgba(60,30,10,${.1 + R() * .15})`; g.lineWidth = 1 + R() * 2; g.beginPath(); const yy = i * 64 + R() * 60; g.moveTo(0, yy); g.bezierCurveTo(w * .3, yy + R() * 10 - 5, w * .7, yy + R() * 10 - 5, w, yy); g.stroke(); } } });
   woodT.wrapS = woodT.wrapT = THREE.RepeatWrapping; woodT.repeat.set(3, 3);
   const stoneM = toon(0xffffff, { map: stoneT }), woodM = toon(0xffffff, { map: woodT });
-  mesh(new THREE.PlaneGeometry(16, 16), woodM, { rot: [-PI / 2, 0, 0], parent: S, shadow: false });
+  const cottoT = canvasTex(1024, 1024, (g, w) => { g.fillStyle = '#7a3a24'; g.fillRect(0, 0, w, w); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const c = R(); g.fillStyle = `rgb(${170 + c * 40 | 0},${88 + c * 30 | 0},${58 + c * 20 | 0})`; g.fillRect(x * 128 + 4, y * 128 + 4, 120, 120);
+    for (let k = 0; k < 30; k++) { g.fillStyle = `rgba(${R() > .5 ? '255,220,180' : '80,30,15'},${.05 + R() * .08})`; g.beginPath(); g.arc(x * 128 + R() * 128, y * 128 + R() * 128, 4 + R() * 14, 0, TAU); g.fill(); } } });
+  cottoT.wrapS = cottoT.wrapT = THREE.RepeatWrapping; cottoT.repeat.set(5, 5);
+  mesh(new THREE.PlaneGeometry(16, 16), toon(0xffffff, { map: cottoT }), { rot: [-PI / 2, 0, 0], parent: S, shadow: false });
   mesh(new THREE.PlaneGeometry(16, 7), stoneM, { pos: [0, 3.5, -4], parent: S, shadow: false });
   mesh(new THREE.PlaneGeometry(12, 7), stoneM, { pos: [-5, 3.5, 2], rot: [0, PI / 2, 0], parent: S, shadow: false });
   mesh(new THREE.PlaneGeometry(12, 7), stoneM, { pos: [5, 3.5, 2], rot: [0, -PI / 2, 0], parent: S, shadow: false });
   // vigas do teto
-  for (let i = 0; i < 5; i++) box(10, .25, .3, toon(0x4a3020), { pos: [0, 4.2, -3.5 + i * 2], parent: S, ol: true, olt: .01 });
+  const brickT = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#8a5a40'; g.fillRect(0, 0, w, h); for (let row = 0; row * 34 < h; row++) for (let x = -(row % 2) * 40; x < w; x += 80) { const c = R(); g.fillStyle = `rgb(${150 + c * 50 | 0},${80 + c * 30 | 0},${52 + c * 22 | 0})`; g.fillRect(x + 3, row * 34 + 3, 74, 28); } });
+  brickT.wrapS = brickT.wrapT = THREE.RepeatWrapping; brickT.repeat.set(4, 3);
+  mesh(new THREE.CylinderGeometry(5, 5, 12, 40, 1, true, -PI / 2, PI), toon(0xffffff, { map: brickT, side: THREE.BackSide }), { pos: [0, 4.0, 2], rot: [PI / 2, 0, 0], scale: [1, 1, .45], parent: S, shadow: false });
+  // arcos de tijolo na parede do fundo (nichos com garrafas)
+  [-2.9, -.2, 2.5].forEach(x => { const a = group(S, [x, 0, -3.95]); mesh(new THREE.PlaneGeometry(1.9, 2.6), toon(0x2a1a12), { pos: [0, 1.3, .01], parent: a, shadow: false }); mesh(new THREE.CircleGeometry(.95, 20, 0, PI), toon(0x2a1a12), { pos: [0, 2.6, .01], parent: a, shadow: false });
+    mesh(new THREE.TorusGeometry(1.05, .12, 6, 20, PI), toon(0xb06a46), { pos: [0, 2.6, .05], parent: a }); [-1, 1].forEach(sd => box(.24, 2.6, .12, toon(0xb06a46), { pos: [sd * 1.05, 1.3, .05], parent: a }));
+    for (let r2 = 0; r2 < 5; r2++) for (let c2 = 0; c2 < 6; c2++) mesh(new THREE.CircleGeometry(.07, 10), toon([0x3a1a14, 0x1e3a22, 0x4a1a24, 0x2a2a1a][(r2 + c2) % 4], { emissive: 0x100804 }), { pos: [-.62 + c2 * .25, .5 + r2 * .42, .03], parent: a, shadow: false }); });
+  // lousa com o cardápio e fotos antigas
+  { const chT = canvasTex(512, 384, (g, w, h) => { g.fillStyle = '#20241f'; g.fillRect(0, 0, w, h); g.strokeStyle = '#8a5a34'; g.lineWidth = 22; g.strokeRect(0, 0, w, h); g.fillStyle = '#f0ead8'; g.font = '700 44px serif'; g.textAlign = 'center'; g.fillText('VINO DELLA CASA', w / 2, 80); g.font = '400 34px serif'; ['Rosso ......... 5€', 'Bianco ........ 5€', 'Bruschetta ... 4€', 'Supplì ......... 2€'].forEach((s2, k) => g.fillText(s2, w / 2, 150 + k * 52)); });
+    mesh(new THREE.PlaneGeometry(1.2, .9), toon(0xffffff, { map: chT }), { pos: [-4.97, 2.0, 0], rot: [0, PI / 2, 0], parent: S, shadow: false });
+    [[-4.97, 2.2, 1.6], [-4.97, 1.7, 2.2]].forEach(([x, y, z], k) => { const fT = canvasTex(128, 160, (g, w, h) => { g.fillStyle = '#3a2418'; g.fillRect(0, 0, w, h); g.fillStyle = '#d8c8a0'; g.fillRect(12, 12, w - 24, h - 24); g.fillStyle = 'rgba(90,60,40,.55)'; g.beginPath(); g.arc(w / 2, h * .42, 26, 0, TAU); g.fill(); g.fillRect(w / 2 - 34, h * .62, 68, 40); });
+      mesh(new THREE.PlaneGeometry(.4, .5), toon(0xffffff, { map: fT }), { pos: [x, y, z], rot: [0, PI / 2, 0], parent: S, shadow: false }); }); }
   // janela em arco com a noite azul
-  const winT = canvasTex(256, 384, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#16224a'); gr.addColorStop(1, '#3a4a7a'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#0c1430'; for (let i = 0; i < 9; i++) { g.beginPath(); g.ellipse(R() * w, h * .85 + R() * 40, 30 + R() * 40, 20, 0, 0, TAU); g.fill(); } g.fillStyle = '#fff8e0'; for (let i = 0; i < 30; i++) { g.globalAlpha = .4 + R() * .6; g.fillRect(R() * w, R() * h * .6, 2, 2); } g.globalAlpha = 1;
-    g.fillStyle = '#f4f0dc'; g.beginPath(); g.arc(w * .7, h * .22, 22, 0, TAU); g.fill(); g.strokeStyle = '#3a2618'; g.lineWidth = 12; g.strokeRect(0, 0, w, h); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); });
+  const winT = canvasTex(256, 384, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#3a3a7a'); gr.addColorStop(.55, '#e08a6a'); gr.addColorStop(1, '#ffc88a'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#5a3a4a'; g.beginPath(); g.arc(w * .62, h * .58, 52, PI, TAU); g.fill(); g.fillRect(w * .62 - 8, h * .58 - 74, 16, 22); g.fillRect(w * .62 - 60, h * .58, 120, 40);
+    for (let i = 0; i < 9; i++) { const bx = i * 32 - 10, bh = 60 + R() * 70; g.fillStyle = ['#7a4a3a', '#8a5a40', '#6a3a30'][i % 3]; g.fillRect(bx, h - bh, 34, bh); for (let k = 0; k < 3; k++) if (R() > .4) { g.fillStyle = '#ffd890'; g.fillRect(bx + 8 + (k % 2) * 12, h - bh + 14 + k * 20, 7, 9); } }
+    g.strokeStyle = '#3a2618'; g.lineWidth = 12; g.strokeRect(0, 0, w, h); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); });
   mesh(new THREE.PlaneGeometry(1.3, 1.9), basic(0xffffff, { map: winT }), { pos: [2.6, 2.4, -3.97], parent: S, shadow: false });
   // barris deitados em berço, empilhados ao fundo e à esquerda
   const barrelT = canvasTex(512, 256, (g, w, h) => { for (let i = 0; i < 16; i++) { const c = 110 + R() * 30 | 0; g.fillStyle = `rgb(${c + 30},${c - 10},${c - 50})`; g.fillRect(i * 32, 0, 31, h); g.fillStyle = 'rgba(30,10,0,.4)'; g.fillRect(i * 32 + 30, 0, 2, h); }
@@ -84,6 +105,8 @@ S.fog = new THREE.Fog(0x2a1e1a, 9, 26);
   // mesa da Nona com garrafa, taças e cacho de uva
   S.table = group(S, [-1.7, 0, -1.6]);
   box(1.6, .08, .9, woodM, { pos: [0, .8, 0], parent: S.table, ol: true, olt: .01 }); [[-.7, -.38], [.7, -.38], [-.7, .38], [.7, .38]].forEach(([x, z]) => box(.08, .8, .08, toon(0x4a3020), { pos: [x, .4, z], parent: S.table }));
+  { const ckT = canvasTex(256, 256, (g, w) => { g.fillStyle = '#f4ece0'; g.fillRect(0, 0, w, w); g.fillStyle = 'rgba(200,40,40,.85)'; for (let i = 0; i < 8; i++) { g.fillRect(i * 32, 0, 16, w); g.fillRect(0, i * 32, w, 16); } }); ckT.wrapS = ckT.wrapT = THREE.RepeatWrapping; ckT.repeat.set(2, 1.2);
+    box(1.75, .02, 1.05, toon(0xffffff, { map: ckT }), { pos: [0, .85, 0], parent: S.table }); [-1, 1].forEach(sd => box(1.75, .3, .01, toon(0xffffff, { map: ckT }), { pos: [0, .7, sd * .525], parent: S.table })); }
   cyl(.08, .08, .34, toon(0x3a1420), { pos: [.3, 1.01, -.1], parent: S.table, ol: true, olt: .005 }, 12);
   for (let i = 0; i < 9; i++) mesh(new THREE.SphereGeometry(.045, 10, 8), toon(0x5a2a6a), { pos: [-.4 + (i % 3) * .07 - Math.floor(i / 3) * .03, .87 + (2 - Math.floor(i / 3)) * .06, .15 + (i % 2) * .04], parent: S.table });
   box(.6, .55, .5, toon(0x5a3a22), { pos: [-2.6, .28, -1.6], parent: S, ol: true, olt: .01 });   // banquinho da Nona
@@ -143,7 +166,7 @@ SH[1] = ({ u, t }) => { common(t);
 SH[2] = ({ u, t }) => { common(t);
   const E = putT(T.enzo, EZ, -.35); E.setPose(mixP(BREATH, GUARD, sm(1.6, 2.4, u))); E.setFace({ eyes: u < .5 ? 'closed' : 'dot', brows: 'angry', mouth: 'line' });
   const gp = [GZ[0] + lerp(1.2, 0, ease(clamp(u / 2.2))), 0, GZ[2] - .8], Gd = putT(T.grandao, gp, fT(gp, EZ)); Gd.setPose(STAND); Gd.setFace({ brows: 'angry', mouth: 'frown' }); shadowUnder(2, Gd, 1.3);
-  const d = lerp(1.9, 1.6, ease(u / 2.8)), hp = [EZ[0], 1.55, EZ[2]];
+  const d = lerp(2.5, 2.15, ease(u / 2.8)), hp = [EZ[0], 1.5, EZ[2]];
   cam(ON, [hp[0] + .35, hp[1] + .02, hp[2] + d], [hp[0] - .05, hp[1] - .04, hp[2]], { fov: 30, ap: .006 }); FR.maxblur = .012;
   breathSquare(E, 4, 1 - sm(.8, 1.6, u) * .6); ondaArms(E, .5 + .5 * sm(1.6, 2.4, u), t); };
 const S3 = { hit: 1.7 };
@@ -177,3 +200,16 @@ SH[5] = ({ u, t }) => { common(t);
 SH[6] = ({ u, t }) => { common(t);
   const E = putT(T.enzo, [0, 0, 1.2], 0); E.setPose({ ...STAND, lsh: -2.3, lel: -.9 }); E.setFace({ eyes: 'lid', brows: 'oneup', mouth: 'smile' });
   cam(ON, [0, 1.35, 3.0], [-.08, 1.22, 1.2], { fov: 34, ap: .0008 }); };
+
+// 0) abertura: o beco de Roma ao entardecer; o Enzo chega carregando uma caixa de vinho até a ENOTECA DA IDA
+const walkT = (u, sp = 1) => { const ph = u * sp * 6.0, a = Math.sin(ph); return { lhip: a * .45, rhip: -a * .45, lkn: Math.max(0, -Math.cos(ph)) * .7, rkn: Math.max(0, Math.cos(ph)) * .7, lsh: .2, rsh: .2, lel: .9, rel: .9, hy: -Math.abs(Math.sin(ph)) * .8, lean: 1 }; };
+const CRATE = (() => { const g = new THREE.Group(); box(.5, .28, .34, toon(0xb88a52), { parent: g, ol: true, olt: .01 }); for (let i = 0; i < 6; i++) cyl(.035, .035, .26, toon([0x3a1420, 0x1e3a22][i % 2]), { pos: [-.19 + (i % 3) * .19, .2, -.08 + Math.floor(i / 3) * .16], parent: g }, 8); scene.add(g); EXTRA.push(g); return g; })();
+SH[0] = ({ u, t, d }) => { show('roma'); RM.update(t); FR.grade = { ...GR.warm, vig: .45, expo: 1.1, tint: [1.04, .98, .95] }; FR.bloom = .8; RIM = null;
+  const sz = RM.shopZ ?? -6, p0 = [.3, 0, sz - 11], p1 = [-.9, 0, sz + .6], k = clamp(u / (d - .4)), p = [lerp(p0[0], p1[0], k), 0, lerp(p0[2], p1[2], k)];
+  const E = T.enzo; E.g.visible = true; E.g.position.set(...G.wp('roma', p)); E.g.rotation.set(0, Math.atan2(p1[0] - p0[0], p1[2] - p0[2]) + sm(d - .9, d - .3, u) * -1.2, 0); E.setPose(u < d - .4 ? walkT(u, .9) : walkT(0, 0)); E.setFace({ eyes: 'lid', brows: 'neutral', mouth: 'line' });
+  LIGHT = { pos: new THREE.Vector3(...G.wp('roma', [1, 7, -40])), col: '#ffc890', shade: 'rgba(50,30,70,.45)', rim: 1.8, halo: .5 };
+  // câmera: começa alta no cordão de lâmpadas e desce, recuando à frente do Enzo; a cúpula fica no fundo do beco
+  const cy = lerp(4.6, 1.45, ease(clamp(u / (d * .7)))), cz = p[2] + lerp(6.0, 3.4, ease(u / d));
+  cam('roma', [p[0] + .35, cy, cz], [p[0], lerp(2.6, 1.75, ease(u / d)), p[2] - 5], { fov: 44, ap: .0012 });
+  scene.updateMatrixWorld(true); CRATE.visible = true; const hw = E.joint('rwr'), hw2 = E.joint('lwr'); CRATE.position.copy(hw).add(hw2).multiplyScalar(.5); CRATE.position.y += .05; CRATE.rotation.y = E.g.rotation.y;
+  if (u > d - 1.2) FR.ov.push(() => G.txt('ROMA', W / 2, H * .18, { size: 130, color: '#ffe0a0', a: sm(d - 1.2, d - .7, u) })); };

@@ -5,7 +5,7 @@
 **Inspiração:**
 - Phantom Blood: a respiração como poder, e a mentora.
 - Battle Tendency: o herói malandro que improvisa com objetos.
-- Golden Wind: a extorsão no bairro.
+- Golden Wind: Itália, a extorsão no bairro (o "pizzo").
 
 **Original na tela:** nenhum visual, técnica ou personagem de JoJo aparece. O anime é citado só na fala e na legenda do post.
 
@@ -17,11 +17,11 @@
 - A luta demonstra a ciência: em pânico, a visão fecha (visão de túnel); respirando, ela abre e ele enxerga o segundo capanga.
 
 **Personagens (só três em destaque):**
-- **Enzo**, 17 anos, entregador da cantina da família na Serra Gaúcha. Piadista, de boné virado e jaqueta de entregador.
+- **Enzo**, 17 anos, entregador da enoteca da família em Roma. Piadista, cabelo cacheado, moletom mostarda.
 - **Nona Ida**, avó dele: baixinha, de lenço na cabeça, calma demais.
 - **Os dois capangas do Brás:** o "Grandão" e o "Magrelo". Humanos, meio cômicos, cobram "taxa de proteção" das cantinas.
 
-**Cenário:** uma cantina de pedra num vale de parreirais ao entardecer, com barris, garrafas, uma escada de madeira para o porão e taças penduradas. **Detalhe do universo (só fundo, sem fala):** um chapéu antigo pendurado na parede da cantina, igual ao do Davi.
+**Cenário (Roma, Trastevere):** o beco ao entardecer (fachadas ocre e terracota, persianas verdes, cordão de lâmpadas, sampietrini, cúpula no fundo) e a ENOTECA DA IDA por dentro: abóbada de tijolo, nichos em arco com garrafas, chão de cotto, barris, toalha xadrez, taças penduradas, escada para a adega. **Detalhe do universo (só fundo, sem fala):** um chapéu antigo pendurado na parede da enoteca, igual ao do Davi.
 
 **Fala total:** cerca de 700 caracteres (cortada a pedido do usuário para caber nos créditos).
 
@@ -39,7 +39,7 @@
 
 | # | Fala | Imagem | Efeito |
 |---|---|---|---|
-| 2 | "O Enzo entrega vinho na serra. Hoje, os capangas do Brás vieram cobrar." | Plano aberto do vale ao entardecer; a moto de entrega chega. Na porta, o Grandão e o Magrelo batendo um taco na palma da mão. | Grilos e vento nos parreirais. |
+| 2 | "O Enzo entrega vinho em Roma. Hoje, os capangas do Brás vieram cobrar." | Plano aberto do beco de Trastevere ao entardecer, cúpula no fundo; o Enzo chega com a caixa de vinho. Na porta da enoteca, o Grandão e o Magrelo batendo um taco na palma da mão. | Lambretas ao longe, sinos de igreja. |
 | 3 | "E ele travou." | O Grandão dá um passo. O Enzo congela: mãos tremendo e a caixa de garrafas balançando. Contorno vermelho pulsando em volta dele. | O som abafa, como debaixo d'água. |
 | 4 | (sem fala, cerca de 2 s) | **Piada:** ele tenta correr, tropeça na própria caixa e as garrafas rolam; a Nona aparece na porta e segura **todas** no ar, uma em cada dedo, com cara de tédio. | Tilintar, trombone curto. |
 | 5 | "Tu não tem medo demais, guri. Tu respira errado." | A Nona olhando os capangas. Eles se olham, recuam e saem: "A gente volta de noite." | Porta batendo. |
