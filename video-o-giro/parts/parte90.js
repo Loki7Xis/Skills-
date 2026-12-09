@@ -8,14 +8,14 @@ const TAU = PI * 2, V3 = (a) => new THREE.Vector3(...a);
 const easeOut = (x) => 1 - (1 - x) ** 3, easeIn = (x) => x * x * x;
 
 // ---------------- personagens no estilo novo ----------------
-const SK = 0xeea064;
-CH.enzo = makeHuman({ k: true, skin: SK, shirt: 0xe0a63a, sleeve: 0xe0a63a, longSleeve: true, pants: 0x34466e, shoes: 0xf2efe8, hair: 0x3a2418, brow: 0x2c1c14, hairStyle: 'messy', eyes: 'lid', lid: .36 });
-CH.nona = makeHuman({ k: true, skin: 0xf0aa74, shirt: 0x6a2a32, sleeve: 0x6a2a32, longSleeve: true, skirt: 0x2e2630, pants: 0x2e2630, shoes: 0x3a2a24, hair: 0xd8d6d2, brow: 0xb8b4ae, hairStyle: 'bun', eyes: 'lid', lid: .55, age: true, scale: .86 });
-CH.grandao = makeHuman({ k: true, skin: 0xb8703e, shirt: 0x24262e, pants: 0x2a2a30, shoes: 0x16141a, hair: 0x18141a, brow: 0x18141a, hairStyle: 'bald', beard: 0x2a1a14, eyes: 'lid', lid: .5, scale: [1.22, 1.16, 1.22] });
+const SK = 0xf2b98a;
+CH.enzo = makeHuman({ k: true, skin: SK, shirt: 0xe0a63a, pants: 0x34466e, shoes: 0xf2efe8, laces: true, hair: 0x2c1c14, brow: 0x2c1c14, hairStyle: 'bowl', eyes: 'lid', lid: .36 });
+CH.nona = makeHuman({ k: true, skin: 0xeeb48c, shirt: 0x6a2a32, sleeve: 0x6a2a32, longSleeve: true, skirt: 0x2e2630, pants: 0x2e2630, shoes: 0x3a2a24, hair: 0xd8d6d2, brow: 0xb8b4ae, hairStyle: 'bun', eyes: 'lid', lid: .55, age: true, scale: .86 });
+CH.grandao = makeHuman({ k: true, skin: 0xc98a62, shirt: 0x24262e, pants: 0x2a2a30, shoes: 0x16141a, hair: 0x18141a, brow: 0x18141a, hairStyle: 'bald', beard: 0x2a1a14, eyes: 'lid', lid: .5, scale: [1.22, 1.16, 1.22] });
 ['enzo', 'nona', 'grandao'].forEach(k => scene.add(CH[k].g));
 
 // ---------------- poses ----------------
-const STAND = { hy: .96, lsh: [-.05, 0, .05], rsh: [-.05, 0, -.05], lel: [-.25, 0, 0], rel: [-.25, 0, 0], spine: [0, 0, 0] };
+const STAND = { hy: .96, lsh: [-.1, 0, .12], rsh: [-.1, 0, -.12], lel: [-.25, 0, 0], rel: [-.25, 0, 0], spine: [0, 0, 0] };
 const BREATH_IN = { ...STAND, hy: .97, spine: [-.12, 0, 0], head: [-.18, 0, 0], lsh: [-.05, 0, .32], rsh: [-.05, 0, -.32], lel: [-.5, 0, 0], rel: [-.5, 0, 0] };
 const GUARD = { hy: .88, lhip: [-.45, 0, .12], rhip: [.25, 0, -.12], lkn: [.55, 0, 0], rkn: [.4, 0, 0], spine: [.18, .15, 0], rsh: [-1.2, 0, -.35], rel: [-1.6, 0, 0], lsh: [-1.0, 0, .45], lel: [-1.5, 0, 0], head: [.08, 0, 0] };
 const DUCK = { hy: .7, lhip: [-.9, 0, .2], rhip: [.3, 0, -.15], lkn: [1.3, 0, 0], rkn: [1.0, 0, 0], spine: [.55, -.3, .35], rsh: [-1.0, 0, -.4], rel: [-1.7, 0, 0], lsh: [-.8, 0, .5], lel: [-1.6, 0, 0], head: [.25, 0, .15] };
