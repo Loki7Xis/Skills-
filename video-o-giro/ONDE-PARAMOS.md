@@ -2,7 +2,9 @@
 
 > Documento de passagem de bastão. **Leia isto primeiro numa sessão nova.**
 > Repositório: `loki7xis/skills-`, branch **`claude/laughing-goodall-fdt7k8`** (continua a antiga `claude/brave-davinci-5inxjf`), pasta **`video-o-giro/`**.
-> Última atualização: 07/12/2026.
+> Última atualização: 09/12/2026.
+>
+> **REGRA Nº 1: todo episódio novo segue `ESSENCIA.md`** (a fórmula do episódio 1: um poder de anime, testado na vida real, para resolver um problema humano; episódio independente; física possível; até 2:00).
 
 ---
 
@@ -145,7 +147,7 @@ scripts/render_all.sh 4                   # render final (~1h30 a 1h45 com 4 CPU
    - **Cenário e física:** ricochete da esfera na parede acertando por trás; cenário reagindo (pêndulo cortado, gotas paradas no ar, poças, chão rachando).
    - **Som:** cortes no tempo da música; silêncio antes do golpe final e grave no contato; som próprio por tipo de golpe.
    - **Processo:** **storyboard** de cada luta (um quadro por batida + uma linha) para aprovação antes do render.
-2. **Parte 5:** escrever roteiro (aprovar antes). Gancho natural: o mapa no verso do pergaminho, o Olho do Redemoinho que se abriu, Kael como aliado relutante, próximo vilão da Ordem (Ômega fica para o final; candidatos: Sirene, Profeta, Chuva).
+2. **Parte 5 / próximos episódios:** escrever roteiro seguindo **`ESSENCIA.md`** (aprovar antes). A mitologia das partes 3–4 (Ordem, Olho do Redemoinho) fica só como fundo opcional, nunca como pré-requisito. Gancho natural: o mapa no verso do pergaminho, o Olho do Redemoinho que se abriu, Kael como aliado relutante, próximo vilão da Ordem (Ômega fica para o final; candidatos: Sirene, Profeta, Chuva).
 3. **Pendente opcional:** no fim da **Parte 2**, as pedras do Kael ainda giram *em volta* da mão (e a narração diz isso). Corrigir só se o usuário pedir (regra 2).
 4. **Git LFS** para os vídeos.
 
