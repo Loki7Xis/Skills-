@@ -1,0 +1,291 @@
+[
+ {
+  "id": 1,
+  "text": "E se o mundo inteiro parasse… e só tu pudesse se mexer?",
+  "kw": [
+   "mundo",
+   "mexer"
+  ]
+ },
+ {
+  "id": 2,
+  "text": "O Davi e o Kael seguiram os rastros até o fim da vila.",
+  "kw": [
+   "rastros",
+   "vila"
+  ]
+ },
+ {
+  "id": 3,
+  "text": "Na escadaria da capela, um homem lia o pergaminho.",
+  "kw": [
+   "capela",
+   "pergaminho"
+  ]
+ },
+ {
+  "id": 4,
+  "text": "“Vocês demoraram. Eu odeio esperar.”",
+  "kw": [
+   "esperar"
+  ]
+ },
+ {
+  "id": 5,
+  "text": "Ele tirou o capuz. Era o homem que levava gente ferida até a beira dos Olhos.",
+  "kw": [
+   "capuz",
+   "olhos"
+  ]
+ },
+ {
+  "id": 6,
+  "text": "“Meu nome é Wallace. Na Ordem, me chamam de Ômega.”",
+  "kw": [
+   "wallace",
+   "ômega"
+  ],
+  "say": "“Meu nome é Uólace. Na Ordem, me chamam de Ômega.”"
+ },
+ {
+  "id": 7,
+  "text": "“Vocês acham que o Olho dá poder por mágica. Não. É a gravidade.”",
+  "kw": [
+   "gravidade"
+  ]
+ },
+ {
+  "id": 8,
+  "text": "Na real: a gravidade atrasa o tempo.",
+  "kw": [
+   "gravidade",
+   "tempo"
+  ],
+  "capY": 0.8
+ },
+ {
+  "id": 9,
+  "text": "Quanto mais perto de uma massa grande, mais devagar o relógio anda. Um relógio no nível do mar atrasa em relação a um no alto da montanha.",
+  "kw": [
+   "relógio",
+   "montanha"
+  ],
+  "capY": 0.8
+ },
+ {
+  "id": 10,
+  "text": "Os satélites de GPS precisam corrigir isso todo dia. Sem a correção, o teu celular errava o caminho em quilômetros.",
+  "kw": [
+   "gps",
+   "quilômetros"
+  ],
+  "say": "Os satélites de gê pê ésse precisam corrigir isso todo dia. Sem a correção, o teu celular errava o caminho em quilômetros.",
+  "capY": 0.8
+ },
+ {
+  "id": 11,
+  "text": "“O giro do Primeiro Mestre afundou na terra e nunca parou. Lá no centro do Olho, a gravidade dobra o tempo.”",
+  "kw": [
+   "gravidade",
+   "tempo"
+  ]
+ },
+ {
+  "id": 12,
+  "text": "“Quem cai ali sai com um pedaço de tempo torto. O Ramiro voltava seis segundos. O Profeta via dez segundos à frente.”",
+  "kw": [
+   "seis",
+   "dez"
+  ]
+ },
+ {
+  "id": 13,
+  "text": "“E eu… paro cinco.”",
+  "kw": [
+   "cinco"
+  ]
+ },
+ {
+  "id": 15,
+  "text": "O Kael nem viu.",
+  "kw": [
+   "kael"
+  ]
+ },
+ {
+  "id": 16,
+  "text": "“Vocês usaram o Ramiro. Usaram o Profeta. Por quê?”, perguntou o Davi.",
+  "kw": [
+   "ramiro",
+   "profeta"
+  ]
+ },
+ {
+  "id": 17,
+  "text": "“Usar? Eles eram degraus. Escada não se agradece.”",
+  "kw": [
+   "degraus"
+  ]
+ },
+ {
+  "id": 18,
+  "text": "Golden Spin.",
+  "kw": [
+   "golden",
+   "spin"
+  ],
+  "say": "Gôlden Spin."
+ },
+ {
+  "id": 20,
+  "text": "A própria esfera voltou contra ele.",
+  "kw": [
+   "esfera"
+  ]
+ },
+ {
+  "id": 21,
+  "text": "O Davi levantou. E começou a contar.",
+  "kw": [
+   "contar"
+  ]
+ },
+ {
+  "id": 22,
+  "text": "Sempre a mesma coisa: a bengala batia uma vez… e o mundo pulava.",
+  "kw": [
+   "bengala",
+   "pulava"
+  ]
+ },
+ {
+  "id": 23,
+  "text": "Cinco segundos. Era tudo que ele tinha. Depois disso, precisava respirar.",
+  "kw": [
+   "cinco",
+   "respirar"
+  ]
+ },
+ {
+  "id": 24,
+  "text": "O Kael, caído na neve, lembrou do pergaminho que ele mesmo roubou. O Giro que cura.",
+  "kw": [
+   "cura"
+  ]
+ },
+ {
+  "id": 25,
+  "text": "Ele sempre achou que curar era fraqueza. Mas o giro que cura faz uma coisa: acelera o que é vivo.",
+  "kw": [
+   "cura",
+   "vivo"
+  ]
+ },
+ {
+  "id": 26,
+  "text": "Na real: a tua unha cresce uns três milímetros por mês. As células da raiz se dividem sem parar e empurram a unha pra frente.",
+  "kw": [
+   "três",
+   "unha"
+  ],
+  "capY": 0.8
+ },
+ {
+  "id": 27,
+  "text": "O Kael girou a própria unha. A mão parou de tremer.",
+  "kw": [
+   "unha",
+   "tremer"
+  ]
+ },
+ {
+  "id": 28,
+  "text": "E atirou.",
+  "kw": [
+   "atirou"
+  ]
+ },
+ {
+  "id": 29,
+  "text": "O giro que cura fez a unha nascer de novo, na hora. Sem pedra. Sem limite de tiros.",
+  "kw": [
+   "limite"
+  ]
+ },
+ {
+  "id": 31,
+  "text": "“Interessante. Mas contar não é vencer.”",
+  "kw": [
+   "vencer"
+  ]
+ },
+ {
+  "id": 33,
+  "text": "Ainda não era suficiente. Quando o tempo voltou, os dois estavam no chão.",
+  "kw": [
+   "suficiente",
+   "chão"
+  ]
+ },
+ {
+  "id": 34,
+  "text": "“O verso do pergaminho é o caminho até o centro do Olho Grande. Onde a gravidade é mais forte.”",
+  "kw": [
+   "centro",
+   "gravidade"
+  ]
+ },
+ {
+  "id": 35,
+  "text": "“Lá, cinco segundos viram um minuto. Um minuto vira um dia. E um dia vira para sempre.”",
+  "kw": [
+   "minuto",
+   "sempre"
+  ]
+ },
+ {
+  "id": 36,
+  "text": "“O mundo esperou por mim a vida inteira. Agora ele vai esperar para sempre.”",
+  "kw": [
+   "sempre"
+  ]
+ },
+ {
+  "id": 37,
+  "text": "Mas tinha uma coisa que o Wallace não viu.",
+  "kw": [
+   "wallace"
+  ],
+  "say": "Mas tinha uma coisa que o Uólace não viu."
+ },
+ {
+  "id": 38,
+  "text": "Lá atrás, durante o tempo parado, uma coisa tinha se mexido.",
+  "kw": [
+   "mexido"
+  ]
+ },
+ {
+  "id": 39,
+  "text": "Um giro na proporção áurea, que não termina nunca.",
+  "kw": [
+   "áurea",
+   "nunca"
+  ]
+ },
+ {
+  "id": 40,
+  "text": "O Wallace entrou no Olho Grande. E o tempo, no mundo inteiro, começou a falhar.",
+  "kw": [
+   "falhar"
+  ],
+  "say": "O Uólace entrou no Olho Grande. E o tempo, no mundo inteiro, começou a falhar."
+ },
+ {
+  "id": 41,
+  "text": "A última batalha vai ser dentro do Olho. Segue pra parte 8. A final.",
+  "kw": [
+   "final"
+  ]
+ }
+]

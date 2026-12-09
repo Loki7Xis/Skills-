@@ -1,0 +1,233 @@
+[
+ {
+  "id": 1,
+  "text": "E se tu tivesse só mais um giro antes de morrer?",
+  "kw": [
+   "giro",
+   "morrer"
+  ]
+ },
+ {
+  "id": 3,
+  "text": "Caído, o Davi pensou no giro. Na pedra que girava na palma. No sino que virou esfera. Nos sulcos que ele mesmo gravou.",
+  "kw": [
+   "giro",
+   "pedra",
+   "sino",
+   "sulcos"
+  ]
+ },
+ {
+  "id": 4,
+  "text": "Ele nunca mediu aquela espiral. Gravou no olho, como relojoeiro. E sem perceber, gravou a proporção áurea.",
+  "kw": [
+   "nunca",
+   "relojoeiro",
+   "áurea"
+  ]
+ },
+ {
+  "id": 5,
+  "text": "“Ainda de pé, guri?”",
+  "kw": [
+   "pé"
+  ]
+ },
+ {
+  "id": 7,
+  "text": "Golden Spin.",
+  "kw": [
+   "golden",
+   "spin"
+  ],
+  "say": "Gôlden Spin."
+ },
+ {
+  "id": 12,
+  "text": "O Kael acordou com o barulho.",
+  "kw": [
+   "kael",
+   "acordou"
+  ]
+ },
+ {
+  "id": 18,
+  "text": "“O que tu fez com a minha carroça, guri?”",
+  "kw": [
+   "carroça"
+  ]
+ },
+ {
+  "id": 21,
+  "text": "Golden Spin: Breaker Ball.",
+  "kw": [
+   "golden",
+   "spin",
+   "breaker",
+   "ball"
+  ],
+  "say": "Gôlden Spin: Bréiker Ból."
+ },
+ {
+  "id": 26,
+  "text": "Mas por que só agora o Davi conseguiu?",
+  "kw": [
+   "agora",
+   "conseguiu"
+  ]
+ },
+ {
+  "id": 27,
+  "text": "Na real, a espiral que tu vê no girassol tem um número: 1,618. A proporção áurea.",
+  "kw": [
+   "1,618",
+   "áurea"
+  ],
+  "say": "Na real, a espiral que tu vê no girassol tem um número: um vírgula seiscentos e dezoito. A proporção áurea.",
+  "capY": 0.8
+ },
+ {
+  "id": 28,
+  "text": "Liga os cantos dos quadrados e sai uma espiral que nunca termina.",
+  "kw": [
+   "espiral",
+   "termina"
+  ],
+  "capY": 0.8
+ },
+ {
+  "id": 29,
+  "text": "É o padrão das sementes do girassol, a 137,5 graus uma da outra. O mesmo número que o monge desenhou no verso do pergaminho.",
+  "kw": [
+   "girassol",
+   "137,5",
+   "pergaminho"
+  ],
+  "say": "É o padrão das sementes do girassol, a cento e trinta e sete vírgula cinco graus uma da outra. O mesmo número que o monge desenhou no verso do pergaminho.",
+  "capY": 0.8
+ },
+ {
+  "id": 30,
+  "text": "Os sulcos da esfera seguiam essa espiral. Um giro assim não bamboleia. Pro Profeta, era como tentar enxergar o vento.",
+  "kw": [
+   "sulcos",
+   "bamboleia",
+   "vento"
+  ]
+ },
+ {
+  "id": 31,
+  "text": "E a Breaker Ball ainda tinha outro efeito.",
+  "kw": [
+   "breaker",
+   "ball",
+   "efeito"
+  ],
+  "say": "E a Bréiker Ból ainda tinha outro efeito."
+ },
+ {
+  "id": 32,
+  "text": "Na real, cada célula do teu corpo tem um relógio. Ela se divide umas 50 vezes e depois para. Chama limite de Hayflick.",
+  "kw": [
+   "relógio",
+   "50",
+   "hayflick"
+  ],
+  "say": "Na real, cada célula do teu corpo tem um relógio. Ela se divide umas cinquenta vezes e depois para. Chama limite de Rêiflic.",
+  "capY": 0.8
+ },
+ {
+  "id": 33,
+  "text": "A Breaker Ball gira esse relógio na marra. Anos passam em segundos.",
+  "kw": [
+   "anos",
+   "segundos"
+  ],
+  "say": "A Bréiker Ból gira esse relógio na marra. Anos passam em segundos."
+ },
+ {
+  "id": 34,
+  "text": "O cabelo do Profeta ficou branco. A pele enrugou. As mãos tremeram.",
+  "kw": [
+   "branco",
+   "enrugou",
+   "tremeram"
+  ]
+ },
+ {
+  "id": 35,
+  "text": "“Mão que treme… bamboleia. Tu aprendeu, guri.”",
+  "kw": [
+   "treme",
+   "bamboleia"
+  ]
+ },
+ {
+  "id": 36,
+  "text": "E o Profeta virou pó.",
+  "kw": [
+   "pó"
+  ]
+ },
+ {
+  "id": 37,
+  "text": "O Kael entrou correndo no bolicho e foi direto pro balcão. O pergaminho tinha que estar ali.",
+  "kw": [
+   "balcão",
+   "pergaminho"
+  ]
+ },
+ {
+  "id": 38,
+  "text": "Não estava.",
+  "kw": [
+   "não"
+  ]
+ },
+ {
+  "id": 39,
+  "text": "Na volta, no barro da frente do bolicho, rastros frescos de cavalo. Indo pra Serra.",
+  "kw": [
+   "rastros",
+   "cavalo",
+   "serra"
+  ]
+ },
+ {
+  "id": 40,
+  "text": "Na real: no Rio Grande do Sul neva, sim. Na Serra Gaúcha, em alguns invernos, as cidades amanhecem brancas.",
+  "kw": [
+   "neva",
+   "serra",
+   "brancas"
+  ],
+  "capY": 0.8
+ },
+ {
+  "id": 41,
+  "text": "15 quilômetros dali tinha uma vila assim.",
+  "kw": [
+   "15",
+   "vila"
+  ],
+  "say": "Quinze quilômetros dali tinha uma vila assim."
+ },
+ {
+  "id": 42,
+  "text": "O Davi e o Kael montaram e seguiram os rastros.",
+  "kw": [
+   "seguiram",
+   "rastros"
+  ]
+ },
+ {
+  "id": 43,
+  "text": "Quem levou o pergaminho tava esperando eles na neve. Segue pra parte 7.",
+  "kw": [
+   "pergaminho",
+   "neve",
+   "7"
+  ],
+  "say": "Quem levou o pergaminho tava esperando eles na neve. Segue pra parte sete."
+ }
+]

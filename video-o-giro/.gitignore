@@ -1,0 +1,10 @@
+node_modules/
+voices/*.onnx
+build/
+voices/
+o-giro-parte1.mp4
+o-giro-previa.mp4
+o-giro-parte1-v*.mp4
+__pycache__/
+o-giro-parte*-previa.mp4
+o-giro-parte*-luta-previa.mp4
