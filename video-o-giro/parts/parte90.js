@@ -341,3 +341,6 @@ window.COLLIDE = () => {
 // 7) (conferência) close nos carros estacionados do beco
 SH[7] = ({ u, t }) => { show('roma'); RM.update(t); FR.grade = { ...GR.warm, vig: .4, expo: 1.1 }; FR.bloom = .7; RM.city.visible = true; RIM = null; LIGHT = null;
   cam('roma', [.6, 1.3, -6.0], [-2.0, .7, -11.5], { fov: 42, ap: .0004 }); camera.far = 2400; camera.updateProjectionMatrix(); };
+// 8) (conferência) vira o Enzo devagar: frente → 3/4 → perfil → costas
+SH[8] = ({ u, t }) => { common(t); const E = putT(T.enzo, [0, 0, 1.2], u * PI / 2 * 1.0); E.setPose(STAND); E.setFace({ eyes: 'lid', brows: 'neutral', mouth: 'line' });
+  cam(ON, [0, 1.5, 3.6], [0, 1.35, 1.2], { fov: 30, ap: .0004 }); };

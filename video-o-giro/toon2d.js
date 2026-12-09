@@ -50,13 +50,13 @@ function tube(g, pts, w, base, S, { cloth = false } = {}) {
 
 // ---------------- rosto ----------------
 function drawFace(g, C, f, r, fo, view, S) {
-  const ox = fo * r * .5, eS = view === 'side' ? 0 : r * .29 * (1 - fo * .3), eyesX = view === 'side' ? [ox + r * .08] : [ox - eS, ox + eS];
+  const ox = fo * r * .5, eS = view === 'side' ? 0 : r * .29 * (1 - fo * .3), eyesX = view === 'side' ? [r * .66] : [ox - eS, ox + eS];
   const eyeY = -r * .02, br = f.brows ?? 'neutral';
   eyesX.forEach((e, i) => { const sgn = view === 'side' ? 1 : (i ? 1 : -1), far = view === '34' && i === 0 ? .85 : 1;
     const ey = f.eyes ?? 'dot';
     if (ey === 'closed') { g.strokeStyle = '#2a1810'; g.lineWidth = r * .07; g.lineCap = 'round'; g.beginPath(); g.arc(e, eyeY - r * .03, r * .11 * far, PI * .15, PI * .85); g.stroke(); }
     else if (ey === 'happy') { g.strokeStyle = '#2a1810'; g.lineWidth = r * .07; g.lineCap = 'round'; g.beginPath(); g.arc(e, eyeY + r * .06, r * .11 * far, PI * 1.15, PI * 1.85); g.stroke(); }
-    else if (ey === 'lid' || ey === 'dot') { const ew = r * .095 * far, eh = r * .075, lid = f.lid ?? C.lid ?? .38, lk = (f.look ?? 0) * r * .03;
+    else if (ey === 'lid' || ey === 'dot') { const ew = r * .095 * far * (view === 'side' ? .72 : 1), eh = r * .075, lid = f.lid ?? C.lid ?? .38, lk = (f.look ?? 0) * r * .03;
       g.save(); g.beginPath(); g.ellipse(e, eyeY, ew, eh, 0, 0, TAU); g.fillStyle = '#fbf7f0'; g.fill(); g.clip();
       g.fillStyle = '#2a1a12'; g.beginPath(); g.arc(e + lk + (view === 'front' ? 0 : r * .02), eyeY + eh * .15, eh * .85, 0, TAU); g.fill();
       g.fillStyle = '#fff'; g.beginPath(); g.arc(e + lk - eh * .2, eyeY - eh * .15, eh * .22, 0, TAU); g.fill();
@@ -70,12 +70,12 @@ function drawFace(g, C, f, r, fo, view, S) {
     g.save(); g.translate(e, eyeY - r * .2 + dy); g.rotate(a * -sgn); g.strokeStyle = col(C.brow ?? 0x2a1a10); g.lineWidth = r * .085; g.lineCap = 'round'; g.beginPath(); g.moveTo(-r * .12 * far, r * .01); g.quadraticCurveTo(0, -r * .025, r * .12 * far, r * .01); g.stroke(); g.restore(); });
   // nariz mínimo
   g.strokeStyle = mul(C.skin, .72); g.lineWidth = r * .045; g.lineCap = 'round'; g.beginPath();
-  if (view === 'front') g.arc(ox - r * .02, eyeY + r * .17, r * .05, PI * .5, PI * 1.5); else { const nx = ox + r * .1; g.moveTo(nx, eyeY + r * .1); g.quadraticCurveTo(nx + r * .1, eyeY + r * .22, nx, eyeY + r * .26); }
+  if (view === 'front') g.arc(ox - r * .02, eyeY + r * .17, r * .05, PI * .5, PI * 1.5); else if (view === '34') { const nx = ox + r * .14; g.moveTo(nx, eyeY + r * .08); g.quadraticCurveTo(nx + r * .08, eyeY + r * .2, nx - r * .01, eyeY + r * .25); }
   g.stroke();
   // boca
-  const mx = ox + (view === 'side' ? r * .2 : view === '34' ? r * .06 : 0), my = r * .4, mo = f.mouth ?? 'line', sz = f.mouthSize ?? 1;
+  const mx = view === 'side' ? r * .74 : ox + (view === '34' ? r * .06 : 0), my = r * .42, mo = f.mouth ?? 'line', sz = f.mouthSize ?? 1;
   g.lineCap = 'round';
-  if (mo === 'line') { g.strokeStyle = '#3a1810'; g.lineWidth = r * .045; g.beginPath(); g.moveTo(mx - r * .08, my); g.lineTo(mx + r * .08, my); g.stroke(); }
+  if (mo === 'line') { g.strokeStyle = '#3a1810'; g.lineWidth = r * .045; g.beginPath(); if (view === 'side') { g.moveTo(mx - r * .06, my); g.lineTo(mx + r * .12, my - r * .015); } else { g.moveTo(mx - r * .08, my); g.lineTo(mx + r * .08, my); } g.stroke(); }
   else if (mo === 'smile') { g.strokeStyle = '#3a1810'; g.lineWidth = r * .045; g.beginPath(); g.moveTo(mx - r * .12, my - r * .02); g.quadraticCurveTo(mx, my + r * .07, mx + r * .14, my - r * .05); g.stroke(); }
   else if (mo === 'frown') { g.strokeStyle = '#4a1c14'; g.lineWidth = r * .055; g.beginPath(); g.arc(mx, my + r * .1, r * .12, PI * 1.2, PI * 1.8); g.stroke(); }
   else { // 'o' / 'open': boca aberta escura com língua rosa
@@ -94,14 +94,21 @@ function drawHead(g, C, f, hc, r, view, fd, S) {
   if (hs === 'mop' || hs === 'long') paint(g, () => { g.beginPath(); g.ellipse(-fo * r * .35, r * .15, r * 1.12, r * 1.08, 0, 0, TAU); }, hair, SS);
   // orelhas
   const ear = (x) => paint(g, () => { g.beginPath(); g.ellipse(x, r * .12, r * .17, r * .22, 0, 0, TAU); }, C.skin, SS, { grad: false });
-  if (!back) { if (view === 'front') { ear(-r * .98); ear(r * .98); } else ear(view === 'side' ? -r * .1 : -r * .72); }
+  if (!back && view === 'front') { ear(-r * .98); ear(r * .98); }
   // cabeça: círculo com degradê laranja (luz em cima à esquerda)
+  if (view === 'side' || view === '34') { const k = view === 'side' ? 1 : .55;   // nariz saindo do contorno
+    paint(g, () => { g.beginPath(); g.moveTo(r * (.9 - .02 * k), -r * .04); g.quadraticCurveTo(r * (1.0 + .2 * k), r * .1, r * (1.0 + .12 * k), r * .22); g.quadraticCurveTo(r * (1.0 + .02 * k), r * .28, r * .9, r * .26); g.closePath(); }, C.skin, SS, { grad: false }); }
   paint(g, () => { g.beginPath(); g.arc(0, 0, r, 0, TAU); }, C.skin, SS, { grad: false });
+  if (view === 'side' || view === '34') { const k = view === 'side' ? 1 : .55; g.save(); g.fillStyle = col(C.skin); g.beginPath(); g.moveTo(r * .86, -r * .02); g.quadraticCurveTo(r * (.98 + .18 * k), r * .1, r * (.98 + .1 * k), r * .21); g.quadraticCurveTo(r * .95, r * .26, r * .86, r * .24); g.closePath(); g.fill();
+    g.strokeStyle = mul(C.skin, .7); g.lineWidth = r * .03; g.beginPath(); g.moveTo(r * (.96 + .06 * k), r * .22); g.quadraticCurveTo(r * .9, r * .24, r * .88, r * .19); g.stroke(); g.restore(); }
   g.save(); g.beginPath(); g.arc(0, 0, r, 0, TAU); g.clip();
   { const gr = g.createRadialGradient(-r * .4, -r * .45, r * .1, 0, 0, r * 1.15); gr.addColorStop(0, 'rgba(255,236,170,.32)'); gr.addColorStop(.6, 'rgba(255,200,120,0)'); gr.addColorStop(1, 'rgba(120,40,20,.28)'); g.fillStyle = gr; g.fillRect(-r, -r, 2 * r, 2 * r); }
   if (C.stubble) { g.fillStyle = col(C.stubble); g.globalAlpha = .28; g.beginPath(); g.ellipse(fo * r * .3, r * .95, r * 1.05, r * .48, 0, 0, TAU); g.fill(); g.globalAlpha = 1; }
   if (C.blush && !back) { g.fillStyle = 'rgba(240,90,90,.22)'; [-1, 1].forEach(s => { g.beginPath(); g.ellipse(fo * r * .5 + s * r * .45, r * .32, r * .12, r * .07, 0, 0, TAU); g.fill(); }); }
   g.restore();
+  // perfil e 3/4: cabelo de trás cobrindo a nuca (até a altura da orelha / pescoço) e orelha por cima
+  if ((view === 'side' || view === '34') && hs !== 'bald') paint(g, () => { const b0 = view === 'side' ? .05 : .45; g.beginPath(); g.arc(0, 0, r * 1.06, PI * (.55 + b0 * .2), PI * 1.55); g.quadraticCurveTo(-r * b0, -r * .2, -r * (b0 * .6 + .05), r * .15); g.quadraticCurveTo(-r * (b0 + .1), r * .55, -r * (.55 + b0 * .2), r * .82); g.closePath(); }, hair, SS);
+  if (view === 'side' || view === '34') ear(view === 'side' ? -r * .02 : -r * .62);
   // cabelo da frente
   const cap = (hairline, sideDown) => paint(g, () => { g.beginPath();
       const a0 = PI + .05 - (fo ? .6 * fo : 0), a1 = TAU - .05;
