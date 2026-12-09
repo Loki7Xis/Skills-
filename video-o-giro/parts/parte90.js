@@ -19,7 +19,8 @@ const putT = (t, p, ry) => { t.g.visible = true; t.g.position.set(...wp(ON, p));
 const fT = (a, b) => Math.atan2(b[0] - a[0], b[2] - a[2]);
 // desenha os personagens visíveis para a câmera do quadro (antes do render)
 let RIM = null;
-window.POSTFX = () => { scene.updateMatrixWorld(true); TL_.forEach(t => t.draw(camera, RIM)); };
+let LIGHT = null;
+window.POSTFX = () => { scene.updateMatrixWorld(true); FR.aperture = Math.max(FR.aperture, .0028); FR.maxblur = Math.max(FR.maxblur, .014); TL_.forEach(t => t.draw(camera, RIM, [1, .6], LIGHT)); };
 
 // ---------------- poses (0 = braço/perna para baixo; + = para a frente) ----------------
 const STAND = { lsh: .05, rsh: -.05, lel: .1, rel: .1, lhip: 0, rhip: 0 };
@@ -128,7 +129,7 @@ function breathSquare(t, q, a = 1) { if (a <= .01) return;
       for (let s = 0; s < 4; s++) { const f = clamp(q - s, 0, 1); if (f <= 0) break; ov.lineTo(lerp(P[s][0], P[s + 1][0], f), lerp(P[s][1], P[s + 1][1], f)); } ov.stroke(); });
     ov.restore(); }); }
 function tunnel(k) { if (k <= .01) return; FR.ov.unshift(() => { const g = ov.createRadialGradient(W / 2, H * .42, W * (.55 - .35 * k), W / 2, H * .42, H * .62); g.addColorStop(0, 'rgba(10,0,4,0)'); g.addColorStop(1, `rgba(10,0,4,${.9 * k})`); ov.fillStyle = g; ov.fillRect(0, 0, W, H); }); }
-const common = (t) => { show(ON); FR.grade = { ...GR.warm, vig: .42, expo: 1.12, tint: [1.03, 1.0, .95] }; FR.bloom = .75; S.dust.update(t, [0, 2, 0]); S.dust.visible = true; S.lamp.rotation.z = Math.sin(t * 1.3) * .04; S.rollBarrel.visible = false; RIM = null; };
+const common = (t) => { show(ON); FR.grade = { ...GR.warm, vig: .42, expo: 1.12, tint: [1.03, 1.0, .95] }; FR.bloom = .75; S.dust.update(t, [0, 2, 0]); S.dust.visible = true; S.lamp.rotation.z = Math.sin(t * 1.3) * .04; S.rollBarrel.visible = false; RIM = null; LIGHT = { pos: S.lamp.localToWorld(new THREE.Vector3(0, -.16, 0)), col: '#ffd890', shade: 'rgba(40,16,50,.5)', rim: 1.8, halo: .5 }; };
 
 // =====================================================================
 // PLANOS

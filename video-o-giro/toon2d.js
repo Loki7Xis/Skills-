@@ -28,10 +28,9 @@ function hatch(g) {
 function paint(g, path, base, S, { cloth = false, grad = true } = {}) {
   base = typeof base === 'string' ? base : col(base);
   const { u, L, rim } = S;
-  g.save(); path(); g.lineJoin = 'round'; g.strokeStyle = S.line ?? 'rgba(255,236,196,.95)'; g.lineWidth = u * .6; g.stroke(); g.restore();
+  g.save(); path(); g.lineJoin = 'round'; g.strokeStyle = mul(base, .72); g.lineWidth = u * .32; g.stroke(); g.restore();
   g.save(); path(); g.clip();
-  g.fillStyle = rim ?? mix(base, '#ffe8b0', .35); g.fillRect(-1e4, -1e4, 2e4, 2e4);
-  g.translate(-L[0] * u * .7, -L[1] * u * .7); path(); g.fillStyle = base; g.fill();
+  path(); g.fillStyle = base; g.fill();
   if (grad) { const bb = S.bb; const gr = g.createLinearGradient(bb[0], bb[1], bb[2], bb[3]); gr.addColorStop(0, 'rgba(255,240,215,.16)'); gr.addColorStop(.55, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(70,25,30,.22)'); g.fillStyle = gr; g.fill(); }
   if (cloth) { g.fillStyle = hatch(g); g.fill(); }
   g.restore();
@@ -41,9 +40,9 @@ function tube(g, pts, w, base, S, { cloth = false } = {}) {
   base = typeof base === 'string' ? base : col(base);
   const { u, L, rim } = S; const path = () => { g.beginPath(); g.moveTo(...pts[0]); for (let i = 1; i < pts.length; i++) g.lineTo(...pts[i]); };
   g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
-  path(); g.strokeStyle = S.line ?? 'rgba(255,236,196,.9)'; g.lineWidth = w + u * .75; g.stroke();
-  path(); g.strokeStyle = rim ?? mix(base, '#ffe8b0', .3); g.lineWidth = w; g.stroke();
-  g.translate(-L[0] * u * .55, -L[1] * u * .55); path(); g.strokeStyle = base; g.lineWidth = w - u * .55; g.stroke();
+  path(); g.strokeStyle = mul(base, .72); g.lineWidth = w + u * .32; g.stroke();
+  path(); g.strokeStyle = base; g.lineWidth = w; g.stroke();
+  g.translate(-L[0] * u * .55, -L[1] * u * .55);
   g.translate(L[0] * u * (.55 + w / u * .22), L[1] * u * (.55 + w / u * .22)); path(); g.strokeStyle = 'rgba(60,20,30,.13)'; g.lineWidth = w * .4; g.stroke();
   if (cloth) { g.translate(-L[0] * u * w / u * .22, -L[1] * u * w / u * .22); path(); g.strokeStyle = hatch(g); g.lineWidth = w - u; g.stroke(); }
   g.restore();
@@ -152,7 +151,7 @@ export function makeToon(o = {}) {
   const T = { g: grp, C, canvas, tex, mat, plane, pose: {}, face: {}, view: 'front', fd: 1, J: {}, k, isToon: true };
   T.setPose = (p) => { T.pose = p; }; T.setFace = (f) => { T.face = f; };
   // desenha para a câmera atual: escolhe a vista pela direção para onde ele olha (g.rotation.y) e a posição da câmera
-  T.draw = (camera, rimCol = null, light = [1, .6]) => {
+  T.draw = (camera, rimCol = null, light = [1, .6], LT = null) => {
     if (!grp.visible) return;
     grp.updateMatrixWorld(true); const wp = new THREE.Vector3(); grp.getWorldPosition(wp);
     const camAng = Math.atan2(camera.position.x - wp.x, camera.position.z - wp.z), diff = Math.atan2(Math.sin(grp.rotation.y - camAng), Math.cos(grp.rotation.y - camAng)), ad = Math.abs(diff);
@@ -163,7 +162,10 @@ export function makeToon(o = {}) {
     T.view = view; T.fd = fd;
     pivot.rotation.y = camAng - grp.rotation.y;
     // luz vem do alto à esquerda da tela (L = deslocamento da borda iluminada, em unidades, com sinal na tela)
+    if (LT && LT.pos) { const h = wp.clone().add(new THREE.Vector3(0, C.height * .85, 0)), a = h.clone().project(camera), b = LT.pos.clone().project(camera);
+      let dx = b.x - a.x, dy = -(b.y - a.y); const n = Math.hypot(dx, dy) || 1; light = [dx / n, dy / n]; }
     drawBody(g, T, view, fd, rimCol, light);
+    if (LT) lightPass(T, light, LT);
     tex.needsUpdate = true;
   };
   // posição de mundo de um ponto (px do canvas)
@@ -173,6 +175,28 @@ export function makeToon(o = {}) {
   return T;
 }
 
+// luz da cena sobre o personagem inteiro: lado da luz mais claro, lado oposto na sombra (só dentro do desenho),
+// e um brilho quente/colorido só na borda virada para a luz (silhueta deslocada), com halo suave por fora
+let scA, scB;
+function lightPass(T, light, LT) {
+  const { canvas: c } = T, g = c.getContext('2d'), w = c.width, h = c.height, u = T.dims.HPX / 100;
+  const [lx, ly] = light, col1 = LT.col ?? '#ffd08a', shade = LT.shade ?? 'rgba(40,18,48,.42)';
+  g.save(); g.globalCompositeOperation = 'source-atop';
+  // degradê: do centro da figura para o lado da luz
+  const cx = w / 2, cy = T.dims.FEET - T.dims.HPX * .55, R = T.dims.HPX * .55;
+  const gr = g.createLinearGradient(cx - lx * R, cy - ly * R, cx + lx * R, cy + ly * R); gr.addColorStop(0, shade); gr.addColorStop(.55, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(255,230,190,.10)');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h); g.restore();
+  // borda iluminada: silhueta menos a silhueta deslocada para o lado da sombra
+  scA ||= document.createElement('canvas'); scB ||= document.createElement('canvas'); [scA, scB].forEach(x => { if (x.width !== w) { x.width = w; x.height = h; } });
+  const a = scA.getContext('2d'), d = (LT.rim ?? 1.3) * u;
+  a.globalCompositeOperation = 'source-over'; a.clearRect(0, 0, w, h); a.drawImage(c, 0, 0);
+  a.globalCompositeOperation = 'destination-out'; a.drawImage(c, -lx * d, -ly * d);
+  a.globalCompositeOperation = 'source-in'; a.fillStyle = col1; a.fillRect(0, 0, w, h);
+  const b = scB.getContext('2d'); b.clearRect(0, 0, w, h); b.filter = `blur(${u * .35}px)`; b.drawImage(scA, 0, 0); b.filter = 'none';
+  g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = LT.rimA ?? .95; g.drawImage(scB, 0, 0); g.restore();
+  // halo por fora, bem suave
+  g.save(); g.globalCompositeOperation = 'destination-over'; g.filter = `blur(${u * 1.2}px)`; g.globalAlpha = LT.halo ?? .35; g.drawImage(scA, lx * u * .4, ly * u * .4); g.filter = 'none'; g.restore();
+}
 function drawBody(g, T, view, fd, rimCol, light) {
   const { C, pose: p, face: f } = T, { CW, CH, FEET, HPX } = T.dims;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, CW, CH);
