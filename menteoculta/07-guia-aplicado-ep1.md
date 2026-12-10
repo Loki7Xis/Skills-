@@ -1,6 +1,7 @@
 # 07 — Guia-mestre aplicado ao EP1
 
 Documento de produção que aplica o `guia-mestre-direcao-visual.md` à série @menteoculta.
+**Exceção:** os personagens são 2D dentro de cenário 3D, por decisão do diretor; o guia é seguido em todo o resto.
 Ordem do guia (seção 11): fichas → paleta/luz → storyboard → câmera → modelos → animação → continuidade → legenda → revisão.
 
 ---
@@ -97,7 +98,7 @@ Moletom escuro com capuz, mesma base de proporção. Só existe no plano 8. Celu
 
 ## 5. Onde o EP1 atual diverge do guia (próximas correções)
 
-1. **Personagem 2D recortado:** o guia pede volume 3D real ("não transforme em sprites 2D"). Hoje o Davi é um boneco vetorial (SVG) num plano, com sombreado de volume pintado e luz da cena. Próximo passo: versão do Davi em malhas 3D simples (cabeça esfera, tronco e membros cápsula) com material fosco e o mesmo rosto gráfico, comparada lado a lado com a atual antes de trocar.
+1. ~~Personagem 3D~~ — **decisão do diretor: ignorar.** O Davi continua boneco vetorial 2D (SVG) dentro do cenário 3D, com sombreado de volume pintado e luz da cena. A regra do guia sobre volume 3D real não se aplica a esta série.
 2. **Movimento contínuo sem intenção:** o guia proíbe balanço constante. O "respirar/balançar" aplicado em todos os planos deve virar: pose estável + antecipação curta + gesto + pose final.
 3. **Pós-produção:** grão e vinheta fortes não podem ser padrão. Reduzir no grade.
 4. **Grande angular:** o plano 1 usa FOV 52. Baixar para ~40 para não deformar o personagem.
