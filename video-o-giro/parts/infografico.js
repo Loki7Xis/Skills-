@@ -155,3 +155,122 @@ export function mirror(g, W, H, a) { g.save(); g.globalAlpha = a; const cx = W /
 export function endCard(g, W, H, u, d) { const a = sm(.2, .7, u); g.save(); g.globalAlpha = a; g.fillStyle = 'rgba(20,10,8,.35)'; g.fillRect(0, H * .72, W, H * .28);
   g.fillStyle = '#ffd24a'; g.font = F(900, 92); g.textAlign = 'center'; g.fillText('O GIRO: A ONDA', W / 2, H * .17); g.fillStyle = '#fff'; g.font = F(800, 44); g.fillText('episódio 1 · respirar pra não travar', W / 2, H * .17 + 62);
   g.fillStyle = '#fff'; g.font = F(900, 64); g.fillText('E TU, JÁ TRAVOU DE MEDO?', W / 2, H * .79); g.fillStyle = '#ffd24a'; g.font = F(900, 56); g.fillText('CONTA AÍ ↓', W / 2, H * .79 + 80); g.restore(); }
+
+// =====================================================================
+// INFOGRÁFICOS DO EP. 2 — RESSONÂNCIA (números reais, gráficos ao vivo)
+// =====================================================================
+const wave = (g, x, y, w, h, f, ph, col, lw = 4, amp = 1) => { g.save(); g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); for (let i = 0; i <= 120; i++) { const q = i / 120; const yy = y + Math.sin(q * f * TAU + ph) * h * amp; i ? g.lineTo(x + q * w, yy) : g.moveTo(x + q * w, yy); } g.stroke(); g.restore(); };
+const panel = (g, x, y, w, h, a = 1) => { g.save(); g.globalAlpha *= a; g.fillStyle = 'rgba(255,252,242,.9)'; g.strokeStyle = 'rgba(120,80,40,.3)'; g.lineWidth = 2; g.beginPath(); g.roundRect(x, y, w, h, 18); g.fill(); g.stroke(); g.restore(); };
+const txt = (g, s, x, y, size = 28, col = INK, w = 800, al = 'left', a = 1) => { g.save(); g.globalAlpha *= a; g.fillStyle = col; g.font = F(w, size); g.textAlign = al; g.fillText(s, x, y); g.restore(); };
+function glass(g, cx, cy, s, def = 0, ph = 0, broken = 0) {   // taça de cristal; def = deformação elíptica da borda (exagerada no desenho)
+  g.save(); g.translate(cx, cy); g.scale(s, s);
+  g.fillStyle = 'rgba(150,40,60,.55)'; g.beginPath(); g.moveTo(-46, -40); g.quadraticCurveTo(0, 18, 46, -40); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(60,80,110,.85)'; g.lineWidth = 3.5; g.fillStyle = 'rgba(200,225,245,.25)';
+  const rx = 62 * (1 + def * Math.sin(ph)), ry = 14 * (1 - def * Math.sin(ph) * .6);
+  if (!broken) { g.beginPath(); g.moveTo(-rx, -90); g.bezierCurveTo(-rx, 10, -14, 30, -6, 40); g.lineTo(6, 40); g.bezierCurveTo(14, 30, rx, 10, rx, -90); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(0, -90, rx, ry, 0, 0, TAU); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 3; g.beginPath(); g.moveTo(-rx * .7, -70); g.quadraticCurveTo(-rx * .75, -20, -20, 8); g.stroke(); }
+  else { g.fillStyle = 'rgba(200,225,245,.7)'; g.strokeStyle = 'rgba(60,80,110,.8)'; for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, r = 40 + broken * 160; g.save(); g.translate(Math.cos(a) * r, -60 + Math.sin(a) * r * .7 + broken * broken * 60); g.rotate(a + broken * 6); g.beginPath(); g.moveTo(-12, -8); g.lineTo(14, -4); g.lineTo(2, 14); g.closePath(); g.fill(); g.stroke(); g.restore(); } }
+  g.strokeStyle = 'rgba(60,80,110,.85)'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, 40); g.lineTo(0, 120); g.stroke(); g.beginPath(); g.ellipse(0, 122, 44, 9, 0, 0, TAU); g.stroke();
+  g.restore(); }
+
+export function freqNatural(g, W, H, u, d) { const a = sm(0, .35, u) * (1 - sm(d - .3, d, u)), B = board(g, W, H, a, 'FREQUÊNCIA NATURAL', 'tudo que balança tem o seu próprio ritmo');
+  g.save(); g.globalAlpha = a; const x = B.x + 40, w = B.w - 80;
+  // 1) pêndulo de 1 m: f = (1/2π)·√(g/L) = 0,50 Hz
+  const a1 = sm(.3, .8, u); panel(g, x, 400, w, 330, a1);
+  { const px = x + 170, py = 430, L = 230, th = .42 * Math.sin(u * TAU * .5); g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.moveTo(px - 60, py); g.lineTo(px + 60, py); g.stroke();
+    g.strokeStyle = 'rgba(42,28,20,.25)'; g.setLineDash([8, 8]); g.beginPath(); g.arc(px, py, L, PI / 2 - .42, PI / 2 + .42); g.stroke(); g.setLineDash([]);
+    const bx = px + Math.sin(th) * L, by = py + Math.cos(th) * L; g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(px, py); g.lineTo(bx, by); g.stroke(); g.fillStyle = RED; g.beginPath(); g.arc(bx, by, 26, 0, TAU); g.fill();
+    txt(g, 'PÊNDULO DE 1 m', x + 340, 470, 34, INK, 900, 'left', a1); txt(g, '0,5 Hz', x + 340, 535, 64, RED, 900, 'left', a1); txt(g, '1 vai-e-volta a cada 2 segundos', x + 340, 580, 26, INK, 700, 'left', a1);
+    wave(g, x + 340, 650, 520, 34, 2, -u * TAU * .5 * 2, RED, 4); txt(g, 'f = (1/2π)·√(g/L)', x + 340, 712, 24, 'rgba(42,28,20,.6)', 700, 'left', a1); }
+  // 2) régua presa na mesa: ~15 Hz
+  const a2 = sm(1.2, 1.7, u); panel(g, x, 760, w, 280, a2);
+  { g.globalAlpha = a * a2; g.fillStyle = '#8a5a34'; g.fillRect(x + 30, 900, 150, 60); g.fillStyle = '#a0a8b0'; const tip = Math.sin(u * TAU * 15) * 40;
+    g.beginPath(); g.moveTo(x + 150, 893); g.quadraticCurveTo(x + 230, 893 + tip * .35, x + 310, 893 + tip); g.lineTo(x + 310, 905 + tip); g.quadraticCurveTo(x + 230, 905 + tip * .35, x + 150, 905); g.fill();
+    g.fillStyle = 'rgba(160,168,176,.25)'; g.beginPath(); g.moveTo(x + 150, 893); g.lineTo(x + 310, 853); g.lineTo(x + 310, 945); g.closePath(); g.fill();
+    txt(g, 'RÉGUA DE AÇO PRESA', x + 340, 830, 34, INK, 900); txt(g, '~15 Hz', x + 340, 895, 64, BLUE, 900); txt(g, '15 vai-e-voltas por segundo', x + 340, 940, 26); wave(g, x + 340, 995, 520, 26, 15, -u * 40, BLUE, 3); }
+  // 3) taça de cristal: ~600 Hz
+  const a3 = sm(2.2, 2.7, u); panel(g, x, 1070, w, 330, a3);
+  { g.globalAlpha = a * a3; glass(g, x + 160, 1210, 1.05, .05, u * 90); txt(g, 'TAÇA DE CRISTAL', x + 340, 1140, 34, INK, 900); txt(g, '~600 Hz', x + 340, 1205, 64, GOLD, 900);
+    txt(g, 'a borda vibra 600 vezes por segundo', x + 340, 1250, 26); txt(g, '(é a nota que ela "canta": quase um Ré)', x + 340, 1288, 24, 'rgba(42,28,20,.6)', 700); wave(g, x + 340, 1350, 520, 26, 60, -u * 200, GOLD, 2.5); }
+  g.globalAlpha = a * sm(3.2, 3.7, u); txt(g, 'quanto MAIS leve e rígido, MAIS rápido o ritmo', W / 2, 1470, 32, INK, 900, 'center');
+  txt(g, 'Hz (hertz) = vai-e-voltas por segundo', W / 2, 1520, 28, 'rgba(42,28,20,.65)', 700, 'center'); g.restore(); }
+
+export function balanco(g, W, H, u, d) { const a = sm(0, .35, u) * (1 - sm(d - .3, d, u)), B = board(g, W, H, a, 'O BALANÇO', 'empurrão pequeno no ritmo certo vai somando');
+  g.save(); g.globalAlpha = a; const x = B.x + 40, w = B.w - 80, T = 2.0, n = Math.floor(u / T * 2);   // período 2 s; empurra a cada volta
+  // amplitude cresce a cada empurrão no ritmo (até 6 empurrões)
+  const kIn = Math.min(6, Math.floor(u / T)), ampIn = .08 + kIn * .06, th = ampIn * Math.sin(u * TAU / T);
+  panel(g, x, 380, w, 520);
+  const px = W / 2, py = 410, L = 380; g.strokeStyle = INK; g.lineWidth = 8; g.beginPath(); g.moveTo(px - 220, py); g.lineTo(px + 220, py); g.stroke(); [-1, 1].forEach(s => { g.beginPath(); g.moveTo(px + s * 220, py); g.lineTo(px + s * 260, py + 470); g.stroke(); });
+  g.strokeStyle = 'rgba(42,28,20,.2)'; g.setLineDash([10, 10]); g.lineWidth = 3; g.beginPath(); g.arc(px, py, L, PI / 2 - .5, PI / 2 + .5); g.stroke(); g.setLineDash([]);
+  const sx = px + Math.sin(th) * L, sy = py + Math.cos(th) * L; g.strokeStyle = '#6a4a2a'; g.lineWidth = 4; [-30, 30].forEach(o => { g.beginPath(); g.moveTo(px + o, py); g.lineTo(sx + o * Math.cos(th), sy - o * Math.sin(th)); g.stroke(); });
+  g.save(); g.translate(sx, sy); g.rotate(-th); g.fillStyle = '#8a5a34'; g.fillRect(-50, -8, 100, 16); g.fillStyle = SKIN; g.beginPath(); g.arc(0, -78, 26, 0, TAU); g.fill(); g.fillStyle = BLUE; g.beginPath(); g.roundRect(-20, -54, 40, 50, 10); g.fill(); g.restore();
+  // a mão empurra no ponto mais alto de trás (o momento certo)
+  const ph = (u / T) % 1, push = ph > .72 && ph < .82 && kIn < 6;
+  if (push) { const hx = px + Math.sin(-ampIn) * L - 70, hy = py + Math.cos(-ampIn) * L - 40; arrow(g, hx - 80, hy, hx, hy, RED, 8); txt(g, 'EMPURRA!', hx - 90, hy - 30, 34, RED, 900, 'center'); }
+  txt(g, `empurrões no ritmo: ${kIn}`, x + 30, 870, 30, INK, 900); txt(g, `altura do balanço: ${Math.round(ampIn * 100 * 1.6)} cm`, x + w - 30, 870, 30, RED, 900, 'right');
+  // gráfico: no ritmo (cresce) × fora do ritmo (não sai do lugar)
+  panel(g, x, 930, w, 470); const gx = x + 70, gy = 1180, gw = w - 120, gh = 170;
+  g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(gx, gy - gh - 20); g.lineTo(gx, gy + gh); g.moveTo(gx, gy); g.lineTo(gx + gw, gy); g.stroke(); txt(g, 'tempo →', gx + gw, gy + 40, 24, INK, 700, 'right'); txt(g, 'altura', gx - 10, gy - gh - 30, 24, INK, 700, 'left');
+  const span = 12, now = Math.min(u, span); [[RED, true], [BLUE, false]].forEach(([c, inR]) => { g.strokeStyle = c; g.lineWidth = 4; g.beginPath(); for (let i = 0; i <= 300; i++) { const tt = i / 300 * now, k = Math.min(6, Math.floor(tt / T));
+      const amp = inR ? .08 + k * .06 : .08 + .03 * Math.abs(Math.sin(tt * .9)), yy = gy - Math.sin(tt * TAU / T) * amp / .44 * gh; i ? g.lineTo(gx + tt / span * gw, yy) : g.moveTo(gx, yy); } g.stroke(); });
+  txt(g, '● no ritmo: cresce a cada volta', gx + 10, 1390, 28, RED, 900); txt(g, '● fora do ritmo: um empurrão desfaz o outro', gx + 10, 1350 - 0, 28, BLUE, 900);
+  g.restore(); }
+
+export function ressonancia(g, W, H, u, d) { const a = sm(0, .35, u) * (1 - sm(d - .3, d, u)), B = board(g, W, H, a, 'RESSONÂNCIA', 'quando o ritmo de fora bate com o ritmo natural');
+  g.save(); g.globalAlpha = a; const x = B.x + 40, w = B.w - 80;
+  // a voz varre o tom de 400 Hz até 600 Hz (o tom da taça)
+  const f = lerp(400, 600, sm(.6, 3.6, u)), resp = (ff) => 1 / Math.sqrt((1 - (ff / 600) ** 2) ** 2 + (2 * .02 * ff / 600) ** 2), A = resp(f) / resp(600);
+  panel(g, x, 380, w, 560); const gx = x + 80, gy = 860, gw = w - 140, gh = 400;
+  g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(gx, gy - gh - 10); g.lineTo(gx, gy); g.lineTo(gx + gw, gy); g.stroke();
+  txt(g, 'tom da voz (Hz) →', gx + gw, gy + 44, 24, INK, 700, 'right'); txt(g, 'quanto a borda vibra', gx + 6, gy - gh - 20, 24, INK, 700); [400, 500, 600, 700, 800].forEach(v => { const xx = gx + (v - 400) / 400 * gw; txt(g, String(v), xx, gy + 30, 22, INK, 700, 'center'); });
+  g.strokeStyle = GOLD; g.lineWidth = 5; g.beginPath(); for (let i = 0; i <= 400; i++) { const ff = 400 + i; const yy = gy - Math.min(1, resp(ff) / resp(600)) * gh; i ? g.lineTo(gx + i / 400 * gw, yy) : g.moveTo(gx, yy); } g.stroke();
+  const mx = gx + (f - 400) / 400 * gw, my = gy - A * gh; g.fillStyle = RED; g.beginPath(); g.arc(mx, my, 14, 0, TAU); g.fill(); g.strokeStyle = 'rgba(200,48,42,.4)'; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(mx, gy); g.lineTo(mx, my); g.stroke(); g.setLineDash([]);
+  txt(g, `${Math.round(f)} Hz`, mx, my - 26, 30, RED, 900, 'center'); if (f > 590) txt(g, 'PICO!', gx + gw * .5 + 90, gy - gh + 40, 40, GOLD, 900, 'left');
+  // boca + ondas sonoras → taça
+  panel(g, x, 970, w, 430); const brk = sm(4.3, 5.2, u);
+  g.fillStyle = SKIN; g.beginPath(); g.ellipse(x + 120, 1180, 70, 90, 0, 0, TAU); g.fill(); g.fillStyle = '#5a1a1a'; g.beginPath(); g.ellipse(x + 175, 1200, 20, 26, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 6; i++) { const r = ((u * 1.6 + i / 6) % 1) * 300; g.strokeStyle = `rgba(42,106,168,${.6 * (1 - r / 300)})`; g.lineWidth = 4; g.beginPath(); g.arc(x + 190, 1200, r + 20, -.5, .5); g.stroke(); }
+  txt(g, 'voz forte: ~105 dB', x + 30, 1380, 26, BLUE, 900);
+  glass(g, x + w - 200, 1190, 1.5, brk > 0 ? 0 : .02 + A * .22, u * 70, brk);
+  txt(g, brk > 0 ? 'CRACK! a borda entortou demais' : A > .5 ? 'no tom: a borda entorta cada vez mais' : 'fora do tom: quase nada', x + w - 30, 1380, 26, brk > 0 || A > .5 ? RED : INK, 900, 'right');
+  g.restore(); }
+
+export function broughton(g, W, H, u, d) { const a = sm(0, .35, u) * (1 - sm(d - .3, d, u)), B = board(g, W, H, a, 'ISSO EXISTE · 1831', 'ponte de Broughton, perto de Manchester, Inglaterra');
+  g.save(); g.globalAlpha = a; const x = B.x + 40, w = B.w - 80;
+  panel(g, x, 380, w, 640); const k = sm(.4, 4.6, u), fail = sm(4.6, 5.0, u), amp = 6 + k * 34;
+  const L0 = x + 60, L1 = x + w - 60, deckY = 820; g.fillStyle = '#9aa4a8'; g.fillRect(L0 - 50, deckY - 260, 60, 400); g.fillRect(L1 - 10, deckY - 260, 60, 400);   // torres de pedra
+  g.fillStyle = 'rgba(42,106,168,.25)'; g.fillRect(x + 10, deckY + 110, w - 20, 80); wave(g, x + 10, deckY + 120, w - 20, 6, 5, u * 2, 'rgba(42,106,168,.6)', 3);
+  const dy = (q) => Math.sin(q * PI) * amp * Math.sin(u * TAU * 1.9) + (q > .85 ? fail * (q - .85) / .15 * 140 : 0);
+  g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); for (let i = 0; i <= 60; i++) { const q = i / 60; const yy = deckY - 250 + Math.pow(2 * q - 1, 2) * 210 + dy(q) * .3; i ? g.lineTo(L0 + q * (L1 - L0), yy) : g.moveTo(L0, deckY - 250); } g.stroke();   // corrente
+  g.lineWidth = 2; for (let i = 1; i < 20; i++) { const q = i / 20, xx = L0 + q * (L1 - L0); g.beginPath(); g.moveTo(xx, deckY - 250 + Math.pow(2 * q - 1, 2) * 210 + dy(q) * .3); g.lineTo(xx, deckY + dy(q)); g.stroke(); }
+  g.strokeStyle = '#6a4a2a'; g.lineWidth = 14; g.beginPath(); for (let i = 0; i <= 60; i++) { const q = i / 60; i ? g.lineTo(L0 + q * (L1 - L0), deckY + dy(q)) : g.moveTo(L0, deckY + dy(0)); } g.stroke();
+  // 74 soldados marchando no passo (pontos em fileiras), botas batendo juntas
+  const step = Math.floor(u * 1.9 * 2) % 2; for (let i = 0; i < 37; i++) for (let r = 0; r < 2; r++) { const q = .08 + i / 37 * .84, xx = L0 + q * (L1 - L0); g.fillStyle = r ? '#a8282a' : '#c8302a'; g.fillRect(xx - 5 + r * 4, deckY + dy(q) - 34 - (step === (i + r) % 2 ? 4 : 0), 10, 26); g.fillStyle = '#1a1a1a'; g.fillRect(xx - 6 + r * 4, deckY + dy(q) - 44, 12, 10); }
+  if (fail > 0) { g.fillStyle = GOLD; for (let i = 0; i < 10; i++) { const s = fail * 80; g.fillRect(L1 - 70 + Math.cos(i) * s, deckY - 240 + Math.sin(i * 2) * s, 6, 6); } txt(g, 'um parafuso da corrente rompeu!', L1 - 20, deckY - 280, 30, RED, 900, 'right', fail); }
+  txt(g, '74 soldados', x + 40, 430 + 40, 34, RED, 900); txt(g, 'marchando NO PASSO, ~2 passos por segundo', x + 40, 510, 26);
+  // fatos
+  panel(g, x, 1050, w, 350); txt(g, '12 de abril de 1831', x + 30, 1110, 34, INK, 900);
+  txt(g, '• o passo de todo mundo junto batia no ritmo da ponte', x + 30, 1170, 27); txt(g, '• cada passada somava balanço (igual ao balanço do parquinho)', x + 30, 1215, 27);
+  txt(g, '• a ponte cedeu e os soldados caíram no rio', x + 30, 1260, 27); txt(g, 'desde então, o exército manda QUEBRAR O PASSO', x + 30, 1340, 30, RED, 900);
+  g.restore(); }
+
+export function millennium(g, W, H, u, d) { const a = sm(0, .35, u) * (1 - sm(d - .3, d, u)), B = board(g, W, H, a, 'ISSO EXISTE · 2000', 'Millennium Bridge, Londres');
+  g.save(); g.globalAlpha = a; const x = B.x + 40, w = B.w - 80;
+  panel(g, x, 380, w, 560); const k = sm(.5, 4.0, u), sway = Math.sin(u * TAU * 1.0) * (8 + k * 40);
+  // ponte vista de cima: a multidão balança pro lado junto com ela
+  const by = 660; g.save(); g.translate(sway, 0); g.fillStyle = '#b8c0c8'; g.beginPath(); g.moveTo(x + 40, by - 30); g.quadraticCurveTo(W / 2, by - 50 + sway * .2, x + w - 40, by - 30); g.lineTo(x + w - 40, by + 30); g.quadraticCurveTo(W / 2, by + 10 + sway * .2, x + 40, by + 30); g.fill();
+  const R = (i) => ((Math.sin(i * 91.7) * 43758.5) % 1 + 1) % 1; for (let i = 0; i < 90; i++) { const xx = x + 60 + R(i) * (w - 120), yy = by - 22 + R(i + 9) * 40 + Math.sin(u * TAU + (k > .5 ? 0 : i)) * 4; g.fillStyle = ['#c8302a', '#2a6aa8', '#e8a820', '#3a3a3a'][i % 4]; g.beginPath(); g.arc(xx, yy, 6, 0, TAU); g.fill(); } g.restore();
+  g.fillStyle = 'rgba(42,106,168,.2)'; g.fillRect(x + 10, by - 125, w - 20, 60); g.fillRect(x + 10, by + 60, w - 20, 60); txt(g, 'rio Tâmisa', x + w - 30, by - 75, 24, BLUE, 800, 'right');
+  arrow(g, W / 2 - 60, by + 160, W / 2 - 60 + sway * 2.2, by + 160, RED, 6); txt(g, `balanço pro lado: até 7 cm`, W / 2, by + 230, 30, RED, 900, 'center');
+  txt(g, 'o povo andando...', x + 30, 450, 30, INK, 900); txt(g, 'inaugurada em 10/06/2000 · fechada 2 dias depois', x + 30, 495, 26);
+  // o ciclo que realimenta
+  panel(g, x, 970, w, 430); const cx = W / 2, cy = 1185, R2 = 150, steps = ['a ponte balança\num pouquinho', 'as pessoas abrem\nas pernas pra\nse equilibrar', 'os passos ficam\nNO MESMO RITMO', 'a ponte balança\nAINDA MAIS'];
+  const act = Math.floor(u * 1.2) % 4; steps.forEach((s, i) => { const an = -PI / 2 + i * PI / 2, px = cx + Math.cos(an) * R2 * 1.9, py = cy + Math.sin(an) * R2 * .95; const on = i === act;
+    s.split('\n').forEach((ln, j, arr) => txt(g, ln, px, py + (j - (arr.length - 1) / 2) * 30 + 10, on ? 28 : 25, on ? RED : INK, on ? 900 : 700, 'center')); });
+  g.strokeStyle = GOLD; g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, 80, u * 3, u * 3 + PI * 1.6); g.stroke(); txt(g, 'ciclo', cx, cy + 10, 26, GOLD, 900, 'center');
+  txt(g, 'consertaram em 2002 com dezenas de amortecedores', W / 2, 1385, 26, 'rgba(42,28,20,.7)', 800, 'center');
+  g.restore(); }
+
+export function endCard2(g, W, H, u, d) { const a = sm(.2, .7, u); g.save(); g.globalAlpha = a; g.fillStyle = 'rgba(20,10,8,.35)'; g.fillRect(0, H * .72, W, H * .28);
+  g.fillStyle = '#ffd24a'; g.font = F(900, 92); g.textAlign = 'center'; g.fillText('O GIRO: A ONDA', W / 2, H * .17); g.fillStyle = '#fff'; g.font = F(800, 44); g.fillText('episódio 2 · o ritmo certo', W / 2, H * .17 + 62);
+  g.fillStyle = '#fff'; g.font = F(900, 60); g.fillText('E TU, JÁ SENTIU UMA', W / 2, H * .785); g.fillText('PONTE BALANÇAR?', W / 2, H * .785 + 66); g.fillStyle = '#ffd24a'; g.font = F(900, 56); g.fillText('CONTA AÍ ↓', W / 2, H * .785 + 146); g.restore(); }

@@ -1,0 +1,112 @@
+[
+ {
+  "id": 1,
+  "text": "Por que soldados quebram o passo ao atravessar uma ponte?",
+  "kw": [
+   "soldados",
+   "passo",
+   "ponte"
+  ]
+ },
+ {
+  "id": 2,
+  "text": "No dia seguinte, a Nona deu uma taça pro Enzo.",
+  "kw": [
+   "taça"
+  ]
+ },
+ {
+  "id": 3,
+  "text": "Canta, ragazzo. Mas no tom dela.",
+  "kw": [
+   "canta",
+   "tom"
+  ]
+ },
+ {
+  "id": 4,
+  "text": "Toda coisa tem um ritmo em que gosta de balançar: a frequência natural.",
+  "kw": [
+   "ritmo",
+   "frequência",
+   "natural"
+  ]
+ },
+ {
+  "id": 5,
+  "text": "Empurrão pequeno, na hora certa, vai somando. Igual balanço.",
+  "kw": [
+   "certa",
+   "somando",
+   "balanço"
+  ]
+ },
+ {
+  "id": 6,
+  "text": "Acertou o tom? A taça treme… e pode até estourar.",
+  "kw": [
+   "tom",
+   "treme",
+   "estourar"
+  ]
+ },
+ {
+  "id": 7,
+  "text": "Em 1831, soldados marchando no passo derrubaram uma ponte na Inglaterra.",
+  "kw": [
+   "1831",
+   "passo",
+   "ponte"
+  ],
+  "say": "Em mil oitocentos e trinta e um, soldados marchando no passo derrubaram uma ponte na Inglaterra."
+ },
+ {
+  "id": 8,
+  "text": "Em 2000, uma ponte em Londres balançou com o povo andando junto.",
+  "kw": [
+   "2000",
+   "londres",
+   "junto"
+  ],
+  "say": "Em dois mil, uma ponte em Londres balançou com o povo andando junto."
+ },
+ {
+  "id": 9,
+  "text": "O Enzo treinou até sentir o ritmo das coisas.",
+  "kw": [
+   "ritmo"
+  ]
+ },
+ {
+  "id": 10,
+  "text": "De noite, o Brás mandou alguém maior.",
+  "kw": [
+   "noite",
+   "maior"
+  ]
+ },
+ {
+  "id": 11,
+  "text": "Ele não tinha força. Tinha ritmo.",
+  "kw": [
+   "força",
+   "ritmo"
+  ]
+ },
+ {
+  "id": 12,
+  "text": "Interessante… a velha tá ensinando ele.",
+  "kw": [
+   "interessante",
+   "ensinando"
+  ]
+ },
+ {
+  "id": 13,
+  "text": "E tu, já sentiu uma ponte balançar? Conta aí.",
+  "kw": [
+   "ponte",
+   "conta"
+  ]
+ }
+]
