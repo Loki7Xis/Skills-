@@ -16,7 +16,7 @@ export const UNIT = 1.72 / 905;
 
 const H = { cx: 0, cy: -918, rx: 68, ry: 78 };              // cabeça
 const SH = { y: -680, x: 84 };
-const HEAD = { cy: -809, s: 1.3, sx: 1.097, sy: .86, face: -3 };   // crânio largo e arredondado                         // cabeça desenhada no tamanho base e escalada (cartoon)                              // juntas dos ombros
+const HEAD = { cy: -820, s: 1.3, sx: 1.097, sy: .957, face: 0 };   // crânio em círculo perfeito (raio 97 u)                         // cabeça desenhada no tamanho base e escalada (cartoon)                              // juntas dos ombros
 const HIP = { y: -370, x: 42 };
 const ARM = { L1: 150, L2: 144, w: [17.5, 17, 17, 16] };      // raios: ombro, cotovelo, cotovelo, pulso
 const LEG = { L1: 160, L2: 152, w: [23, 23, 23, 22] };
@@ -98,7 +98,7 @@ function cabeca(o) {
     s += `<circle cx="${ex + 2.2 + (o.olhar || 0) * 2}" cy="${ey - 4 * sc}" r="${2.4 * sc}" fill="#fff" opacity=".9"/>`;
     if (e.palp > 0) { const ly = ey - 11 * sc - 2, lh = 22 * sc * e.palp + 2; s += `<rect x="${ex - 11}" y="${ly}" width="22" height="${lh}" fill="${P.f}"/><path d="M${ex - 9},${ly + lh} L${ex + 9},${ly + lh}" stroke="${P.ln}" stroke-width="3.5" stroke-linecap="round"/>`; }
     const b = Array.isArray(e.brow) ? e.brow : e.brow[sd < 0 ? 'L' : 'R'];
-    const by = cy - 19, ix = fx + sd * 9, ox = fx + sd * 43;
+    const by = cy - 22, ix = fx + sd * 9, ox = fx + sd * 43;
     s += `<path d="M${ix},${by + b[0]} Q${(ix + ox) / 2},${by + (b[0] + b[1]) / 2 + b[2] - 4} ${ox},${by + b[1] + 2}" fill="none" stroke="${C.f}" stroke-width="11" stroke-linecap="round"/>`;
   }
   s += `<path d="M${fx - L * 2},${cy + 14} q${-L * 8},10 ${L * 3},14" fill="none" stroke="${P.ln}" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>`;
