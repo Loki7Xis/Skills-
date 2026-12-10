@@ -43,11 +43,30 @@ function doorScene(u, o = {}) {
 // =====================================================================
 // 1) GANCHO — "E se tu travasse de medo na hora H?": close no Enzo travado, visão de túnel, coração na tela, capangas desfocados
 // =====================================================================
-SH[1] = ({ u, t, d }) => { roma(t); const { E } = doorScene(u, { crateShake: true }); E.setPose(FROZEN(u)); E.setFace({ eyes: 'wide', brows: 'sad', mouth: 'o', mouthSize: .45 });
-  const ep = DOOR.E, dir = [DOOR.G[0] - ep[0], DOOR.G[2] - ep[2]], dl = Math.hypot(...dir), push = lerp(1.9, 1.35, ease(u / d));
-  cam('roma', [ep[0] + dir[0] / dl * push + .35, 1.55, ep[2] + dir[1] / dl * push + .25], [ep[0], 1.5, ep[2]], { fov: 34, ap: .005 }); FR.maxblur = .016;
-  tunnel(.75 + .1 * Math.sin(u * 7)); IG.heartbeat(FR, ov, W, H, u, 1.6 + u * .25);
-  FR.shake = .006 * Math.abs(Math.sin(u * 7)); };
+SH[1] = ({ u, t, d }) => { roma(t); const ep = DOOR.E, gp = DOOR.G, dx = gp[0] - ep[0], dz = gp[2] - ep[2], dl = Math.hypot(dx, dz), ux = dx / dl, uz = dz / dl, px = -uz, pz = ux;
+  const A2 = 1.15, B0 = 2.35, C0 = 4.4, FL = 6.5;
+  // A1 "Tu já travou de medo": por cima do ombro do Enzo, os capangas enormes; o Grandão bate o taco na palma (câmera baixa avançando)
+  if (u < A2) { const k = ease(u / A2); doorScene(u, { crateShake: true, gPose: { ...TAP_BAT(u * 2.2), hy: 0 } }); T.enzo.setPose(FROZEN(u)); T.enzo.setFace({ eyes: 'wide', brows: 'sad', mouth: 'o', mouthSize: .45 });
+    cam('roma', [ep[0] - ux * lerp(1.0, .8, k) + px * .62, lerp(1.05, 1.15, k), ep[2] - uz * lerp(1.0, .8, k) + pz * .62], [gp[0], 1.55, gp[2]], { fov: lerp(46, 40, k), ap: .004 }); FR.maxblur = .012;
+    tunnel(.5 + .2 * k); IG.heartbeat(FR, ov, W, H, u, 1.6 + u * .3); FR.shake = .004 + .006 * Math.abs(Math.sin(u * 9)); return; }
+  const { E } = doorScene(u, { crateShake: u < B0 + .3 });
+  // A2 "na hora H?": close no rosto travado, visão de túnel fechando, coração disparado
+  if (u < B0) { const k = ease((u - A2) / (B0 - A2)); E.setPose(FROZEN(u)); E.setFace({ eyes: 'wide', brows: 'sad', mouth: 'o', mouthSize: .5 });
+    cam('roma', [ep[0] + ux * lerp(1.25, .95, k) + px * .3, 1.52, ep[2] + uz * lerp(1.25, .95, k) + pz * .3], [ep[0], 1.55, ep[2]], { fov: 30, ap: .006 }); FR.maxblur = .018;
+    tunnel(.75 + .2 * k + .06 * Math.sin(u * 9)); IG.heartbeat(FR, ov, W, H, u, 1.6 + u * .3); FR.shake = .008 * Math.abs(Math.sin(u * 9)); return; }
+  // B "No JoJo, o poder do Hamon": o mundo escurece, ele fecha os olhos e puxa o ar; a Onda sobe pelos braços (câmera orbitando devagar)
+  // C "nasce da respiração": o quadrado dourado se desenha, um pulso de luz sai do peito e a câmera recua; clarão branco pra cidade
+  const kb = sm(B0, C0, u), kc = sm(C0, FL, u), dark = sm(B0, B0 + .6, u);
+  E.setPose(u < C0 ? mixP(FROZEN(u), INHALE_BIG, ease(kb)) : mixP(INHALE_BIG, { ...BREATH, hy: .2 }, ease(sm(C0, C0 + 1.2, u))));
+  E.setFace({ eyes: u < C0 + .25 ? 'closed' : 'lid', lid: .35, brows: u < C0 ? 'neutral' : 'angry', mouth: u < C0 ? 'o' : 'line', mouthSize: .25 });
+  const ang = lerp(-.55, .35, ease(sm(B0, d, u))), r = lerp(1.75, 1.55, kb) + .8 * ease(kc), ca = Math.cos(ang), sa = Math.sin(ang), fx = ux * ca + px * sa, fz = uz * ca + pz * sa;
+  cam('roma', [ep[0] + fx * r, lerp(1.5, 1.65, ease(kc)), ep[2] + fz * r], [ep[0], lerp(1.38, 1.3, ease(kc)), ep[2]], { fov: lerp(36, 40, ease(kc)), ap: .006 }); FR.maxblur = .018;
+  FR.grade = { ...FR.grade, expo: lerp(1.1, .7, dark), tint: [lerp(1.04, .9, dark), lerp(.98, .93, dark), lerp(.95, 1.12, dark)], vig: lerp(.42, .75, dark) }; FR.bloom = lerp(.85, 1.25, dark);
+  tunnel((1 - kb) * .8); ondaArms(E, sm(B0 + .5, C0, u), t); if (u > C0) breathSquare(E, clamp((u - C0) * 2.4, 0, 4), 1 - sm(FL - .2, FL + .1, u));
+  if (u > C0 + .9) FR.ov.push(() => { const a = proj(T.enzo.joint('lsh').toArray()), b = proj(T.enzo.joint('rsh').toArray()), cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2 + 40;
+    ov.save(); ov.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const q = clamp((u - C0 - .9 - i * .3) / 1.1); if (q <= 0 || q >= 1) continue;
+      ov.lineWidth = 14 * (1 - q) + 2; ov.strokeStyle = `rgba(255,205,90,${.75 * (1 - q)})`; ov.beginPath(); ov.arc(cx, cy, 40 + q * W * .75, 0, TAU); ov.stroke(); } ov.restore(); });
+  if (u > FL - .25) FR.ov.push(() => { ov.save(); ov.fillStyle = `rgba(255,248,230,${.85 * sm(FL - .25, FL + .15, u)})`; ov.fillRect(0, 0, W, H); ov.restore(); }); };
 
 // =====================================================================
 // 2) "O Enzo entrega vinho em Roma. Hoje, os capangas do Brás vieram cobrar." — Roma do alto → telhados → beco → a porta
