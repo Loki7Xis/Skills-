@@ -19,14 +19,14 @@ export function luta({ u, t, d }, ctx) {
   // ---------- 0) a porta estoura; o Grandão entra girando o taco; o Magrelo some na sombra dos barris ----------
   if (u < B.door) { const k = sm(.3, B.door, u);
     ep = [.5, 0, .9]; eP = { ...STAND, hy: -.5 }; eF = { eyes: 'wide', brows: 'sad', mouth: 'o', mouthSize: .4 };
-    gp = [lerp(4.4, 2.6, k), 0, lerp(-1.2, -.6, k)]; gP = { ...P.walkLite(u, .8), rsh: -1.6 + Math.sin(u * 9) * .8, rel: -.6 }; mp = [lerp(5.8, 3.0, sm(.7, B.door, u)), 0, lerp(-1.2, -1.65, sm(.7, B.door, u))]; mP = P.walkLite(u + .4, .8);
+    gp = [lerp(4.4, 2.6, k), 0, lerp(-1.2, -.6, k)]; gP = { ...P.walkLite(u, .8), rsh: -1.6 + Math.sin(u * 9) * .8, rel: -.6 }; mp = (() => { const x = lerp(5.8, 3.0, sm(.7, B.door, u)); return [x, 0, lerp(-1.2, -1.65, clamp((4.9 - x) / 1.9))]; })(); mP = P.walkLite(u + .4, .8);
     K.door.rotation.y = -sm(.1, .35, u) * 1.6; camF = () => cam(ON, [-1.4, 1.5, 3.4], [1.8, 1.3, -.3], { fov: 44, ap: .0018 });
     if (u > .15 && u < .9) FR.ov.push(() => onoma('BLAM!', W * .62, H * .3, t - u + .15, { size: 170, rot: -.12, c1: '#ffffff', c2: '#ff8a3a' })); FR.shake = .05 * decay(u, .15, 6); }
   // ---------- 1) COMBO EM PÂNICO: visão de túnel; escapa de dois golpes por sorte, o terceiro pega no ombro ----------
   else if (u < B.c1) { const v = u - B.door;
     ep = [lerp(.5, -.1, sm(0, 4.5, v)), 0, lerp(.9, 1.3, sm(0, 4.5, v))]; gp = [lerp(2.6, 1.0, sm(0, 4.5, v)), 0, lerp(-.6, .75, sm(0, 4.5, v))]; mp = [3.0, 0, -1.65]; mP = { ...STAND, lsh: .3, rsh: .2, tilt: .1 }; mF = { eyes: 'dot', brows: 'oneup', mouth: 'smile' };
     gP = seq(v, [[0, WIND_G], [.7, SWING_G], [1.3, WIND_G], [2.3, SWING_G], [3.0, WIND_G], [4.3, SWING_G], [5.5, SWING_G]]);
-    eP = seq(v, [[0, { ...STAND, hy: -1, lsh: .6, rsh: .6, lel: 1.2, rel: 1.2 }], [.6, { ...STAND, lean: -6, hy: -2, lsh: 1.5, rsh: 1.3, lel: .4, rel: .4, tilt: -.3 }], [1.6, { ...STAND, hy: -1 }], [2.2, { ...DUCK, lean: -3, tilt: .4 }], [3.2, { ...STAND, hy: -1, lsh: .7, rsh: .7, lel: 1.3, rel: 1.3 }], [4.35, P.HIT_G], [5.2, { hy: -26, lhip: 1.3, rhip: .2, lkn: -1.6, rkn: -2.2, lsh: .9, rsh: -.5, lel: .4, rel: .3, lean: 3, tilt: .2 }]]);
+    eP = seq(v, [[0, { ...STAND, hy: -1, lsh: .6, rsh: .6, lel: 1.2, rel: 1.2 }], [.6, { ...STAND, lean: -6, hy: -2, lsh: 1.5, rsh: 1.3, lel: .4, rel: .4, tilt: -.3 }], [1.6, { ...STAND, hy: -1 }], [2.2, { ...DUCK, lean: -3, tilt: .4 }], [3.2, { ...STAND, hy: -1, lsh: .7, rsh: .7, lel: 1.3, rel: 1.3 }], [4.35, P.HIT_G], [5.2, { hy: -36, lhip: 1.45, rhip: 1.15, lkn: -.35, rkn: -.8, lsh: -.5, rsh: -.6, lel: .2, rel: .2, lean: -3, tilt: .1 }]]);
     eF = { eyes: v > 4.3 && v < 5 ? 'closed' : 'wide', brows: 'sad', mouth: 'o', mouthSize: v > 4.3 ? 1 : .6 };
     tunnel(.85 - .05 * Math.sin(v * 9)); IG.heartbeat(FR, ov, W, H, v, 2.4);
     if (v > 4.3) FR.contact = ['enzo', 'grandao'];
@@ -37,7 +37,7 @@ export function luta({ u, t, d }, ctx) {
   // ---------- 2) NO CHÃO ELE RESPIRA: o quadrado dourado nos olhos, o som volta, a visão abre ----------
   else if (u < B.br) { const v = u - B.c1, k = sm(.3, 3.0, v);
     ep = [-.1, 0, 1.3]; gp = [1.0, 0, .75]; mp = [3.0, 0, -1.65]; gP = { ...STAND, rsh: .4, rel: .8, lean: -1 }; gF = { eyes: 'dot', brows: 'oneup', mouth: 'smile' }; mP = STAND;
-    eP = mixP({ hy: -26, lhip: 1.3, rhip: .2, lkn: -1.6, rkn: -2.2, lsh: .9, rsh: -.5, lel: .4, rel: .3, lean: 3, tilt: .2 }, { hy: -24, lhip: 1.2, rhip: .3, lkn: -1.5, rkn: -2.0, lsh: .4, rsh: .3, lel: .5, rel: .5, lean: 1, tilt: -.1 }, k);
+    eP = mixP({ hy: -36, lhip: 1.45, rhip: 1.15, lkn: -.35, rkn: -.8, lsh: -.5, rsh: -.6, lel: .2, rel: .2, lean: -3, tilt: .1 }, { hy: -36, lhip: 1.4, rhip: 1.25, lkn: -.5, rkn: -.9, lsh: .3, rsh: .3, lel: .5, rel: .5, lean: 0, tilt: -.05 }, k);
     eF = { eyes: v < 1.6 ? 'closed' : 'lid', lid: .3, brows: v < 1.6 ? 'sad' : 'angry', mouth: v < 1.6 ? 'o' : 'line', mouthSize: .35 };
     tunnel(.85 * (1 - k)); camF = () => { const hp = T.enzo.joint('head'); cam(ON, [hp.x - 5200 + .5, hp.y + .05, hp.z + 1.25], [hp.x - 5200, hp.y - .02, hp.z], { fov: 32, ap: .006 }); FR.maxblur = .016; };
     breathSquare(E, clamp(v * 1.5, 0, 4), 1); ondaArms(E, sm(2.2, 3.2, v), t); }
@@ -54,13 +54,13 @@ export function luta({ u, t, d }, ctx) {
     // Grandão espera perto da porta, depois ataca pelas costas; o Enzo abaixa e o taco estoura as garrafas do balcão
     const G0 = [2.7, 0, -1.25], G1 = [2.4, 0, -.55]; gp = v < 6 ? G0 : [lerp(G0[0], G1[0], sm(6, 7, v)), 0, lerp(G0[2], G1[2], sm(6, 7, v))];
     gP = v < 6 ? { ...STAND, rsh: .4, rel: .8, tilt: Math.sin(v * 2) * .05 } : seq(v, [[6.0, P.walkLite(v, 1)], [7.0, WIND_G], [7.7, SWING_G], [8.8, { ...SWING_G, lean: 8 }]]); gF = { eyes: 'dot', brows: 'angry', mouth: v > 6 ? 'o' : 'smile', mouthSize: .6 };
-    eP = seq(v, [[0, { hy: -24, lhip: 1.2, rhip: .3, lkn: -1.5, rkn: -2.0, lsh: .4, rsh: .3, lel: .5, rel: .5 }], [.6, GUARD], [1.6, GUARD], [1.85, { ...DUCK, lean: 7, tilt: .3 }], [2.3, GUARD], [3.0, { hy: -14, lean: 10, lhip: .9, rhip: -.4, lkn: 1.4, rkn: .9, lsh: 1.6, rsh: 1.6, lel: .3, rel: .3, tilt: .5 }], [3.9, GUARD], [kick, { ...GUARD, lhip: -1.1, lkn: .1, lean: -4, hy: -2 }], [kick + .5, GUARD], [7.4, GUARD], [7.65, { ...DUCK, hy: -14, lean: 9 }], [8.4, DUCK], [9.2, GUARD]]);
+    eP = seq(v, [[0, { hy: -36, lhip: 1.4, rhip: 1.25, lkn: -.5, rkn: -.9, lsh: .3, rsh: .3, lel: .5, rel: .5, lean: 0, tilt: -.05 }], [.6, GUARD], [1.6, GUARD], [1.85, { ...DUCK, lean: 7, tilt: .3 }], [2.3, GUARD], [3.0, { hy: -14, lean: 10, lhip: .9, rhip: -.4, lkn: 1.4, rkn: .9, lsh: 1.6, rsh: 1.6, lel: .3, rel: .3, tilt: .5 }], [3.9, GUARD], [kick, { ...GUARD, lhip: -1.1, lkn: .1, lean: -4, hy: -2 }], [kick + .5, GUARD], [7.4, GUARD], [7.65, { ...DUCK, hy: -14, lean: 9 }], [8.4, DUCK], [9.2, GUARD]]);
     if (v > 2.9 && v < 3.8) E.g.position.y = .6 * Math.sin(sm(2.9, 3.8, v) * PI);
     eF = { eyes: 'lid', lid: .3, brows: 'angry', mouth: v > kick && v < kick + .4 ? 'o' : 'line', mouthSize: .6 };
     if (v > 1.6 && v < 2.3) FR.contact = ['enzo', 'magrelo']; if (v > 7.4 && v < 8.6) FR.contact = ['enzo', 'grandao'];
     if (v > .7 && v < 1.6) FR.ov.push(() => { const [x, y] = proj(T.magrelo.joint('head').toArray()); focusLines(x, y, .35, { color: 'rgba(255,220,140,' }); });
     const other = v < 6 ? mp : gp, mid = [(ep[0] + other[0]) / 2, 0, (ep[2] + other[2]) / 2], ax = Math.atan2(other[2] - ep[2], other[0] - ep[0]), ang = ax + PI / 2;
-    camF = () => { cam(ON, [mid[0] + Math.cos(ang) * 4.2 + .5, 1.25, mid[2] + Math.abs(Math.sin(ang)) * 4.2 + 1.0], [mid[0], 1.25, mid[2]], { fov: 46, ap: .0014 }); camera.position.x += Math.sin(t * 9) * .02; };
+    camF = () => frame2(ep, other, { min: 3.6, shake: .02 });
     ondaArms(E, 1, t);
     impact(v, kick + .5, [1, .85, .3], .1); FR.shake = .05 * decay(v, kick + .5, 5);
     if (v > kick + .5 && v < kick + 1.3) FR.ov.push(() => onoma('BUMM!', W * .4, H * .32, t - u + B.br + kick + .5, { size: 170, rot: -.1 }));
@@ -76,7 +76,7 @@ export function luta({ u, t, d }, ctx) {
     K.pendulum(v, T.grandao, spin, v > 2.0);
     if (v < 2.4) FR.ov.push(() => { const [x, y] = proj(T.grandao.joint('head').toArray()); ov.save(); ov.fillStyle = '#fff'; ov.font = '900 46px RC'; ov.textAlign = 'center'; ov.fillText('?', x + 60, y - 70); ov.restore(); });
     [3.4, 4.1, 4.9, 5.6].forEach((tw, i) => { if (v > tw && v < tw + .4) FR.ov.push(() => onoma('CLONC!', W * (.35 + (i % 2) * .3), H * (.42 + (i % 2) * .05), t - u + B.c2 + tw, { size: 110, rot: i % 2 ? .12 : -.12, dur: .4 })); });
-    camF = () => frame2(ep, gp, { swing: -.3, min: 3.4 });
+    camF = () => { cam(ON, [.95, 1.35, 5.0], [1.2, 1.05, .1], { fov: 54, ap: .0014 }); camera.position.x += Math.sin(t * 9) * .015; };
     ondaArms(E, .7, t); }
   // ---------- 5) GOLPE FINAL: o Grandão avança, o Enzo espera o último instante, abaixa e usa o embalo dele ----------
   else { const v = u - B.c3, hit = 2.2;
@@ -89,7 +89,7 @@ export function luta({ u, t, d }, ctx) {
     eF = { eyes: 'lid', lid: .3, brows: 'angry', mouth: v > hit - .1 && v < hit + .6 ? 'o' : 'line', mouthSize: .8 };
     if (v > hit - .3 && v < hit + .4) FR.contact = ['enzo', 'grandao'];
     // câmera lenta perto do impacto (tempo da cena desacelera visualmente pelo zoom e pelo quadro de mangá)
-    camF = () => { const slow = sm(hit - .6, hit, v) * (1 - sm(hit + .4, hit + 1.2, v)); frame2(ep, gp, { min: v > hit + 1 ? 5.2 : lerp(3.6, 2.8, slow), fov: v > hit + 1 ? 56 : lerp(46, 40, slow), h: lerp(1.25, .95, slow), swing: -.5 }); };
+    camF = () => { const slow = sm(hit - .6, hit, v) * (1 - sm(hit + .4, hit + 1.2, v)); if (v > hit + 1) { const k = ease(sm(hit + 1, hit + 2.2, v)); cam(ON, [lerp(1.6, 2.4, k), lerp(1.3, 1.45, k), lerp(4.0, 4.6, k)], [-1.0, .8, .6], { fov: 58, ap: .0014 }); return; } frame2(ep, gp, { min: lerp(3.6, 2.8, slow), fov: lerp(46, 40, slow), h: lerp(1.25, .95, slow), swing: -.5 }); };
     impact(v, hit, [1, .82, .3], .12); FR.shake = .07 * decay(v, hit + .85, 5); zoomPunch(.12 * decay(v, hit, 4));
     if (v > hit && v < hit + .9) FR.ov.push(() => { focusLines(W / 2, H * .45, .6 * decay(v, hit, 1.6) + .1, { color: 'rgba(255,225,140,', inner: .2 }); onoma('BRAAM!', W * .5, H * .25, t - u + B.c3 + hit, { size: 230, rot: -.1, c1: '#fff27a', c2: '#ff8a1e', dur: 1.0 }); });
     if (v > hit + .85) { K.hoop(T.grandao, v - hit - .85); if (v > hit + .85 && v < hit + 1.5) FR.ov.push(() => onoma('BOING', W * .3, H * .5, t - u + B.c3 + hit + .85, { size: 90, rot: .2, dur: .5, c1: '#ffffff', c2: '#c8a050' })); }
@@ -98,6 +98,7 @@ export function luta({ u, t, d }, ctx) {
   const Ex = putT(E, ep, fT(ep, gp)); Ex.setPose(eP); Ex.setFace(eF); if (ep && E.g.position.y < .001) E.g.position.y = 0;
   const Gx = putT(Gd, gp, fT(gp, ep)); Gx.setPose(gP); Gx.setFace(gF); Gd.g.position.y = (gp[1] || 0);
   const Mx = putT(M, mp, fT(mp, ep)); Mx.setPose(mP); Mx.setFace(mF);
+  if ((mP.hy ?? 0) <= -38) M.g.rotation.y = -PI / 2 + .55;   // caído sentado: de lado pra câmera, pernas esticadas no chão (de frente elas somem no escorço)
   if (u < B.c2 && u >= B.br) { /* posição do Enzo no salto sobre o barril já ajustada acima */ }
   if (u < 1.2) { const s = sm(0, .2, u); M.g.visible = true; }
   if (u > B.br + 5.2) FR.ov.push(() => IG.dizzyStars(ov, proj(T.magrelo.joint('head').toArray()), u));

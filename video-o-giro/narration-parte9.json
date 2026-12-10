@@ -1,13 +1,14 @@
 [
  {
   "id": 1,
-  "text": "Tu já travou de medo na hora H? No JoJo, o poder do Hamon nasce da respiração.",
+  "text": "Já travou de medo na hora H? O Hamon do JoJo é ficção... mas essa respiração é real.",
   "kw": [
    "medo",
    "hamon",
-   "respiração"
+   "ficção",
+   "real"
   ],
-  "say": "Tu já travou de medo na hora H? No JoJo, o poder do Rámon nasce da respiração."
+  "say": "Já travou de medo na hora H? O Rámon do JoJo é ficção... mas essa respiração é real."
  },
  {
   "id": 2,

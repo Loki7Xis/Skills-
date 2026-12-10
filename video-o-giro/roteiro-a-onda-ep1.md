@@ -33,7 +33,7 @@
 
 | # | Fala | Imagem | Efeito |
 |---|---|---|---|
-| 1 | "Tu já travou de medo na hora H? No JoJo, o poder do Hamon nasce da respiração." | Close no Enzo encostado na parede da cantina, olhos arregalados, peito subindo rápido. A tela pulsa junto com o coração e as bordas escurecem (visão de túnel). | Batida de coração alta, respiração curta. |
+| 1 | "Já travou de medo na hora H? O Hamon do JoJo é ficção... mas essa respiração é real." | Close no Enzo encostado na parede da cantina, olhos arregalados, peito subindo rápido. A tela pulsa junto com o coração e as bordas escurecem (visão de túnel). | Batida de coração alta, respiração curta. |
 
 ### Situação (0:06–0:22)
 

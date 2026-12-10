@@ -48,8 +48,8 @@ def noise(d, lo, hi, k): t = tt(d); return filt(rng.standard_normal(len(t)), "ba
 def whoosh(d=.4): t = tt(d); return filt(rng.standard_normal(len(t)), "bandpass", [300, 2500]) * np.sin(np.pi * t / d) ** 2 * .6
 def bell(f, d=1.2): t = tt(d); return sum(np.sin(2 * np.pi * f * r * t) * np.exp(-t * (2 + q)) / (q + 1) for q, r in enumerate((1, 2.76, 5.4))) * .4
 def glass(d=1.0): return sm_(*[noise(d, 3000, 9000, 6 + k) * .4 for k in range(3)], bell(2600, d) * .5)
-for k in range(int(2.35 * 1.9)): add(fx, k / 1.9, thump(), .9); add(fx, k / 1.9 + .18, thump(50), .6)          # coração no gancho (até ele fechar os olhos)
-add(fx, 2.45, whoosh(1.4), .5); add(fx, 2.9, rd(X / "onda_acender.wav"), .55); add(fx, 5.3, rd(X / "onda_pulso.wav"), .6); add(fx, 6.3, whoosh(.5), .5)   # a Onda acende no gancho
+for k in range(int(2.15 * 1.9)): add(fx, k / 1.9, thump(), .9); add(fx, k / 1.9 + .18, thump(50), .6)          # coração no gancho (até ele fechar os olhos)
+add(fx, 2.2, whoosh(1.4), .5); add(fx, 2.7, rd(X / "onda_acender.wav"), .55); add(fx, 5.2, rd(X / "onda_pulso.wav"), .6); add(fx, 6.3, whoosh(.5), .5)   # a Onda acende no gancho
 add(amb, S0[2], rd(X / "roma_ambiente.wav")[: int(D[2] * SR)], .6)
 s3 = D[3] - TL["shots"][2].get("post", 0); add(fx, at(3, s3 + .35), noise(.25, 400, 3000, 15), .9); add(fx, at(3, s3 + .7), whoosh(.9), .7); add(fx, at(3, s3 + 1.7), bell(1760), .8)
 for k in range(int(D[5])): add(amb, S0[5] + k, noise(1.0, 200, 900, 1), .05)
