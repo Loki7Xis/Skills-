@@ -414,7 +414,7 @@ function makePaul() {
   // banca de jornal
   put(S, rbox(3, 2.4, 1.8, .06), mat('#2f6b4a'), -18, 1.38, -1.6); put(S, new THREE.BoxGeometry(3.2, .1, 2.2), mat('#2f6b4a'), -18, 2.62, -1.4);
   // trânsito
-  const tr = [{ m: onibus('#c9452f'), x0: -40, v: 9, z: 4.4 }, { m: carro(), x0: 30, v: -10, z: 12.5, r: Math.PI }, { m: carro(), x0: -25, v: 12, z: 8 }, { m: taxi(), x0: 50, v: -11, z: 16, r: Math.PI }, { m: moto('#2b2e35'), x0: -60, v: 15, z: 6 }, { m: carro(), x0: -90, v: 12, z: 4.4 }];
+  const tr = [{ m: onibus('#c9452f'), x0: -40, v: 9, z: 8.5 }, { m: carro(), x0: 30, v: -10, z: 12.5, r: Math.PI }, { m: carro(), x0: -25, v: 12, z: 9 }, { m: taxi(), x0: 50, v: -11, z: 16, r: Math.PI }];
   tr.forEach(o => { o.m.rotation.y = o.r || 0; S.add(o.m); o.m.traverse(k => k.castShadow = true); });
   // multidão na calçada e no vão livre
   const peds = populacao(18).map((P, i) => new Pedestre(S, P, { x0: -14 + (i * 3.1) % 30, v: (i % 2 ? 1 : -1) * (1 + rnd() * .5), z: -1.8 - (i % 6) * 1.5, passo: 7, px: 480 }));

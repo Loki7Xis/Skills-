@@ -15,7 +15,8 @@ const srv = http.createServer((q, s) => { const f = path.join(__dirname, decodeU
     const FPS = 30, N = Math.round((+process.env.DUR || 20) * FPS);
     const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', ...(a2 ? ['-i', a2] : []), '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-pix_fmt', 'yuv420p', ...(a2 ? ['-c:a', 'aac', '-b:a', '192k', '-shortest'] : []), '-movflags', '+faststart', a1], { stdio: ['pipe', 'inherit', 'inherit'] });
     const t0 = Date.now();
-    for (let n = 0; n < N; n++) {
+    const N0 = Math.round((+process.env.START || 0) * FPS);
+    for (let n = N0; n < N; n++) {
       await p.evaluate(t => window.renderFrame(t), n / FPS);
       const buf = await p.screenshot({ type: 'jpeg', quality: 94 });
       if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
