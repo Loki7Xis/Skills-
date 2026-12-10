@@ -90,10 +90,16 @@ function headSVG(cx, cy, R, expr, view) {
   // crânio (levemente ovo) + sombra suave de um lado
   s += `<ellipse cx="${cx}" cy="${cy}" rx="${R}" ry="${R * 1.04}" fill="url(#skinG)" stroke="${SK.ln}" stroke-width="${LW}"/>`;
   // cabelo
-  s += hairSVG(cx, cy, R, k);
+  s += globalThis.__HELMET ? helmetSVG(cx, cy, R, k) : hairSVG(cx, cy, R, k);
   // rosto
   s += faceSVG(cx, cy, R, expr, k);
   return s;
+}
+function helmetSVG(cx, cy, R, k) {
+  const sh = [0, -.06, -.14][k] * R, hx = cx + sh;
+  const d = `M${hx - R * 1.08},${cy + R * .1} Q${hx - R * 1.15},${cy - R * 1.2} ${hx},${cy - R * 1.2} Q${hx + R * 1.15},${cy - R * 1.2} ${hx + R * 1.08},${cy + R * .1} L${hx + R * .95},${cy - R * .35} Q${hx},${cy - R * .62} ${hx - R * .95},${cy - R * .35} Z`;
+  return `<path d="${d}" fill="#1e2024" stroke="#0d0e10" stroke-width="${LW}"/><path d="M${hx - R * .6},${cy - R * .95} Q${hx - R * .1},${cy - R * 1.15} ${hx + R * .4},${cy - R * 1.02}" fill="none" stroke="#5c6170" stroke-width="${R * .08}" stroke-linecap="round"/>
+    <path d="M${hx - R * .97},${cy - R * .3} Q${hx},${cy - R * .55} ${hx + R * .97},${cy - R * .3}" fill="none" stroke="#e8772b" stroke-width="${R * .07}"/>`;
 }
 function hairSVG(cx, cy, R, k) {
   const sh = [0, -.07, -.16][k] * R;               // massa do cabelo puxa pra trás em 3/4 e perfil
@@ -353,4 +359,4 @@ const DEFS = `<defs>
     <line x1="0" y1="0" x2="0" y2="8" stroke="#000" stroke-width="2.2" opacity=".07"/><line x1="0" y1="4" x2="8" y2="4" stroke="#000" stroke-width="1.2" opacity=".025"/><line x1="4" y1="0" x2="4" y2="8" stroke="#fff" stroke-width="1.2" opacity=".06"/></pattern>
 </defs>`;
 const daviPost = o => `<g filter="url(#post)">${davi(o)}</g>`;
-module.exports = { daviPost, davi, headSVG, hand, closeHand, DEFS, VIEWS };
+module.exports = { SK, HAIR, OUTFITS, FACE, daviPost, davi, headSVG, hand, closeHand, DEFS, VIEWS };
