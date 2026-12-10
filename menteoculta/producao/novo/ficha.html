@@ -10,7 +10,7 @@ import { svg, EXPR } from './heroi.mjs';
 const big = (o, h, lab) => `<div class="c">${svg(o).replace(/width="\d+" height="\d+"/, `height="${h}"`)}${lab}</div>`;
 let a = big({}, 1000, 'neutro') + big({ expr: 'feliz', bracos: [[10, -10, 0], [24, -70, 10]], frente: [0, 1], olhar: .4 }, 1000, 'gesto') + big({ expr: 'surpreso', luz: 1, bracos: [[40, -40, 0], [40, -40, 0]], pernas: [[6, 0], [6, 0]] }, 1000, 'luz da direita');
 document.getElementById('a').innerHTML = a;
-const head = o => svg(o).replace(/viewBox="[^"]+"/, 'viewBox="-110 -1010 220 210"').replace(/width="\d+" height="\d+"/, 'width="330" height="315"');
+const head = o => svg(o).replace(/viewBox="[^"]+"/, 'viewBox="-150 -930 300 285"').replace(/width="\d+" height="\d+"/, 'width="330" height="315"');
 document.getElementById('b').innerHTML = Object.keys(EXPR).map(k => `<div class="c">${head({ expr: k })}${k}</div>`).join('');
 window.ready = true; window.renderFrame = async () => true;
 </script></body></html>
