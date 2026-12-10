@@ -146,6 +146,7 @@ function drawHead(g, C, f, hc, r, view, fd, S) {
 
 // ---------------- personagem ----------------
 // p (pose, radianos, 0 = para baixo, + = para a frente): lsh/rsh, lel/rel (relativo), lhip/rhip, lkn/rkn (relativo), lean, hy, tilt, lhand/rhand: 'open' | 'fist'
+// ATENÇÃO: lkn/rkn POSITIVO dobra a canela pra trás (joelho humano). Negativo = joelho ao contrário (parece perna quebrada): nunca usar.
 export function makeToon(o = {}) {
   const C = { seed: Math.random() * 10, skin: 0xf0a25c, shirt: 0xe0a63a, pants: 0x34466e, shoes: 0xf0ece4, hair: 0x2e1e16, height: 1.75, ...o };
   const CW = 1300, CH = 1740, FEET = 1620, HPX = 1300;

@@ -24,13 +24,13 @@ const CATCH = { ...STAND, lsh: -2.3, rsh: -2.3, lel: -.5, rel: -.5 };
 const TAP_BAT = (u) => ({ ...STAND, rsh: .7 + Math.abs(Math.sin(u * 4)) * .25, rel: 1.4, lsh: .6, lel: 1.6, lhand: 'fist', rhand: 'fist' });
 const INHALE_BIG = { ...STAND, hy: 1.2, lsh: .3, rsh: .3, lel: .5, rel: .5, tilt: -.12, lean: -1.5 };
 const DIZZY = (u) => ({ ...STAND, hy: -2, lean: Math.sin(u * 3) * 3, tilt: Math.sin(u * 3.3) * .2, lsh: .3, rsh: .3, lel: .4, rel: .4 });
-const SITBAR = { hy: -18, lhip: 1.4, rhip: 1.3, lkn: -1.4, rkn: -1.3, lsh: .5, rsh: .5, lel: .4, rel: .4, tilt: .2 };
+const SITBAR = { hy: -18, lhip: 1.4, rhip: 1.3, lkn: 1.3, rkn: 1.2, lsh: .5, rsh: .5, lel: .4, rel: .4, tilt: .2 };
 const hideAll = () => { Object.values(T).forEach(t => { t.prop = null; t.hold = null; }); };
 const roma = (t) => { show('roma'); RM.update(t); RM.city.visible = true; RM.camLocal = camera.position.clone().sub(S0V); FR.grade = { ...GR.warm, vig: .42, expo: 1.1, tint: [1.04, .98, .95] }; FR.bloom = .85;
   setLight({ pos: new THREE.Vector3(...wp('roma', [1, 7, -40])), col: '#ffc890', shade: 'rgba(50,30,70,.45)', rim: 1.8, halo: .5 }); camera.far = 2400; camera.updateProjectionMatrix(); hideAll(); };
 // velhinhos e amigas ao fundo do beco (vida) — posições já verificadas
 function alleyBG(u) { const tb = [-2.6, sz - 2.4];
-  [[T.vecchio1, -.66, PI / 2], [T.vecchio2, .66, -PI / 2]].forEach(([t, dx, ry], i) => { putR(t, [tb[0] + dx, 0, tb[1]], ry); t.setPose({ hy: -21, lhip: 1.45, rhip: 1.35, lkn: -1.5, rkn: -1.45, tilt: Math.sin(u * 1.3 + i) * .04 }); t.hold = { l: [14, 50], r: [17, 51] }; t.setFace({ eyes: 'dot', brows: i ? 'angry' : 'up', mouth: 'line' }); });
+  [[T.vecchio1, -.66, PI / 2], [T.vecchio2, .66, -PI / 2]].forEach(([t, dx, ry], i) => { putR(t, [tb[0] + dx, 0, tb[1]], ry); t.setPose({ hy: -21, lhip: 1.45, rhip: 1.35, lkn: 1.4, rkn: 1.35, tilt: Math.sin(u * 1.3 + i) * .04 }); t.hold = { l: [14, 50], r: [17, 51] }; t.setFace({ eyes: 'dot', brows: i ? 'angry' : 'up', mouth: 'line' }); });
   [[T.amiga1, [-2.5, 0, sz - 23.5], 2.2], [T.amiga2, [-1.8, 0, sz - 24.3], -.8]].forEach(([t, p, ry], i) => { putR(t, p, ry); t.setPose({ lsh: .1, rsh: i ? .8 : .1, rel: i ? 1.6 : .2 }); t.setFace({ eyes: 'dot', mouth: Math.sin(u * 7 + i * 2) > 0 ? 'o' : 'smile', mouthSize: .4 }); }); }
 // a cena da porta da enoteca (tarde): Enzo com a caixa, Grandão com o taco, Magrelo encostado
 const DOOR = { E: [-1.0, 0, sz + 1.7], G: [-2.45, 0, sz + .35], M: [-1.85, 0, sz - 1.05], N: [-3.05, 0, sz - .05] };

@@ -44,7 +44,7 @@ const PUNCH = { hy: -4, lean: 6, rsh: 1.55, rel: .05, lsh: .3, lel: 1.8, rhand: 
 const WIND_G = { lean: -2, rsh: -2.4, rel: -.9, lsh: .5, lel: .6, rhand: 'fist', lhand: 'fist', lhip: .3, rhip: -.25, lkn: .2, rkn: .3, tilt: -.1 };
 const SWING_G = { lean: 4, rsh: 1.4, rel: .3, lsh: -.3, lel: .4, rhand: 'fist', lhand: 'fist', lhip: .45, rhip: -.4, lkn: .4, rkn: .2 };
 const HIT_G = { lean: -7, hy: 1, rsh: -2.6, rel: -.4, lsh: -2.2, lel: -.5, lhip: -.3, rhip: .5, lkn: .3, rkn: .6, tilt: -.35 };
-const SIT = { hy: -21, lhip: 1.45, rhip: 1.35, lkn: -1.5, rkn: -1.45, lsh: .45, rsh: .55, lel: .9, rel: .8 };
+const SIT = { hy: -21, lhip: 1.45, rhip: 1.35, lkn: 1.4, rkn: 1.35, lsh: .45, rsh: .55, lel: .9, rel: .8 };
 const KEYS = ['lsh', 'rsh', 'lel', 'rel', 'lhip', 'rhip', 'lkn', 'rkn', 'lean', 'hy', 'tilt'];
 const mixP = (A, B, k) => { const o = { ...(k < .5 ? A : B) }; KEYS.forEach(j => { o[j] = lerp(A[j] ?? 0, B[j] ?? 0, k); }); return o; };
 const seq = (u, keys) => { if (u <= keys[0][0]) return keys[0][1]; for (let i = 0; i < keys.length - 1; i++) { const [t0, A] = keys[i], [t1, B] = keys[i + 1]; if (u < t1) return mixP(A, B, ease(clamp((u - t0) / (t1 - t0)))); } return keys[keys.length - 1][1]; };
@@ -292,7 +292,7 @@ function lifeAlley(u, d, enzoP) {
   const sz = RM.shopZ ?? -6;
   // velhinhos sentados frente a frente na mesa de fora, mãos na toalha segurando as cartas
   const tb = [-2.6, sz - 2.4];
-  [[T.vecchio1, -.66, PI / 2], [T.vecchio2, .66, -PI / 2]].forEach(([t, dx, ry], i) => { putR(t, [tb[0] + dx, 0, tb[1]], ry); t.setPose({ hy: -21, lhip: 1.45, rhip: 1.35, lkn: -1.5, rkn: -1.45, tilt: Math.sin(u * 1.3 + i) * .04 }); t.hold = { l: [14, 50], r: [17, 51] };
+  [[T.vecchio1, -.66, PI / 2], [T.vecchio2, .66, -PI / 2]].forEach(([t, dx, ry], i) => { putR(t, [tb[0] + dx, 0, tb[1]], ry); t.setPose({ hy: -21, lhip: 1.45, rhip: 1.35, lkn: 1.4, rkn: 1.35, tilt: Math.sin(u * 1.3 + i) * .04 }); t.hold = { l: [14, 50], r: [17, 51] };
     t.setFace({ eyes: i ? 'dot' : 'lid', brows: i ? 'angry' : 'up', mouth: Math.sin(u * 2 + i * 2) > .6 ? 'o' : 'line', mouthSize: .5 }); });
   // senhora com sacola andando para o fundo do beco pela direita
   { const k = clamp(u / d), p = [1.95, 0, lerp(sz + 1, sz - 22, k)]; putR(T.signora, p, PI); T.signora.setPose(walkLite(u, 1.0)); T.signora.setFace({ eyes: 'dot', mouth: 'line' }); }
@@ -300,7 +300,7 @@ function lifeAlley(u, d, enzoP) {
   { const k = clamp((u - 8.6) / 1.6), p = [lerp(-2.0, 2.3, k), 0, sz - 4.6]; if (k > 0 && k < 1) { putR(T.bimbo, p, PI / 2); T.bimbo.setPose(runLite(u)); T.bimbo.setFace({ eyes: 'dot', mouth: 'smile' }); } }
   // motoqueiro passando por trás da câmera e seguindo beco adentro
   { const k = clamp((u - 8.8) / 2.6), z = lerp(sz + 14, sz - 30, k); if (k > 0 && k < 1) { VESPA.visible = true; VESPA.position.set(...G.wp('roma', [.95, 0, z])); VESPA.rotation.y = 0; VESPA.wheels.forEach(w => w.rotation.x = u * 20);
-      putR(T.moto, [.95, .45, z + .05], PI); T.moto.setPose({ hy: -24, lhip: 1.4, rhip: 1.4, lkn: -1.2, rkn: -1.2, lean: 1.5 }); T.moto.hold = { l: [22, 53], r: [22, 53] }; T.moto.setFace({ eyes: 'dot', brows: 'neutral', mouth: 'line' }); } }
+      putR(T.moto, [.95, .45, z + .05], PI); T.moto.setPose({ hy: -24, lhip: 1.4, rhip: 1.4, lkn: 1.2, rkn: 1.2, lean: 1.5 }); T.moto.hold = { l: [22, 53], r: [22, 53] }; T.moto.setFace({ eyes: 'dot', brows: 'neutral', mouth: 'line' }); } }
   // garçom na porta da enoteca com a bandeja (mão por baixo, a outra segurando a borda)
   { putR(T.garcom, [-2.55, 0, sz - .4], .9); T.garcom.setPose({ lsh: .1, rsh: .05 }); T.garcom.hold = { l: [9, 62], r: [15, 64] }; T.garcom.setFace({ eyes: 'dot', brows: 'up', mouth: 'smile' }); }
   // casal de turistas vindo pela direita, ela apontando o celular para as casas
