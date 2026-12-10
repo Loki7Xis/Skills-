@@ -3,7 +3,7 @@ img{position:absolute;left:0;top:0} #p{position:absolute;opacity:.55}</style></h
 <script type="module">
 import { svg, VB } from './heroi.mjs';
 const k = 1 / .578, el = document.getElementById('p');
-el.style.left = (727 + VB.x * k) + 'px'; el.style.top = (1890 + VB.y * k) + 'px';
+el.style.left = (732 + VB.x * k) + 'px'; el.style.top = (1890 + VB.y * k) + 'px';
 el.innerHTML = svg({ expr: 'neutro' }).replace(/width="\d+" height="\d+"/, `width="${VB.w * k}" height="${VB.h * k}"`);
 window.ready = true;
 </script></body></html>
