@@ -19,14 +19,14 @@ export function luta({ u, t, d }, ctx) {
   // ---------- 0) a porta estoura; o Grandão entra girando o taco; o Magrelo some na sombra dos barris ----------
   if (u < B.door) { const k = sm(.3, B.door, u);
     ep = [.5, 0, .9]; eP = { ...STAND, hy: -.5 }; eF = { eyes: 'wide', brows: 'sad', mouth: 'o', mouthSize: .4 };
-    gp = [lerp(4.4, 2.6, k), 0, lerp(-1.2, -.6, k)]; gP = { ...P.walkLite(u, .8), rsh: -1.6 + Math.sin(u * 9) * .8, rel: -.6 }; mp = (() => { const x = lerp(5.8, 3.0, sm(.7, B.door, u)); return [x, 0, lerp(-1.2, -1.65, clamp((4.9 - x) / 1.9))]; })(); mP = P.walkLite(u + .4, .8);
+    gp = [lerp(4.4, 2.6, k), 0, lerp(-1.2, -.6, k)]; gP = { ...P.walkLite(u, .8), rsh: -1.6 + Math.sin(u * 9) * .8, rel: -.6 }; mp = (() => { const x = lerp(4.7, 3.0, sm(.5, B.door, u)); return [x, 0, lerp(-1.2, -1.65, clamp((4.7 - x) / 1.7))]; })(); mP = P.walkLite(u + .4, .8);
     K.door.rotation.y = -sm(.1, .35, u) * 1.6; camF = () => cam(ON, [-1.4, 1.5, 3.4], [1.8, 1.3, -.3], { fov: 44, ap: .0018 });
     if (u > .15 && u < .9) FR.ov.push(() => onoma('BLAM!', W * .62, H * .3, t - u + .15, { size: 170, rot: -.12, c1: '#ffffff', c2: '#ff8a3a' })); FR.shake = .05 * decay(u, .15, 6); }
   // ---------- 1) COMBO EM PÂNICO: visão de túnel; escapa de dois golpes por sorte, o terceiro pega no ombro ----------
   else if (u < B.c1) { const v = u - B.door;
     ep = [lerp(.5, -.1, sm(0, 4.5, v)), 0, lerp(.9, 1.3, sm(0, 4.5, v))]; gp = [lerp(2.6, 1.0, sm(0, 4.5, v)), 0, lerp(-.6, .75, sm(0, 4.5, v))]; mp = [3.0, 0, -1.65]; mP = { ...STAND, lsh: .3, rsh: .2, tilt: .1 }; mF = { eyes: 'dot', brows: 'oneup', mouth: 'smile' };
     gP = seq(v, [[0, WIND_G], [.7, SWING_G], [1.3, WIND_G], [2.3, SWING_G], [3.0, WIND_G], [4.3, SWING_G], [5.5, SWING_G]]);
-    eP = seq(v, [[0, { ...STAND, hy: -1, lsh: .6, rsh: .6, lel: 1.2, rel: 1.2 }], [.6, { ...STAND, lean: -6, hy: -2, lsh: 1.5, rsh: 1.3, lel: .4, rel: .4, tilt: -.3 }], [1.6, { ...STAND, hy: -1 }], [2.2, { ...DUCK, lean: -3, tilt: .4 }], [3.2, { ...STAND, hy: -1, lsh: .7, rsh: .7, lel: 1.3, rel: 1.3 }], [4.35, P.HIT_G], [5.2, { hy: -36, lhip: 1.45, rhip: 1.15, lkn: -.35, rkn: -.8, lsh: -.5, rsh: -.6, lel: .2, rel: .2, lean: -3, tilt: .1 }]]);
+    eP = seq(v, [[0, { ...STAND, hy: -1, lsh: .6, rsh: .6, lel: 1.2, rel: 1.2 }], [.6, { ...STAND, lean: -6, hy: -2, lsh: 1.5, rsh: 1.3, lel: .4, rel: .4, tilt: -.3 }], [1.6, { ...STAND, hy: -1 }], [2.2, { ...DUCK, lean: -3, tilt: .4 }], [3.2, { ...STAND, hy: -1, lsh: .7, rsh: .7, lel: 1.3, rel: 1.3 }], [4.35, P.HIT_G], [5.2, { hy: -36, lhip: 1.62, rhip: 2.15, lkn: -.08, rkn: -1.3, lsh: -.5, rsh: -.6, lel: .2, rel: .2, lean: -3, tilt: .1 }]]);
     eF = { eyes: v > 4.3 && v < 5 ? 'closed' : 'wide', brows: 'sad', mouth: 'o', mouthSize: v > 4.3 ? 1 : .6 };
     tunnel(.85 - .05 * Math.sin(v * 9)); IG.heartbeat(FR, ov, W, H, v, 2.4);
     if (v > 4.3) FR.contact = ['enzo', 'grandao'];
@@ -37,7 +37,7 @@ export function luta({ u, t, d }, ctx) {
   // ---------- 2) NO CHÃO ELE RESPIRA: o quadrado dourado nos olhos, o som volta, a visão abre ----------
   else if (u < B.br) { const v = u - B.c1, k = sm(.3, 3.0, v);
     ep = [-.1, 0, 1.3]; gp = [1.0, 0, .75]; mp = [3.0, 0, -1.65]; gP = { ...STAND, rsh: .4, rel: .8, lean: -1 }; gF = { eyes: 'dot', brows: 'oneup', mouth: 'smile' }; mP = STAND;
-    eP = mixP({ hy: -36, lhip: 1.45, rhip: 1.15, lkn: -.35, rkn: -.8, lsh: -.5, rsh: -.6, lel: .2, rel: .2, lean: -3, tilt: .1 }, { hy: -36, lhip: 1.4, rhip: 1.25, lkn: -.5, rkn: -.9, lsh: .3, rsh: .3, lel: .5, rel: .5, lean: 0, tilt: -.05 }, k);
+    eP = mixP({ hy: -36, lhip: 1.62, rhip: 2.15, lkn: -.08, rkn: -1.3, lsh: -.5, rsh: -.6, lel: .2, rel: .2, lean: -3, tilt: .1 }, { hy: -36, lhip: 1.62, rhip: 2.15, lkn: -.08, rkn: -1.3, lsh: .3, rsh: .3, lel: .5, rel: .5, lean: 0, tilt: -.05 }, k);
     eF = { eyes: v < 1.6 ? 'closed' : 'lid', lid: .3, brows: v < 1.6 ? 'sad' : 'angry', mouth: v < 1.6 ? 'o' : 'line', mouthSize: .35 };
     tunnel(.85 * (1 - k)); camF = () => { const hp = T.enzo.joint('head'); cam(ON, [hp.x - 5200 + .5, hp.y + .05, hp.z + 1.25], [hp.x - 5200, hp.y - .02, hp.z], { fov: 32, ap: .006 }); FR.maxblur = .016; };
     breathSquare(E, clamp(v * 1.5, 0, 4), 1); ondaArms(E, sm(2.2, 3.2, v), t); }
@@ -49,12 +49,12 @@ export function luta({ u, t, d }, ctx) {
     const M0 = [-3.0, 0, .7], M1 = [-.95, 0, 1.05], M2 = [.6, 0, .75], M3 = [-.6, 0, 1.85];
     mp = v < .8 ? M0 : v < 1.7 ? [lerp(M0[0], M1[0], sm(.8, 1.6, v)), 0, lerp(M0[2], M1[2], sm(.8, 1.6, v))] : v < kick + .5 ? [lerp(M1[0], M2[0], sm(2.6, 3.9, v)), 0, lerp(M1[2], M2[2], sm(2.6, 3.9, v))] : [lerp(M2[0], M3[0], easeOut(sm(kick + .5, kick + 1.3, v))), 0, lerp(M2[2], M3[2], sm(kick + .5, kick + 1.3, v))];
     const rk = sm(kick, kick + 1.3, v), rbx = lerp(1.65, -1.6, rk); S.rollBarrel.position.set(rbx, .62, lerp(-.15, 2.3, rk)); S.rollBarrel.rotation.set(0, PI / 2 + rk * .15, 0); S.rollBarrel.children[0].rotation.x = rk * 5;
-    mP = v < .8 ? STAND : v < kick + .5 ? seq(v, [[.8, P.walkLite(v, 1.1)], [1.5, WIND_G], [1.85, SWING_G], [2.6, P.walkLite(v, 1.1)], [3.9, { ...GUARD, lean: 2 }]]) : seq(v, [[kick + .5, HIT_G], [kick + 1.3, { hy: -38, lhip: 1.5, rhip: 1.4, lkn: -.3, rkn: -.2, lsh: .6, rsh: .5, lel: .6, rel: .5, tilt: .3, lean: -2 }]]);
+    mP = v < .8 ? STAND : v < kick + .5 ? seq(v, [[.8, P.walkLite(v, 1.1)], [1.5, WIND_G], [1.85, SWING_G], [2.6, P.walkLite(v, 1.1)], [3.9, { ...GUARD, lean: 2 }]]) : seq(v, [[kick + .5, HIT_G], [kick + 1.3, { hy: -38, lhip: 1.62, rhip: 2.15, lkn: -.08, rkn: -1.3, lsh: .6, rsh: .5, lel: .6, rel: .5, tilt: .3, lean: -2 }]]);
     mF = { eyes: v > kick + .5 ? 'closed' : 'dot', brows: v > kick + .5 ? 'sad' : 'angry', mouth: 'o', mouthSize: .7, hurt: v > kick + .5 };
     // Grandão espera perto da porta, depois ataca pelas costas; o Enzo abaixa e o taco estoura as garrafas do balcão
     const G0 = [2.7, 0, -1.25], G1 = [2.4, 0, -.55]; gp = v < 6 ? G0 : [lerp(G0[0], G1[0], sm(6, 7, v)), 0, lerp(G0[2], G1[2], sm(6, 7, v))];
     gP = v < 6 ? { ...STAND, rsh: .4, rel: .8, tilt: Math.sin(v * 2) * .05 } : seq(v, [[6.0, P.walkLite(v, 1)], [7.0, WIND_G], [7.7, SWING_G], [8.8, { ...SWING_G, lean: 8 }]]); gF = { eyes: 'dot', brows: 'angry', mouth: v > 6 ? 'o' : 'smile', mouthSize: .6 };
-    eP = seq(v, [[0, { hy: -36, lhip: 1.4, rhip: 1.25, lkn: -.5, rkn: -.9, lsh: .3, rsh: .3, lel: .5, rel: .5, lean: 0, tilt: -.05 }], [.6, GUARD], [1.6, GUARD], [1.85, { ...DUCK, lean: 7, tilt: .3 }], [2.3, GUARD], [3.0, { hy: -14, lean: 10, lhip: .9, rhip: -.4, lkn: 1.4, rkn: .9, lsh: 1.6, rsh: 1.6, lel: .3, rel: .3, tilt: .5 }], [3.9, GUARD], [kick, { ...GUARD, lhip: -1.1, lkn: .1, lean: -4, hy: -2 }], [kick + .5, GUARD], [7.4, GUARD], [7.65, { ...DUCK, hy: -14, lean: 9 }], [8.4, DUCK], [9.2, GUARD]]);
+    eP = seq(v, [[0, { hy: -36, lhip: 1.62, rhip: 2.15, lkn: -.08, rkn: -1.3, lsh: .3, rsh: .3, lel: .5, rel: .5, lean: 0, tilt: -.05 }], [.6, GUARD], [1.6, GUARD], [1.85, { ...DUCK, lean: 7, tilt: .3 }], [2.3, GUARD], [3.0, { hy: -14, lean: 10, lhip: .9, rhip: -.4, lkn: 1.4, rkn: .9, lsh: 1.6, rsh: 1.6, lel: .3, rel: .3, tilt: .5 }], [3.9, GUARD], [kick, { ...GUARD, lhip: -1.1, lkn: .1, lean: -4, hy: -2 }], [kick + .5, GUARD], [7.4, GUARD], [7.65, { ...DUCK, hy: -14, lean: 9 }], [8.4, DUCK], [9.2, GUARD]]);
     if (v > 2.9 && v < 3.8) E.g.position.y = .6 * Math.sin(sm(2.9, 3.8, v) * PI);
     eF = { eyes: 'lid', lid: .3, brows: 'angry', mouth: v > kick && v < kick + .4 ? 'o' : 'line', mouthSize: .6 };
     if (v > 1.6 && v < 2.3) FR.contact = ['enzo', 'magrelo']; if (v > 7.4 && v < 8.6) FR.contact = ['enzo', 'grandao'];
@@ -67,7 +67,7 @@ export function luta({ u, t, d }, ctx) {
     if (v > 7.95) { K.shatter(v - 7.95); if (v < 8.7) FR.ov.push(() => onoma('CRASH!', W * .6, H * .22, t - u + B.br + 7.95, { size: 160, rot: .08, c1: '#ffffff', c2: '#9fd0ff' })); } }
   // ---------- 4) MALANDRAGEM: amarra duas garrafas vazias no cinto do Grandão; ele gira e as garrafas batem nele ----------
   else if (u < B.c3) { const v = u - B.c2;
-    mp = [-.6, 0, 1.85]; mP = { hy: -38, lhip: 1.5, rhip: 1.4, lkn: -.3, rkn: -.2, lsh: .6, rsh: .5, lel: .6, rel: .5, tilt: .3, lean: -2 }; mF = { eyes: 'closed', brows: 'sad', mouth: 'o', mouthSize: .5, hurt: true };
+    mp = [-.6, 0, 1.85]; mP = { hy: -38, lhip: 1.62, rhip: 2.15, lkn: -.08, rkn: -1.3, lsh: .6, rsh: .5, lel: .6, rel: .5, tilt: .3, lean: -2 }; mF = { eyes: 'closed', brows: 'sad', mouth: 'o', mouthSize: .5, hurt: true };
     const orbit = sm(.4, 2.0, v), oa = lerp(PI * .5, PI * 1.6, orbit); gp = [1.9, 0, -.1]; ep = v < 2.4 ? [gp[0] + Math.cos(oa) * .75, 0, gp[2] + Math.sin(oa) * .75] : [lerp(gp[0] + Math.cos(oa) * .75, .4, sm(2.4, 3.0, v)), 0, lerp(gp[2] + Math.sin(oa) * .75, .6, sm(2.4, 3.0, v))];
     eP = v < 2.4 ? { ...DUCK, lsh: 1.4, rsh: 1.2, lel: .9, rel: .9, hy: -12 } : seq(v, [[2.4, P.walkLite(v, 1.2)], [3.2, GUARD], [5.5, { ...GUARD, lean: -2, tilt: -.15 }]]); eF = { eyes: 'lid', lid: .3, brows: 'oneup', mouth: 'smile' };
     const spin = v > 2.6 ? (v - 2.6) * 5 : 0; gP = v < 2.6 ? { ...STAND, rsh: .4, rel: .8, tilt: Math.sin(v * 3) * .1 } : { ...SWING_G, lean: Math.sin(v * 7) * 6, lhip: .4 + Math.sin(v * 9) * .4, rhip: -.4 - Math.sin(v * 9) * .4, tilt: Math.sin(v * 5) * .25 };
@@ -80,10 +80,10 @@ export function luta({ u, t, d }, ctx) {
     ondaArms(E, .7, t); }
   // ---------- 5) GOLPE FINAL: o Grandão avança, o Enzo espera o último instante, abaixa e usa o embalo dele ----------
   else { const v = u - B.c3, hit = 2.2;
-    mp = [-.6, 0, 1.85]; mP = { hy: -38, lhip: 1.5, rhip: 1.4, lkn: -.3, rkn: -.2, lsh: .6, rsh: .5, lel: .6, rel: .5, tilt: .3, lean: -2 }; mF = { eyes: 'closed', brows: 'sad', mouth: 'o', mouthSize: .5, hurt: true };
+    mp = [-.6, 0, 1.85]; mP = { hy: -38, lhip: 1.62, rhip: 2.15, lkn: -.08, rkn: -1.3, lsh: .6, rsh: .5, lel: .6, rel: .5, tilt: .3, lean: -2 }; mF = { eyes: 'closed', brows: 'sad', mouth: 'o', mouthSize: .5, hurt: true };
     ep = [.4, 0, .6]; const charge = sm(.4, hit, v), fly = sm(hit, hit + .9, v);
     gp = v < hit ? [lerp(1.9, .85, charge), 0, lerp(-.1, .45, charge)] : [lerp(.85, -2.95, easeOut(fly)), Math.sin(fly * PI) * .9, lerp(.45, .2, fly)];
-    gP = v < hit ? seq(v, [[0, WIND_G], [.6, { ...WIND_G, lean: 6 }], [hit, { ...SWING_G, lean: 10 }]]) : seq(v, [[hit, { lean: -12, hy: 4, lsh: -2.8, rsh: -2.6, lel: -.2, rel: -.2, lhip: -1.2, rhip: -.9, lkn: .4, rkn: .6, tilt: -.6 }], [hit + 1.0, { hy: -38, lhip: 1.5, rhip: 1.6, lkn: -.4, rkn: -.3, lsh: .5, rsh: .7, lel: .6, rel: .4, tilt: -.3 }]]);
+    gP = v < hit ? seq(v, [[0, WIND_G], [.6, { ...WIND_G, lean: 6 }], [hit, { ...SWING_G, lean: 10 }]]) : seq(v, [[hit, { lean: -12, hy: 4, lsh: -2.8, rsh: -2.6, lel: -.2, rel: -.2, lhip: -1.2, rhip: -.9, lkn: .4, rkn: .6, tilt: -.6 }], [hit + 1.0, { hy: -38, lhip: 2.15, rhip: 1.62, lkn: -1.3, rkn: -.08, lsh: .5, rsh: .7, lel: .6, rel: .4, tilt: -.3 }]]);
     gF = { eyes: v > hit ? 'closed' : 'wide', brows: v > hit ? 'sad' : 'angry', mouth: 'o', mouthSize: 1, hurt: v > hit };
     eP = seq(v, [[0, GUARD], [hit - .25, GUARD], [hit - .05, { ...DUCK, hy: -16, lean: 6 }], [hit + .3, { hy: -10, lean: -9, lsh: -2.2, rsh: -2.0, lel: -.6, rel: -.6, lhip: -.6, rhip: .5, lkn: .6, rkn: .3, tilt: -.25 }], [hit + 1.3, GUARD], [6, { ...GUARD, hy: -2 }]]);
     eF = { eyes: 'lid', lid: .3, brows: 'angry', mouth: v > hit - .1 && v < hit + .6 ? 'o' : 'line', mouthSize: .8 };
