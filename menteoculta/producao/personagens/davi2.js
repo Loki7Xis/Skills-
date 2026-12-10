@@ -105,84 +105,83 @@ function faceSVG(cx, cy, R, E, k) {
   return s;
 }
 
-// ---------------------------------------------------------------- corpo
+// ---------------------------------------------------------------- corpo (medidas relativas à largura da cabeça, Hw=240)
 function davi({ view = 'front', outfit = 'casa', expr = 'neutro', pose = {} } = {}) {
   const O = OUTFITS[outfit], k = { front: 0, tq: 1, side: 2 }[view];
-  const cx = 300, R = 118, hy = 306;
-  const tw = [212, 182, 118][k], tTop = 432, tBot = 832;            // tronco (camiseta)
-  const sw = [212, 184, 120][k], sBot = O.shorts ? 1057 : 900;       // short / quadril
-  const legW = 62, armW = 52, L1 = 238, L2 = 222;
+  const f = [1, .86, .5][k];                       // achatamento lateral por vista
+  const cx = 300, R = 120, hy = 309;
+  const tTop = 432, tBot = 836;
   const tx = cx + [0, 6, 10][k];
-  let back = '', mid = '', front = '';
+  const shW = 232 * f, hemW = 216 * f;              // ombro (sem manga) e barra
+  const sBot = O.shorts ? 1062 : 900, shTop = 214 * f, shBot = 226 * f;
+  const legW = 58, armW = 43, L1 = 214, L2 = 196;
   // ---- pernas + pés
-  const legXs = k === 0 ? [tx - 52, tx + 52] : k === 1 ? [tx - 40, tx + 44] : [tx - 6, tx + 14];
+  const legXs = k === 0 ? [tx - 56, tx + 56] : k === 1 ? [tx - 44, tx + 46] : [tx - 6, tx + 16];
   const legs = legXs.map((x, i) => {
     const swing = (pose.walk || 0) * (i ? 1 : -1);
-    const top = [x, sBot - 40], foot = [x + swing * 70, 1338];
+    const top = [x, sBot - 60], foot = [x + swing * 70, 1338];
     let s = seg(top, foot, legW, O.shorts ? SK.f : O.pants, O.shorts ? SK.ln : O.pantsLn);
     if (O.shoe) {
-      const fx = foot[0] + [0, 14, 26][k];
-      s += `<path d="M${fx - 44},${foot[1] - 6} Q${fx - 44},${foot[1] - 26} ${fx - 18},${foot[1] - 26} L${fx + 26},${foot[1] - 22} Q${fx + 50 + k * 8},${foot[1] - 12} ${fx + 48 + k * 8},${foot[1] + 30} L${fx - 44},${foot[1] + 30} Z" fill="${O.shoe}" stroke="${O.shoeLn}" stroke-width="${LW}" stroke-linejoin="round"/>
-        <rect x="${fx - 46}" y="${foot[1] + 26}" width="${96 + k * 8}" height="14" rx="7" fill="${O.sole}"/>`;
+      const fx = foot[0] + [0, 12, 24][k];
+      s += `<path d="M${fx - 38},${foot[1] - 4} Q${fx - 38},${foot[1] - 24} ${fx - 14},${foot[1] - 24} L${fx + 22},${foot[1] - 20} Q${fx + 44 + k * 8},${foot[1] - 10} ${fx + 42 + k * 8},${foot[1] + 28} L${fx - 38},${foot[1] + 28} Z" fill="${O.shoe}" stroke="${O.shoeLn}" stroke-width="${LW}" stroke-linejoin="round"/>
+        <rect x="${fx - 40}" y="${foot[1] + 24}" width="${84 + k * 8}" height="13" rx="6" fill="${O.sole}"/>`;
     } else {
-      const fx = foot[0] + [0, 12, 26][k];
-      s += `<path d="M${fx - 38},${foot[1] + 8} Q${fx - 40},${foot[1] - 30} ${fx},${foot[1] - 30} Q${fx + 40 + k * 10},${foot[1] - 30} ${fx + 40 + k * 12},${foot[1] + 18} Q${fx + 40},${foot[1] + 52} ${fx},${foot[1] + 52} Q${fx - 38},${foot[1] + 52} ${fx - 38},${foot[1] + 8} Z" fill="${SK.f}" stroke="${SK.ln}" stroke-width="${LW}"/>
-        <path d="M${fx - 14},${foot[1] + 34} v12 M${fx},${foot[1] + 36} v13 M${fx + 14},${foot[1] + 34} v12 M${fx + 26},${foot[1] + 30} v11" stroke="${SK.ln}" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>`;
+      const fx = foot[0] + [0, 10, 24][k];
+      s += `<path d="M${fx - 33},${foot[1] + 8} Q${fx - 35},${foot[1] - 28} ${fx},${foot[1] - 28} Q${fx + 35 + k * 10},${foot[1] - 28} ${fx + 35 + k * 12},${foot[1] + 16} Q${fx + 35},${foot[1] + 50} ${fx},${foot[1] + 50} Q${fx - 33},${foot[1] + 50} ${fx - 33},${foot[1] + 8} Z" fill="${SK.f}" stroke="${SK.ln}" stroke-width="${LW}"/>
+        <path d="M${fx - 13},${foot[1] + 33} v11 M${fx},${foot[1] + 35} v12 M${fx + 13},${foot[1] + 33} v11 M${fx + 24},${foot[1] + 29} v10" stroke="${SK.ln}" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>`;
     }
     return s;
   });
-  // ---- short / calça: retângulo com duas bocas de perna e vão no meio
-  const sL = tx - sw / 2, sR = tx + sw / 2;
-  const gap = O.shorts ? 10 : 0, crotch = O.shorts ? sBot - 70 : sBot - 40;
-  const shorts = O.shorts
-    ? `<path d="M${sL},${tBot - 30} H${sR} L${sR + 4},${sBot} H${tx + gap / 2} L${tx},${crotch} L${tx - gap / 2},${sBot} H${sL - 4} Z" fill="${O.pants}" stroke="${O.pantsLn}" stroke-width="${LW}" stroke-linejoin="round"/>
-       <path d="M${tx},${tBot + 10} V${tBot + 80}" stroke="${O.pantsLn}" stroke-width="3" opacity=".8"/><path d="M${sL},${tBot - 30} H${sR} L${sR + 4},${sBot} H${tx + gap / 2} L${tx},${crotch} L${tx - gap / 2},${sBot} H${sL - 4} Z" fill="url(#weave)"/>`
-    : `<path d="M${sL},${tBot - 30} H${sR} L${sR + 2},${sBot} H${sL - 2} Z" fill="${O.pants}" stroke="${O.pantsLn}" stroke-width="${LW}"/>`;
-  // ---- braços (ombro → mão)
-  const shY = tTop + 40;
+  // ---- short em "A" (boca larga, perna fina solta dentro) / calça reta
+  const yT = tBot - 26;
+  const shortsPath = O.shorts
+    ? `M${tx - shTop / 2},${yT} H${tx + shTop / 2} L${tx + shBot / 2 + 8 * f},${sBot} H${tx + 7 * f} L${tx},${sBot - 62} L${tx - 7 * f},${sBot} H${tx - shBot / 2 - 8 * f} Z`
+    : `M${tx - shTop / 2},${yT} H${tx + shTop / 2} L${tx + shTop / 2 + 2},${sBot} H${tx - shTop / 2 - 2} Z`;
+  const shorts = `<path d="${shortsPath}" fill="${O.pants}" stroke="${O.pantsLn}" stroke-width="${LW}" stroke-linejoin="round"/><path d="${shortsPath}" fill="url(#weave)"/>` +
+    (O.shorts && k < 2 ? `<path d="M${tx},${tBot + 6} V${tBot + 74}" stroke="${O.pantsLn}" stroke-width="3" opacity=".8"/>` : '');
+  // ---- braços: saem de dentro da manga
+  const shY = tTop + 66;
   const armCol = O.longSleeve ? O.shirt : SK.f, armLn = O.longSleeve ? O.shirtLn : SK.ln;
   const arms = [-1, 1].map(sd => {
-    const shx = k === 2 ? tx - 4 : tx + sd * (tw / 2 - 6) + (k === 1 && sd < 0 ? 8 : 0);
+    const shx = k === 2 ? tx - 2 : tx + sd * (shW / 2 + 14 * f) + (k === 1 && sd < 0 ? 10 : 0);
     const [a1, a2] = pose.arms?.[sd < 0 ? 0 : 1] ?? [sd * 7, 0];
     const A = arm([shx, shY], a1, a2, L1, L2, armW, armCol, armLn, sd);
     let s = A.svg;
-    if (O.longSleeve) { // punho da jaqueta
+    if (O.longSleeve) {
       const r2 = (a1 + a2) * Math.PI / 180; const cxw = A.wr[0] - Math.sin(r2) * 6, cyw = A.wr[1] - Math.cos(r2) * 6;
-      s = s.replace('<g transform', `<g transform="translate(${cxw},${cyw}) rotate(${-(a1 + a2)})"><rect x="-29" y="-16" width="58" height="18" rx="4" fill="${O.shirt}" stroke="${O.shirtLn}" stroke-width="${LW}"/></g><g transform`);
+      s = s.replace('<g transform', `<g transform="translate(${cxw},${cyw}) rotate(${-(a1 + a2)})"><rect x="-25" y="-15" width="50" height="17" rx="4" fill="${O.shirt}" stroke="${O.shirtLn}" stroke-width="${LW}"/></g><g transform`);
     }
-    // manga curta: trapézio preso no ombro, gira com o braço
-    const sleeve = `<g transform="translate(${shx},${shY}) rotate(${-a1})">
-        <path d="M${-sd * 46},-40 Q${sd * 14},-52 ${sd * 38},-14 L${sd * 40},92 L${-sd * 30},98 Z" fill="${O.shirt}" stroke="${O.shirtLn}" stroke-width="${LW}" stroke-linejoin="round"/>
-        <path d="M${-sd * 46},-40 Q${sd * 14},-52 ${sd * 38},-14 L${sd * 40},92 L${-sd * 30},98 Z" fill="url(#weave)"/></g>`;
-    return { s, sleeve: O.longSleeve ? '' : sleeve, sd, shx };
+    // manga bufante: ombro redondo pra fora; a borda de dentro é a costura em arco
+    const w = shW / 2 + 10 * f, sw = (k === 2 ? 36 : 40), sh = 140;
+    const outer = `M${-sd * (w - 44 * f)},${-shY + tTop + 2} Q${sd * (sw * .2)},${-shY + tTop - 8} ${sd * sw},${-shY + tTop + 52} L${sd * (sw - 2)},${-shY + tTop + sh} L${-sd * (26 * f)},${-shY + tTop + sh + 6}`;
+    const inner = ` Q${-sd * (w - 4 * f)},${-shY + tTop + 70} ${-sd * (w - 44 * f)},${-shY + tTop + 2} Z`;
+    const rotS = Math.max(-40, Math.min(150, a1 * sd)) * sd * .85;
+    const sleeve = O.longSleeve ? '' : `<g transform="translate(${shx},${shY}) rotate(${-rotS})">
+      <path d="${outer}${inner}" fill="${O.shirt}" stroke="${O.shirtLn}" stroke-width="${LW}" stroke-linejoin="round"/><path d="${outer}${inner}" fill="url(#weave)"/>
+      <path d="M${-sd * (26 * f)},${-shY + tTop + sh + 6}${inner.replace(' Z', '')}" fill="none" stroke="${O.seam}" stroke-width="6" stroke-linecap="round"/></g>`;
+    return { s, sleeve, sd };
   });
-  // ---- tronco (camiseta): retângulo de ombros arredondados
-  const tL = tx - tw / 2, tR = tx + tw / 2;
-  let torso = `<path d="M${tL},${tTop + 46} Q${tL},${tTop} ${tL + 46},${tTop} H${tR - 46} Q${tR},${tTop} ${tR},${tTop + 46} V${tBot} H${tL} Z" fill="${O.shirt}" stroke="${O.shirtLn}" stroke-width="${LW}" stroke-linejoin="round"/>
-    <path d="M${tL},${tTop + 46} Q${tL},${tTop} ${tL + 46},${tTop} H${tR - 46} Q${tR},${tTop} ${tR},${tTop + 46} V${tBot} H${tL} Z" fill="url(#weave)"/>`;
+  // ---- tronco: trapézio, ombros largos e arredondados, barra mais estreita
+  const torsoD = `M${tx - shW / 2},${tTop + 44} Q${tx - shW / 2 + 2},${tTop} ${tx - shW / 2 + 46},${tTop} H${tx + shW / 2 - 46} Q${tx + shW / 2 - 2},${tTop} ${tx + shW / 2},${tTop + 44} L${tx + hemW / 2},${tBot} H${tx - hemW / 2} Z`;
+  let torso = `<path d="${torsoD}" fill="${O.shirt}" stroke="${O.shirtLn}" stroke-width="${LW}" stroke-linejoin="round"/><path d="${torsoD}" fill="url(#weave)"/>
+    <path d="M${tx + hemW / 2 - 34 * f},${tTop + 120} L${tx + hemW / 2 - 26 * f},${tBot - 4}" stroke="${O.shirtLn}" stroke-width="22" opacity=".18" stroke-linecap="round"/>`;
   if (outfit === 'moto' && k < 2) {
     const ix = tx + (k ? 14 : 0);
-    torso += `<path d="M${ix - 34},${tTop + 4} H${ix + 34} V${tBot} H${ix - 34} Z" fill="${O.inner}" stroke="#b7afa6" stroke-width="${LW}"/>
-      <path d="M${ix - 34},${tTop + 4} V${tBot} M${ix + 34},${tTop + 4} V${tBot}" stroke="${O.seam}" stroke-width="5"/>`;
+    torso += `<path d="M${ix - 32},${tTop + 4} H${ix + 32} L${ix + 28},${tBot} H${ix - 28} Z" fill="${O.inner}" stroke="#b7afa6" stroke-width="${LW}"/>
+      <path d="M${ix - 32},${tTop + 4} L${ix - 28},${tBot} M${ix + 32},${tTop + 4} L${ix + 28},${tBot}" stroke="${O.seam}" stroke-width="5"/>`;
   }
-  // costuras dos ombros (arco grosso) e gola
-  if (k < 2 && !O.longSleeve) [-1, 1].forEach(sd => { if (k === 1 && sd < 0) return; const e = tx + sd * tw / 2; torso += `<path d="M${e - sd * 16},${tTop + 2} Q${e - sd * 92},${tTop + 58} ${e - sd * 6},${tTop + 128}" fill="none" stroke="${O.seam}" stroke-width="6" stroke-linecap="round"/>`; });
-  const nk = tx + [0, 16, 30][k];
-  // texto do @
   if (k < 2) torso += outfit === 'moto'
-    ? `<text x="${tx + (k ? 14 : 0)}" y="${tTop + 150}" font-family="RC" font-weight="800" font-size="17" fill="${O.text}" text-anchor="middle">@menteoculta</text>`
-    : `<text x="${tx + (k ? 14 : 0)}" y="${tTop + 160}" font-family="RC" font-weight="800" font-size="${k ? 30 : 34}" fill="${O.text}" text-anchor="middle" opacity=".88">@menteoculta</text>`;
-  if (k === 2 && outfit === 'moto') torso += `<rect x="${tx - 118}" y="${tTop + 20}" width="66" height="290" rx="18" fill="#F2C21B" stroke="#b28c10" stroke-width="${LW}"/>`;
-  // ---- pescoço + gola
-  const neckW = R * .62;
-  const neck = `<path d="M${nk - neckW / 2},${hy + R * .8} V${tTop + 16} H${nk + neckW / 2} V${hy + R * .8} Z" fill="${SK.f}" stroke="${SK.ln}" stroke-width="${LW}"/>
-    <path d="M${nk - neckW / 2},${hy + R * .98} Q${nk},${hy + R * 1.08} ${nk + neckW / 2},${hy + R * .98}" fill="none" stroke="${SK.sh}" stroke-width="10" opacity=".55"/>`;
-  const collar = k < 2 ? `<path d="M${nk - neckW / 2 - 12},${tTop + 3} Q${nk},${tTop + 36} ${nk + neckW / 2 + 12},${tTop + 3}" fill="none" stroke="${O.seam}" stroke-width="7" stroke-linecap="round"/>` : '';
+    ? `<text x="${tx + (k ? 14 : 0)}" y="${tTop + 150}" font-family="RC" font-weight="800" font-size="15" fill="${O.text}" text-anchor="middle">@menteoculta</text>`
+    : `<text x="${tx + (k ? 12 : 0)}" y="${tTop + 172}" font-family="RC" font-weight="800" font-size="${k ? 28 : 32}" fill="${O.text}" text-anchor="middle" opacity=".88">@menteoculta</text>`;
+  if (k === 2 && outfit === 'moto') torso += `<rect x="${tx - 112}" y="${tTop + 20}" width="62" height="290" rx="18" fill="#F2C21B" stroke="#b28c10" stroke-width="${LW}"/>`;
+  // ---- pescoço curto + gola
+  const nk = tx + [0, 16, 30][k], neckW = R * .6;
+  const neck = `<path d="M${nk - neckW / 2},${hy + R * .8} V${tTop + 14} H${nk + neckW / 2} V${hy + R * .8} Z" fill="${SK.f}" stroke="${SK.ln}" stroke-width="${LW}"/>`;
+  const collar = k < 2 ? `<path d="M${nk - neckW / 2 - 12},${tTop + 2} Q${nk},${tTop + 34} ${nk + neckW / 2 + 12},${tTop + 2}" fill="none" stroke="${O.seam}" stroke-width="7" stroke-linecap="round"/>` : '';
   const head = headSVG(cx + [0, 8, 20][k], hy, R, expr, view);
-  const ground = `<ellipse cx="${tx + 10}" cy="1388" rx="170" ry="20" fill="#000" opacity=".2" filter="url(#blur)"/>`;
-  // ---- ordem de desenho
-  if (k === 0) return ground + legs.join('') + shorts + arms.map(a => a.s + a.sleeve).join('') + neck + torso + collar + head;
-  if (k === 1) return ground + arms[0].s + arms[0].sleeve + legs.join('') + shorts + arms[1].s + arms[1].sleeve + neck + torso + collar + head;
+  const ground = `<ellipse cx="${tx + 10}" cy="1388" rx="160" ry="20" fill="#000" opacity=".2" filter="url(#blur)"/>`;
+  if (k === 0) return ground + legs.join('') + shorts + arms.map(a => a.s).join('') + neck + torso + collar + arms.map(a => a.sleeve).join('') + head;
+  if (k === 1) return ground + arms[0].s + arms[0].sleeve + legs.join('') + shorts + arms[1].s + neck + torso + collar + arms[1].sleeve + head;
   return ground + arms[0].s + legs[0] + legs[1] + shorts + neck + torso + head + arms[1].s + arms[1].sleeve;
 }
 

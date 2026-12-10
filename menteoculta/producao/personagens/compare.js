@@ -14,7 +14,7 @@ body{margin:0;background:#2a2622;font-family:RC;color:#fff}.r{display:flex;gap:2
  <div class="c bg">${svg(davi({ expr: 'neutro' }), 470, 900, '60 380 480 1030')}<br>Davi v2</div>
 </div>
 <div class="r">
- <div class="c"><img src="data:image/png;base64,${b64(A + 'c_face.png')}" height="560"><br>referência</div>
+ <div class="c"><img src="data:image/png;base64,${b64(A + 'r_green.png')}" height="560"><br>referência</div>
  <div class="c bg">${svg(davi({ expr: 'susto', pose: { arms: [[-6, 0], [6, 0]] } }), 490, 560, '110 140 380 440')}<br>Davi v2</div>
  <div class="c bg">${svg(davi({ view: 'tq', expr: 'neutro' }), 300, 560, '60 120 480 1300')}<br>3/4</div>
  <div class="c bg">${svg(davi({ view: 'side', expr: 'neutro' }), 300, 560, '60 120 480 1300')}<br>perfil</div>

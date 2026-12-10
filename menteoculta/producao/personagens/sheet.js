@@ -4,7 +4,7 @@ const font = 'data:font/ttf;base64,' + fs.readFileSync(path.join(__dirname, 'Rob
 const views = [['front', 'frente'], ['tq', '3/4'], ['side', 'perfil']];
 const fig = (svg, w, h, vb, label) => `<div class="cell" style="width:${w}px"><svg width="${w}" height="${h}" viewBox="${vb}">${DEFS}${svg}</svg><div class="lb">${label}</div></div>`;
 let row1 = views.map(([v, l]) => fig(davi({ view: v, outfit: 'casa', expr: 'neutro' }), 330, 760, '40 110 520 1310', l)).join('');
-let row2 = views.map(([v, l], i) => fig(davi({ view: v, outfit: 'moto', expr: ['focado', 'feliz', 'neutro'][i], pose: i === 0 ? { arms: [[-7, 0], [150, 20]] } : {} }), 330, 760, '40 110 520 1310', l)).join('');
+let row2 = views.map(([v, l], i) => fig(davi({ view: v, outfit: 'moto', expr: ['focado', 'feliz', 'neutro'][i], pose: i === 0 ? { arms: [[-7, 0], [60, 70]] } : {} }), 330, 760, '40 110 520 1310', l)).join('');
 const exprs = [['neutro', 'neutro'], ['susto', 'susto'], ['feliz', 'feliz'], ['triste', 'triste'], ['bravo', 'bravo'], ['focado', 'focado'], ['fechado', 'bocejo'], ['mastigando', 'mastigando']];
 let row3 = exprs.map(([e, l]) => fig(head(300, 310, 118, e, 'front'), 240, 240, '150 150 300 300', l)).join('');
 const html = `<html><head><meta charset="utf-8"><style>@font-face{font-family:RC;src:url(${font});font-weight:100 900}
