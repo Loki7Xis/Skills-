@@ -1,5 +1,5 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const { davi, headSVG: head, DEFS } = require('./davi2.js');
+const { davi, headSVG: head, DEFS } = require('./davi3.js');
 const font = 'data:font/ttf;base64,' + fs.readFileSync(path.join(__dirname, 'RobotoCondensed.ttf')).toString('base64');
 const views = [['front', 'frente'], ['tq', '3/4'], ['side', 'perfil']];
 const fig = (svg, w, h, vb, label) => `<div class="cell" style="width:${w}px"><svg width="${w}" height="${h}" viewBox="${vb}">${DEFS}${svg}</svg><div class="lb">${label}</div></div>`;

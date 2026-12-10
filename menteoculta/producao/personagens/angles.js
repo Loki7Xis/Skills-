@@ -1,5 +1,5 @@
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
-const { davi, DEFS } = require('./davi2.js');
+const { davi, DEFS } = require('./davi3.js');
 const b64 = f => fs.readFileSync(f).toString('base64');
 const font = 'data:font/ttf;base64,' + b64('RobotoCondensed.ttf');
 const A = '/tmp/claude-0/s/670300200518/scratchpad/ana/';
