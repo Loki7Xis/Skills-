@@ -17,19 +17,68 @@ function seg(a, b, w, fill, ln) {
   return `<polygon points="${P([[a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny], [b[0] - nx, b[1] - ny], [a[0] - nx, a[1] - ny]])}" fill="${fill}" stroke="${ln}" stroke-width="${LW}" stroke-linejoin="round"/>`;
 }
 // luva: palma + polegar + traços dos dedos (aponta na direção do antebraço)
-function hand(x, y, deg, side) {
-  const t = side;
-  return `<g transform="translate(${x},${y}) rotate(${deg})">
-    <path d="M-32,-2 L32,-2 L33,58 Q33,96 0,96 Q-33,96 -33,58 Z" fill="${SK.f}" stroke="${SK.ln}" stroke-width="${LW}" stroke-linejoin="round"/>
-    <path d="M-30,-2 H30" stroke="${SK.ln}" stroke-width="${LW}"/>
-    <path d="M${-20 * t},62 L${-31 * t},36 L${-28 * t},14 L${-16 * t},8 L${-11 * t},28 L${-15 * t},58 Z" fill="${SK.f}" stroke="${SK.ln}" stroke-width="${LW}" stroke-linejoin="round"/>
-    <path d="M-10,72 v16 M3,74 v17 M16,72 v16" stroke="${SK.ln}" stroke-width="2.8" stroke-linecap="round" opacity=".8"/></g>`;
+// Mãos — tipos copiados da referência. Pulso em (0,0); a mão se estende pra +y (direção do antebraço).
+// side = +1/-1 espelha o polegar. tipos: luva | aponta | punho | palma | aberta | segura
+function hand(x, y, deg, side, type = 'luva') {
+  const t = side, F = SK.f, Ln = SK.ln, W = LW;
+  const tube = (x1, y1, x2, y2, w) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${Ln}" stroke-width="${w + W * 2}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${F}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const wrist = `<path d="M-30,-2 H30" stroke="${Ln}" stroke-width="${W}"/>`;
+  let g = '';
+  if (type === 'luva') {
+    g = `<path d="M-32,-2 L32,-2 L33,58 Q33,96 0,96 Q-33,96 -33,58 Z" fill="${F}" stroke="${Ln}" stroke-width="${W}" stroke-linejoin="round"/>${wrist}
+      <path d="M${-20 * t},62 L${-31 * t},36 L${-28 * t},14 L${-16 * t},8 L${-11 * t},28 L${-15 * t},58 Z" fill="${F}" stroke="${Ln}" stroke-width="${W}" stroke-linejoin="round"/>
+      <path d="M-10,72 v16 M3,74 v17 M16,72 v16" stroke="${Ln}" stroke-width="2.8" stroke-linecap="round" opacity=".8"/>`;
+  } else if (type === 'aponta') {
+    // palma arredondada com dedos dobrados em "C" + indicador grosso e comprido
+    g = tube(12 * t, 46, 12 * t, 132, 33) +
+      `<path d="M-31,-2 H31 L32,34 Q32,66 4,66 H-6 Q-33,66 -33,36 Z" fill="${F}" stroke="${Ln}" stroke-width="${W}" stroke-linejoin="round"/>${wrist}
+      <path d="M${-24 * t},26 q${11 * t},-13 ${22 * t},0 M${-24 * t},40 q${11 * t},-13 ${22 * t},0 M${-22 * t},54 q${10 * t},-11 ${20 * t},0" fill="none" stroke="${Ln}" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+      <path d="M${-32 * t},14 Q${-6 * t},18 ${8 * t},36" fill="none" stroke="${Ln}" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>`;
+  } else if (type === 'punho') {
+    // punho redondo, dobra do polegar atravessando, juntas embaixo
+    g = `<path d="M-28,-2 H28 Q40,10 40,38 Q40,76 0,76 Q-40,76 -40,38 Q-40,10 -28,-2 Z" fill="${F}" stroke="${Ln}" stroke-width="${W}" stroke-linejoin="round"/>${wrist}
+      <path d="M${-38 * t},30 Q${-8 * t},40 ${16 * t},26 Q${26 * t},20 ${22 * t},8" fill="none" stroke="${Ln}" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M-26,66 q8,7 16,0 M-8,70 q8,7 16,0 M10,66 q8,7 16,0" fill="none" stroke="${Ln}" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>`;
+  } else if (type === 'palma') {
+    // dedos juntos, mão comprida e fina; polegar em alça; dobra da palma
+    g = `<path d="M-26,-2 H26 L28,60 L26,132 Q26,146 12,146 H-12 Q-26,146 -26,132 L-28,60 Z" fill="${F}" stroke="${Ln}" stroke-width="${W}" stroke-linejoin="round"/>${wrist}
+      <path d="M${-26 * t},14 Q${-48 * t},26 ${-44 * t},50 Q${-40 * t},68 ${-24 * t},66" fill="${F}" stroke="${Ln}" stroke-width="${W}" stroke-linejoin="round"/>
+      <path d="M${-14 * t},20 Q${-24 * t},40 ${-12 * t},62" fill="none" stroke="${Ln}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+      <path d="M-13,110 V144 M0,106 V146 M13,110 V144" stroke="${Ln}" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>`;
+  } else if (type === 'aberta') {
+    // dedos grossos abertos em leque + polegar
+    g = [-34, -12, 10, 32].map((a, i) => { const L = [62, 76, 74, 60][i], r = a * Math.PI / 180, x0 = [-22, -8, 8, 22][i];
+      return tube(x0, 50, x0 + Math.sin(r) * L, 50 + Math.cos(r) * L, 20); }).join('') +
+      tube(-30 * t, 22, -72 * t, 48, 21) +
+      `<path d="M-31,-2 H31 L33,44 Q33,68 8,68 H-8 Q-33,68 -33,44 Z" fill="${F}" stroke="${Ln}" stroke-width="${W}" stroke-linejoin="round"/>${wrist}
+      <path d="M${-16 * t},20 Q${-24 * t},38 ${-10 * t},58" fill="none" stroke="${Ln}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>`;
+  } else if (type === 'segura') {
+    // dedos verticais lado a lado, enrolados no objeto (o objeto passa em y≈62)
+    g = `<path d="M-32,-2 H32 L33,46 H-33 Z" fill="${F}" stroke="${Ln}" stroke-width="${W}" stroke-linejoin="round"/>${wrist}` +
+      [-24, -8, 8, 24].map(x0 => `<rect x="${x0 - 8}" y="36" width="16" height="${x0 === -24 || x0 === 24 ? 48 : 54}" rx="8" fill="${F}" stroke="${Ln}" stroke-width="${W}"/>`).join('') +
+      `<path d="M${-34 * t},10 Q${-10 * t},18 ${4 * t},36" fill="none" stroke="${Ln}" stroke-width="2.6" stroke-linecap="round"/>`;
+  }
+  return `<g transform="translate(${x},${y}) rotate(${deg})">${g}</g>`;
 }
-function arm(sh, a1, a2, L1, L2, w, fill, ln, side) {
+// Mão em close (planos de detalhe): dedos compridos separados, unha clara na ponta
+function closeHand(x, y, scale = 1, deg = 0, spread = 1) {
+  // dedos ao longo de +y, quase paralelos; unha clara oval na ponta; polegar mais baixo, abrindo pro lado
+  const F = SK.f, Ln = SK.ln, nail = SK.lt;
+  const fingers = [[-108, 250, -9], [-38, 292, -3], [34, 282, 3], [104, 236, 9]].map(([x0, L, a]) => {
+    const r = (a * spread) * Math.PI / 180, x1 = x0 + Math.sin(r) * L, y1 = 130 + Math.cos(r) * L;
+    const nx = x1 - Math.sin(r) * 26, ny = y1 - Math.cos(r) * 26;
+    return `<line x1="${x0}" y1="130" x2="${x1}" y2="${y1}" stroke="${Ln}" stroke-width="72" stroke-linecap="round"/><line x1="${x0}" y1="130" x2="${x1}" y2="${y1}" stroke="${F}" stroke-width="64" stroke-linecap="round"/>
+      <ellipse cx="${nx}" cy="${ny}" rx="21" ry="24" transform="rotate(${-a * spread} ${nx} ${ny})" fill="${nail}" stroke="${Ln}" stroke-width="3"/>`;
+  }).join('');
+  const thumb = `<line x1="-120" y1="-40" x2="-250" y2="110" stroke="${Ln}" stroke-width="80" stroke-linecap="round"/><line x1="-120" y1="-40" x2="-250" y2="110" stroke="${F}" stroke-width="72" stroke-linecap="round"/>`;
+  return `<g transform="translate(${x},${y}) rotate(${deg}) scale(${scale})">${thumb}${fingers}
+    <path d="M-150,-260 H150 L156,80 Q156,170 70,170 H-70 Q-156,170 -156,80 Z" fill="${F}" stroke="${Ln}" stroke-width="4" stroke-linejoin="round"/></g>`;
+}
+function arm(sh, a1, a2, L1, L2, w, fill, ln, side, htype = 'luva') {
   const r1 = a1 * Math.PI / 180, r2 = (a1 + a2) * Math.PI / 180;
   const el = [sh[0] + Math.sin(r1) * L1, sh[1] + Math.cos(r1) * L1], wr = [el[0] + Math.sin(r2) * L2, el[1] + Math.cos(r2) * L2];
-  const fore = seg(el, wr, w, fill, ln) + `<circle cx="${el[0]}" cy="${el[1]}" r="${w / 2 - LW}" fill="${fill}"/>` + hand(wr[0], wr[1], -(a1 + a2), side);
-  return { fore, svg: seg(sh, el, w, fill, ln) + `<circle cx="${el[0]}" cy="${el[1]}" r="${w / 2 - 1}" fill="${fill}"/>` + seg(el, wr, w, fill, ln).replace(`stroke="${ln}"`, `stroke="${ln}"`) + `<circle cx="${el[0]}" cy="${el[1]}" r="${w / 2 - LW}" fill="${fill}"/>` + hand(wr[0], wr[1], -(a1 + a2), side), el, wr };
+  const fore = seg(el, wr, w, fill, ln) + `<circle cx="${el[0]}" cy="${el[1]}" r="${w / 2 - LW}" fill="${fill}"/>` + hand(wr[0], wr[1], -(a1 + a2), side, htype);
+  return { fore, svg: seg(sh, el, w, fill, ln) + `<circle cx="${el[0]}" cy="${el[1]}" r="${w / 2 - 1}" fill="${fill}"/>` + seg(el, wr, w, fill, ln).replace(`stroke="${ln}"`, `stroke="${ln}"`) + `<circle cx="${el[0]}" cy="${el[1]}" r="${w / 2 - LW}" fill="${fill}"/>` + hand(wr[0], wr[1], -(a1 + a2), side, htype), el, wr };
 }
 // ---------------------------------------------------------------- cabeça
 function headSVG(cx, cy, R, expr, view) {
@@ -158,7 +207,7 @@ function davi({ view = 'front', outfit = 'casa', expr = 'neutro', pose = {}, H =
   const armCol = O.longSleeve ? O.shirt : SK.f, armLn = O.longSleeve ? O.shirtLn : SK.ln;
   const arms = V.shoulders.map((sh, i) => {
     const sd = i ? 1 : -1; const [a1, a2] = armsP[i];
-    const A = arm(sh, a1, a2, V.L1, (i === 0 && V.backL2) || V.L2, V.armW, armCol, armLn, view === 'front' ? sd : 1);
+    const A = arm(sh, a1, a2, V.L1, (i === 0 && V.backL2) || V.L2, V.armW, armCol, armLn, view === 'front' ? sd : 1, (pose.hands || [])[i] || 'luva');
     if (O.longSleeve) {
       const r2 = rad(a1 + a2); const cxw = A.wr[0] - Math.sin(r2) * 6, cyw = A.wr[1] - Math.cos(r2) * 6;
       A.svg = A.svg.replace('<g transform', `<g transform="translate(${cxw},${cyw}) rotate(${-(a1 + a2)})"><rect x="-30" y="-16" width="60" height="18" rx="4" fill="${O.shirt}" stroke="${O.shirtLn}" stroke-width="${LW}"/></g><g transform`);
@@ -262,4 +311,4 @@ const DEFS = `<defs>
   <pattern id="weave" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
     <rect x="0" y="0" width="6" height="13" fill="#000" opacity=".06"/><line x1="0" y1="6.5" x2="13" y2="6.5" stroke="#fff" stroke-width="1.4" opacity=".07"/></pattern>
 </defs>`;
-module.exports = { davi, headSVG, DEFS, VIEWS };
+module.exports = { davi, headSVG, hand, closeHand, DEFS, VIEWS };
