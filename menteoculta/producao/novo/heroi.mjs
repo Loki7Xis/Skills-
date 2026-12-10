@@ -5,7 +5,7 @@
 export const COR = {
   pele: { f: '#A8714A', sh: '#8A5636', lt: '#C08560', ln: '#5E3620' },
   cabelo: { f: '#211612', sh: '#140d0a', hi: '#3d2a22', ln: '#0d0806' },
-  camisa: { f: '#F1EEE8', sh: '#D3CCC4', ln: '#8F877F' },
+  camisa: { f: '#F1EEE8', sh: '#C9C1B8', ln: '#8F877F', cost: '#BDB4AA' },
   short: { f: '#34435E', sh: '#27324A', ln: '#161d2c', hi: '#46577a' },
   chinelo: { f: '#2D6FB8', sh: '#1f4f86', tira: '#F1EEE8' },
   olho: '#1f1614', boca: '#3a1d17',
@@ -110,8 +110,8 @@ function mao(w, ang, sd, o) {   // sd: -1 braço da esquerda da tela, +1 direita
   const P = COR.pele, L = o.luz;
   const t = `translate(${f(w[0])} ${f(w[1])}) rotate(${f(ang)}) scale(${sd * .9} .72)`;
   let s = `<g transform="${t}">`;
-  s += `<path d="M-15,12 C-30,22 -33,44 -26,57 C-22,64 -14,61 -14,52 C-14,42 -12,32 -10,24 Z" fill="${P.f}" stroke="${P.ln}" stroke-width="4" stroke-linejoin="round"/>`;
-  s += `<path d="M-19,0 C-22,24 -23,50 -20,76 C-17,94 0,99 9,95 C17,91 22,78 22,60 C22,38 20,18 18,0 Z" fill="${P.f}" stroke="${P.ln}" stroke-width="4" stroke-linejoin="round"/>`;
+  s += `<path d="M-15,12 C-30,22 -33,44 -26,57 C-22,64 -14,61 -14,52 C-14,42 -12,32 -10,24 Z" fill="${P.f}" stroke="${P.ln}" stroke-width="3" stroke-linejoin="round"/>`;
+  s += `<path d="M-19,0 C-22,24 -23,50 -20,76 C-17,94 0,99 9,95 C17,91 22,78 22,60 C22,38 20,18 18,0 Z" fill="${P.f}" stroke="${P.ln}" stroke-width="3" stroke-linejoin="round"/>`;
   s += `<path d="M${-L * sd > 0 ? 12 : -16},8 C${-L * sd > 0 ? 18 : -19},40 ${-L * sd > 0 ? 18 : -19},70 ${-L * sd > 0 ? 10 : -12},90" fill="none" stroke="${P.sh}" stroke-width="7" stroke-linecap="round" opacity=".6"/>`;
   s += `<path d="M-8,93 q1,-13 0,-26 M2,96 q1,-15 0,-30 M12,90 q1,-12 0,-24" fill="none" stroke="${P.ln}" stroke-width="2.8" stroke-linecap="round" opacity=".85"/>`;
   return s + '</g>';
@@ -124,7 +124,7 @@ function braco(o, sd, pose) {
   const d2 = dirOf(a1 + a2, sd), wr = add(el, d2, ARM.L2);
   const ang = Math.atan2(-d2[0], d2[1]) * 180 / Math.PI + (ah || 0) * sd;
   const sh0 = add(sh, d1, 30), sup = tube(sh0, el, ARM.w[0], ARM.w[1]), ant = tube(el, wr, ARM.w[2], ARM.w[3]);
-  const pele = (p, sp) => `<path d="${p}" fill="${P.f}" stroke="${P.ln}" stroke-width="4.5"/><path d="${p}" fill="${P.f}"/><path d="${sp}" fill="${P.sh}" opacity=".75"/>`;
+  const pele = (p, sp) => `<path d="${p}" fill="${P.f}"/><path d="${sp}" fill="${P.sh}" opacity=".22"/>`;
   const out = {};
   const ssup = tubeShade(sh0, el, ARM.w[0], ARM.w[1], -L), sant = tubeShade(el, wr, ARM.w[2], ARM.w[3], -L);
   out.inteiro = pele(sup + ' ' + ant, ssup + ' ' + sant) + mao(wr, ang, sd, o);
@@ -145,10 +145,9 @@ function pernas(o, sd, pose) {
   const hp = [sd * HIP.x, HIP.y], d1 = dirOf(a1, sd), kn = add(hp, d1, LEG.L1);
   const d2 = dirOf(a1 - a2, sd), an = add(kn, d2, LEG.L2);
   let s = '';
-  s += `<path d="${tube(hp, kn, LEG.w[0], LEG.w[1])} ${tube(kn, an, LEG.w[2], LEG.w[3])}" fill="${P.f}" stroke="${P.ln}" stroke-width="4.5"/>`;
   s += `<path d="${tube(hp, kn, LEG.w[0], LEG.w[1])} ${tube(kn, an, LEG.w[2], LEG.w[3])}" fill="${P.f}"/>`;
-  s += `<path d="${tubeShade(hp, kn, LEG.w[0], LEG.w[1], -L)} ${tubeShade(kn, an, LEG.w[2], LEG.w[3], -L)}" fill="${P.sh}" opacity=".75"/>`;
-  s += `<path d="M${f(kn[0] - 8)},${f(kn[1] + 4)} q8,5 16,0" fill="none" stroke="${P.sh}" stroke-width="3.5" stroke-linecap="round"/>`;
+  s += `<path d="${tube(hp, kn, LEG.w[0], LEG.w[1])} ${tube(kn, an, LEG.w[2], LEG.w[3])}" fill="${P.f}"/>`;
+  s += `<path d="${tubeShade(hp, kn, LEG.w[0], LEG.w[1], -L)} ${tubeShade(kn, an, LEG.w[2], LEG.w[3], -L)}" fill="${P.sh}" opacity=".22"/>`;
   // pé com chinelo (visto de frente, ponta levemente para fora)
   const fx = an[0] + sd * 4, gy = 0;
   s += `<g transform="translate(${f(fx)} ${f(gy)}) scale(1.18 1.25) translate(${f(-fx)} ${f(-gy)})">`;
@@ -162,18 +161,17 @@ function pernas(o, sd, pose) {
     const P = (p, k) => `${f(p[0] + n[0] * k)},${f(p[1] + n[1] * k)}`;
     const leg = `M${P(p0, r)} L${P(e, r + 2)} Q${f(e[0])},${f(e[1] + 2)} ${P(e, -r - 2)} L${P(p0, -r)} Z`;
     const k = Math.sign(n[0] || 1) === Math.sign(-L) ? 1 : -1;
-    s += `<path d="${leg}" fill="${S.f}" stroke="${S.ln}" stroke-width="4.5" stroke-linejoin="round"/>`;
-    s += `<path d="M${P(p0, k * r)} L${P(e, k * (r + 2))} L${P(e, k * r * .3)} L${P(p0, k * r * .3)} Z" fill="${S.sh}" opacity=".8"/>`;
-    s += `<path d="M${P(e, r - 3)} L${P(e, -r + 3)}" stroke="${S.sh}" stroke-width="4" transform="translate(0 -8)"/>`; }
+    s += `<path d="${leg}" fill="${S.f}"/><path d="${leg}" fill="url(#tx)"/>`;
+    s += `<path d="M${P(p0, k * r)} L${P(e, k * (r + 2))} L${P(e, k * r * .45)} L${P(p0, k * r * .45)} Z" fill="${S.sh}" opacity=".35"/>`; }
   return s;
 }
 
 function quadril(o) {
   const S = COR.short, P = COR.pele, L = o.luz;
-  let s = `<path d="M-76,-460 L76,-460 L77,-257 L-77,-257 Z" fill="${S.f}" stroke="${S.ln}" stroke-width="4.5" stroke-linejoin="round"/>`;
-  s += `<path d="M0,-380 L0,-262" stroke="${S.ln}" stroke-width="3.5" stroke-linecap="round"/>`;
-  s += `<path d="${tube([0, -730], [0, -694], 28, 29)}" fill="${P.f}" stroke="${P.ln}" stroke-width="4.5"/>`;
-  s += `<ellipse cx="${L * 4}" cy="-712" rx="27" ry="12" fill="${P.sh}" opacity=".8"/>`;
+  let s = `<path d="M-76,-460 L76,-460 L77,-257 L-77,-257 Z" fill="${S.f}"/><path d="M-76,-460 L76,-460 L77,-257 L-77,-257 Z" fill="url(#tx)"/>`;
+  s += `<path d="M0,-400 L0,-262" stroke="${S.ln}" stroke-width="4" stroke-linecap="round" opacity=".7"/><path d="M-8,-400 Q-10,-350 -4,-330" fill="none" stroke="${S.ln}" stroke-width="3" opacity=".5"/>`;
+  s += `<path d="${tube([0, -730], [0, -694], 28, 29)}" fill="${P.f}"/>`;
+  s += `<ellipse cx="${L * 4}" cy="-712" rx="27" ry="12" fill="${P.sh}" opacity=".45"/>`;
   return s;
 }
 const mapT = str => str.replace(/(-?\d+\.?\d*),(-?\d+\.?\d*)/g, (m, x, y) => `${f(+x * .76)},${f(-425 + (+y + 470) * .802)}`);
@@ -181,17 +179,15 @@ function tronco(o, bs) {
   const W = COR.camisa, L = o.luz;
   const body = mapT(`M-32,-818 C-60,-814 -92,-808 -110,-794 C-122,-780 -118,-740 -110,-700 C-104,-650 -100,-590 -102,-530 C-104,-505 -106,-490 -104,-478 Q-50,-468 0,-470 Q50,-468 104,-478 C106,-490 104,-505 102,-530 C100,-590 104,-650 110,-700 C118,-740 122,-780 110,-794 C92,-808 60,-814 32,-818 Q0,-800 -32,-818 Z`);
   const mangas = bs.map(b => b.manga).join(' ');
-  let s = `<path d="${body} ${mangas}" fill="${W.f}" stroke="${W.ln}" stroke-width="4.5" stroke-linejoin="round"/>`;
-  s += bs.map(b => `<path d="${b.manga}" fill="${W.f}"/><path d="${b.mangaSombra}" fill="${W.sh}" opacity=".75"/>`).join('');
-  s += `<path d="${body}" fill="${W.f}"/>`;
+  let s = `<path d="${body} ${mangas}" fill="${W.f}"/>`;
+  s += bs.map(b => `<path d="${b.mangaSombra}" fill="${W.sh}" opacity=".3"/>`).join('');
   s += `<clipPath id="cc"><path d="${body}"/></clipPath>`;
-  s += mapT(`<g clip-path="url(#cc)"><path d="M${-L * 150},-830 L${-L * 72},-830 C${-L * 92},-740 ${-L * 82},-600 ${-L * 74},-460 L${-L * 150},-460 Z" fill="${W.sh}" opacity=".85"/>
-    <path d="M-40,-470 Q-30,-520 -48,-560 M58,-470 Q46,-510 62,-545 M${-L * 58},-700 Q${-L * 40},-690 ${-L * 30},-660" fill="none" stroke="${W.sh}" stroke-width="5" stroke-linecap="round"/>
-    <path d="M-60,-470 L60,-470 L60,-484 Q0,-474 -60,-484 Z" fill="${W.sh}" opacity=".5"/></g>`);
-  s += mapT(`<path d="M-110,-794 C-122,-780 -118,-740 -110,-700 M110,-794 C122,-780 118,-740 110,-700" fill="none" stroke="${W.sh}" stroke-width="4" stroke-linecap="round" opacity=".9"/>`);
-  s += `<path d="${body}" fill="none" stroke="${W.ln}" stroke-width="4.5" stroke-linejoin="round" clip-path="url(#cc2)"/>`;
-  s += bs.map(b => `<path d="${b.barra}" stroke="${W.sh}" stroke-width="4" stroke-linecap="round"/>`).join('');
-  s += mapT(`<path d="M-33,-817 Q0,-794 33,-817" fill="none" stroke="${W.ln}" stroke-width="4" stroke-linecap="round"/><path d="M-30,-811 Q0,-790 30,-811" fill="none" stroke="${W.sh}" stroke-width="4" stroke-linecap="round"/>`);
+  s += `<path d="${body}" fill="${W.f}"/>`;
+  s += mapT(`<g clip-path="url(#cc)"><path d="M${-L * 150},-830 L${-L * 76},-830 C${-L * 96},-740 ${-L * 86},-600 ${-L * 78},-460 L${-L * 150},-460 Z" fill="${W.sh}" opacity=".3"/></g>`);
+  s += `<path d="${body} ${mangas}" fill="url(#tx)"/>`;
+  for (const sd of [-1, 1]) s += `<path d="M${sd * 66},-702 C${sd * 44},-690 ${sd * 42},-662 ${sd * 64},-640" fill="none" stroke="${W.cost}" stroke-width="7" stroke-linecap="round"/>`;
+  s += bs.map(b => `<path d="${b.barra}" stroke="${W.cost}" stroke-width="5" stroke-linecap="round" opacity=".7"/>`).join('');
+  s += `<path d="M-33,-704 Q0,-682 33,-704" fill="none" stroke="${W.cost}" stroke-width="9" stroke-linecap="round"/>`;
   return s;
 }
 
@@ -205,5 +201,6 @@ export function svg(o = {}) {
   const frente = bs.map((b, i) => fr[i] ? b.antebraco : '').join('');
   const body = `<g transform="rotate(${o.corpo} 0 -370)">${quadril(o)}${atras}${tronco(o, bs)}${frente}${cabeca(o)}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" width="${VB.w}" height="${VB.h}">
+<defs><pattern id="tx" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0,0 L0,6 M0,0 L6,0" stroke="#000" stroke-opacity=".07" stroke-width="1.4"/></pattern></defs>
 <g stroke-linecap="round" stroke-linejoin="round">${pernas(o, -1, o.pernas[0])}${pernas(o, 1, o.pernas[1])}${body}</g></svg>`;
 }
