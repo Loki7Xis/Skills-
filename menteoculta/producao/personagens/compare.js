@@ -9,16 +9,16 @@ body{margin:0;background:#2a2622;font-family:RC;color:#fff}.r{display:flex;gap:2
 .bg{background:linear-gradient(#d9d2c6,#bfb6a8)}</style></head><body>
 <div class="r">
  <div class="c"><img src="data:image/png;base64,${b64(A + 'c_body.png')}" height="900"><br>referência</div>
- <div class="c bg">${svg(davi({ expr: 'fechado', pose: { arms: [[-6, 0], [150, 20]] } }), 470, 900, '60 110 480 1310')}<br>Davi v2</div>
+ <div class="c bg">${svg(davi({ expr: 'fechado', pose: { arms: [[-6, 0], [150, 20]] } }), 470, 900, '60 110 480 1420')}<br>Davi v2</div>
  <div class="c"><img src="data:image/png;base64,${b64(A + 'r_kitchen.png')}" height="900"><br>referência</div>
- <div class="c bg">${svg(davi({ expr: 'neutro' }), 470, 900, '60 380 480 1030')}<br>Davi v2</div>
+ <div class="c bg">${svg(davi({ expr: 'neutro' }), 470, 900, '60 380 480 1150')}<br>Davi v2</div>
 </div>
 <div class="r">
- <div class="c"><img src="data:image/png;base64,${b64(A + 'r_green.png')}" height="560"><br>referência</div>
- <div class="c bg">${svg(davi({ expr: 'susto', pose: { arms: [[-6, 0], [6, 0]] } }), 490, 560, '110 140 380 440')}<br>Davi v2</div>
- <div class="c bg">${svg(davi({ view: 'tq', expr: 'neutro' }), 300, 560, '60 120 480 1300')}<br>3/4</div>
- <div class="c bg">${svg(davi({ view: 'side', expr: 'neutro' }), 300, 560, '60 120 480 1300')}<br>perfil</div>
- <div class="c bg">${svg(davi({ outfit: 'moto', expr: 'focado' }), 300, 560, '60 120 480 1300')}<br>motoboy</div>
+ <div class="c"><img src="data:image/png;base64,${b64(A + 'k30_crop.png')}" height="560"><br>referência</div>
+ <div class="c bg">${svg(davi({ expr: 'triste', pose: { arms: [[-2, 0], [2, 0]] } }), 300, 560, '60 120 480 1440')}<br>Davi v2</div>
+ <div class="c bg">${svg(davi({ view: 'tq', expr: 'neutro' }), 300, 560, '60 120 480 1440')}<br>3/4</div>
+ <div class="c bg">${svg(davi({ view: 'side', expr: 'neutro' }), 300, 560, '60 120 480 1440')}<br>perfil</div>
+ <div class="c bg">${svg(davi({ outfit: 'moto', expr: 'focado' }), 300, 560, '60 120 480 1440')}<br>motoboy</div>
 </div></body></html>`;
 fs.writeFileSync('compare.html', html);
 (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 2200, height: 1000 } }); p.on('pageerror', e => console.log('ERR', e.message));
