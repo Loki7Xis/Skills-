@@ -275,6 +275,14 @@ function drawBody(g, T, view, fd, rimCol, light) {
     // mão de luva: palma + polegar; punho fechado = bola com nós
     const d = Math.atan2(w[0] - e[0], w[1] - e[1]), hd = GRIP && GRIP[s] ? (T.prop ? 'fist' : 'open') : (p[s + 'hand'] ?? 'open'), hr = 3.0 * u, hc = [w[0] + Math.sin(d) * hr * .8, w[1] + Math.cos(d) * hr * .8];
     const SS = { ...S, bb: [hc[0] - hr, hc[1] - hr, hc[0] + hr, hc[1] + hr] };
+    const pr2 = T.prop;
+    if (pr2 && pr2.kind === 'taco' && (pr2.hand ?? 'r') === s) { const a2 = d + (pr2.ang ?? 0) * (side ? fd : 1), L2 = 30 * u, tx = hc[0] + Math.sin(a2) * L2, ty = hc[1] + Math.cos(a2) * L2, bx0 = hc[0] - Math.sin(a2) * 3 * u, by0 = hc[1] - Math.cos(a2) * 3 * u;
+      g.save(); g.lineCap = 'round'; g.strokeStyle = '#3a2210'; g.lineWidth = 3.6 * u; g.beginPath(); g.moveTo(bx0, by0); g.lineTo(tx, ty); g.stroke();
+      const gr = g.createLinearGradient(bx0, by0, tx, ty); gr.addColorStop(0, '#6a4020'); gr.addColorStop(.35, '#a8743e'); gr.addColorStop(1, '#c88a4a'); g.strokeStyle = gr; g.lineWidth = 2.6 * u; g.beginPath(); g.moveTo(bx0, by0); g.lineTo(tx, ty); g.stroke();
+      g.lineWidth = 3.4 * u; g.strokeStyle = '#b07a42'; g.beginPath(); g.moveTo(hc[0] + Math.sin(a2) * L2 * .6, hc[1] + Math.cos(a2) * L2 * .6); g.lineTo(tx, ty); g.stroke();
+      g.strokeStyle = 'rgba(255,230,190,.35)'; g.lineWidth = .5 * u; g.beginPath(); g.moveTo(hc[0] + Math.sin(a2) * 6 * u - Math.cos(a2) * u, hc[1] + Math.cos(a2) * 6 * u + Math.sin(a2) * u); g.lineTo(tx - Math.cos(a2) * u, ty + Math.sin(a2) * u); g.stroke();
+      g.strokeStyle = '#1a1a1a'; g.lineWidth = 3.0 * u; g.beginPath(); g.moveTo(bx0, by0); g.lineTo(hc[0] + Math.sin(a2) * 2 * u, hc[1] + Math.cos(a2) * 2 * u); g.stroke(); g.restore();
+      T.J.tacoTip = [tx, ty]; }
     if (hd === 'fist') { paint(g, () => { g.beginPath(); g.arc(hc[0], hc[1], hr * 1.05, 0, TAU); }, C.skin, SS);
       g.strokeStyle = mul(C.skin, .62); g.lineWidth = u * .35; for (let i = -1; i <= 1; i++) { g.beginPath(); g.arc(hc[0] + Math.sin(d) * hr * .55 + Math.cos(d) * i * hr * .45, hc[1] + Math.cos(d) * hr * .55 - Math.sin(d) * i * hr * .45, hr * .22, 0, TAU); g.stroke(); } }
     else { paint(g, () => { g.beginPath(); g.save(); g.translate(hc[0], hc[1]); g.rotate(-d); g.roundRect(-hr * .78, -hr * .9, hr * 1.56, hr * 2.1, hr * .7); g.restore(); }, C.skin, SS);
@@ -331,6 +339,18 @@ function drawBody(g, T, view, fd, rimCol, light) {
       // alças recortadas nas laterais (onde as mãos pegam)
       if (!side) [-1, 1].forEach(sd => { g.fillStyle = 'rgba(30,14,6,.85)'; g.beginPath(); g.roundRect(cx + sd * (W / 2 - 3 * u) - 1.6 * u, cy - 1.2 * u, 3.2 * u, 2 * u, 1 * u); g.fill(); }); };
   }
+  if (pr && pr.kind === 'tray') { const W2 = (side ? 18 : 26) * u, cx = hip[0] + (side ? fd * 9 : 0) * u, cy = Y(64 + hy + (pr.dy ?? 0)), tilt = (pr.tilt ?? 0);
+    GRIP = side ? { [near]: [cx + fd * W2 * .2, cy + 1.2 * u], [far]: [cx - fd * W2 * .25, cy + 1.2 * u] } : { l: [cx - W2 * .42, cy + 1.2 * u], r: [cx + W2 * .42, cy + 1.2 * u] };
+    drawProp = () => { g.save(); g.translate(cx, cy); g.rotate(tilt); const SS = { ...S, bb: [-W2 / 2, -10 * u, W2 / 2, 2 * u] };
+      [-1, 0, 1].forEach((k, i) => { const gx = k * W2 * .3, wob = (pr.spill ?? 0) * Math.sin((pr.t ?? 0) * 18 + i * 2);
+        g.strokeStyle = 'rgba(230,240,255,.85)'; g.lineWidth = .35 * u; g.fillStyle = 'rgba(220,235,255,.25)';
+        g.beginPath(); g.moveTo(gx - 2.4 * u, -9.5 * u); g.quadraticCurveTo(gx - 2.6 * u, -5 * u, gx, -4.2 * u); g.quadraticCurveTo(gx + 2.6 * u, -5 * u, gx + 2.4 * u, -9.5 * u); g.closePath(); g.fill(); g.stroke();
+        g.beginPath(); g.moveTo(gx, -4.2 * u); g.lineTo(gx, -.8 * u); g.stroke(); g.beginPath(); g.ellipse(gx, -.6 * u, 1.6 * u, .35 * u, 0, 0, TAU); g.stroke();
+        g.save(); g.beginPath(); g.moveTo(gx - 2.4 * u, -9.5 * u); g.quadraticCurveTo(gx - 2.6 * u, -5 * u, gx, -4.2 * u); g.quadraticCurveTo(gx + 2.6 * u, -5 * u, gx + 2.4 * u, -9.5 * u); g.closePath(); g.clip();
+        g.fillStyle = '#7a1028'; g.beginPath(); g.moveTo(gx - 3 * u, -7.4 * u + wob * u); g.lineTo(gx + 3 * u, -7.4 * u - wob * u); g.lineTo(gx + 3 * u, -3 * u); g.lineTo(gx - 3 * u, -3 * u); g.fill();
+        g.fillStyle = 'rgba(255,200,210,.35)'; g.fillRect(gx - 2 * u, -7.6 * u + wob * u * .5, 4 * u, .4 * u); g.restore();
+        if (Math.abs(wob) > .9) { g.fillStyle = '#7a1028'; for (let q = 0; q < 3; q++) { g.beginPath(); g.arc(gx + Math.sign(wob) * (2.8 + q * .9) * u, -8 * u + q * 1.6 * u, .45 * u, 0, TAU); g.fill(); } } });
+      paint(g, () => { g.beginPath(); g.ellipse(0, 0, W2 / 2, 1.4 * u, 0, 0, TAU); }, '#c8ccd2', SS); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(-W2 * .4, -.5 * u, W2 * .5, .3 * u); g.restore(); }; }
   // mãos apoiadas em algo do cenário (mesa, balcão, parede): T.hold = { l: [frente, altura], r: [...] } em unidades
   if (!GRIP && T.hold) { GRIP = {}; for (const k of ['l', 'r']) if (T.hold[k]) { const [dx, yy] = T.hold[k]; GRIP[k] = [hip[0] + (side ? fd * dx : (k === 'l' ? -1 : 1) * (4 + Math.abs(dx) * .35)) * u, Y(yy)]; } }
   const holdOpen = !pr;
@@ -342,4 +362,9 @@ function drawBody(g, T, view, fd, rimCol, light) {
   drawHead(g, C, { ...f, tilt: p.tilt ?? 0 }, hc, PR.r * u, view, fd, S);
   T.J.head = hc;
   if (side) { if (drawProp) drawProp(); drawArm(near); }
+  // garrafas equilibradas nas pontas dos dedos (a Nona pegando no ar)
+  if (pr && pr.kind === 'catch') ['l', 'r'].forEach((s2, i) => { const tp = T.J[s2 + 'tip']; if (!tp) return; for (let k = 0; k < 2; k++) { const bx = tp[0] + (k - .5) * 3.4 * u, by = tp[1] - 1 * u, bc = ['#2a4a2a', '#4a1a24', '#1e3a22', '#3a1420'][i * 2 + k];
+    g.save(); g.translate(bx, by); g.rotate((k - .5) * .25 + Math.sin((pr.t ?? 0) * 6 + i + k) * .05);
+    paint(g, () => { g.beginPath(); g.roundRect(-1.3 * u, -9 * u, 2.6 * u, 6.5 * u, 1 * u); g.rect(-.55 * u, -12 * u, 1.1 * u, 3.4 * u); }, bc, { ...S, bb: [-1.3 * u, -12 * u, 1.3 * u, 0] });
+    g.fillStyle = '#efe4c8'; g.fillRect(-1.3 * u, -7 * u, 2.6 * u, 2.2 * u); g.fillStyle = '#c8a040'; g.fillRect(-.6 * u, -12.3 * u, 1.2 * u, 1.4 * u); g.restore(); } });
 }

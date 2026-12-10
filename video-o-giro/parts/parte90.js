@@ -33,7 +33,7 @@ const fT = (a, b) => Math.atan2(b[0] - a[0], b[2] - a[2]);
 // desenha os personagens visíveis para a câmera do quadro (antes do render)
 let RIM = null;
 let LIGHT = null;
-window.POSTFX = () => { scene.updateMatrixWorld(true); if (FR.t >= 12) { FR.aperture = Math.max(FR.aperture, .0028); FR.maxblur = Math.max(FR.maxblur, .014); } TL_.forEach(t => t.draw(camera, RIM, [1, .6], LIGHT)); };
+window.POSTFX = () => { scene.updateMatrixWorld(true); if (FR.t >= 12) { FR.aperture = Math.max(FR.aperture, .0028); FR.maxblur = Math.max(FR.maxblur, .014); } Object.values(T).forEach(t => t.draw(camera, RIM, [1, .6], LIGHT)); };
 
 // ---------------- poses (0 = braço/perna para baixo; + = para a frente) ----------------
 const STAND = { lsh: .05, rsh: -.05, lel: .1, rel: .1, lhip: 0, rhip: 0 };
@@ -328,7 +328,7 @@ const BB = new THREE.Box3();
 window.COLLIDE = () => {
   const out = []; scene.updateMatrixWorld(true);
   const solids = []; for (const k in SETS) { const S2 = SETS[k]; if (!S2.visible) continue;
-    S2.traverse(o => { if (!o.isMesh || !o.visible || o.userData.seat || o.userData.nocollide || o.parent?.userData.seat || o.parent?.userData.nocollide) return; let v = o; while (v) { if (!v.visible) return; v = v.parent; }
+    S2.traverse(o => { if (!o.isMesh || !o.visible) return; for (let q = o; q; q = q.parent) if (q.userData.seat || q.userData.nocollide) return; let v = o; while (v) { if (!v.visible) return; v = v.parent; }
       BB.setFromObject(o); const sz = BB.getSize(new THREE.Vector3()); if (sz.y < .06 || sz.x > 40 || sz.z > 40) return; if (Math.min(sz.x, sz.z) < .015 && sz.y < .5) return; solids.push({ b: BB.clone(), n: o.geometry.type + ' ' + sz.toArray().map(x => x.toFixed(2)).join('x') }); }); }
   const vis = Object.entries(T).filter(([, t]) => t.g.visible);
   for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) { const [a, A] = vis[i], [b, Bt] = vis[j], d = Math.hypot(A.g.position.x - Bt.g.position.x, A.g.position.z - Bt.g.position.z), rr = .16 * (A.C.height + Bt.C.height) / 1.75;
@@ -344,3 +344,8 @@ SH[7] = ({ u, t }) => { show('roma'); RM.update(t); FR.grade = { ...GR.warm, vig
 // 8) (conferência) vira o Enzo devagar: frente → 3/4 → perfil → costas
 SH[8] = ({ u, t }) => { common(t); const E = putT(T.enzo, [0, 0, 1.2], u * PI / 2 * 1.0); E.setPose(STAND); E.setFace({ eyes: 'lid', brows: 'neutral', mouth: 'line' });
   cam(ON, [0, 1.5, 3.6], [0, 1.35, 1.2], { fov: 30, ap: .0004 }); };
+
+// reaproveitado pelos episódios (parte9.js em diante)
+function setLight(v) { LIGHT = v; }
+function setRim(v) { RIM = v; }
+export { T, S, RM, ON, putT, putR, common, shadowUnder, ondaArms, breathSquare, tunnel, STAND, BREATH, GUARD, DUCK, PUNCH, WIND_G, SWING_G, HIT_G, SIT, mixP, seq, breath, EZ, NO, GZ, VESPA, lifeAlley, walkCarry, walkLite, runLite, S0V, setLight, setRim, makeToon };
