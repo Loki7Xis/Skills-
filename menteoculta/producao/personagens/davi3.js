@@ -249,14 +249,17 @@ function davi({ view = 'front', outfit = 'casa', expr = 'neutro', pose = {}, H =
   // mangas
   const sleeves = O.longSleeve ? ['', ''] : sleeveSVG(view, V, armsP, O);
   // ---------------- ordem ----------------
+  // estilo gráfico: cada peça ganha volume suave + contraluz + granulação (filtro #vol); desligável com pose.flat
+  const V_ = x => pose.flat ? x : `<g filter="url(#vol)">${x}</g>`;
+  const armsS = arms.map(a => ({ svg: V_(a.svg), fore: V_(a.fore || '') }));
   let inner;
-  if (view === 'front') inner = shorts + arms[0].svg + arms[1].svg + neck + torso + collar + sleeves[0] + sleeves[1] + head;
+  if (view === 'front') inner = V_(shorts) + armsS[0].svg + armsS[1].svg + V_(neck) + V_(torso + collar + sleeves[0] + sleeves[1]) + V_(head);
   else if (view === 'tq') {
-    const backFront = pose.backArmFront ? arms[0].fore : '';
-    inner = arms[0].svg + sleeves[0] + shorts + neck + torso + collar + backFront + arms[1].svg + sleeves[1] + head;
-  } else inner = shorts + neck + torso + collar + head + arms[1].svg + sleeves[1];
+    const backFront = pose.backArmFront ? armsS[0].fore : '';
+    inner = armsS[0].svg + V_(sleeves[0]) + V_(shorts) + V_(neck) + V_(torso + collar) + backFront + armsS[1].svg + V_(sleeves[1]) + V_(head);
+  } else inner = V_(shorts) + V_(neck) + V_(torso + collar) + V_(head) + armsS[1].svg + V_(sleeves[1]);
   const ground = `<ellipse cx="${H[0] + 10}" cy="${H[1] + V.hips[0][1] + V.legLen + 70}" rx="170" ry="22" fill="#000" opacity=".2" filter="url(#blur)"/>`;
-  const legOrder = view === 'front' ? legs.join('') : legs[0] + legs[1];
+  const legOrder = legs.map(l => pose.flat ? l : `<g filter="url(#vol)">${l}</g>`).join('');
   return ground + legOrder + `<g transform="translate(${H[0]},${H[1]}) rotate(${lean})">${inner}</g>`;
 }
 
@@ -306,9 +309,42 @@ function footProfile(x, y, len, O, back) {
 }
 
 const DEFS = `<defs>
+  <filter id="vol" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="24" result="h"/>
+    <feDiffuseLighting in="h" surfaceScale="4.5" diffuseConstant="1.1" lighting-color="#fff2dc" result="L"><feDistantLight azimuth="300" elevation="48"/></feDiffuseLighting>
+    <feComponentTransfer in="L" result="L2"><feFuncR type="linear" slope=".9" intercept="-.2"/><feFuncG type="linear" slope=".9" intercept="-.22"/><feFuncB type="linear" slope=".9" intercept="-.16"/></feComponentTransfer>
+    <feBlend in="L2" in2="SourceGraphic" mode="soft-light" result="sh"/>
+    <feComposite in="sh" in2="SourceAlpha" operator="in" result="sh2"/>
+    <feOffset in="SourceAlpha" dx="-6" dy="5" result="off"/>
+    <feComposite in="SourceAlpha" in2="off" operator="out" result="edge"/>
+    <feGaussianBlur in="edge" stdDeviation="2" result="edgeB"/>
+    <feFlood flood-color="#ffd48c" flood-opacity=".7"/><feComposite in2="edgeB" operator="in" result="rim"/>
+    <feComposite in="rim" in2="SourceAlpha" operator="in" result="rim2"/>
+    <feMorphology in="SourceAlpha" operator="dilate" radius="3" result="dil"/>
+    <feOffset in="SourceAlpha" dx="-5" dy="5" result="off2"/>
+    <feComposite in="dil" in2="off2" operator="out" result="halo"/>
+    <feGaussianBlur in="halo" stdDeviation="3.5" result="haloB"/>
+    <feFlood flood-color="#ffe2a6" flood-opacity=".75"/><feComposite in2="haloB" operator="in" result="glow"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .5 0" result="n2"/>
+    <feBlend in="n2" in2="sh2" mode="soft-light" result="gr"/>
+    <feComposite in="gr" in2="SourceAlpha" operator="in" result="gr2"/>
+    <feMerge><feMergeNode in="glow"/><feMergeNode in="gr2"/><feMergeNode in="rim2"/></feMerge>
+    <feGaussianBlur stdDeviation=".35"/>
+  </filter>
+  <filter id="post" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values=".9" result="s"/>
+    <feComponentTransfer in="s" result="c"><feFuncR type="linear" slope=".88" intercept=".08"/><feFuncG type="linear" slope=".86" intercept=".07"/><feFuncB type="linear" slope=".82" intercept=".07"/></feComponentTransfer>
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="9" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .35 0" result="n2"/>
+    <feBlend in="n2" in2="c" mode="soft-light" result="g"/>
+    <feComposite in="g" in2="SourceAlpha" operator="in" result="g2"/>
+    <feGaussianBlur in="g2" stdDeviation=".4"/>
+  </filter>
   <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
   <radialGradient id="skinG" cx=".4" cy=".4" r=".75"><stop offset="0" stop-color="${SK.lt}"/><stop offset=".65" stop-color="${SK.f}"/><stop offset="1" stop-color="${SK.sh}"/></radialGradient>
-  <pattern id="weave" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-    <rect x="0" y="0" width="6" height="13" fill="#000" opacity=".06"/><line x1="0" y1="6.5" x2="13" y2="6.5" stroke="#fff" stroke-width="1.4" opacity=".07"/></pattern>
+  <pattern id="weave" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="8" stroke="#000" stroke-width="2.2" opacity=".07"/><line x1="0" y1="4" x2="8" y2="4" stroke="#000" stroke-width="1.2" opacity=".025"/><line x1="4" y1="0" x2="4" y2="8" stroke="#fff" stroke-width="1.2" opacity=".06"/></pattern>
 </defs>`;
-module.exports = { davi, headSVG, hand, closeHand, DEFS, VIEWS };
+const daviPost = o => `<g filter="url(#post)">${davi(o)}</g>`;
+module.exports = { daviPost, davi, headSVG, hand, closeHand, DEFS, VIEWS };
