@@ -48,9 +48,9 @@ function hand(x, y, deg, side, type = 'luva') {
       <path d="M-13,110 V144 M0,106 V146 M13,110 V144" stroke="${Ln}" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>`;
   } else if (type === 'aberta') {
     // dedos grossos abertos em leque + polegar
-    g = [-34, -12, 10, 32].map((a, i) => { const L = [62, 76, 74, 60][i], r = a * Math.PI / 180, x0 = [-22, -8, 8, 22][i];
-      return tube(x0, 50, x0 + Math.sin(r) * L, 50 + Math.cos(r) * L, 20); }).join('') +
-      tube(-30 * t, 22, -72 * t, 48, 21) +
+    g = [-26, -9, 8, 24].map((a, i) => { const L = [44, 54, 52, 42][i], r = a * Math.PI / 180, x0 = [-21, -7, 7, 21][i];
+      return tube(x0, 52, x0 + Math.sin(r) * L, 52 + Math.cos(r) * L, 18); }).join('') +
+      tube(-30 * t, 22, -60 * t, 46, 19) +
       `<path d="M-31,-2 H31 L33,44 Q33,68 8,68 H-8 Q-33,68 -33,44 Z" fill="${F}" stroke="${Ln}" stroke-width="${W}" stroke-linejoin="round"/>${wrist}
       <path d="M${-16 * t},20 Q${-24 * t},38 ${-10 * t},58" fill="none" stroke="${Ln}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>`;
   } else if (type === 'segura') {
@@ -105,21 +105,21 @@ function helmetSVG(cx, cy, R, k) {
 function hairSVG(cx, cy, R, k) {
   const sh = [0, -.07, -.16][k] * R;               // massa do cabelo puxa pra trás em 3/4 e perfil
   const hx = cx + sh, hy = cy - R * .1;
-  const sizes = [.24, .2, .23, .19, .24, .2, .23, .19, .24, .2, .24];
+  const sizes = [.15, .13, .16, .14, .17, .15, .17, .14, .16, .13, .15];
   const A0 = [196, 180, 160][k], A1 = [344, 328, 318][k];
   const C = [];
   // anel externo irregular (volume em cima)
-  sizes.forEach((r, i) => { const a = (A0 + (A1 - A0) * i / (sizes.length - 1)) * Math.PI / 180; const d = R * (1.0 + (i % 2) * .06);
+  sizes.forEach((r, i) => { const a = (A0 + (A1 - A0) * i / (sizes.length - 1)) * Math.PI / 180; const top = Math.sin(a) < -.7 ? .06 : 0; const d = R * (.93 + top + (i % 2) * .03);
     C.push([hx + Math.cos(a) * d, hy + Math.sin(a) * d * 1.02, R * r]); });
   // mechas laterais caindo até a altura da orelha
-  if (k === 0) { C.push([cx - R * .88, cy - R * .34, R * .17], [cx + R * .88, cy - R * .36, R * .17]); }
-  else C.push([cx - R * .84 + sh, cy - R * .32, R * .2], [cx - R * .74 + sh, cy - R * .1, R * .17], [cx - R * .5 + sh, cy - R * .62, R * .22]);
+  if (k === 0) { C.push([cx - R * .86, cy - R * .36, R * .12], [cx + R * .86, cy - R * .38, R * .12]); }
+  else C.push([cx - R * .82 + sh, cy - R * .34, R * .15], [cx - R * .76 + sh, cy - R * .14, R * .13], [cx - R * .5 + sh, cy - R * .66, R * .17]);
   // franja: cachos irregulares na testa (linha do cabelo não é reta)
   const fx = [0, R * .22, R * .38][k];
-  const fr = k === 2 ? [[.0, -.84, .15], [.32, -.82, .13]] : k === 1 ? [[-.25, -.84, .15], [.12, -.86, .15], [.42, -.78, .13]] : [[-.56, -.66, .17], [-.2, -.78, .17], [.18, -.77, .16], [.54, -.64, .17]];
+  const fr = k === 2 ? [[.0, -.84, .12], [.3, -.8, .11]] : k === 1 ? [[-.25, -.84, .12], [.1, -.87, .12], [.4, -.78, .11]] : [[-.55, -.7, .13], [-.2, -.8, .13], [.17, -.8, .13], [.52, -.68, .13]];
   fr.forEach(([x, y, r]) => C.push([cx + fx + x * R, cy + y * R, r * R]));
   // calota interna
-  const cap = `<ellipse cx="${hx}" cy="${cy - R * .78}" rx="${R * .9}" ry="${R * .32}"/>`;
+  const cap = `<ellipse cx="${hx}" cy="${cy - R * .76}" rx="${R * .86}" ry="${R * .27}"/>`;
   let s = `<g fill="${HAIR.ln}">${cap.replace('<ellipse', `<ellipse stroke="${HAIR.ln}" stroke-width="${LW * 2}"`)}${C.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + LW}"/>`).join('')}</g>`;
   s += `<g fill="${HAIR.f}">${cap}${C.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
   // cachinhos desenhados por dentro + brilho em arco

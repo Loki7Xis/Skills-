@@ -61,11 +61,11 @@ const CAST = {
             outfit: { shirt: '#4E5D3C', shirtLn: '#36412a', seam: '#36412a', pants: '#24282C', pantsLn: '#121416', shorts: false, shoe: '#1d1d1d', shoeLn: '#000', sole: '#111', text: '#4E5D3C', longSleeve: true } },
 };
 class Puppet {
-  constructor(S, { vb = [-200, 60, 1000, 1500], px = 640, tint = 0xfff1e2, who = 'davi', shadow = true } = {}) {
+  constructor(S, { vb = [-200, 60, 1000, 1500], px = 1100, tint = 0xbfb8b4, who = 'davi', shadow = true } = {}) {
     this.vb = vb; this.who = who; this.px = px; this.pxH = Math.round(px * vb[3] / vb[2]);
     this.c = document.createElement('canvas'); this.c.width = px; this.c.height = this.pxH; this.g = this.c.getContext('2d');
     this.tex = new THREE.CanvasTexture(this.c); this.tex.colorSpace = THREE.SRGBColorSpace;
-    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(vb[2] * UNIT, vb[3] * UNIT), new THREE.MeshBasicMaterial({ map: this.tex, color: tint, transparent: true, alphaTest: .04, toneMapped: false, side: THREE.DoubleSide }));
+    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(vb[2] * UNIT, vb[3] * UNIT), new THREE.MeshLambertMaterial({ map: this.tex, color: tint, emissive: 0xffffff, emissiveMap: this.tex, emissiveIntensity: .55, transparent: true, alphaTest: .04, side: THREE.DoubleSide }));
     if (shadow) { this.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: this.tex, alphaTest: .5 }); this.mesh.castShadow = true; }
     S.add(this.mesh); this.foot = new THREE.Vector3(); this.flip = 1;
   }
@@ -219,7 +219,7 @@ function makeRoom() {
   for (let i = 0; i < 4; i++) { const r = new THREE.Mesh(new THREE.PlaneGeometry(.35 + rnd() * .3, 3.6), new THREE.MeshBasicMaterial({ map: rayT, color: 0xffe0b0, transparent: true, opacity: .07 + rnd() * .05, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); r.position.set(winX - .5 + i * .35, 1.55, -1.3); r.rotation.set(-.62, .15 - i * .04, .12); S.add(r); }
   const d = dust(S, 220, [-1, 2.2, .2, 3, -2, 1.2]);
   const cam = new THREE.PerspectiveCamera(52, W / H, .05, 60);
-  const davi = new Puppet(S, { px: 700 }); davi.place(.02, 0, .55);
+  const davi = new Puppet(S, { px: 1500 }); davi.place(.02, 0, .55);
   const contact = new THREE.Mesh(new THREE.PlaneGeometry(.9, .28), new THREE.MeshBasicMaterial({ map: glowTex, color: 0x1a1428, transparent: true, opacity: .5, depthWrite: false })); contact.rotation.x = -Math.PI / 2; contact.position.set(.05, .008, .58); S.add(contact);
   return { S, cam, clock, davi, dust: d, bloom: [.42, .6, .85], ap: .0045 };
 }
@@ -277,7 +277,7 @@ function makePadaria() {
   lights(S, { sky: 0xe6ecf4, ground: 0x51476a, hemi: 1.0, sun: 0xffe2b8, sunI: 2.6, sunPos: [3, 5, 4], target: [0, 0, -.5], area: 5 });
   const door = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.4), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.7, 1.6, 1.4) })); door.position.set(2.6, 1.2, -2.18); S.add(door);
   const cam = new THREE.PerspectiveCamera(40, W / H, .05, 60);
-  const davi = new Puppet(S, { px: 700 }); davi.place(-.45, 0, .15);
+  const davi = new Puppet(S, { px: 1200 }); davi.place(-.45, 0, .15);
   const d = dust(S, 80, [-2, 2, .5, 2.5, -1.5, 1]);
   return { S, cam, davi, dust: d, bloom: [.4, .6, .86], ap: .004 };
 }
@@ -301,7 +301,7 @@ function makeMarg() {
   const bike = moto(); S.add(bike);
   const sun = lights(S, { sky: 0xf2dcc0, ground: 0x5a4f6e, hemi: 1.0, sun: 0xffc68a, sunI: 3.4, sunPos: [-30, 25, 20], target: [0, 0, 0], area: 25 });
   const cam = new THREE.PerspectiveCamera(42, W / H, .1, 400);
-  const davi = new Puppet(S, { px: 640, vb: [-200, 60, 1000, 1500] });
+  const davi = new Puppet(S, { px: 1100, vb: [-200, 60, 1000, 1500] });
   // seta tracejada (trajetória prevista)
   const arrow = new THREE.Group(); S.add(arrow); const am = new THREE.MeshBasicMaterial({ color: 0xffd21f, transparent: true, opacity: 0 });
   for (let i = 0; i < 9; i++) { const d2 = rbox(.8, .05, .35, .05, am); d2.castShadow = false; arrow.add(d2); }
@@ -328,7 +328,7 @@ function makePaul() {
   const ph = rbox(.09, .18, .015, .012, std(0x15171c, { roughness: .2 })); S.add(ph);
   lights(S, { sky: 0xeaf4ff, ground: 0x5d5577, hemi: 1.1, sun: 0xfff0d8, sunI: 3.0, sunPos: [12, 20, 14], target: [0, 0, 0], area: 14 });
   const cam = new THREE.PerspectiveCamera(42, W / H, .1, 300);
-  const davi = new Puppet(S, { px: 640 }); const ladrao = new Puppet(S, { px: 640, who: 'ladrao' });
+  const davi = new Puppet(S, { px: 1100 }); const ladrao = new Puppet(S, { px: 1100, who: 'ladrao' });
   return { S, cam, davi, ladrao, bag, ph, bloom: [.3, .6, .88], ap: .0018 };
 }
 
@@ -352,7 +352,7 @@ function makeNup() {
   const tl = new THREE.PointLight(0xbfffd8, 14, 9); tl.position.set(.2, 3.9, -.2); tl.castShadow = true; S.add(tl);
   const scrL = new THREE.PointLight(0x7dffb0, 14, 7); scrL.position.set(.3, 2.2, -1.3); S.add(scrL);
   const cam = new THREE.PerspectiveCamera(44, W / H, .1, 50);
-  const agente = new Puppet(S, { px: 640, who: 'agente', tint: 0xbfe8cc }); agente.place(-.2, 0, -.6, 1);
+  const agente = new Puppet(S, { px: 1100, who: 'agente', tint: 0x9fc8ac }); agente.place(-.2, 0, -.6, 1);
   return { S, cam, mc, mt, agente, bloom: [.5, .6, .8], ap: .0022 };
 }
 function drawRadar(c, t, full) {
@@ -435,7 +435,9 @@ async function shotRoomWide(t) {
   cam.position.set(.45 - .1 * k, 1.15, 4.1 - .5 * k); cam.lookAt(.15, 1.0, -.6);
   clock.position.set(.68, 1.08 - t * .04, .8); clock.rotation.set(.35 + t * .05, -.5, .6 + t * .12);
   const look = ease(seg(t, .3, 1.4));
-  await davi.draw({ view: 'tq', expr: look > .4 ? 'susto' : 'cansado', pose: { lean: lerp(0, -5, look), legs: [[-3, 0], [5, 0]], arms: [[lerp(-4, -24, look), lerp(0, -30, look)], [lerp(6, 48, look), lerp(0, -40, look)]], hands: look > .4 ? ['aberta', 'aberta'] : ['luva', 'luva'] } });
+  davi.place(.02 - look * .12, 0, .55);
+  const br = Math.sin(t * 2.4) * 1.2;
+  await davi.draw({ view: 'tq', expr: look > .4 ? 'susto' : 'cansado', pose: { lean: lerp(0, -7, look) + br, legs: [[lerp(-3, -12, look), 0], [lerp(5, 9, look), lerp(0, 8, look)]], arms: [[lerp(-4, -24, look), lerp(0, -30, look)], [lerp(6, 48, look), lerp(0, -40, look)]], hands: look > .4 ? ['aberta', 'aberta'] : ['luva', 'luva'] } });
   return { focus: cam.position.distanceTo(davi.mesh.position) };
 }
 async function shotRoomClose(t) {
@@ -443,7 +445,7 @@ async function shotRoomClose(t) {
   cam.position.set(.18, 1.48, 1.75 - .25 * k); cam.lookAt(.05, 1.42, .5);
   clock.position.set(.68, .94 - t * .02, .8);
   const blink = (t > 1.2 && t < 1.32);
-  await davi.draw({ view: 'front', expr: t < .9 ? 'susto' : blink ? 'fechado' : 'focado', pose: { arms: [[-12, -20], [14, 20]] } });
+  await davi.draw({ view: 'front', expr: t < .9 ? 'susto' : blink ? 'fechado' : 'focado', pose: { lean: Math.sin(t * 2.2) * 1.5, arms: [[-12 + Math.sin(t * 2) * 3, -20], [14 - Math.sin(t * 2) * 3, 20]] } });
   return { focus: cam.position.distanceTo(davi.mesh.position) - .1 };
 }
 async function shotSci(t) {
@@ -469,14 +471,14 @@ async function shotPad(t) {
   const { cam, davi } = pad; const k = ease(seg(t, 0, 2.8));
   cam.position.set(.2 + .1 * k, 1.3, 3.6 - .4 * k); cam.lookAt(-.3, 1.15, -.5);
   const chew = Math.floor(t * 5) % 2;
-  await davi.draw({ view: 'front', outfit: 'moto', expr: chew ? 'mastigando' : 'feliz', pose: { arms: [[-8, 0], [8, -162]], hands: ['luva', 'segura'] } });
+  await davi.draw({ view: 'front', outfit: 'moto', expr: chew ? 'mastigando' : 'feliz', pose: { lean: Math.sin(t * 3) * 1.5, arms: [[-8, 0], [lerp(14, 8, (Math.sin(t * 4.5) + 1) / 2), lerp(-110, -162, (Math.sin(t * 4.5) + 1) / 2)]], hands: ['luva', 'segura'] } });
   return { focus: cam.position.distanceTo(davi.mesh.position) };
 }
 function placeTraffic(tw) { marg.cars.forEach(o => { o.c.position.set(o.x0 + tw * o.v, 0, o.z); }); }
 async function shotMargSide(t) {
   const { cam, bike, davi, sun } = marg;
-  const bx = 2 + t * 12; bike.position.set(bx, 0, 0); bike.rotation.set(0, 0, 0); placeTraffic(t * .4);
-  davi.place(bx - .25, .42, .05); sun.target.position.set(bx, 0, 0); sun.position.set(bx - 30, 25, 20);
+  const bx = 2 + t * 12, bump = Math.sin(t * 23) * .012 + Math.sin(t * 9) * .008; bike.position.set(bx, bump, 0); bike.rotation.set(0, 0, Math.sin(t * 7) * .01); placeTraffic(t * .4);
+  davi.place(bx - .25, .42 + bump, .05); sun.target.position.set(bx, 0, 0); sun.position.set(bx - 30, 25, 20);
   cam.up.set(0, 1, 0); cam.position.set(bx + 1.2, 1.5, 5.2); cam.lookAt(bx, 1.05, 0);
   await davi.draw({ view: 'side', outfit: 'moto', expr: 'focado', pose: { lean: 12, legs: [[72, -78], [80, -86]], arms: [[62, 12], [62, 12]], hands: ['punho', 'punho'] } }, { helmet: true });
   return { focus: cam.position.distanceTo(bike.position) };
@@ -498,14 +500,15 @@ async function shotPaul(t) {
   const { cam, davi, ladrao, bag, ph } = paul; marg.davi.mesh.visible = true;
   const tw = t < 2.2 ? t : 2.2 + (t - 2.2) * .3;    // câmera lenta a partir do tropeço
   const trip = seg(tw, 2.1, 2.7);
-  const tx = 5.5 - Math.min(tw, 2.1) * 2.6 - trip * 1.0;
+  const tx = 2.5 - Math.min(tw, 2.1) * 1.15 - trip * 1.0;
   ladrao.place(tx, 0, .9, -1);
   const run = Math.sin(tw * 12);
   await ladrao.draw({ view: 'side', expr: trip > 0 ? 'susto' : 'bravo', pose: { lean: 10 + trip * 20, legs: trip > 0 ? [[-30, 20], [20, 10]] : [[run * 32, 25 + Math.max(0, -run) * 40], [-run * 32, 25 + Math.max(0, run) * 40]], arms: trip > 0 ? [[150, 20], [140, 20]] : [[-run * 45, -70], [run * 45, -70]], hands: ['punho', 'punho'] } }, { rot: trip * -70, pivot: [300, 1470] });
   const drop = seg(t, .9, 1.4);
-  davi.place(-1.9, 0, -.5, 1);
+  const walkIn = seg(t, 0, .9), wk = Math.sin(t * 9) * (1 - walkIn);
+  davi.place(lerp(-2.35, -1.9, ease(walkIn)), 0, -.5, 1);
   const catchA = ease(seg(tw, 2.35, 2.95));
-  await davi.draw({ view: 'tq', outfit: 'moto', expr: catchA > .8 ? 'feliz' : 'focado', pose: { legs: [[-3, 0], [5, 0]], arms: [[lerp(-30, -6, drop), lerp(-40, 0, drop)], [lerp(6, 150, catchA), lerp(0, 10, catchA)]], hands: ['luva', catchA > .6 ? 'segura' : 'luva'] } });
+  await davi.draw({ view: 'tq', outfit: 'moto', expr: catchA > .8 ? 'feliz' : 'focado', pose: { lean: Math.sin(t * 2.3) * 1.2, legs: [[-3 + wk * 22, Math.max(0, -wk) * 30], [5 - wk * 22, Math.max(0, wk) * 30]], arms: [[lerp(-30, -6, drop), lerp(-40, 0, drop)], [lerp(6, 150, catchA), lerp(0, 10, catchA)]], hands: ['luva', catchA > .6 ? 'segura' : 'luva'] } });
   if (t < .9) bag.position.set(-2.2, .95, -.4); else bag.position.set(lerp(-2.2, .2, drop), lerp(.95, .25, drop * drop), lerp(-.4, .9, drop));
   bag.rotation.set(0, drop * .6, drop * .5);
   const fly = seg(tw, 2.2, 2.95);
@@ -520,7 +523,8 @@ async function shotNup(t) {
   const { cam, mc, mt, agente } = nup; drawRadar(mc, t + 3, false); mt.needsUpdate = true;
   const k = ease(seg(t, 0, 3.6));
   cam.position.set(lerp(2.6, 2.0, k), lerp(2.0, 1.9, k), lerp(5.0, 4.0, k)); cam.lookAt(.1, 1.7, -1.6);
-  await agente.draw({ view: 'side', expr: t > 2.2 ? 'focado' : 'neutro', pose: { lean: 6, arms: [[30, 70], [-10, 0]], hands: ['luva', 'luva'] } });
+  const lean = ease(seg(t, .3, 2.4));
+  await agente.draw({ view: 'side', expr: t > 2.2 ? 'focado' : 'neutro', pose: { lean: 4 + lean * 10, arms: [[30, 70], [lerp(-10, 35, lean), lerp(0, -150, lean)]], hands: ['luva', lean > .6 ? 'punho' : 'luva'] } });
   return { focus: cam.position.distanceTo(agente.mesh.position) };
 }
 
