@@ -175,10 +175,10 @@ const VIEWS = {
            hips: [[-60, 197], [60, 197]], legW: 77, legLen: 352, foot: 'front', armW: 58, L1: 196, L2: 188,
            shoulders: [[-129.5, -320], [129.5, -320]] },
   tq:    { tw: 219, sleeve: 'tq', R: 116, head: [30, -526], neckX: 14, shortsW: 219, shortsH: 220, gap: 'tq',
-           hips: [[-20, 220], [96, 228]], legW: 80, legLen: 292, foot: 'side', footLen: 150, armW: 58, L1: 156, L2: 214,
+           hips: [[-20, 150], [96, 158]], legW: 80, legLen: 362, foot: 'side', footLen: 150, armW: 58, L1: 156, L2: 214,
            shoulders: [[30, -262], [82, -282]], backL2: 124 },
   side:  { tw: 184, sleeve: 'side', R: 116, head: [-40, -520], neckX: -32, shortsW: 184, shortsH: 232, gap: false,
-           hips: [[-8, 205], [48, 205]], legW: 60, legLen: 268, foot: 'side', footLen: 146, armW: 50, L1: 157, L2: 150,
+           hips: [[-8, 140], [48, 140]], legW: 60, legLen: 333, foot: 'side', footLen: 146, armW: 50, L1: 157, L2: 150,
            shoulders: [[0, -284], [0, -284]] },
 };
 const DEFAULT_POSE = {
