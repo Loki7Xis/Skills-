@@ -107,3 +107,8 @@ Anotar por episódio: visualizações, **retenção média**, **% que assistiu a
 - **Girar para não cair** (giroscópio): o Davi atravessa uma ponte estreita; Na real: bicicleta em movimento não cai; Isso existe: estabilizador de câmera/celular.
 - **Girar para curar** (ritmo e cérebro): ajudar alguém com tremor; Na real: metrônomo e fisioterapia; Isso existe: luva com giroscópio.
 - **O giro que guarda força** (volante de inércia): mover algo pesado; Na real: pião que gira muito tempo; Isso existe: ônibus movido a volante de inércia.
+
+## Regras novas (A Onda, a partir do Ep. 2)
+- **Som do Hamon (mp3 do usuário, `assets/sfx/hamon_momento.mp3`)**: toca UMA vez por episódio, só no momento mais importante do poder. No resto, os sons próprios da Onda.
+- **Golpes visíveis**: antecipação maior, rastro do golpe (arco desenhado), congelamento de 3–4 quadros no contato com clarão e anel de impacto no ponto exato, close de mangá de ~0,4 s nos golpes importantes, reação com peso, câmera vendo os dois e o golpe inteiro, sem nada na frente.
+- **Poses humanas**: toda pose caída/sentada tem que ser possível pra um humano (joelho só dobra pra trás: lkn/rkn positivo). Revisar quadro a quadro em tamanho cheio antes de entregar.
