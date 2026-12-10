@@ -2,9 +2,9 @@
 // Escala: camiseta = 400 u de altura. Topo do cabelo y≈150, sola y≈1395, centro x=300.
 const SK = { f: '#B8713F', ln: '#8E5229', sh: '#A2602F', lt: '#C98653' };          // pele: preenchimento, contorno, sombra, luz
 const HAIR = { f: '#241813', ln: '#150e0b', hi: '#4a372d' };
-const FACE = { dark: '#1c1411', mouth: '#3d1424', tongue: '#e0798a', white: '#fbf8f1', eyeLn: '#9b8f86' };
+const FACE = { dark: '#2d2740', mouth: '#3a1a33', tongue: '#e0798a', white: '#fbf8f1', eyeLn: '#9b8f86' };
 const OUTFITS = {
-  casa: { shirt: '#E9E5DF', shirtLn: '#B7AFA6', seam: '#9D958C', pants: '#3F507F', pantsLn: '#2C3961', shorts: true, text: '#2a2a2a' },
+  casa: { shirt: '#E9E5DF', shirtLn: '#A39A91', seam: '#8E857C', pants: '#3F507F', pantsLn: '#2C3961', shorts: true, text: '#2a2a2a' },
   moto: { shirt: '#E9762B', shirtLn: '#B85718', seam: '#A84C12', inner: '#E9E5DF', pants: '#33476E', pantsLn: '#22304D', shorts: false, shoe: '#EFEFEC', shoeLn: '#a9a9a4', sole: '#3b3b3b', text: '#2a2a2a', longSleeve: true },
 };
 const LW = 2.6; // espessura do contorno (fina, como na referência)
@@ -18,11 +18,12 @@ function seg(a, b, w, fill, ln) {
 }
 // luva: palma + polegar + traços dos dedos (aponta na direção do antebraço)
 function hand(x, y, deg, side) {
-  const t = side; // +1 = mão direita da tela (polegar pra dentro)
+  const t = side;
   return `<g transform="translate(${x},${y}) rotate(${deg})">
-    <path d="M-27,-4 L27,-4 L28,62 Q28,98 0,98 Q-28,98 -28,62 Z" fill="${SK.f}" stroke="${SK.ln}" stroke-width="${LW}" stroke-linejoin="round"/>
-    <path d="M${-24 * t},20 Q${-44 * t},30 ${-40 * t},54 Q${-34 * t},66 ${-23 * t},56" fill="${SK.f}" stroke="${SK.ln}" stroke-width="${LW}" stroke-linejoin="round"/>
-    <path d="M-14,78 v15 M-2,80 v16 M10,80 v16 M21,76 v14" stroke="${SK.ln}" stroke-width="2.6" stroke-linecap="round" opacity=".75"/></g>`;
+    <path d="M-32,-2 L32,-2 L33,58 Q33,96 0,96 Q-33,96 -33,58 Z" fill="${SK.f}" stroke="${SK.ln}" stroke-width="${LW}" stroke-linejoin="round"/>
+    <path d="M-30,-2 H30" stroke="${SK.ln}" stroke-width="${LW}"/>
+    <path d="M${-20 * t},62 L${-31 * t},36 L${-28 * t},14 L${-16 * t},8 L${-11 * t},28 L${-15 * t},58 Z" fill="${SK.f}" stroke="${SK.ln}" stroke-width="${LW}" stroke-linejoin="round"/>
+    <path d="M-10,72 v16 M3,74 v17 M16,72 v16" stroke="${SK.ln}" stroke-width="2.8" stroke-linecap="round" opacity=".8"/></g>`;
 }
 function arm(sh, a1, a2, L1, L2, w, fill, ln, side) {
   const r1 = a1 * Math.PI / 180, r2 = (a1 + a2) * Math.PI / 180;
@@ -72,33 +73,38 @@ function faceSVG(cx, cy, R, E, k) {
   const eyes = [fx - sp, fx + sp];
   let s = '';
   // sobrancelhas: barras grossas e curtas
-  const B = { neutro: [0, 0], susto: [0, -.1], feliz: [0, -.04], triste: [-.3, -.02], bravo: [.38, .05], focado: [.2, .03], fechado: [-.08, -.02], cansado: [-.12, .02], mastigando: [0, -.02] }[E] || [0, 0];
+  const B = { neutro: [0, 0], susto: [0, -.1], feliz: [0, -.04], triste: [-.08, -.02], bravo: [.38, .05], focado: [.2, .03], fechado: [-.08, -.02], cansado: [-.12, .02], mastigando: [0, -.02] }[E] || [0, 0];
   eyes.forEach((x, i) => {
     const sd = i ? 1 : -1; const by = cy - R * .38 + B[1] * R, len = R * .25, h = R * .09;
     const tilt = B[0] * 40 * -sd;
-    s += `<rect x="${x - len / 2}" y="${by - h / 2}" width="${len}" height="${h}" rx="${h / 2}" fill="${FACE.dark}" transform="rotate(${tilt} ${x} ${by})"/>`;
+    const bw = R * .34, bh = R * .115, bx = x + (i ? -R * .015 : R * .015);
+    const bd = `M${bx - bw / 2 + bh / 2},${by + bh / 2} H${bx + bw / 2 - bh / 2} A${bh / 2},${bh / 2} 0 0,0 ${bx + bw / 2 - bh / 2},${by - bh / 2} Q${bx + bw / 4},${by - bh / 2 - R * .012} ${bx},${by - bh / 2 + R * .004} Q${bx - bw / 4},${by - bh / 2 - R * .012} ${bx - bw / 2 + bh / 2},${by - bh / 2} A${bh / 2},${bh / 2} 0 0,0 ${bx - bw / 2 + bh / 2},${by + bh / 2} Z`;
+    s += `<path d="${bd}" fill="${FACE.dark}" transform="rotate(${tilt} ${bx} ${by})"/>`;
   });
   // olhos
   eyes.forEach(x => {
     if (E === 'susto') s += `<circle cx="${x}" cy="${ey}" r="${R * .16}" fill="${FACE.white}" stroke="${FACE.eyeLn}" stroke-width="3"/><circle cx="${x + (k ? R * .03 : 0)}" cy="${ey + R * .02}" r="${R * .065}" fill="${FACE.dark}"/>`;
     else if (E === 'fechado') s += `<path d="M${x - R * .09},${ey} q${R * .09},${R * .08} ${R * .18},0" fill="none" stroke="${FACE.dark}" stroke-width="${R * .045}" stroke-linecap="round"/>`;
     else if (E === 'feliz') s += `<path d="M${x - R * .09},${ey + R * .02} q${R * .09},${-R * .1} ${R * .18},0" fill="none" stroke="${FACE.dark}" stroke-width="${R * .045}" stroke-linecap="round"/>`;
-    else s += `<ellipse cx="${x}" cy="${ey}" rx="${R * .055}" ry="${R * (E === 'focado' ? .045 : .06)}" fill="${FACE.dark}"/>`;
-    if (E === 'cansado') s += `<path d="M${x - R * .08},${ey - R * .055} h${R * .16}" stroke="${SK.ln}" stroke-width="3" stroke-linecap="round"/>`;
+    else if (E === 'cansado' || E === 'triste') s += `<path d="M${x - R * .075},${ey - R * .01} A${R * .075},${R * .075} 0 0,0 ${x + R * .075},${ey - R * .01} Z" fill="${FACE.dark}"/>
+      <rect x="${x - R * .125}" y="${ey - R * .045}" width="${R * .25}" height="${R * .055}" rx="${R * .027}" fill="${FACE.dark}"/>
+      <path d="M${x - R * .1},${ey + R * .1} q${R * .1},${R * .06} ${R * .2},0" fill="none" stroke="${SK.lt}" stroke-width="${R * .03}" stroke-linecap="round" opacity=".7"/>`;
+    else s += `<ellipse cx="${x}" cy="${ey}" rx="${R * .062}" ry="${R * (E === 'focado' ? .05 : .07)}" fill="${FACE.dark}"/>`;
   });
-  // nariz: tracinho
-  const nx = fx + [-R * .04, R * .02, R * .06][k], ny = cy + R * .0;
-  s += `<path d="M${nx - R * .02},${ny - R * .07} q${R * .07},${R * .06} ${-R * .01},${R * .1}" fill="none" stroke="${SK.ln}" stroke-width="3" stroke-linecap="round" opacity=".8"/>`;
+  // nariz: gancho pequeno em tom de pele mais escuro + sombrinha
+  const nx = fx + [-R * .04, R * .02, R * .06][k], ny = cy + R * .02;
+  s += `<ellipse cx="${nx + R * .01}" cy="${ny + R * .05}" rx="${R * .045}" ry="${R * .028}" fill="${SK.sh}" opacity=".3"/>
+    <path d="M${nx - R * .005},${ny - R * .07} q${R * .075},${R * .055} ${R * .005},${R * .11}" fill="none" stroke="${SK.sh}" stroke-width="${R * .03}" stroke-linecap="round"/>`;
   // boca
   const mx = fx + [0, R * .05, R * .08][k], my = cy + R * .26;
   if (E === 'susto') s += `<ellipse cx="${mx}" cy="${my}" rx="${R * .11}" ry="${R * .16}" fill="${FACE.mouth}"/><ellipse cx="${mx}" cy="${my + R * .08}" rx="${R * .07}" ry="${R * .05}" fill="${FACE.tongue}"/>`;
   else if (E === 'fechado') s += `<ellipse cx="${mx}" cy="${my}" rx="${R * .1}" ry="${R * .14}" fill="${FACE.mouth}"/><ellipse cx="${mx}" cy="${my + R * .07}" rx="${R * .065}" ry="${R * .045}" fill="${FACE.tongue}"/>`;
   else if (E === 'feliz') s += `<path d="M${mx - R * .17},${my - R * .05} q${R * .17},${R * .26} ${R * .34},0 z" fill="${FACE.mouth}"/><path d="M${mx - R * .1},${my + R * .07} q${R * .1},${R * .07} ${R * .2},0" fill="${FACE.tongue}"/>`;
-  else if (E === 'triste') s += `<path d="M${mx - R * .12},${my + R * .04} q${R * .12},${-R * .11} ${R * .24},0" fill="none" stroke="${FACE.dark}" stroke-width="${R * .04}" stroke-linecap="round"/>`;
-  else if (E === 'bravo') s += `<path d="M${mx - R * .11},${my} h${R * .22}" stroke="${FACE.dark}" stroke-width="${R * .04}" stroke-linecap="round"/>`;
-  else if (E === 'mastigando') s += `<path d="M${mx - R * .1},${my} q${R * .1},${R * .07} ${R * .2},0" fill="none" stroke="${FACE.dark}" stroke-width="${R * .04}" stroke-linecap="round"/><ellipse cx="${mx - R * .36}" cy="${my - R * .1}" rx="${R * .17}" ry="${R * .14}" fill="${SK.sh}" opacity=".5"/><ellipse cx="${mx + R * .36}" cy="${my - R * .1}" rx="${R * .17}" ry="${R * .14}" fill="${SK.sh}" opacity=".5"/>`;
-  else if (E === 'focado') s += `<path d="M${mx - R * .09},${my + R * .01} q${R * .1},${R * .03} ${R * .19},${-R * .03}" fill="none" stroke="${FACE.dark}" stroke-width="${R * .04}" stroke-linecap="round"/>`;
-  else s += `<path d="M${mx - R * .1},${my} q${R * .1},${R * .08} ${R * .2},0" fill="none" stroke="${FACE.dark}" stroke-width="${R * .04}" stroke-linecap="round"/>`;
+  else if (E === 'triste') s += `<path d="M${mx - R * .12},${my + R * .04} q${R * .12},${-R * .11} ${R * .24},0" fill="none" stroke="${FACE.dark}" stroke-width="${R * .058}" stroke-linecap="round"/>`;
+  else if (E === 'bravo') s += `<path d="M${mx - R * .11},${my} h${R * .22}" stroke="${FACE.dark}" stroke-width="${R * .058}" stroke-linecap="round"/>`;
+  else if (E === 'mastigando') s += `<path d="M${mx - R * .1},${my} q${R * .1},${R * .07} ${R * .2},0" fill="none" stroke="${FACE.dark}" stroke-width="${R * .058}" stroke-linecap="round"/><ellipse cx="${mx - R * .36}" cy="${my - R * .1}" rx="${R * .17}" ry="${R * .14}" fill="${SK.sh}" opacity=".5"/><ellipse cx="${mx + R * .36}" cy="${my - R * .1}" rx="${R * .17}" ry="${R * .14}" fill="${SK.sh}" opacity=".5"/>`;
+  else if (E === 'focado') s += `<path d="M${mx - R * .09},${my + R * .01} q${R * .1},${R * .03} ${R * .19},${-R * .03}" fill="none" stroke="${FACE.dark}" stroke-width="${R * .058}" stroke-linecap="round"/>`;
+  else s += `<path d="M${mx - R * .1},${my} q${R * .1},${R * .08} ${R * .2},0" fill="none" stroke="${FACE.dark}" stroke-width="${R * .058}" stroke-linecap="round"/>`;
   return s;
 }
 
@@ -253,7 +259,7 @@ function footProfile(x, y, len, O, back) {
 const DEFS = `<defs>
   <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
   <radialGradient id="skinG" cx=".4" cy=".4" r=".75"><stop offset="0" stop-color="${SK.lt}"/><stop offset=".65" stop-color="${SK.f}"/><stop offset="1" stop-color="${SK.sh}"/></radialGradient>
-  <pattern id="weave" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
-    <line x1="0" y1="0" x2="0" y2="9" stroke="#000" stroke-width="2" opacity=".09"/><line x1="0" y1="4.5" x2="9" y2="4.5" stroke="#fff" stroke-width="1.2" opacity=".08"/></pattern>
+  <pattern id="weave" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect x="0" y="0" width="6" height="13" fill="#000" opacity=".06"/><line x1="0" y1="6.5" x2="13" y2="6.5" stroke="#fff" stroke-width="1.4" opacity=".07"/></pattern>
 </defs>`;
 module.exports = { davi, headSVG, DEFS, VIEWS };
