@@ -1,10 +1,10 @@
 // Davi v2 — marionete 2D chapada, medidas tiradas dos quadros da referência.
 // Escala: camiseta = 400 u de altura. Topo do cabelo y≈150, sola y≈1395, centro x=300.
-const SK = { f: '#B8713F', ln: '#8E5229', sh: '#A2602F', lt: '#C98653' };          // pele: preenchimento, contorno, sombra, luz
-const HAIR = { f: '#241813', ln: '#150e0b', hi: '#4a372d' };
+const SK = { f: '#C27741', ln: '#9A5A30', sh: '#A9642F', lt: '#DE9A5C' };          // pele: preenchimento, contorno, sombra, luz
+const HAIR = { f: '#2f211b', ln: '#1b130f', hi: '#5e4639', curl: '#47342a' };
 const FACE = { dark: '#2d2740', mouth: '#3a1a33', tongue: '#e0798a', white: '#fbf8f1', eyeLn: '#9b8f86' };
 const OUTFITS = {
-  casa: { shirt: '#E9E5DF', shirtLn: '#A39A91', seam: '#8E857C', pants: '#3F507F', pantsLn: '#2C3961', shorts: true, text: '#2a2a2a' },
+  casa: { shirt: '#E2DCD2', shirtLn: '#9E958B', seam: '#8A8177', pants: '#3F507F', pantsLn: '#2C3961', shorts: true, text: '#2a2a2a' },
   moto: { shirt: '#E9762B', shirtLn: '#B85718', seam: '#A84C12', inner: '#E9E5DF', pants: '#33476E', pantsLn: '#22304D', shorts: false, shoe: '#EFEFEC', shoeLn: '#a9a9a4', sole: '#3b3b3b', text: '#2a2a2a', longSleeve: true },
 };
 const LW = 2.6; // espessura do contorno (fina, como na referência)
@@ -96,24 +96,30 @@ function headSVG(cx, cy, R, expr, view) {
   return s;
 }
 function hairSVG(cx, cy, R, k) {
-  const hx = cx - [0, -R * .02, R * .12][k];
-  // contorno externo ondulado: arco de cachos do lado esquerdo ao direito, descendo até a altura dos olhos
-  const a0 = [184, 186, 152][k], a1 = [356, 362, 345][k];
-  const bumps = 16; let d = '';
-  const pt = (a, rr) => [hx + Math.cos(a * Math.PI / 180) * rr, cy - R * .08 + Math.sin(a * Math.PI / 180) * rr * 1.02];
-  for (let i = 0; i <= bumps; i++) {
-    const a = a0 + (a1 - a0) * i / bumps; const p = pt(a, R * 1.1);
-    if (i === 0) { d = `M${pt(a0, R * .96).join(',')} L${p.join(',')}`; continue; }
-    const am = a - (a1 - a0) / bumps / 2; const c = pt(am, R * 1.25);
-    d += ` Q${c.join(',')} ${p.join(',')}`;
-  }
-  // linha da testa (de volta, por dentro do crânio)
-  const end = pt(a1, R * .96);
-  d += ` L${end.join(',')}`;
-  const fx = cx + [0, R * .25, R * .4][k];
-  d += ` Q${fx + R * .62},${cy - R * .5} ${fx + R * .25},${cy - R * .74} Q${fx - R * .1},${cy - R * .86} ${fx - R * .5},${cy - R * .7} Q${fx - R * .9},${cy - R * .45} ${pt(a0, R * .96).join(',')} Z`;
-  return `<path d="${d}" fill="${HAIR.f}" stroke="${HAIR.ln}" stroke-width="${LW}" stroke-linejoin="round"/>
-    <path d="M${hx - R * .5},${cy - R * .82} Q${hx - R * .05},${cy - R * 1.1} ${hx + R * .38},${cy - R * .92}" fill="none" stroke="${HAIR.hi}" stroke-width="${R * .07}" stroke-linecap="round"/>`;
+  const sh = [0, -.07, -.16][k] * R;               // massa do cabelo puxa pra trás em 3/4 e perfil
+  const hx = cx + sh, hy = cy - R * .1;
+  const sizes = [.24, .2, .23, .19, .24, .2, .23, .19, .24, .2, .24];
+  const A0 = [196, 190, 172][k], A1 = [344, 352, 332][k];
+  const C = [];
+  // anel externo irregular (volume em cima)
+  sizes.forEach((r, i) => { const a = (A0 + (A1 - A0) * i / (sizes.length - 1)) * Math.PI / 180; const d = R * (1.0 + (i % 2) * .06);
+    C.push([hx + Math.cos(a) * d, hy + Math.sin(a) * d * 1.02, R * r]); });
+  // mechas laterais caindo até a altura da orelha
+  if (k === 0) { C.push([cx - R * .88, cy - R * .34, R * .17], [cx + R * .88, cy - R * .36, R * .17]); }
+  else C.push([cx - R * .8 + sh, cy - R * .26, R * .22], [cx - R * .6 + sh, cy - R * .12, R * .17]);
+  // franja: cachos irregulares na testa (linha do cabelo não é reta)
+  const fx = [0, R * .22, R * .38][k];
+  const fr = k === 2 ? [[-.05, -.74, .17], [.3, -.76, .15]] : [[-.56, -.66, .17], [-.2, -.78, .17], [.18, -.77, .16], [.54, -.64, .17]];
+  fr.forEach(([x, y, r]) => C.push([cx + fx + x * R, cy + y * R, r * R]));
+  // calota interna
+  const cap = `<ellipse cx="${hx}" cy="${cy - R * .78}" rx="${R * .9}" ry="${R * .32}"/>`;
+  let s = `<g fill="${HAIR.ln}">${cap.replace('<ellipse', `<ellipse stroke="${HAIR.ln}" stroke-width="${LW * 2}"`)}${C.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + LW}"/>`).join('')}</g>`;
+  s += `<g fill="${HAIR.f}">${cap}${C.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
+  // cachinhos desenhados por dentro + brilho em arco
+  const curls = [[-.45, -.95], [.05, -1.02], [.48, -.92]].slice(0, 3);
+  s += curls.map(([x, y]) => `<path d="M${hx + x * R - R * .07},${cy + y * R} q${R * .07},${-R * .09} ${R * .14},0" fill="none" stroke="${HAIR.curl}" stroke-width="${R * .03}" stroke-linecap="round" opacity=".8"/>`).join('');
+  s += `<path d="M${hx - R * .5},${cy - R * .86} Q${hx - R * .05},${cy - R * 1.12} ${hx + R * .4},${cy - R * .94}" fill="none" stroke="${HAIR.hi}" stroke-width="${R * .075}" stroke-linecap="round"/>`;
+  return s;
 }
 function faceSVG(cx, cy, R, E, k) {
   const fx = cx + [0, R * .4, R * .22][k];
@@ -146,7 +152,7 @@ function faceSVG(cx, cy, R, E, k) {
     <path d="M${nx - R * .005},${ny - R * .07} q${R * .075},${R * .055} ${R * .005},${R * .11}" fill="none" stroke="${SK.sh}" stroke-width="${R * .03}" stroke-linecap="round"/>`;
   // boca
   const mx = fx + [0, R * .05, R * .08][k], my = cy + R * .26;
-  if (E === 'susto') s += `<ellipse cx="${mx}" cy="${my}" rx="${R * .11}" ry="${R * .16}" fill="${FACE.mouth}"/><ellipse cx="${mx}" cy="${my + R * .08}" rx="${R * .07}" ry="${R * .05}" fill="${FACE.tongue}"/>`;
+  if (E === 'susto') s += `<ellipse cx="${mx}" cy="${my + R * .03}" rx="${R * .135}" ry="${R * .2}" fill="${FACE.mouth}"/><ellipse cx="${mx}" cy="${my + R * .13}" rx="${R * .085}" ry="${R * .06}" fill="${FACE.tongue}"/>`;
   else if (E === 'fechado') s += `<ellipse cx="${mx}" cy="${my}" rx="${R * .1}" ry="${R * .14}" fill="${FACE.mouth}"/><ellipse cx="${mx}" cy="${my + R * .07}" rx="${R * .065}" ry="${R * .045}" fill="${FACE.tongue}"/>`;
   else if (E === 'feliz') s += `<path d="M${mx - R * .17},${my - R * .05} q${R * .17},${R * .26} ${R * .34},0 z" fill="${FACE.mouth}"/><path d="M${mx - R * .1},${my + R * .07} q${R * .1},${R * .07} ${R * .2},0" fill="${FACE.tongue}"/>`;
   else if (E === 'triste') s += `<path d="M${mx - R * .12},${my + R * .04} q${R * .12},${-R * .11} ${R * .24},0" fill="none" stroke="${FACE.dark}" stroke-width="${R * .058}" stroke-linecap="round"/>`;
@@ -228,7 +234,7 @@ function davi({ view = 'front', outfit = 'casa', expr = 'neutro', pose = {}, H =
     : `M${tL},${tTop + 36} Q${tL + 2},${tTop + 2} ${tL + 46},${tTop} H${tR - 40} Q${tR},${tTop + 4} ${tR + 2},${tTop + 40} L${tR},0 H${tL} Z`;
   const cid = `tc${Math.random().toString(36).slice(2, 7)}`;
   let torso = `<path d="${torsoD}" fill="${O.shirt}" stroke="${O.shirtLn}" stroke-width="${LW}" stroke-linejoin="round"/><path d="${torsoD}" fill="url(#weave)"/>`;
-  torso += view === 'front' ? `<path d="M${tR - 30},${tTop + 110} L${tR - 24},-6" stroke="${O.shirtLn}" stroke-width="30" opacity=".16" stroke-linecap="round"/>`
+  torso += view === 'front' ? `<path d="M${tR - 30},${tTop + 110} L${tR - 24},-6" stroke="${O.shirtLn}" stroke-width="38" opacity=".24" stroke-linecap="round"/>`
     : `<path d="M${tL + 24},${tTop + 70} L${tL + 26},-6" stroke="${O.shirtLn}" stroke-width="34" opacity=".16" stroke-linecap="round"/>`;
   if (outfit === 'moto') {
     const ix = view === 'front' ? 0 : view === 'tq' ? 40 : 70, iw = view === 'side' ? 22 : 30;
@@ -241,7 +247,7 @@ function davi({ view = 'front', outfit = 'casa', expr = 'neutro', pose = {}, H =
   if (view === 'side' && outfit === 'moto') torso += `<rect x="${tL - 66}" y="${tTop + 20}" width="72" height="300" rx="20" fill="#F2C21B" stroke="#b28c10" stroke-width="${LW}"/>`;
   // pescoço + gola
   const nx = V.neckX, hc = [V.head[0], V.head[1]];
-  const neck = `<path d="M${nx - 30},${hc[1] + V.R * .8} V${tTop + 12} H${nx + 30} V${hc[1] + V.R * .8} Z" fill="${SK.f}" stroke="${SK.ln}" stroke-width="${LW}"/>`;
+  const neck = `<path d="M${nx - 30},${hc[1] + V.R * .8} V${tTop + 12} H${nx + 30} V${hc[1] + V.R * .8} Z" fill="${SK.f}" stroke="${SK.ln}" stroke-width="${LW}"/><path d="M${nx - 28},${hc[1] + V.R * .95} Q${nx},${hc[1] + V.R * 1.2} ${nx + 28},${hc[1] + V.R * .95} V${hc[1] + V.R * .8} H${nx - 28} Z" fill="${SK.sh}" opacity=".85"/>`;
   const collar = view === 'front' ? `<path d="M${nx - 44},${tTop + 2} Q${nx},${tTop + 34} ${nx + 44},${tTop + 2}" fill="none" stroke="${O.seam}" stroke-width="8" stroke-linecap="round"/>`
     : view === 'tq' ? `<path d="M${nx - 46},${tTop + 2} Q${nx + 2},${tTop + 30} ${nx + 40},${tTop + 4}" fill="none" stroke="${O.seam}" stroke-width="8" stroke-linecap="round"/>`
     : `<path d="M${nx - 6},${tTop + 2} Q${nx + 30},${tTop + 20} ${nx + 50},${tTop + 6}" fill="none" stroke="${O.seam}" stroke-width="8" stroke-linecap="round"/>`;
