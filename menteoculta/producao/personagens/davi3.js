@@ -171,13 +171,13 @@ function faceSVG(cx, cy, R, E, k) {
 // Cada vista tem medidas próprias, tiradas dos quadros de referência.
 // =====================================================================================
 const VIEWS = {
-  front: { tw: 211, sleeve: 'front', R: 129, head: [0, -545], neckX: 0, shortsW: 208, shortsH: 247, gap: true,
+  front: { tw: 211, sleeve: 'front', R: 129, head: [0, -553], neckX: 0, shortsW: 208, shortsH: 247, gap: true,
            hips: [[-60, 197], [60, 197]], legW: 77, legLen: 352, foot: 'front', armW: 58, L1: 196, L2: 188,
            shoulders: [[-129.5, -320], [129.5, -320]] },
-  tq:    { tw: 219, sleeve: 'tq', R: 116, head: [30, -526], neckX: 14, shortsW: 219, shortsH: 220, gap: 'tq',
+  tq:    { tw: 219, sleeve: 'tq', R: 116, head: [30, -542], neckX: 14, shortsW: 219, shortsH: 220, gap: 'tq',
            hips: [[-20, 150], [96, 158]], legW: 80, legLen: 362, foot: 'side', footLen: 150, armW: 58, L1: 156, L2: 214,
            shoulders: [[30, -262], [82, -282]], backL2: 124 },
-  side:  { tw: 184, sleeve: 'side', R: 116, head: [-40, -520], neckX: -32, shortsW: 184, shortsH: 232, gap: false,
+  side:  { tw: 184, sleeve: 'side', R: 116, head: [-40, -540], neckX: -26, shortsW: 184, shortsH: 232, gap: false,
            hips: [[-8, 140], [48, 140]], legW: 60, legLen: 333, foot: 'side', footLen: 146, armW: 50, L1: 157, L2: 150,
            shoulders: [[0, -284], [0, -284]] },
 };
