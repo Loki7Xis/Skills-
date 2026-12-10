@@ -227,8 +227,8 @@ composer.addPass(grade);
 // planos de teste: 0 = geral, 1 = médio, 2 = close
 const PLANOS = [
   { cam: [.28, 1.05, 3.45], look: [.12, 1.1, -1], fov: 42, o: { expr: 'neutro' } },
-  { cam: [.3, 1.2, 2.3], look: [.2, 1.12, -1], fov: 38, o: { expr: 'preocupado', olhar: -.5, bracos: [[8, -6, 0], [22, -95, 0]], frente: [0, 1] } },
-  { cam: [.27, 1.42, 1.75], look: [.24, 1.36, -1], fov: 36, o: { expr: 'surpreso' } },
+  { cam: [.3, 1.24, 2.3], look: [.2, 1.18, -1], fov: 38, o: { expr: 'preocupado', olhar: -.5, bracos: [[8, -6, 0], [22, -95, 0]], frente: [0, 1] } },
+  { cam: [.27, 1.5, 1.75], look: [.24, 1.45, -1], fov: 36, o: { expr: 'surpreso' } },
 ];
 window.renderFrame = async (T) => {
   const p = PLANOS[Math.min(PLANOS.length - 1, Math.floor(T))];

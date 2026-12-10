@@ -15,11 +15,11 @@ export const VB = { x: -300, y: -935, w: 600, h: 975 };   // viewBox
 export const UNIT = 1.72 / 905;
 
 const H = { cx: 0, cy: -918, rx: 68, ry: 78 };              // cabeça
-const SH = { y: -650, x: 110 };
-const HEAD = { cy: -795, s: 1.3 };                         // cabeça desenhada no tamanho base e escalada (cartoon)                              // juntas dos ombros
-const HIP = { y: -400, x: 52 };
-const ARM = { L1: 138, L2: 112, w: [29, 26, 25, 20] };      // raios: ombro, cotovelo, cotovelo, pulso
-const LEG = { L1: 195, L2: 165, w: [50, 40, 38, 28] };
+const SH = { y: -680, x: 90 };
+const HEAD = { cy: -806, s: 1.3 };                         // cabeça desenhada no tamanho base e escalada (cartoon)                              // juntas dos ombros
+const HIP = { y: -330, x: 50 };
+const ARM = { L1: 138, L2: 126, w: [17, 16, 15, 13] };      // raios: ombro, cotovelo, cotovelo, pulso
+const LEG = { L1: 150, L2: 148, w: [28, 27, 27, 24] };
 
 const rad = d => d * Math.PI / 180;
 const f = n => +n.toFixed(1);
@@ -106,7 +106,7 @@ function cabeca(o) {
 
 function mao(w, ang, sd, o) {   // sd: -1 braço da esquerda da tela, +1 direita; polegar para o centro do corpo
   const P = COR.pele, L = o.luz;
-  const t = `translate(${f(w[0])} ${f(w[1])}) rotate(${f(ang)}) scale(${sd * 1.12} 1.12)`;
+  const t = `translate(${f(w[0])} ${f(w[1])}) rotate(${f(ang)}) scale(${sd * .92} .92)`;
   let s = `<g transform="${t}">`;
   s += `<path d="M-15,12 C-30,22 -33,44 -26,57 C-22,64 -14,61 -14,52 C-14,42 -12,32 -10,24 Z" fill="${P.f}" stroke="${P.ln}" stroke-width="4" stroke-linejoin="round"/>`;
   s += `<path d="M-19,0 C-22,24 -23,50 -20,76 C-17,94 0,99 9,95 C17,91 22,78 22,60 C22,38 20,18 18,0 Z" fill="${P.f}" stroke="${P.ln}" stroke-width="4" stroke-linejoin="round"/>`;
@@ -129,7 +129,7 @@ function braco(o, sd, pose) {
   out.superior = pele(sup, ssup);
   out.antebraco = pele(ant, sant) + mao(wr, ang, sd, o);
   // manga: topo arredondado (some dentro do ombro), barra reta
-  const sl = add(sh, d1, ARM.L1 * .56), n = [-d1[1], d1[0]], r0 = 32, r1 = 35, p0 = add([sh[0] - sd * 14, sh[1]], d1, 28);
+  const sl = add(sh, d1, ARM.L1 * .56), n = [-d1[1], d1[0]], r0 = 27, r1 = 28, p0 = add([sh[0] - sd * 14, sh[1]], d1, 28);
   out.manga = `M${f(p0[0] + n[0] * r0)},${f(p0[1] + n[1] * r0)} L${f(sl[0] + n[0] * r1)},${f(sl[1] + n[1] * r1)} L${f(sl[0] - n[0] * r1)},${f(sl[1] - n[1] * r1)} L${f(p0[0] - n[0] * r0)},${f(p0[1] - n[1] * r0)} A${r0},${r0} 0 0 0 ${f(p0[0] + n[0] * r0)},${f(p0[1] + n[1] * r0)} Z`;
   const k = Math.sign(n[0] || 1) === Math.sign(-L) ? 1 : -1;
   out.mangaSombra = `M${f(p0[0] + k * n[0] * r0)},${f(p0[1] + k * n[1] * r0)} L${f(sl[0] + k * n[0] * r1)},${f(sl[1] + k * n[1] * r1)} L${f(sl[0] + k * n[0] * r1 * .2)},${f(sl[1] + k * n[1] * r1 * .2)} L${f(p0[0] + k * n[0] * r0 * .3)},${f(p0[1] + k * n[1] * r0 * .3)} Z`;
@@ -155,21 +155,26 @@ function pernas(o, sd, pose) {
   s += `<path d="M${f(fx - 2 + sd * 8)},${f(gy - 9)} l0,-6 M${f(fx + 8 + sd * 8)},${f(gy - 9)} l0,-5 M${f(fx - 12 + sd * 8)},${f(gy - 9)} l0,-5" stroke="${P.sh}" stroke-width="3" stroke-linecap="round"/>`;
   s += `<path d="M${f(fx - 22)},${f(gy - 10)} Q${f(fx + sd * 4)},${f(gy - 30)} ${f(fx + 24)},${f(gy - 10)}" fill="none" stroke="${Ch.tira}" stroke-width="6" stroke-linecap="round"/></g>`;
   // perna do short acompanha a coxa
-  const sk = add(hp, d1, LEG.L1 * .6);
-  s += `<path d="${tube([hp[0] + sd * 4, hp[1] - 10], sk, 60, 55)}" fill="${S.f}" stroke="${S.ln}" stroke-width="4.5"/>`;
-  s += `<path d="${tubeShade([hp[0] + sd * 4, hp[1] - 10], sk, 60, 55, -L)}" fill="${S.sh}" opacity=".8"/>`;
+  const sk = add(hp, d1, LEG.L1 * .4);
+  { const p0 = [hp[0] + sd * 2, hp[1] - 40], e = add(hp, d1, LEG.L1 * .4 + 42), n = [-d1[1], d1[0]], r = 49;
+    const P = (p, k) => `${f(p[0] + n[0] * k)},${f(p[1] + n[1] * k)}`;
+    const leg = `M${P(p0, r)} L${P(e, r + 2)} Q${f(e[0])},${f(e[1] + 6)} ${P(e, -r - 2)} L${P(p0, -r)} Z`;
+    const k = Math.sign(n[0] || 1) === Math.sign(-L) ? 1 : -1;
+    s += `<path d="${leg}" fill="${S.f}" stroke="${S.ln}" stroke-width="4.5" stroke-linejoin="round"/>`;
+    s += `<path d="M${P(p0, k * r)} L${P(e, k * (r + 2))} L${P(e, k * r * .3)} L${P(p0, k * r * .3)} Z" fill="${S.sh}" opacity=".8"/>`;
+    s += `<path d="M${P(e, r - 3)} L${P(e, -r + 3)}" stroke="${S.sh}" stroke-width="4" transform="translate(0 -8)"/>`; }
   return s;
 }
 
 function quadril(o) {
   const S = COR.short, P = COR.pele, L = o.luz;
-  let s = `<path d="M-118,-440 L118,-440 L114,-345 Q0,-322 -114,-345 Z" fill="${S.f}" stroke="${S.ln}" stroke-width="4.5" stroke-linejoin="round"/>`;
-  s += `<path d="M0,-372 L0,-336" stroke="${S.ln}" stroke-width="3.5" stroke-linecap="round"/>`;
-  s += `<path d="${tube([0, -715], [0, -668], 26, 28)}" fill="${P.f}" stroke="${P.ln}" stroke-width="4.5"/>`;
-  s += `<ellipse cx="${L * 4}" cy="-690" rx="26" ry="15" fill="${P.sh}" opacity=".8"/>`;
+  let s = `<path d="M-100,-430 L100,-430 L98,-300 Q0,-284 -98,-300 Z" fill="${S.f}" stroke="${S.ln}" stroke-width="4.5" stroke-linejoin="round"/>`;
+  s += `<path d="M0,-330 L0,-292" stroke="${S.ln}" stroke-width="3.5" stroke-linecap="round"/>`;
+  s += `<path d="${tube([0, -722], [0, -690], 24, 26)}" fill="${P.f}" stroke="${P.ln}" stroke-width="4.5"/>`;
+  s += `<ellipse cx="${L * 4}" cy="-708" rx="24" ry="13" fill="${P.sh}" opacity=".8"/>`;
   return s;
 }
-const mapT = str => str.replace(/(-?\d+\.?\d*),(-?\d+\.?\d*)/g, (m, x, y) => `${f(+x * 1.08)},${f(-390 + (+y + 470) * .83)}`);
+const mapT = str => str.replace(/(-?\d+\.?\d*),(-?\d+\.?\d*)/g, (m, x, y) => `${f(+x * .92)},${f(-400 + (+y + 470) * .862)}`);
 function tronco(o, bs) {
   const W = COR.camisa, L = o.luz;
   const body = mapT(`M-32,-818 C-60,-814 -92,-808 -110,-794 C-122,-780 -118,-740 -110,-700 C-104,-650 -100,-590 -102,-530 C-104,-505 -106,-490 -104,-478 Q-50,-468 0,-470 Q50,-468 104,-478 C106,-490 104,-505 102,-530 C100,-590 104,-650 110,-700 C118,-740 122,-780 110,-794 C92,-808 60,-814 32,-818 Q0,-800 -32,-818 Z`);
@@ -192,11 +197,11 @@ function tronco(o, bs) {
 // opts: { expr, boca, olhar(-1..1), inclina(graus), luz(-1 luz vindo da esquerda, +1 direita),
 //         bracos: [[ombro, cotovelo, mão],[...]], pernas: [[quadril, joelho],[...]], corpo: graus de inclinação }
 export function svg(o = {}) {
-  o = { expr: 'neutro', luz: -1, bracos: [[13, -7, 0], [13, -7, 0]], pernas: [[2, 0], [2, 0]], corpo: 0, ...o };
+  o = { expr: 'neutro', luz: -1, bracos: [[7, -4, 0], [7, -4, 0]], pernas: [[2, 0], [2, 0]], corpo: 0, ...o };
   const bs = [braco(o, -1, o.bracos[0]), braco(o, 1, o.bracos[1])], fr = o.frente || [0, 0];
   const atras = bs.map((b, i) => fr[i] ? b.superior : b.inteiro).join('');
   const frente = bs.map((b, i) => fr[i] ? b.antebraco : '').join('');
-  const body = `<g transform="rotate(${o.corpo} 0 -400)">${quadril(o)}${atras}${tronco(o, bs)}${frente}${cabeca(o)}</g>`;
+  const body = `<g transform="rotate(${o.corpo} 0 -330)">${quadril(o)}${atras}${tronco(o, bs)}${frente}${cabeca(o)}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" width="${VB.w}" height="${VB.h}">
 <g stroke-linecap="round" stroke-linejoin="round">${pernas(o, -1, o.pernas[0])}${pernas(o, 1, o.pernas[1])}${body}</g></svg>`;
 }
