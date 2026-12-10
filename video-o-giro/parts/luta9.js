@@ -19,7 +19,7 @@ export function luta({ u, t, d }, ctx) {
   // ---------- 0) a porta estoura; o Grandão entra girando o taco; o Magrelo some na sombra dos barris ----------
   if (u < B.door) { const k = sm(.3, B.door, u);
     ep = [.5, 0, .9]; eP = { ...STAND, hy: -.5 }; eF = { eyes: 'wide', brows: 'sad', mouth: 'o', mouthSize: .4 };
-    gp = [lerp(4.4, 2.6, k), 0, lerp(-1.2, -.6, k)]; gP = { ...P.walkLite(u, .8), rsh: -1.6 + Math.sin(u * 9) * .8, rel: -.6 }; mp = (() => { const x = lerp(4.7, 3.0, sm(.5, B.door, u)); return [x, 0, lerp(-1.2, -1.65, clamp((4.7 - x) / 1.7))]; })(); mP = P.walkLite(u + .4, .8);
+    gp = [lerp(4.4, 2.6, k), 0, lerp(-1.2, -.6, k)]; gP = { ...P.walkLite(u, .8), rsh: -1.6 + Math.sin(u * 9) * .8, rel: -.6 }; mp = (() => { const x = lerp(4.75, 3.0, sm(.9, B.door, u)); return [x, 0, lerp(-1.6, -1.65, clamp((4.75 - x) / 1.7))]; })(); mP = P.walkLite(u + .4, .8);
     K.door.rotation.y = -sm(.1, .35, u) * 1.6; camF = () => cam(ON, [-1.4, 1.5, 3.4], [1.8, 1.3, -.3], { fov: 44, ap: .0018 });
     if (u > .15 && u < .9) FR.ov.push(() => onoma('BLAM!', W * .62, H * .3, t - u + .15, { size: 170, rot: -.12, c1: '#ffffff', c2: '#ff8a3a' })); FR.shake = .05 * decay(u, .15, 6); }
   // ---------- 1) COMBO EM PÂNICO: visão de túnel; escapa de dois golpes por sorte, o terceiro pega no ombro ----------
