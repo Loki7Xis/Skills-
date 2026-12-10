@@ -1,0 +1,232 @@
+===== A.wav
+[  0.0]  O Will estava borrifando a cidade, e o único que para ele estava boiando no Guaíba.
+[  5.5]  O Leo trouxe uma proposta.
+[  7.5]  O chefe que contratou o Caio estava controlado.
+[ 10.4]  O Caio pediu 4 milhões.
+[ 12.6]  O Biel faz ouro, fechado.
+[ 16.3]  Pulo para o céu, e o Caio parou o tempo.
+[ 19.2]  Lá embaixo, o Will, um risco de poeira parado.
+[ 23.8]  Um pulo, e a mochila mudou de mão.
+[ 26.2]  Correira 200 é sauna.
+[ 28.2]  10 quadras depois, o Will acordou.
+[ 30.8]  O clove estava na repartição.
+[ 32.8]  300 servidores e 20 agentes controlados.
+[ 37.8]  Segurem eles!
+[ 39.2]  20 Dardos.
+[ 42.5]  O Rafa segurou todos no ar.
+[ 44.6]  O Will voltou e levou as 20 armas.
+[ 48.4]  O Dudu encheu o saguão de vapor, 300 obedecendo sem ver ninguém.
+[ 53.1]  Yugi desligou o ar.
+[ 57.0]  A sala com jamela.
+[ 58.6]  O Vini achou ele de fora.
+[ 60.4]  O Star Platinum parou o tempo.
+[ 62.6]  Ar parado não entra no nariz.
+[ 66.1]  O Leo pegou ele pelo colarinho e pulou.
+[ 68.5]  Céu do Guaíba, onde o Caio caiu de manhã.
+[ 71.6]  O Rio lavou o suor.
+[ 73.5]  Sem suor, sem cheiro, sem controle.
+[ 76.3]  Segurança máxima.
+[ 77.9]  Pressão negativa.
+[ 79.2]  O ar só entra, e o que sai passa por filtro.
+[ 83.2]  O Rafa continuou chefe.
+[ 85.1]  Agora, ele mesmo.
+[ 86.9]  O Jair trouxe lanche, por vontade própria, ter poder do normal.
+[ 91.5]  E amanhã, alguém acorda com um novo.
+[ 94.2]  Segue aí, que a próxima começa com E se tu acordasse amanhã?
+===== B.wav
+[  0.0]  O Otávio absorve tudo o que come, fugiu da cadeia com um rato que guarda a pancada.
+[  4.5]  E montou uma liga, uma grita, um vira aço em areia, um apaga a luz.
+[  8.2]  Hoje o primeiro golpe, o banco.
+[ 10.3]  O Wesley apagou a rua, a Raquel gritou e o vidro blindado virou o farelo.
+[ 14.3]  O Bruno encostou no cofe, um metro de aço escorreu em areia, só que o alarme do banco
+[ 18.8]  não faz barulho.
+[ 19.8]  Ele só avisa.
+[ 20.8]  Chegaram os supers do governo, o Rafa, o Davi e o Dudu.
+[ 23.9]  O Rafa levantou a liga inteira no ar, só com a mente.
+[ 26.6]  Sobrou o Otávio, vazio.
+[ 28.2]  Ele pegou o rato do bolso, e dessa vez, comeu inteiro.
+[ 31.2]  Virou um rato de cinco metros, bicho do capeta.
+[ 34.0]  O Rafa tentou levantar ele também, não subiu.
+[ 36.4]  Quase três vezes mais alto, é vinte vezes mais pesado.
+[ 39.8]  Passa de uma tonelada, e o Rafa só aguenta uma.
+[ 42.4]  Daí o Rafa jogou a porta do cofre nele.
+[ 44.5]  O Ratão nem se mexeu.
+[ 45.9]  O Davi veio de soco.
+[ 47.2]  Cada soco dele é um carro batendo, dez socos.
+[ 50.0]  Nada, o Davi tava carregando o bicho.
+[ 52.1]  O Ratão devolveu tudo numa rabada só.
+[ 54.4]  O Davi atravessou duas paredes.
+[ 56.4]  O Dudu gelou o chão.
+[ 57.7]  Gelo molhado, quase não tem atrito.
+[ 59.5]  E o Ratão patinou.
+[ 60.6]  Então ele cravou as garras e veio rasgando o piso.
+[ 63.5]  O Dudu acertou fogo nas costas dele.
+[ 65.5]  Duê, o fogo não é pancada.
+[ 67.1]  É calor.
+[ 67.7]  E calor, ele não guarda.
+[ 69.1]  O Otávio se atinou.
+[ 70.1]  Daquele ali, ele tinha que fugir.
+[ 71.9]  Bateu o ombro num pilar.
+[ 73.1]  Depois em outro, o teto desceu.
+[ 74.9]  O Rafa segurou o teto.
+[ 76.3]  E segurar uma tonelada ocupamente inteira.
+[ 78.8]  A liga caiu no chão, solta.
+[ 80.4]  O Otávio pegou os três, e começou a pular no lugar.
+[ 83.2]  Pulava e batia as pernas no chão.
+[ 85.2]  De novo, de novo.
+[ 86.4]  Cada batida é pancada dele mesmo.
+[ 88.5]  Ele tava dando corda nas pernas.
+[ 90.2]  Vinte pulos.
+[ 91.1]  O chão do banco já tava rachado.
+[ 92.8]  Soltou tudo de uma vez.
+[ 94.2]  O teto abriu e os quatro sumiram no céu.
+[ 96.6]  Acima de 5G, o sangue desce da cabeça.
+[ 99.3]  Os três apagaram.
+[100.4]  O Ratão, não.
+[101.3]  E segurou firme.
+[102.4]  Ainda era o chefe.
+[103.4]  Lá embaixo, o Dudu olhou pro buraco no teto.
+[105.8]  E o Rafa pegou o telefone.
+[107.3]  Segue aí pra ver onde eles caem na parte 5.
+===== C.wav
+[  0.0]  E se tu acordasse amanhã e realmente se adaptasse a qualquer coisa?
+[  4.5]  O Juca caiu do barco do tio no meio da lagoa, e ele não sabe nadar, afundou.
+[  9.9]  Em três segundos, nasceu pele entre os dedos, nadadeira.
+[ 14.0]  Se a superfície fosse longe demais, nascia a gelra, que nem uma horaga de jujútcio.
+[ 19.2]  O corpo dele muda sozinho para não sofrer dano.
+[ 22.0]  Chegou na margem, e a nadadeira sumiu.
+[ 24.6]  Passou o perigo, a mutação some, só que ventava gelado.
+[ 28.8]  Nasceu pelo no corpo inteiro, pelo prende o ar, e ar parado, segura o calor.
+[ 34.2]  Aí o sol abriu, o pelo caiu todo e a pele escureceu.
+[ 38.2]  É melanina, ela segura a ultravioleta antes de queimar.
+[ 42.1]  Um cara viu um monte de pelo e riu.
+[ 44.7]  O Juca respondeu, veio o soco.
+[ 47.2]  A pele engrossou na hora, que nem couro de rinoceronte.
+[ 50.5]  O cara saiu segurando a mão, o Juca devolveu o soco.
+[ 54.3]  Não fez nem cócega, o poder só defende.
+[ 57.6]  O cara chamou três amigos, o Juca correu, e a rua acabou num barranco.
+[ 62.3]  Obviamente ele pulou.
+[ 63.6]  No ar, nasceu pele do braço até a perna.
+[ 66.7]  Mais área, o ar freia a queda, desceu planando.
+[ 70.4]  Tá, mas...
+[ 71.5]  E se jogassem ele num vulcão?
+[ 73.5]  A pele vira aerogéu, quase só ar, o calor não passa.
+[ 78.2]  E preso numa caixa sem ar, aí nenhuma mutação resolve.
+[ 82.2]  Ele some e aparece em casa, no sofá, normal de novo.
+[ 86.4]  O tio ainda tá procurando ele na lagoa.
+[ 89.0]  Segue aí pra ver o que o Juca faz de verdade com isso na parte 2.
+===== D.wav
+[  0.0]  E se tu fosse invocado para outro mundo junto com a tua sala inteira?
+[  4.2]  E tirasse a classe mais fraca de todas?
+[  7.8]  Esse é o Lucas.
+[  8.8]  Todo mundo acha que ele é um aldeão.
+[ 11.0]  Mas ele é o devorador.
+[ 12.7]  Tudo o que ele mata, ele absorve.
+[ 15.3]  Nível 6 contra Nível 40.
+[ 17.9]  O ogro solta um grito que faz as árvores tremeirem, levanta a clava e desce com tudo.
+[ 23.3]  O Lucas rola para o lado e o chão onde ele estava explode.
+[ 26.6]  O Jean grita que eles vão morrer.
+[ 29.1]  O Enzo já está correndo de volta para o castelo.
+[ 31.6]  Mas o Lucas não corre, ele está contando.
+[ 34.9]  Toda vez que o ogro ataca, ele demora dois segundos para levantar a clava de novo.
+[ 39.5]  Isso é porque quando um bicho dobra de tamanho, o peso dele fica 8 vezes maior, mas a força
+[ 45.2]  não acompanha.
+[ 46.2]  É por isso que elefante não pula.
+[ 48.8]  O ogro é forte, mas é lento pra caralho.
+[ 52.0]  O Lucas grita o plano.
+[ 53.4]  O Enzo entra por baixo e chuta o joelho do bicho.
+[ 56.6]  O Jean, no modo Berserker, berrando que nem um doido crava o machado no pé dele.
+[ 61.7]  E o caio aparece nas costas do ogro e corta o tendão do calcanhar.
+[ 65.9]  O ogro cai de joelhos.
+[ 67.8]  O Lucas sobe pelo braço dele e enfia a faca bem no olho.
+[ 71.9]  O ogro desaba igual a um prédio.
+[ 74.3]  E a luz explode.
+[ 76.0]  Uma coluna de luz que sobe até o céu.
+[ 78.8]  Nível 6, 15, 28, 41.
+[ 82.8]  Força de ogro.
+[ 84.0]  Pele de pedra.
+[ 85.3]  O Lucas dá um soco numa árvore.
+[ 87.4]  A árvore cai.
+[ 88.4]  O Jean grita igual torcedor em final de copa.
+[ 92.0]  Mas o Igor tá quieto, olhando pros próprios números.
+[ 95.5]  Herói nível 5.
+[ 97.4]  E o Aldeão nível 41.
+[100.1]  Uma semana depois, o rei manda a sala inteira pra primeira missão.
+[104.2]  A masmorra de Orvan, sem andares.
+[107.4]  Ninguém nunca voltou do fundo.
+[109.6]  O Lucas continua fingindo que é Aldeão.
+[112.0]  Vai no fim da fila, carregando as mochilas de todo mundo.
+[115.4]  E o Kaohan não perde uma chance de humilhar ele na frente da Ana Clara.
+[119.5]  A sala inteira rir.
+[121.1]  Andar um, slimes.
+[122.6]  Andar cinco, esqueletos.
+[124.4]  Andar dez, um lobo de duas cabeças.
+[127.2]  Mas no andar treze, as tochas apagam sozinhas.
+[130.6]  Aranhas do tamanho de um carro descem do teto.
+[133.6]  E uma delas prende a Ana Clara na teia e começa a puxar ela pro escuro.
+[138.1]  O Lucas solta as mochilas, corre pelas sombras
+[140.9]  e explode a cabeça da aranha com um soco só.
+[143.8]  A Ana Clara cai no chão.
+[145.7]  Ela só viu um vulto.
+[147.2]  Ninguém sabe o que aconteceu.
+[148.9]  E quando as tochas acendem de novo, o Aldeão tá lá atrás,
+[152.2]  pegando as mochilas como se nada tivesse acontecido.
+[155.3]  No andar vinte, tem uma ponte de pedra sobre um buraco tão fundo
+[159.2]  que não dá pra ver o fim.
+[160.9]  O Lucas passa por último.
+[162.8]  E aí o Kaohan solta uma bola de fogo.
+[165.4]  Não no monstro.
+[166.6]  Na ponte, tem embaixo do Lucas.
+[169.4]  A ponte quebra.
+[170.7]  A última coisa que o Lucas vê é o Kaohan sorrindo.
+[174.0]  E o Igor pulando pra pegar a mão dele e errando por um centímetro.
+[178.9]  Ele cai por quase um minuto.
+[181.2]  Quando acorda, tá tudo escuro.
+[183.6]  Escuro de verdade.
+[185.2]  Ele não enxerga nem a própria mão.
+[187.3]  Isso é porque o olho humano leva uns trinta minutos
+[190.1]  pra se acostumar com o escuro total.
+[192.2]  E no fundo de uma masmorra, trinta minutos é tempo demais.
+[196.4]  Porque tem alguma coisa respirando do lado dele.
+[199.6]  O bicho morde o braço do Lucas.
+[201.5]  A pele de pedra trinca.
+[203.0]  Ele soca as cegas e mata o bicho.
+[205.6]  Um morcego gigante.
+[207.6]  É colocalização.
+[209.3]  E de repente ele enxerga sem enxergar.
+[211.9]  Igual o morcego de verdade, que solta um grito agudo
+[214.8]  e escuta o eco voltar pra saber onde tá cada coisa.
+[217.9]  E aí, ele vê onde caiu.
+[220.0]  Centenas de monstros.
+[222.2]  Nível 80.
+[223.7]  Nível 90.
+[225.2]  Nível 120.
+[227.1]  Um lagarto de três metros vem correndo.
+[229.4]  O Lucas toma uma rabada no peito e voa contra a parede.
+[232.8]  Então ele deixa o lagarto vir com tudo, pula na hora certa
+[236.3]  e o bicho bate de cabeça na pedra.
+[238.5]  Nível 58.
+[240.0]  Regeneração.
+[241.2]  E o Lucas para de fugir.
+[243.1]  Começa a caçar.
+[244.6]  Escorpião de pedra.
+[245.8]  Veneno.
+[246.4]  Serpente de fogo.
+[247.5]  Resistência à calor.
+[248.8]  Gólen.
+[249.4]  Nível 90.
+[250.6]  Andar 50.
+[251.7]  60.
+[252.4]  70.
+[253.6]  Lá em cima, o caoa conta que o aldeão escorregou.
+[256.9]  A Ana Clara chora sozinha.
+[259.0]  E o Igor pega o caoa pela gola e fala baixinho que sabe que não foi acidente.
+[264.0]  O caoã só sorri.
+[265.8]  E no andar 99, uma coisa abre os olhos.
+[269.7]  A tela azul nem consegue medir.
+[272.2]  O Lucas estala o pescoço e sorri.
+[274.7]  Imagina quanto ele vai ganhar se devorar isso.
+[277.9]  E aí rapaziada, a parte 3 vai ser a volta do aldeão.
+[281.5]  E o caoã vai pagar por tudo.
+[283.7]  Curte o vídeo, comenta a parte 3 e manda pro amigo.
+[286.9]  Porque essa série só tá começando.
