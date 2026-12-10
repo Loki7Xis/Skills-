@@ -99,17 +99,17 @@ function hairSVG(cx, cy, R, k) {
   const sh = [0, -.07, -.16][k] * R;               // massa do cabelo puxa pra trás em 3/4 e perfil
   const hx = cx + sh, hy = cy - R * .1;
   const sizes = [.24, .2, .23, .19, .24, .2, .23, .19, .24, .2, .24];
-  const A0 = [196, 190, 172][k], A1 = [344, 352, 332][k];
+  const A0 = [196, 180, 160][k], A1 = [344, 328, 318][k];
   const C = [];
   // anel externo irregular (volume em cima)
   sizes.forEach((r, i) => { const a = (A0 + (A1 - A0) * i / (sizes.length - 1)) * Math.PI / 180; const d = R * (1.0 + (i % 2) * .06);
     C.push([hx + Math.cos(a) * d, hy + Math.sin(a) * d * 1.02, R * r]); });
   // mechas laterais caindo até a altura da orelha
   if (k === 0) { C.push([cx - R * .88, cy - R * .34, R * .17], [cx + R * .88, cy - R * .36, R * .17]); }
-  else C.push([cx - R * .8 + sh, cy - R * .26, R * .22], [cx - R * .6 + sh, cy - R * .12, R * .17]);
+  else C.push([cx - R * .84 + sh, cy - R * .32, R * .2], [cx - R * .74 + sh, cy - R * .1, R * .17], [cx - R * .5 + sh, cy - R * .62, R * .22]);
   // franja: cachos irregulares na testa (linha do cabelo não é reta)
   const fx = [0, R * .22, R * .38][k];
-  const fr = k === 2 ? [[-.05, -.74, .17], [.3, -.76, .15]] : [[-.56, -.66, .17], [-.2, -.78, .17], [.18, -.77, .16], [.54, -.64, .17]];
+  const fr = k === 2 ? [[.0, -.84, .15], [.32, -.82, .13]] : k === 1 ? [[-.25, -.84, .15], [.12, -.86, .15], [.42, -.78, .13]] : [[-.56, -.66, .17], [-.2, -.78, .17], [.18, -.77, .16], [.54, -.64, .17]];
   fr.forEach(([x, y, r]) => C.push([cx + fx + x * R, cy + y * R, r * R]));
   // calota interna
   const cap = `<ellipse cx="${hx}" cy="${cy - R * .78}" rx="${R * .9}" ry="${R * .32}"/>`;
@@ -124,13 +124,13 @@ function hairSVG(cx, cy, R, k) {
 function faceSVG(cx, cy, R, E, k) {
   const fx = cx + [0, R * .4, R * .22][k];
   const sp = [R * .19, R * .21, R * .17][k];
-  const ey = cy - R * .13;
+  const ey = cy + [-.13, -.1, .02][k] * R;
   const eyes = [fx - sp, fx + sp];
   let s = '';
   // sobrancelhas: barras grossas e curtas
   const B = { neutro: [0, 0], susto: [0, -.1], feliz: [0, -.04], triste: [-.08, -.02], bravo: [.38, .05], focado: [.2, .03], fechado: [-.08, -.02], cansado: [-.12, .02], mastigando: [0, -.02] }[E] || [0, 0];
   eyes.forEach((x, i) => {
-    const sd = i ? 1 : -1; const by = cy - R * .38 + B[1] * R, len = R * .25, h = R * .09;
+    const sd = i ? 1 : -1; const by = cy + [-.38, -.36, -.26][k] * R + B[1] * R, len = R * .25, h = R * .09;
     const tilt = B[0] * 40 * -sd;
     const bw = R * .34, bh = R * .115, bx = x + (i ? -R * .015 : R * .015);
     const bd = `M${bx - bw / 2 + bh / 2},${by + bh / 2} H${bx + bw / 2 - bh / 2} A${bh / 2},${bh / 2} 0 0,0 ${bx + bw / 2 - bh / 2},${by - bh / 2} Q${bx + bw / 4},${by - bh / 2 - R * .012} ${bx},${by - bh / 2 + R * .004} Q${bx - bw / 4},${by - bh / 2 - R * .012} ${bx - bw / 2 + bh / 2},${by - bh / 2} A${bh / 2},${bh / 2} 0 0,0 ${bx - bw / 2 + bh / 2},${by + bh / 2} Z`;
@@ -147,11 +147,11 @@ function faceSVG(cx, cy, R, E, k) {
     else s += `<ellipse cx="${x}" cy="${ey}" rx="${R * .062}" ry="${R * (E === 'focado' ? .05 : .07)}" fill="${FACE.dark}"/>`;
   });
   // nariz: gancho pequeno em tom de pele mais escuro + sombrinha
-  const nx = fx + [-R * .04, R * .02, R * .06][k], ny = cy + R * .02;
+  const nx = fx + [-R * .04, R * .02, R * .06][k], ny = cy + [.02, .04, .17][k] * R;
   s += `<ellipse cx="${nx + R * .01}" cy="${ny + R * .05}" rx="${R * .045}" ry="${R * .028}" fill="${SK.sh}" opacity=".3"/>
     <path d="M${nx - R * .005},${ny - R * .07} q${R * .075},${R * .055} ${R * .005},${R * .11}" fill="none" stroke="${SK.sh}" stroke-width="${R * .03}" stroke-linecap="round"/>`;
   // boca
-  const mx = fx + [0, R * .05, R * .08][k], my = cy + R * .26;
+  const mx = fx + [0, R * .05, R * .08][k], my = cy + [.26, .28, .42][k] * R;
   if (E === 'susto') s += `<ellipse cx="${mx}" cy="${my + R * .03}" rx="${R * .135}" ry="${R * .2}" fill="${FACE.mouth}"/><ellipse cx="${mx}" cy="${my + R * .13}" rx="${R * .085}" ry="${R * .06}" fill="${FACE.tongue}"/>`;
   else if (E === 'fechado') s += `<ellipse cx="${mx}" cy="${my}" rx="${R * .1}" ry="${R * .14}" fill="${FACE.mouth}"/><ellipse cx="${mx}" cy="${my + R * .07}" rx="${R * .065}" ry="${R * .045}" fill="${FACE.tongue}"/>`;
   else if (E === 'feliz') s += `<path d="M${mx - R * .17},${my - R * .05} q${R * .17},${R * .26} ${R * .34},0 z" fill="${FACE.mouth}"/><path d="M${mx - R * .1},${my + R * .07} q${R * .1},${R * .07} ${R * .2},0" fill="${FACE.tongue}"/>`;
@@ -174,7 +174,7 @@ const VIEWS = {
   front: { tw: 211, sleeve: 'front', R: 129, head: [0, -545], neckX: 0, shortsW: 208, shortsH: 247, gap: true,
            hips: [[-60, 197], [60, 197]], legW: 77, legLen: 352, foot: 'front', armW: 58, L1: 196, L2: 188,
            shoulders: [[-129.5, -320], [129.5, -320]] },
-  tq:    { tw: 219, sleeve: 'tq', R: 116, head: [30, -552], neckX: 14, shortsW: 219, shortsH: 220, gap: 'tq',
+  tq:    { tw: 219, sleeve: 'tq', R: 116, head: [30, -526], neckX: 14, shortsW: 219, shortsH: 220, gap: 'tq',
            hips: [[-20, 220], [96, 228]], legW: 80, legLen: 292, foot: 'side', footLen: 150, armW: 58, L1: 156, L2: 214,
            shoulders: [[30, -262], [82, -282]], backL2: 124 },
   side:  { tw: 184, sleeve: 'side', R: 116, head: [-40, -520], neckX: -32, shortsW: 184, shortsH: 232, gap: false,
