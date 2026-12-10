@@ -331,13 +331,13 @@ const DEFS = `<defs>
     <feOffset in="SourceAlpha" dx="-6" dy="5" result="off"/>
     <feComposite in="SourceAlpha" in2="off" operator="out" result="edge"/>
     <feGaussianBlur in="edge" stdDeviation="2" result="edgeB"/>
-    <feFlood flood-color="#ffd48c" flood-opacity=".7"/><feComposite in2="edgeB" operator="in" result="rim"/>
+    <feFlood flood-color="#ffd48c" flood-opacity=".35"/><feComposite in2="edgeB" operator="in" result="rim"/>
     <feComposite in="rim" in2="SourceAlpha" operator="in" result="rim2"/>
     <feMorphology in="SourceAlpha" operator="dilate" radius="3" result="dil"/>
     <feOffset in="SourceAlpha" dx="-5" dy="5" result="off2"/>
     <feComposite in="dil" in2="off2" operator="out" result="halo"/>
     <feGaussianBlur in="halo" stdDeviation="3.5" result="haloB"/>
-    <feFlood flood-color="#ffe2a6" flood-opacity=".75"/><feComposite in2="haloB" operator="in" result="glow"/>
+    <feFlood flood-color="#ffe2a6" flood-opacity=".18"/><feComposite in2="haloB" operator="in" result="glow"/>
     <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/>
     <feColorMatrix in="n" type="matrix" values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .5 0" result="n2"/>
     <feBlend in="n2" in2="sh2" mode="soft-light" result="gr"/>

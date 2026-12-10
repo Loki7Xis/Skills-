@@ -218,7 +218,7 @@ function makeRoom() {
   const rayT = ctex(64, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, 'rgba(255,240,210,.9)'); gr.addColorStop(1, 'rgba(255,240,210,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 256); });
   for (let i = 0; i < 4; i++) { const r = new THREE.Mesh(new THREE.PlaneGeometry(.35 + rnd() * .3, 3.6), new THREE.MeshBasicMaterial({ map: rayT, color: 0xffe0b0, transparent: true, opacity: .07 + rnd() * .05, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); r.position.set(winX - .5 + i * .35, 1.55, -1.3); r.rotation.set(-.62, .15 - i * .04, .12); S.add(r); }
   const d = dust(S, 220, [-1, 2.2, .2, 3, -2, 1.2]);
-  const cam = new THREE.PerspectiveCamera(52, W / H, .05, 60);
+  const cam = new THREE.PerspectiveCamera(40, W / H, .05, 60);
   const davi = new Puppet(S, { px: 1500 }); davi.place(.02, 0, .55);
   const contact = new THREE.Mesh(new THREE.PlaneGeometry(.9, .28), new THREE.MeshBasicMaterial({ map: glowTex, color: 0x1a1428, transparent: true, opacity: .5, depthWrite: false })); contact.rotation.x = -Math.PI / 2; contact.position.set(.05, .008, .58); S.add(contact);
   return { S, cam, clock, davi, dust: d, bloom: [.42, .6, .85], ap: .0045 };
@@ -402,8 +402,8 @@ const grade = new ShaderPass({
     void main(){ vec4 c=texture2D(tDiffuse,vUv);
       float l=dot(c.rgb,vec3(.299,.587,.114));
       c.rgb += mix(vec3(-.01,-.012,.035), vec3(.03,.012,-.02), smoothstep(.15,.75,l));   // sombra azul-arroxeada, realce quente
-      vec2 d=vUv-.5; d.x*=.6; c.rgb*=clamp(1.-dot(d,d)*1.7,0.,1.);
-      c.rgb += (r(vUv*vec2(1080.,1920.)+time*97.)-.5)*.06 + flash;
+      vec2 d=vUv-.5; d.x*=.6; c.rgb*=clamp(1.-dot(d,d)*.55,0.,1.);
+      c.rgb += (r(vUv*vec2(1080.,1920.)+time*97.)-.5)*.018 + flash;
       gl_FragColor=vec4(c.rgb,1.);}`
 });
 composer.addPass(grade);
@@ -432,20 +432,26 @@ const LABS = [[6.4, 8.0, '60/s', 540, 380], [8.6, 9.6, '250/s', 540, 380], [5.8,
 // ---------------- planos
 async function shotRoomWide(t) {
   const { cam, clock, davi } = room; const k = ease(seg(t, 0, 3.6));
-  cam.position.set(.45 - .1 * k, 1.15, 4.1 - .5 * k); cam.lookAt(.15, 1.0, -.6);
+  cam.position.set(.46 - .08 * k, 1.1, 4.45 - .4 * k); cam.lookAt(.1, .98, -.6);   // lente 40, câmera mais longe
   clock.position.set(.68, 1.08 - t * .04, .8); clock.rotation.set(.35 + t * .05, -.5, .6 + t * .12);
-  const look = ease(seg(t, .3, 1.4));
-  davi.place(.02 - look * .12, 0, .55);
-  const br = Math.sin(t * 2.4) * 1.2;
-  await davi.draw({ view: 'tq', expr: look > .4 ? 'susto' : 'cansado', pose: { lean: lerp(0, -7, look) + br, legs: [[lerp(-3, -12, look), 0], [lerp(5, 9, look), lerp(0, 8, look)]], arms: [[lerp(-4, -24, look), lerp(0, -30, look)], [lerp(6, 48, look), lerp(0, -40, look)]], hands: look > .4 ? ['aberta', 'aberta'] : ['luva', 'luva'] } });
+  // 0–1.0 parado (cansado) | 1.0–1.25 antecipação (afunda e inclina p/ frente) | 1.25–1.65 recuo | 1.65+ pose final parada
+  const ant = ease(seg(t, 1.0, 1.25)) * (1 - ease(seg(t, 1.25, 1.45)));
+  const look = ease(seg(t, 1.25, 1.65));
+  const settle = Math.sin(seg(t, 1.65, 2.1) * Math.PI) * (1 - seg(t, 1.65, 2.1));   // pequeno assentamento, depois para
+  davi.place(.02 - look * .12, -ant * .015, .55);
+  await davi.draw({ view: 'tq', expr: look > .3 ? 'susto' : 'cansado', pose: { lean: ant * 4 + lerp(0, -7, look) + settle * 1.5,
+    legs: [[lerp(-3, -12, look), ant * 6], [lerp(5, 9, look), lerp(ant * 6, 8, look)]],
+    arms: [[lerp(-4, -24, look) + ant * 4, lerp(0, -30, look)], [lerp(6, 48, look) - ant * 4, lerp(0, -40, look)]],
+    hands: look > .3 ? ['aberta', 'aberta'] : ['luva', 'luva'] } });
   return { focus: cam.position.distanceTo(davi.mesh.position) };
 }
 async function shotRoomClose(t) {
   const { cam, clock, davi } = room; const k = ease(seg(t, 0, 2));
-  cam.position.set(.18, 1.48, 1.75 - .25 * k); cam.lookAt(.05, 1.42, .5);
+  cam.position.set(.18, 1.5, 2.05 - .2 * k); cam.lookAt(.05, 1.47, .5);
   clock.position.set(.68, .94 - t * .02, .8);
   const blink = (t > 1.2 && t < 1.32);
-  await davi.draw({ view: 'front', expr: t < .9 ? 'susto' : blink ? 'fechado' : 'focado', pose: { lean: Math.sin(t * 2.2) * 1.5, arms: [[-12 + Math.sin(t * 2) * 3, -20], [14 - Math.sin(t * 2) * 3, 20]] } });
+  const dn = ease(seg(t, .5, 1.0)); const tilt = ease(seg(t, 1.4, 1.8)) * 3;   // braços descem e param; cabeça inclina levemente (dúvida)
+  await davi.draw({ view: 'front', expr: t < .9 ? 'susto' : blink ? 'fechado' : 'focado', pose: { lean: tilt, arms: [[lerp(-22, -12, dn), lerp(-34, -20, dn)], [lerp(24, 14, dn), lerp(34, 20, dn)]] } });
   return { focus: cam.position.distanceTo(davi.mesh.position) - .1 };
 }
 async function shotSci(t) {
@@ -544,7 +550,7 @@ window.renderFrame = async (T) => {
   if (t < .08 && sh[0] > 0) grade.uniforms.flash.value += (.08 - t) * 1.2;   // flash curto no corte
   composer.render();
   const c = CAPS.find(c => T >= c[0] && T < c[1]);
-  capEl.innerHTML = c ? c[2] : ''; capEl.style.top = c && c[3] === 't' ? '300px' : '1355px';
+  capEl.innerHTML = c ? c[2] : ''; const pop = c ? Math.min(1, (T - c[0]) / .12) : 1; capEl.style.transform = `scale(${(.9 + .1 * (1 - Math.pow(1 - pop, 3))).toFixed(3)})`;
   labsEl.innerHTML = LABS.filter(l => T >= l[0] && T < l[1]).map(l => `<div class="lab" style="left:${l[3]}px;top:${l[4]}px">${l[2]}</div>`).join('');
   return true;
 };
