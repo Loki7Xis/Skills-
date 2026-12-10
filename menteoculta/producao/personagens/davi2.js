@@ -49,7 +49,7 @@ function headSVG(cx, cy, R, expr, view) {
 function hairSVG(cx, cy, R, k) {
   const hx = cx - [0, R * .12, R * .3][k];
   // contorno externo ondulado: arco de cachos do lado esquerdo ao direito, descendo até a altura dos olhos
-  const a0 = [168, 160, 150][k], a1 = [372, 352, 318][k];
+  const a0 = [184, 172, 150][k], a1 = [356, 344, 318][k];
   const bumps = 16; let d = '';
   const pt = (a, rr) => [hx + Math.cos(a * Math.PI / 180) * rr, cy - R * .08 + Math.sin(a * Math.PI / 180) * rr * 1.02];
   for (let i = 0; i <= bumps; i++) {
@@ -69,14 +69,14 @@ function hairSVG(cx, cy, R, k) {
 }
 function faceSVG(cx, cy, R, E, k) {
   const fx = cx + [0, R * .28, R * .62][k];
-  const sp = [R * .17, R * .15, 0][k];
-  const ey = cy - R * .03;
+  const sp = [R * .19, R * .16, 0][k];
+  const ey = cy - R * .13;
   const eyes = k === 2 ? [fx + R * .1] : [fx - sp, fx + sp];
   let s = '';
   // sobrancelhas: barras grossas e curtas
   const B = { neutro: [0, 0], susto: [0, -.1], feliz: [0, -.04], triste: [-.3, -.02], bravo: [.38, .05], focado: [.2, .03], fechado: [-.08, -.02], cansado: [-.12, .02], mastigando: [0, -.02] }[E] || [0, 0];
   eyes.forEach((x, i) => {
-    const sd = k === 2 ? 1 : (i ? 1 : -1); const by = cy - R * .27 + B[1] * R, len = R * .25, h = R * .09;
+    const sd = k === 2 ? 1 : (i ? 1 : -1); const by = cy - R * .38 + B[1] * R, len = R * .25, h = R * .09;
     const tilt = B[0] * 40 * -sd;
     s += `<rect x="${x - len / 2}" y="${by - h / 2}" width="${len}" height="${h}" rx="${h / 2}" fill="${FACE.dark}" transform="rotate(${tilt} ${x} ${by})"/>`;
   });
@@ -89,11 +89,11 @@ function faceSVG(cx, cy, R, E, k) {
     if (E === 'cansado') s += `<path d="M${x - R * .08},${ey - R * .055} h${R * .16}" stroke="${SK.ln}" stroke-width="3" stroke-linecap="round"/>`;
   });
   // nariz: tracinho
-  const nx = k === 2 ? cx + R * .98 : fx - R * .04, ny = cy + R * .1;
+  const nx = k === 2 ? cx + R * .98 : fx - R * .04, ny = cy + R * .0;
   s += k === 2 ? `<path d="M${nx - 2},${ny - R * .1} q${R * .14},${R * .1} 0,${R * .17}" fill="${SK.f}" stroke="${SK.ln}" stroke-width="${LW}"/>`
     : `<path d="M${nx - R * .02},${ny - R * .07} q${R * .07},${R * .06} ${-R * .01},${R * .1}" fill="none" stroke="${SK.ln}" stroke-width="3" stroke-linecap="round" opacity=".8"/>`;
   // boca
-  const mx = k === 2 ? cx + R * .74 : fx + (k ? R * .04 : 0), my = cy + R * .34;
+  const mx = k === 2 ? cx + R * .74 : fx + (k ? R * .04 : 0), my = cy + R * .26;
   if (E === 'susto') s += `<ellipse cx="${mx}" cy="${my}" rx="${R * .11}" ry="${R * .16}" fill="${FACE.mouth}"/><ellipse cx="${mx}" cy="${my + R * .08}" rx="${R * .07}" ry="${R * .05}" fill="${FACE.tongue}"/>`;
   else if (E === 'fechado') s += `<ellipse cx="${mx}" cy="${my}" rx="${R * .1}" ry="${R * .14}" fill="${FACE.mouth}"/><ellipse cx="${mx}" cy="${my + R * .07}" rx="${R * .065}" ry="${R * .045}" fill="${FACE.tongue}"/>`;
   else if (E === 'feliz') s += `<path d="M${mx - R * .17},${my - R * .05} q${R * .17},${R * .26} ${R * .34},0 z" fill="${FACE.mouth}"/><path d="M${mx - R * .1},${my + R * .07} q${R * .1},${R * .07} ${R * .2},0" fill="${FACE.tongue}"/>`;
@@ -113,7 +113,7 @@ function davi({ view = 'front', outfit = 'casa', expr = 'neutro', pose = {} } = 
   const tTop = 451, tBot = 851, sBot = O.shorts ? 1098 : 940, footY = 1400;
   const tx = cx + [0, 6, 10][k];
   const tw = 211 * f, sw = 208 * f;
-  const legW = 77, armW = 58, L1 = 228, L2 = 212, legDx = 60 * f;
+  const legW = 77, armW = 58, L1 = 196, L2 = 188, legDx = 60 * f;
   // ---- pernas + pés
   const legXs = k === 2 ? [tx - 8, tx + 14] : [tx - legDx, tx + legDx];
   const legs = legXs.map((x, i) => {
@@ -153,11 +153,12 @@ function davi({ view = 'front', outfit = 'casa', expr = 'neutro', pose = {} } = 
     // manga: copa redonda saindo 65 u além do tronco, 145 u de altura, barra inclinada; costura curta em "(" no alto
     const e = -(shx - tx - sd * tw / 2);  // borda do tronco, no referencial do ombro
     const top = tTop - shY + 4;
-    const sleevePath = `M${e - sd * 40},${top} Q${sd * 40},${top - 6} ${sd * 52},${top + 70} L${sd * 50},${top + 148} L${e - sd * 6},${top + 160} L${e - sd * 2},${top + 30} Z`;
-    const seam = `M${e - sd * 44},${top + 3} Q${e - sd * 66},${top + 72} ${e - sd * 14},${top + 124}`;
+    const sleevePath = `M${e - sd * 40},${top} Q${sd * 34},${top - 6} ${sd * 44},${top + 70} L${sd * 42},${top + 148} L${e - sd * 6},${top + 160} L${e - sd * 2},${top + 30} Z`;
+    const seam = `M${e - sd * 18},${top + 6} Q${e - sd * 50},${top + 52} ${e - sd * 24},${top + 100}`;
+    const outerOnly = `M${e - sd * 40},${top} Q${sd * 34},${top - 6} ${sd * 44},${top + 70} L${sd * 42},${top + 148} L${e - sd * 6},${top + 160}`;
     const rotS = Math.max(-30, Math.min(150, a1 * sd)) * sd * .85;
     const sleeve = O.longSleeve ? '' : `<g transform="translate(${shx},${shY}) rotate(${-rotS})">
-      <path d="${sleevePath}" fill="${O.shirt}" stroke="${O.shirtLn}" stroke-width="${LW}" stroke-linejoin="round"/><path d="${sleevePath}" fill="url(#weave)"/>
+      <path d="${sleevePath}" fill="${O.shirt}"/><path d="${sleevePath}" fill="url(#weave)"/><path d="${outerOnly}" fill="none" stroke="${O.shirtLn}" stroke-width="${LW}" stroke-linejoin="round"/>
       <path d="${seam}" fill="none" stroke="${O.seam}" stroke-width="7" stroke-linecap="round"/></g>`;
     return { s, sleeve, sd };
   });
