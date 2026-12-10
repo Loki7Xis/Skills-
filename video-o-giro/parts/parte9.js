@@ -44,7 +44,7 @@ function doorScene(u, o = {}) {
 // 1) GANCHO — "E se tu travasse de medo na hora H?": close no Enzo travado, visão de túnel, coração na tela, capangas desfocados
 // =====================================================================
 SH[1] = ({ u, t, d }) => { roma(t); const ep = DOOR.E, gp = DOOR.G, dx = gp[0] - ep[0], dz = gp[2] - ep[2], dl = Math.hypot(dx, dz), ux = dx / dl, uz = dz / dl, px = -uz, pz = ux;
-  const A2 = 1.1, B0 = 2.15, C0 = 4.3, FL = 6.5;
+  const A2 = 1.25, B0 = 2.75, C0 = 4.35, FL = 6.5;
   // A1 "Tu já travou de medo": por cima do ombro do Enzo, os capangas enormes; o Grandão bate o taco na palma (câmera baixa avançando)
   if (u < A2) { const k = ease(u / A2); doorScene(u, { crateShake: true, gPose: { ...TAP_BAT(u * 2.2), hy: 0 } }); T.enzo.setPose(FROZEN(u)); T.enzo.setFace({ eyes: 'wide', brows: 'sad', mouth: 'o', mouthSize: .45 });
     cam('roma', [ep[0] - ux * lerp(1.0, .8, k) + px * .62, lerp(1.05, 1.15, k), ep[2] - uz * lerp(1.0, .8, k) + pz * .62], [gp[0], 1.55, gp[2]], { fov: lerp(46, 40, k), ap: .004 }); FR.maxblur = .012;
@@ -54,8 +54,8 @@ SH[1] = ({ u, t, d }) => { roma(t); const ep = DOOR.E, gp = DOOR.G, dx = gp[0] -
   if (u < B0) { const k = ease((u - A2) / (B0 - A2)); E.setPose(FROZEN(u)); E.setFace({ eyes: 'wide', brows: 'sad', mouth: 'o', mouthSize: .5 });
     cam('roma', [ep[0] + ux * lerp(1.25, .95, k) + px * .3, 1.52, ep[2] + uz * lerp(1.25, .95, k) + pz * .3], [ep[0], 1.55, ep[2]], { fov: 30, ap: .006 }); FR.maxblur = .018;
     tunnel(.75 + .2 * k + .06 * Math.sin(u * 9)); IG.heartbeat(FR, ov, W, H, u, 1.6 + u * .3); FR.shake = .008 * Math.abs(Math.sin(u * 9)); return; }
-  // B "O Hamon do JoJo é ficção...": o mundo escurece, ele fecha os olhos e puxa o ar; a Onda sobe pelos braços (câmera orbitando devagar)
-  // C "mas essa respiração é real.": o quadrado dourado se desenha, um pulso de luz sai do peito e a câmera recua; clarão branco pra cidade
+  // B "Tipo o Hamon de JoJo.": o mundo escurece, ele fecha os olhos e puxa o ar; a Onda sobe pelos braços (câmera orbitando devagar)
+  // C "Em Roma, um garoto descobriu.": o quadrado dourado se desenha, um pulso de luz sai do peito e a câmera recua; clarão branco pra cidade
   const kb = sm(B0, C0, u), kc = sm(C0, FL, u), dark = sm(B0, B0 + .6, u);
   E.setPose(u < C0 ? mixP(FROZEN(u), INHALE_BIG, ease(kb)) : mixP(INHALE_BIG, { ...BREATH, hy: .2 }, ease(sm(C0, C0 + 1.2, u))));
   E.setFace({ eyes: u < C0 + .25 ? 'closed' : 'lid', lid: .35, brows: u < C0 ? 'neutral' : 'angry', mouth: u < C0 ? 'o' : 'line', mouthSize: .25 });
