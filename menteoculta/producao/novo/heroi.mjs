@@ -16,7 +16,7 @@ export const UNIT = 1.72 / 905;
 
 const H = { cx: 0, cy: -918, rx: 68, ry: 78 };              // cabeça
 const SH = { y: -660, x: 84 };
-const HEAD = { cy: -820, s: 1.3, sx: 1.097, sy: .957, face: 0 };   // crânio em círculo perfeito (raio 97 u)                         // cabeça desenhada no tamanho base e escalada (cartoon)                              // juntas dos ombros
+const HEAD = { cy: -813, s: 1.3, sx: 1.0136, sy: .8836, face: 0 };   // crânio em círculo perfeito (raio 97 u)                         // cabeça desenhada no tamanho base e escalada (cartoon)                              // juntas dos ombros
 const HIP = { y: -400, x: 41 };
 const ARM = { L1: 140, L2: 137, w: [21, 21, 21, 20.5] };      // raios: ombro, cotovelo, cotovelo, pulso
 const LEG = { L1: 180, L2: 174, w: [23.5, 23.5, 23.5, 23.5] };
@@ -72,7 +72,7 @@ function cabeca(o) {
   let s = `<g transform="translate(0 ${HEAD.cy}) scale(${HEAD.s}) translate(0 ${-cy})"><g transform="rotate(${tilt} ${cx} ${cy + 70})">`;
   s += `<g transform="translate(${cx} ${cy}) scale(${HEAD.sx} ${HEAD.sy}) translate(${-cx} ${-cy})">`;
   // orelhas
-  for (const sd of [-1, 1]) s += `<ellipse cx="${cx + sd * (rx - 7)}" cy="${cy + 10}" rx="11" ry="17" fill="${P.f}" stroke="${P.ln}" stroke-width="4"/><path d="M${cx + sd * (rx - 4)},${cy + 3} q${sd * 4},7 0,14" fill="none" stroke="${P.sh}" stroke-width="4" stroke-linecap="round"/>`;
+  for (const sd of [-1, 1]) s += `<ellipse cx="${cx + sd * (rx + 2)}" cy="${cy + 10}" rx="9" ry="15" fill="${P.f}" stroke="${P.ln}" stroke-width="4"/><path d="M${cx + sd * (rx + 3)},${cy + 4} q${sd * 3},6 0,12" fill="none" stroke="${P.sh}" stroke-width="4" stroke-linecap="round"/>`;
   // crânio + sombra lateral (lua crescente do lado oposto à luz)
   s += `<clipPath id="hc"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath>`;
   s += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${P.sh}"/>`;
@@ -162,8 +162,8 @@ function quadril(o) {
   const sb = 'M-69,-462 L69,-462 L73,-260 L5,-260 L0,-303 L-5,-260 L-73,-260 Z';
   let s = `<path d="${sb}" fill="${S.f}"/><path d="M${-L * 73},-462 L${-L * 40},-462 L${-L * 42},-260 L${-L * 73},-260 Z" fill="${S.sh}" opacity=".3"/><path d="${sb}" fill="url(#tx)"/>`;
   s += `<path d="M0,-440 L0,-303" stroke="${S.ln}" stroke-width="4" stroke-linecap="round" opacity=".55"/>`;
-  s += `<path d="${tube([0, -742], [0, -700], 24, 24)}" fill="${P.f}"/>`;
-  s += `<ellipse cx="${L * 3}" cy="-722" rx="24" ry="10" fill="${P.sh}" opacity=".4"/>`;
+  s += `<path d="${tube([0, -742], [0, -700], 20, 20)}" fill="${P.f}"/>`;
+  s += `<ellipse cx="${L * 3}" cy="-722" rx="20" ry="9" fill="${P.sh}" opacity=".4"/>`;
   return s;
 }
 const mapT = str => str.replace(/(-?\d+\.?\d*),(-?\d+\.?\d*)/g, (m, x, y) => `${f(+x * .76)},${f(-425 + (+y + 470) * .802)}`);
