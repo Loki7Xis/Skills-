@@ -16,7 +16,7 @@ export const UNIT = 1.72 / 905;
 
 const H = { cx: 0, cy: -918, rx: 68, ry: 78 };              // cabeça
 const SH = { y: -680, x: 84 };
-const HEAD = { cy: -812, s: 1.3 };                         // cabeça desenhada no tamanho base e escalada (cartoon)                              // juntas dos ombros
+const HEAD = { cy: -809, s: 1.3, sx: 1.097, sy: .86, face: -3 };   // crânio largo e arredondado                         // cabeça desenhada no tamanho base e escalada (cartoon)                              // juntas dos ombros
 const HIP = { y: -370, x: 42 };
 const ARM = { L1: 150, L2: 144, w: [17.5, 17, 17, 16] };      // raios: ombro, cotovelo, cotovelo, pulso
 const LEG = { L1: 160, L2: 152, w: [23, 23, 23, 22] };
@@ -70,8 +70,9 @@ function cabeca(o) {
   const { cx, cy, rx, ry } = H, L = o.luz, P = COR.pele, C = COR.cabelo;
   const e = EXPR[o.expr] || EXPR.neutro, lk = (o.olhar || 0) * 12, tilt = o.inclina || 0;
   let s = `<g transform="translate(0 ${HEAD.cy}) scale(${HEAD.s}) translate(0 ${-cy})"><g transform="rotate(${tilt} ${cx} ${cy + 70})">`;
+  s += `<g transform="translate(${cx} ${cy}) scale(${HEAD.sx} ${HEAD.sy}) translate(${-cx} ${-cy})">`;
   // orelhas
-  for (const sd of [-1, 1]) s += `<ellipse cx="${cx + sd * (rx - 3)}" cy="${cy + 8}" rx="13" ry="19" fill="${P.f}" stroke="${P.ln}" stroke-width="4"/><path d="M${cx + sd * (rx + 1)},${cy} q${sd * 5},8 0,16" fill="none" stroke="${P.sh}" stroke-width="4" stroke-linecap="round"/>`;
+  for (const sd of [-1, 1]) s += `<ellipse cx="${cx + sd * (rx - 7)}" cy="${cy + 10}" rx="11" ry="17" fill="${P.f}" stroke="${P.ln}" stroke-width="4"/><path d="M${cx + sd * (rx - 4)},${cy + 3} q${sd * 4},7 0,14" fill="none" stroke="${P.sh}" stroke-width="4" stroke-linecap="round"/>`;
   // crânio + sombra lateral (lua crescente do lado oposto à luz)
   s += `<clipPath id="hc"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath>`;
   s += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${P.sh}"/>`;
@@ -88,6 +89,7 @@ function cabeca(o) {
     fill="${C.f}" stroke="${C.ln}" stroke-width="4.5" stroke-linejoin="round"/>`;
   s += `<path d="M${cx + L * 18},${cy - 78} C${cx + L * 40},${cy - 76} ${cx + L * 56},${cy - 62} ${cx + L * 62},${cy - 44}" fill="none" stroke="${C.hi}" stroke-width="7" stroke-linecap="round" opacity=".8"/>`;
   s += `<path d="M${cx - L * 30},${cy - 70} q${-L * 14},10 ${-L * 20},26 M${cx + L * 2},${cy - 74} q${L * 10},6 ${L * 12},18" fill="none" stroke="${C.sh}" stroke-width="4" stroke-linecap="round"/>`;
+  s += `</g><g transform="translate(0 ${HEAD.face})">`;
   // rosto
   const fx = cx + lk, ey = cy + 4;
   for (const sd of [-1, 1]) {
@@ -96,12 +98,12 @@ function cabeca(o) {
     s += `<circle cx="${ex + 2.2 + (o.olhar || 0) * 2}" cy="${ey - 4 * sc}" r="${2.4 * sc}" fill="#fff" opacity=".9"/>`;
     if (e.palp > 0) { const ly = ey - 11 * sc - 2, lh = 22 * sc * e.palp + 2; s += `<rect x="${ex - 11}" y="${ly}" width="22" height="${lh}" fill="${P.f}"/><path d="M${ex - 9},${ly + lh} L${ex + 9},${ly + lh}" stroke="${P.ln}" stroke-width="3.5" stroke-linecap="round"/>`; }
     const b = Array.isArray(e.brow) ? e.brow : e.brow[sd < 0 ? 'L' : 'R'];
-    const by = cy - 22, ix = fx + sd * 9, ox = fx + sd * 43;
+    const by = cy - 19, ix = fx + sd * 9, ox = fx + sd * 43;
     s += `<path d="M${ix},${by + b[0]} Q${(ix + ox) / 2},${by + (b[0] + b[1]) / 2 + b[2] - 4} ${ox},${by + b[1] + 2}" fill="none" stroke="${C.f}" stroke-width="11" stroke-linecap="round"/>`;
   }
   s += `<path d="M${fx - L * 2},${cy + 14} q${-L * 8},10 ${L * 3},14" fill="none" stroke="${P.ln}" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>`;
   s += `<g transform="translate(${fx} ${cy + 44})">${BOCA[o.boca || e.boca]}</g>`;
-  return s + '</g></g>';
+  return s + '</g></g></g>';
 }
 
 function mao(w, ang, sd, o) {   // sd: -1 braço da esquerda da tela, +1 direita; polegar para o centro do corpo
