@@ -96,7 +96,7 @@ SH[1] = ({ u, t, d }) => { LBset(t); LB.update(t, camLocal('liberdade')); const 
 const TITLE = (txt, sub, a) => FR.ov.push(() => { ov.save(); ov.globalAlpha = a; ov.fillStyle = 'rgba(255,255,255,.95)'; ov.font = '900 150px RC'; ov.textAlign = 'center'; ov.shadowColor = 'rgba(0,0,0,.6)'; ov.shadowBlur = 30; ov.fillText(txt, W / 2, H * .3); ov.shadowBlur = 0; ov.font = '700 40px RC'; ov.fillStyle = '#ff8a4a'; ov.fillText(sub, W / 2, H * .3 + 62); ov.fillRect(W / 2 - 120, H * .3 + 84, 240, 5); ov.restore(); });
 SH[2] = ({ u, t, d }) => { const aEnd = 3.4;
   if (u < aEnd) { show('spaereo'); hideAll(); camera.far = 3000; camera.updateProjectionMatrix(); AE.update(t); FR.grade = { ...GR.warm, vig: .45, expo: 1.0, tint: [1.0, .96, 1.04] }; FR.bloom = 1.2;
-    const k = ease(u / aEnd); cam('spaereo', [lerp(-380, -60, k), lerp(520, 70, k), lerp(520, 140, k)], [lerp(0, 0, k), lerp(0, 8, k), lerp(-60, -10, k)], { fov: 50, ap: 0 }); TITLE('SÃO PAULO', 'ZONA CENTRAL · 23:41', sm(.3, 1.0, u) * (1 - sm(aEnd - .5, aEnd, u))); return; }
+    const k = ease(u / aEnd); cam('spaereo', [lerp(-380, -60, k), lerp(520, 70, k), lerp(520, 140, k)], [lerp(0, 0, k), lerp(0, 8, k), lerp(-60, -10, k)], { fov: 50, ap: 0 }); TITLE('SÃO PAULO', 'ZONA CENTRAL · 15:41', sm(.3, 1.0, u) * (1 - sm(aEnd - .5, aEnd, u))); return; }
   LBset(t); LB.update(t, camLocal('liberdade')); const v = u - aEnd, z = lerp(-34, -16, v / (d - aEnd)); ride('liberdade', [1.6, 0, z], PI, (z + 34) * 1.0);
   T.lia.setFace({ eyes: 'lid', brows: 'neutral', mouth: 'line' }); cam('liberdade', [-1.2, 1.25, z - 1.6], [1.6, 1.05, z + .4], { fov: 44, ap: .002 }); };
 
@@ -201,6 +201,8 @@ SH[10] = ({ u, t, d }) => { const vanAt = d - 2.4;
 // 11) "Ela não pediu pra ser caçada." + A LUTA NO MINHOCÃO (luta11.js)
 // =====================================================================
 const FL = await import('./luta11.js');
+// ESTILO DA REFERÊNCIA (dia, cor chapada, sem grão/vinheta/aberração, pouco bloom e pouco desfoque) aplicado em todos os planos
+const DAYLIGHT = (set, pos) => setLight({ pos: new THREE.Vector3(...wp(set, pos)), col: '#fff6e6', shade: 'rgba(70,80,120,.26)', rim: 1.0, halo: 0, rimA: .55 });
 SH[11] = (a) => FL.luta(a, { G, P, T, MH, UI, GO, putS, BIKE, ride, legIK, U, SPEECH: SPEECH(11) });
 
 // =====================================================================
@@ -223,3 +225,8 @@ SH[12] = ({ u, t, d }) => { const cut = d - 2.0;
 // =====================================================================
 SH[13] = ({ u, t, d }) => { LBset(t); LB.update(t, camLocal('liberdade')); const z = lerp(-8, -4, u / d); ride('liberdade', [1.6, 0, z], PI, z * 1.0);
   T.lia.setFace({ eyes: 'lid', brows: 'oneup', mouth: 'smile' }); cam('liberdade', [-1.0, 1.4, z - 3.0], [1.6, 1.3, z], { fov: 40, ap: .002 }); FR.ov.push(() => UI.endCardBrasa(ov, W, H, u, d)); };
+
+for (const k of Object.keys(SH)) { const f = SH[k]; SH[k] = (a) => { f(a); const out = SETS.liberdade.visible || SETS.minhocao.visible || SETS.spaereo.visible;
+  if (out) { DAYLIGHT(SETS.minhocao.visible ? 'minhocao' : SETS.liberdade.visible ? 'liberdade' : 'spaereo', [-30, 60, 25]); }
+  FR.grade = { ...FR.grade, grain: 0, ca: 0, vig: Math.min(.16, FR.grade.vig ?? .16), sat: 1.12, expo: out ? 1.0 : (FR.grade.expo ?? 1), tint: out ? [1.0, 1.0, 1.0] : (FR.grade.tint ?? [1, 1, 1]) };
+  FR.bloom = Math.min(FR.bloom ?? .3, .3); FR.aperture = Math.min(FR.aperture ?? 0, .0015); FR.maxblur = Math.min(FR.maxblur ?? .01, .008); }; }

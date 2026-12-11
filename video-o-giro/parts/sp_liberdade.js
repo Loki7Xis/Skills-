@@ -5,21 +5,21 @@
 export function buildLiberdade(G, SP, V) {
   const { THREE, PI, mesh, group, toon, basic, box, cyl, canvasTex, glowTex, newSet, lights, gradientBg } = G, TAU = PI * 2;
   const { facade, sign, wire, pole, makeMoto, R, pick } = SP;
-  const S = newSet('liberdade', [0, 0, 12000], gradientBg([[0, '#0a0c1e'], [.6, '#1a1830'], [1, '#3a2030']]));
-  S.fog = new THREE.Fog(0x2a1c26, 18, 75);
-  lights(S, { hemi: [0x7080c8, 0x3a1a14, .42], dir: [0x9aa8ff, .3], dpos: [-4, 14, 10], box: 16 });
+  const S = newSet('liberdade', [0, 0, 12000], gradientBg(SP.DAYBG));
+  S.fog = new THREE.Fog(0xcfe4f2, 45, 140);
+  lights(S, { hemi: [0xdfeeff, 0x8a7058, .95], dir: [0xfff2dc, 1.25], dpos: [-8, 18, 6], box: 22 }); SP.sky(S, 16, 150, 40);
   const warm = (x, y, z, i = 10, d = 10, c = 0xffb070) => { const p = new THREE.PointLight(c, i, d, 1.7); p.position.set(x, y, z); S.add(p); return p; };
   // ---------- asfalto molhado (reflexos), faixas, bueiros; calçadas de concreto com ladrilho ----------
-  const asphT = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#26262c'; g.fillRect(0, 0, w, h); for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(${R() > .5 ? '255,255,255' : '0,0,0'},${R() * .07})`; g.fillRect(R() * w, R() * h, 2, 2); }
+  const asphT = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#6a6a72'; g.fillRect(0, 0, w, h); for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(${R() > .5 ? '255,255,255' : '0,0,0'},${R() * .07})`; g.fillRect(R() * w, R() * h, 2, 2); }
     for (let i = 0; i < 14; i++) { g.fillStyle = 'rgba(80,90,120,.18)'; g.beginPath(); g.ellipse(R() * w, R() * h, 20 + R() * 70, 8 + R() * 20, R(), 0, TAU); g.fill(); } });
   asphT.wrapS = asphT.wrapT = THREE.RepeatWrapping; asphT.repeat.set(2, 20);
-  const road = mesh(new THREE.PlaneGeometry(8, 130), new THREE.MeshPhongMaterial({ map: asphT, color: 0xa0a0a8, specular: 0xffc890, shininess: 70 }), { pos: [0, 0, -10], rot: [-PI / 2, 0, 0], parent: S });
+  const road = mesh(new THREE.PlaneGeometry(8, 130), new THREE.MeshPhongMaterial({ map: asphT, color: 0xc8c8cc, specular: 0x222222, shininess: 10 }), { pos: [0, 0, -10], rot: [-PI / 2, 0, 0], parent: S });
   for (let z = -70; z < 50; z += 4) box(.12, .01, 2, basic(0xe8d870), { pos: [0, .01, z], parent: S, shadow: false });
   const walkT = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#9a948a'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(40,36,30,.5)'; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke(); } for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(0,0,0,${R() * .08})`; g.fillRect(R() * w, R() * h, 3, 3); } });
   walkT.wrapS = walkT.wrapT = THREE.RepeatWrapping; walkT.repeat.set(2, 40);
   [-1, 1].forEach(s => { const sw = mesh(new THREE.BoxGeometry(3, .16, 130), new THREE.MeshPhongMaterial({ map: walkT, specular: 0x886644, shininess: 30 }), { pos: [s * 5.5, .08, -10], parent: S }); sw.userData.nocollide = true; box(.18, .18, 130, toon(0xb8b2a8), { pos: [s * 4.05, .09, -10], parent: S }).userData.nocollide = true; });
   // poças (reflexos das lanternas)
-  S.puddles = []; for (let i = 0; i < 9; i++) { const p = mesh(new THREE.CircleGeometry(.6 + R() * .9, 24), new THREE.MeshPhongMaterial({ color: 0x1a1a24, specular: 0xffd0a0, shininess: 200, transparent: true, opacity: .8 }), { pos: [(R() - .5) * 6, .012, -40 + i * 9 + R() * 4], rot: [-PI / 2, 0, 0], parent: S, shadow: false }); p.scale.set(1.4, .7, 1); p.userData.nocollide = true; S.puddles.push(p); }
+  S.puddles = []; for (let i = 0; i < 9; i++) { const p = mesh(new THREE.CircleGeometry(.6 + R() * .9, 24), new THREE.MeshPhongMaterial({ color: 0x7aa0c8, specular: 0xffffff, shininess: 200, transparent: true, opacity: .75 }), { pos: [(R() - .5) * 6, .012, -40 + i * 9 + R() * 4], rot: [-PI / 2, 0, 0], parent: S, shadow: false }); p.scale.set(1.4, .7, 1); p.userData.nocollide = true; S.puddles.push(p); }
   // ---------- fachadas (dois lados), térreo com lojas e letreiros ----------
   const SHOPS = [[['ラーメン', 'LÁMEN · 拉麺'], '#c8102e'], [['書店', 'LIVRARIA SAKURA'], '#2a3a6a'], [['薬局', 'FARMÁCIA'], '#2a7a4a'], [['居酒屋', 'IZAKAYA TORI'], '#3a1a1a'], [['和菓子', 'DOCES JAPONESES'], '#e8a0b0'], [['カラオケ', 'KARAOKÊ 24H'], '#6a2a8a'], [['寿司', 'SUSHI · TEMAKI'], '#1a1a1a'], [['雑貨', 'PRESENTES 1,99'], '#e8c030'], [['美容室', 'SALÃO MIKA'], '#c84a7a']];
   let si = 0;
@@ -45,7 +45,7 @@ export function buildLiberdade(G, SP, V) {
     for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + .3, arm = group(lp, [0, 4.6, 0]); const ax = Math.cos(a) * .38, az = Math.sin(a) * .38; box(.04, .04, .4, red, { pos: [ax / 2, .08, az / 2], rot: [0, -a + PI / 2, 0], parent: arm });
       const bell = group(arm, [ax, -.05, az]); mesh(new THREE.CylinderGeometry(.05, .17, .26, 16, 1, true), toon(0xc0141e, { side: THREE.DoubleSide }), { parent: bell }); mesh(new THREE.SphereGeometry(.13, 14, 10), basic(0xfff2d0), { pos: [0, -.12, 0], parent: bell, shadow: false }); }
     mesh(new THREE.ConeGeometry(.12, .3, 12), cap, { pos: [0, 4.95, 0], parent: lp }); lp.userData.nocollide = false; S.lamps.push(lp); });
-  for (let z = -60; z <= 36; z += 22) warm(0, 4.4, z, 14, 13, 0xffc890);
+  
   // lanternas de papel vermelhas penduradas em cabos que cruzam a rua
   for (let z = -56; z <= 36; z += 7) { wire(S, [-6.5, 6.6, z], [6.5, 6.6, z], .55, .008, 0x222222);
     for (let i = 0; i < 7; i++) { const x = -5.4 + i * 1.8, y = 6.6 - Math.sin((x + 6.5) / 13 * PI) * .55 - .45; const ln = group(S, [x, y, z]); const lb = mesh(new THREE.SphereGeometry(.22, 14, 10), basic(0xd02030), { parent: ln, shadow: false }); lb.scale.y = 1.25;
@@ -111,9 +111,9 @@ export function buildLiberdade(G, SP, V) {
   mesh(new THREE.PlaneGeometry(.6, 1.7), basic(0xffffff, { map: glassF }), { pos: [.36, 1.05, 0], rot: [0, PI / 2, 0], parent: fr, shadow: false }); fr.userData.solid = true;
   // banquinhos vermelhos na calçada em frente
   S.stools = [[.9, -1.2], [.9, -.3], [.9, .6]].map(([x, z]) => { const st = group(P, [x, 0, z]); cyl(.18, .18, .05, toon(0xc82a2a), { pos: [0, .62, 0], parent: st }, 16); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { const l = cyl(.015, .015, .62, toon(0x9aa0a6), { pos: [a * .1, .31, b * .1], parent: st }, 5); }); st.userData.nocollide = true; return st; });
-  warm(-9.2, 3.2, 0, 5, 7, 0xfff0d0); warm(-9.2, 3.2, 1.6, 2.5, 5, 0xfff0d0);
+  warm(-9.2, 3.2, 0, 3, 7, 0xfff4e0);
   // ---------- garoa: estrias de chuva instanciadas ao redor da câmera ----------
-  const NR = 1400; S.rain = new THREE.InstancedMesh(new THREE.BoxGeometry(.006, .32, .006), basic(0xc8d8ff, { transparent: true, opacity: .35 }), NR); S.rain.frustumCulled = false; S.add(S.rain); S.rain.userData.nocollide = true;
+  const NR = 1400; S.rain = new THREE.InstancedMesh(new THREE.BoxGeometry(.006, .32, .006), basic(0xc8d8ff, { transparent: true, opacity: .35 }), NR); S.rain.frustumCulled = false; S.add(S.rain); S.rain.visible = false; S.rain.userData.nocollide = true;
   const RP = []; for (let i = 0; i < NR; i++) RP.push([R() * 30 - 15, R() * 14, R() * 30 - 15, .7 + R() * .6]);
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, .12)), SC = new THREE.Vector3(1, 1, 1), VV = new THREE.Vector3();
   S.update = (t, camLocal) => { for (let i = 0; i < NR; i++) { const [x, y, z, sp] = RP[i]; const yy = ((y - t * 9 * sp) % 14 + 14) % 14; M4.compose(VV.set(camLocal.x + x, yy, camLocal.z + z), Q, SC); S.rain.setMatrixAt(i, M4); } S.rain.instanceMatrix.needsUpdate = true;

@@ -103,7 +103,7 @@ export function luta({ u: u0, t, d }, ctx) {
   if (lp) { putS('minhocao', L, lp, lr).setPose(lP); } L.setFace(lF);
   const Gx = putS('minhocao', Gc, gp, gr); Gx.setPose(gP); Gx.setFace(gF); Gc.g.position.y += gY;
   if (gRoll) { camF(); scene.updateMatrixWorld(true); const ax = new THREE.Vector3(); camera.getWorldDirection(ax); Gc.g.rotateOnWorldAxis(ax, -gRoll); Gc.g.position.y += .2; } else camF();
-  K.update(); FR.ov.push(() => UI.thermo(ov, W, H, temp, 1));
+  K.update(); FR.ov.push(() => { UI.thermo(ov, W, H, temp, 1); UI.enemyPlate(ov, W, H, 'Gancho', u < B.ground ? 1 : u < B.cost ? .45 : .3, u > B.stop - .5 ? 1 : 0); });
 }
 
 function setup(G) {

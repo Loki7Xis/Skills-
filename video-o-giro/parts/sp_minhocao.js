@@ -5,16 +5,16 @@
 export function buildMinhocao(G, SP, V) {
   const { THREE, PI, mesh, group, toon, basic, box, cyl, canvasTex, newSet, lights, gradientBg } = G, TAU = PI * 2;
   const { facade, pixo, R, pick } = SP;
-  const S = newSet('minhocao', [0, 0, 15000], gradientBg([[0, '#0c0e1a'], [.5, '#1a1c2a'], [1, '#3a2a28']]));
-  S.fog = new THREE.Fog(0x22222c, 14, 90);
-  lights(S, { hemi: [0x5a6688, 0x2a1a10, .4], dir: [0x8090c0, .25], dpos: [6, 16, 10], box: 18 });
-  const sodium = (x, y, z, i = 18, d = 16) => { const p = new THREE.PointLight(0xffa040, i, d, 1.6); p.position.set(x, y, z); S.add(p); return p; };
+  const S = newSet('minhocao', [0, 0, 15000], gradientBg(SP.DAYBG));
+  S.fog = new THREE.Fog(0xd8e8f4, 50, 160);
+  lights(S, { hemi: [0xdfeeff, 0x8a7058, .95], dir: [0xfff0d8, 1.3], dpos: [10, 20, 8], box: 24 }); SP.sky(S, 18, 170, 50);
+  const sodium = () => null;
   // ---------- tabuleiro: asfalto molhado (muito reflexo), faixas, juntas; o set começa no nível do tabuleiro (y = 0) ----------
-  const asphT = canvasTex(512, 1024, (g, w, h) => { g.fillStyle = '#1e1f24'; g.fillRect(0, 0, w, h); for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(${R() > .5 ? '255,255,255' : '0,0,0'},${R() * .06})`; g.fillRect(R() * w, R() * h, 2, 2); }
+  const asphT = canvasTex(512, 1024, (g, w, h) => { g.fillStyle = '#727278'; g.fillRect(0, 0, w, h); for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(${R() > .5 ? '255,255,255' : '0,0,0'},${R() * .06})`; g.fillRect(R() * w, R() * h, 2, 2); }
     g.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < 8; i++) g.fillRect(0, i * 128, w, 6);   // juntas de dilatação
     for (let i = 0; i < 30; i++) { g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 1 + R() * 2; g.beginPath(); let x = R() * w, y = R() * h; g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (R() - .5) * 40; y += R() * 30; g.lineTo(x, y); } g.stroke(); } });
   asphT.wrapS = asphT.wrapT = THREE.RepeatWrapping; asphT.repeat.set(2, 12);
-  S.deckMat = new THREE.MeshPhongMaterial({ map: asphT, color: 0x9a9aa4, specular: 0xffb070, shininess: 140 });
+  S.deckMat = new THREE.MeshPhongMaterial({ map: asphT, color: 0xc0c0c8, specular: 0x333333, shininess: 14 });
   mesh(new THREE.PlaneGeometry(14, 240), S.deckMat, { pos: [0, 0, 0], rot: [-PI / 2, 0, 0], parent: S }).userData.nocollide = true;
   box(15, 1.2, 240, toon(0x8a8680), { pos: [0, -.62, 0], parent: S }).userData.nocollide = true;   // laje
   for (let z = -118; z < 118; z += 6) [-3.5, 3.5].forEach(x => box(.12, .01, 3, basic(0xe8e8e0), { pos: [x, .01, z], parent: S, shadow: false }));
@@ -25,14 +25,14 @@ export function buildMinhocao(G, SP, V) {
   { const sh = new THREE.Shape(); sh.moveTo(-.3, 0); sh.lineTo(-.28, .08); sh.lineTo(-.1, .3); sh.lineTo(-.08, .82); sh.lineTo(.08, .82); sh.lineTo(.1, .3); sh.lineTo(.28, .08); sh.lineTo(.3, 0); sh.closePath(); const g2 = new THREE.ExtrudeGeometry(sh, { depth: 240, bevelEnabled: false }); g2.translate(0, 0, -120); mesh(g2, toon(0xffffff, { map: njT }), { parent: S }); }
   [-1, 1].forEach(s => { mesh(new THREE.BoxGeometry(.3, 1.1, 240), [toon(0x9a968e), toon(0x9a968e), toon(0x8a867e), toon(0x8a867e), toon(0xffffff, { map: njT }), toon(0xffffff, { map: njT })], { pos: [s * 7.15, .55, 0], parent: S }); box(.36, .08, 240, toon(0xb8b4ac), { pos: [s * 7.15, 1.12, 0], parent: S }); });
   // postes de sódio (braço duplo no canteiro central)
-  S.poles = []; for (let z = -110; z <= 110; z += 22) { const p = group(S, [0, 0, z]); cyl(.12, .16, 9, toon(0x6a6a6e), { pos: [0, 4.5, 0], parent: p }, 10); [-1, 1].forEach(s => { box(2.4, .1, .1, toon(0x6a6a6e), { pos: [s * 1.2, 9, 0], parent: p }); const hd = box(.7, .16, .32, toon(0x3a3a3e), { pos: [s * 2.3, 8.95, 0], parent: p }); mesh(new THREE.PlaneGeometry(.6, .26), basic(0xffb050), { pos: [s * 2.3, 8.86, 0], rot: [PI / 2, 0, 0], parent: p, shadow: false }); });
+  S.poles = []; for (let z = -110; z <= 110; z += 22) { const p = group(S, [0, 0, z]); cyl(.12, .16, 9, toon(0x6a6a6e), { pos: [0, 4.5, 0], parent: p }, 10); [-1, 1].forEach(s => { box(2.4, .1, .1, toon(0x6a6a6e), { pos: [s * 1.2, 9, 0], parent: p }); const hd = box(.7, .16, .32, toon(0x3a3a3e), { pos: [s * 2.3, 8.95, 0], parent: p }); mesh(new THREE.PlaneGeometry(.6, .26), basic(0xe8e4d8), { pos: [s * 2.3, 8.86, 0], rot: [PI / 2, 0, 0], parent: p, shadow: false }); });
     sodium(-2.3, 8.6, z, 16, 18); sodium(2.3, 8.6, z, 16, 18); S.poles.push(p); }
   // poças grandes (reflexo laranja das luzes) — onde a Lia congela/ferve a água
-  S.puddles = []; [[-3.6, 2], [3.2, -6], [-5, -14], [2.4, 10], [-2.2, -22], [4.5, 18]].forEach(([x, z], i) => { const p = mesh(new THREE.CircleGeometry(1.2 + R() * .8, 32), new THREE.MeshPhongMaterial({ color: 0x14161e, specular: 0xffc080, shininess: 260, transparent: true, opacity: .85 }), { pos: [x, .015, z], rot: [-PI / 2, 0, 0], parent: S, shadow: false }); p.scale.set(1.3, .8, 1); p.userData.nocollide = true; S.puddles.push(p); });
+  S.puddles = []; [[-3.6, 2], [3.2, -6], [-5, -14], [2.4, 10], [-2.2, -22], [4.5, 18]].forEach(([x, z], i) => { const p = mesh(new THREE.CircleGeometry(1.2 + R() * .8, 32), new THREE.MeshPhongMaterial({ color: 0x6a8eb8, specular: 0xffffff, shininess: 200, transparent: true, opacity: .8 }), { pos: [x, .015, z], rot: [-PI / 2, 0, 0], parent: S, shadow: false }); p.scale.set(1.3, .8, 1); p.userData.nocollide = true; S.puddles.push(p); });
   // ---------- prédios colados dos dois lados (de y = -6, a rua lá embaixo, até 30–55 m) ----------
   [-1, 1].forEach(s => { for (let z = -120; z < 120; ) { const w = 8 + R() * 10, h = 24 + R() * 34, cx = s * (12 + R() * 3), cz = z + w / 2; const ft = facade({ rows: Math.round(h / 3), cols: Math.max(4, Math.round(w / 2.4)), lit: .55 });
       const b = mesh(new THREE.BoxGeometry(6, h, w), [toon(0x8a8478), toon(0x8a8478), toon(0x5a5650), toon(0x5a5650), toon(0x7a7468), toon(0x7a7468)], { pos: [cx, h / 2 - 6, cz], parent: S, shadow: false });
-      mesh(new THREE.PlaneGeometry(w, h), toon(0xffffff, { map: ft, emissive: 0x2a1a0a, emissiveIntensity: .35 }), { pos: [cx - s * 3.01, h / 2 - 6, cz], rot: [0, -s * PI / 2, 0], parent: S, shadow: false });
+      mesh(new THREE.PlaneGeometry(w, h), toon(0xffffff, { map: ft }), { pos: [cx - s * 3.01, h / 2 - 6, cz], rot: [0, -s * PI / 2, 0], parent: S, shadow: false });
       b.userData.nocollide = true; z += w + .2; } });
   // a rua lá embaixo: ônibus e carros com faróis passando (vistos pelos vãos)
   const lowRoad = mesh(new THREE.PlaneGeometry(24, 240), new THREE.MeshPhongMaterial({ color: 0x18181c, specular: 0xffa050, shininess: 80 }), { pos: [0, -6, 0], rot: [-PI / 2, 0, 0], parent: S, shadow: false }); lowRoad.userData.nocollide = true;
@@ -40,9 +40,9 @@ export function buildMinhocao(G, SP, V) {
   S.traffic = []; [['onibus', 0x2a8a5a], ['compacto', 0xe8e8ec], ['sedan', 0x2a2a34], ['onibus', 0x3a5aa8], ['compacto', 0xb82a2a]].forEach(([t, c], i) => { const v = V.makeVehicle(t, c, 'SPX' + (1000 + i * 137), { br: true }); v.position.set(i % 2 ? -9 : 9, -6, 0); v.rotation.y = i % 2 ? -PI / 2 : PI / 2; S.add(v); v.userData.nocollide = true;
     const hl = new THREE.PointLight(0xfff0c8, 3, 10, 2); hl.position.set(0, .7, 2.5); v.add(hl); S.traffic.push({ v, sp: 7 + i * 1.3, dir: i % 2 ? -1 : 1, off: i * 47 }); });
   // ---------- chuva forte (estrias) + respingos nas poças ----------
-  const NR = 2600; S.rain = new THREE.InstancedMesh(new THREE.BoxGeometry(.007, .45, .007), basic(0xc8d4ff, { transparent: true, opacity: .4 }), NR); S.rain.frustumCulled = false; S.add(S.rain); S.rain.userData.nocollide = true;
+  const NR = 2600; S.rain = new THREE.InstancedMesh(new THREE.BoxGeometry(.007, .45, .007), basic(0xc8d4ff, { transparent: true, opacity: .4 }), NR); S.rain.frustumCulled = false; S.add(S.rain); S.rain.visible = false; S.rain.userData.nocollide = true;
   const RP = []; for (let i = 0; i < NR; i++) RP.push([R() * 36 - 18, R() * 16, R() * 36 - 18, .8 + R() * .5]);
-  const NS = 160; S.splash = new THREE.InstancedMesh(new THREE.RingGeometry(.02, .05, 12), basic(0xd8e0ff, { transparent: true, opacity: .5, side: THREE.DoubleSide }), NS); S.splash.frustumCulled = false; S.add(S.splash); S.splash.userData.nocollide = true;
+  const NS = 160; S.splash = new THREE.InstancedMesh(new THREE.RingGeometry(.02, .05, 12), basic(0xd8e0ff, { transparent: true, opacity: .5, side: THREE.DoubleSide }), NS); S.splash.frustumCulled = false; S.add(S.splash); S.splash.visible = false; S.splash.userData.nocollide = true;
   const SPL = []; for (let i = 0; i < NS; i++) SPL.push([R() * 16 - 8, R() * 30 - 15, R()]);
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, .18)), Qf = new THREE.Quaternion().setFromEuler(new THREE.Euler(-PI / 2, 0, 0)), SC = new THREE.Vector3(1, 1, 1), VV = new THREE.Vector3();
   S.update = (t, camLocal) => { for (let i = 0; i < NR; i++) { const [x, y, z, sp] = RP[i]; const yy = ((y - t * 13 * sp) % 16 + 16) % 16 - 1; M4.compose(VV.set(camLocal.x + x, yy, camLocal.z + z), Q, SC); S.rain.setMatrixAt(i, M4); } S.rain.instanceMatrix.needsUpdate = true;

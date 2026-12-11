@@ -58,8 +58,7 @@ city = rd(X / "roma_ambiente.wav")
 for s0, s1 in ((S0[1], S0[4]), (S0[7], S0[10]), (S0[13], TL["total"])):
     k = s0
     while k < s1: add(amb, k, city[: int(min(len(city) / SR, s1 - k) * SR)], .3); k += len(city) / SR
-    add(amb, s0, rain(s1 - s0, .05), 1)
-add(amb, F0, rain(TL["total"] - F0, .1), 1); add(amb, S0[10], filt(rng.standard_normal(int(D[10] * SR)), "lowpass", 200) * .06, 1)
+add(amb, S0[10], filt(rng.standard_normal(int(D[10] * SR)), "lowpass", 200) * .06, 1)
 # ---------- efeitos ----------
 add(fx, .3, noise(2.5, 300, 4000, 1.2) * .5, .6); add(fx, 1.6, sm_(noise(.6, 3000, 9000, 4) * .4, bell(3200, .6) * .5), .6)      # chiado da marmita → estalo do gelo
 add(fx, S0[3] + 2.6, noise(1.6, 400, 5000, 1.5) * .6, .6)                                                                            # a poça fumega
