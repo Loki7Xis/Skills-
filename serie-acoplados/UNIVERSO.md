@@ -64,14 +64,25 @@ Mecanismo fictício, inspirado em ciência real. A série nunca afirma que isso 
 - **Personagens de passagem:** um personagem de um arco aparece no fundo de outro.
 - **O detector:** um aparelho de bolso que apita perto de acoplados (e sempre apita no fim de cada arco).
 
-## 5. Arcos iniciais (proposta)
+## 5. Onde: SÃO PAULO (a série inteira se passa na cidade)
 
-| Arco | Protagonista | Onde | Premissa |
+Cada arco mostra um pedaço diferente de São Paulo, sempre com detalhe extremo:
+- **Liberdade:** lanternas vermelhas, pastelarias e o viaduto.
+- **Minhocão:** o Elevado com chuva e luz de sódio.
+- **Paulista:** o vão do MASP e as antenas.
+- **Centro:** Viaduto do Chá, Theatro Municipal, a 25 de Março.
+- **Brás:** ferros-velhos e galpões.
+- **Marginal:** trânsito e o rio Tietê.
+- **Periferia:** lajes, escadões e varais.
+
+Detalhes de vida em todos os cenários: motoboys, ônibus, garoa, pichação, bancas, ambulantes e o metrô.
+
+| Arco | Protagonista | Onde em SP | Premissa |
 |---|---|---|---|
-| 1. **A Brasa** (3 eps) | **Lia**, 19 anos, entregadora de bike | São Paulo | Ela descobre que move calor: esfria a marmita, esquenta as mãos no frio. Um "incêndio sem causa" chama atenção do Instituto, e ela precisa fugir sem virar picolé. |
-| 2. **O Silêncio** (3 eps) | **Teo**, agente da Unidade Silêncio | Lisboa / São Paulo | O caçador encarregado de capturar a Lia. Metódico, acredita no trabalho, até ver o que o Instituto faz com os capturados. |
-| 3. **O Ímã** | **Seu Jair**, 63 anos, ferro-velho | Recife | Um acoplado velho e esperto que se esconde há meses. Sabe mais do que parece. |
-| 4. **A Pesquisadora** | **Dra. Aiko**, sismóloga | Tóquio | Descobre que o Zumbido foi registrado antes, em 1977, num relatório apagado. |
+| 1. **A Brasa** (3 eps) | **Lia**, 19 anos, entregadora de bike | Liberdade, Minhocão | Ela descobre que move calor. Um "incêndio que apagou sozinho" chama atenção do Instituto, e ela precisa fugir sem morrer de febre ou de frio. |
+| 2. **O Silêncio** (3 eps) | **Teo**, agente da Unidade Silêncio | Paulista, Centro | O caçador encarregado da Lia. Metódico, acredita no trabalho, até ver o que o Instituto faz com os capturados. |
+| 3. **O Ímã** | **Seu Jair**, 63 anos, dono de ferro-velho | Brás | Um acoplado velho e esperto que se esconde há meses no meio da sucata. Sabe mais do que parece. |
+| 4. **A Pesquisadora** | **Dra. Aiko**, sismóloga da USP | Cidade Universitária, Liberdade | Descobre que o Zumbido já foi registrado em 1977, num relatório apagado. |
 
 ## 6. Regras de escrita
 
