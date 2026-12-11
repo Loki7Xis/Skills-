@@ -117,3 +117,5 @@ Detalhes de vida em todos os cenários: motoboys, ônibus, garoa, pichação, ba
 - **Ciência no episódio:** mostra o fenômeno real que inspirou o poder, com números reais. A legenda deixa claro o que é ficção.
 - **Lutas são estratégicas:** vence quem entende o fenômeno, não quem é mais forte.
 - **Todo poder cobra seu preço na tela.**
+
+- **Nunca mostrar personagem como "papel fino"**: em queda ou deitado, o desenho gira de frente pra câmera (ou de lado/3/4/costas), nunca de quina.
