@@ -20,6 +20,14 @@ function shade(p0, p1, r, side) {   // faixa de sombra dentro do tubo
 const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 const dark = (c, t = .18) => mix(c, '#000000', t);
 
+// cinemática inversa de 2 ossos: devolve o joelho/cotovelo
+function ik(a, b, L1, L2, lado, prof = 1) {
+  const dx = b[0] - a[0], dy = b[1] - a[1]; let D = Math.hypot(dx, dy); const Dm = L1 + L2 - .5; const dd = Math.min(D, Dm) || 1;
+  const ax = (L1 * L1 - L2 * L2 + dd * dd) / (2 * dd), h = Math.sqrt(Math.max(0, L1 * L1 - ax * ax)) * prof;
+  const ux = dx / (D || 1), uy = dy / (D || 1), bx = a[0] + ux * ax, by = a[1] + uy * ax; let nx = -uy, ny = ux;
+  if (Math.sign(nx || 1) !== Math.sign(lado)) { nx = -nx; ny = -ny; }
+  return [bx + nx * h, by + ny * h];
+}
 // ------------------------------------------------------------ elenco
 export const PELES = { parda: '#A8714A', clara: '#E2B48C', morena: '#8A5A3A', negra: '#5E3B27', amarela: '#E8C29A', rosada: '#F0C3A2' };
 export function pessoa(o = {}) {
@@ -159,8 +167,13 @@ export function svg(P = DAVI, o = {}) {
     const [a1, a2, lift] = pr[i];
     const sgn = k > 0 ? d : sd;                     // de lado/3-4, ângulo positivo = para frente
     const hx = k === 1 ? sd * 8 : sd * HIP.x * (k === .5 ? .85 : 1) * lw;
-    const hp = [hx, HIP.y], d1 = dirOf(a1, sgn), kn = add(hp, d1, LEG.L1 - (lift || 0) * .5);
-    const d2 = dirOf(a1 - a2, sgn), an = add(kn, d2, LEG.L2 - (lift || 0) * .5);
+    let hp = [hx, HIP.y], d1 = dirOf(a1, sgn), kn = add(hp, d1, LEG.L1 - (lift || 0) * .5);
+    let d2 = dirOf(a1 - a2, sgn), an = add(kn, d2, LEG.L2 - (lift || 0) * .5);
+    if (o.ik) {   // cinemática inversa: pé no alvo, joelho dobra para frente (ou para fora, de frente)
+      hp = [hx, HIP.y + (o.ik.quadril || 0)]; an = o.ik.pes[i];
+      kn = ik(hp, an, LEG.L1, LEG.L2, k > 0 ? d : sd, k > 0 ? 1 : .3);
+      d2 = [(an[0] - kn[0]) / LEG.L2, (an[1] - kn[1]) / LEG.L2];
+    }
     const farLeg = k > 0 && (k === 1 ? sd === -d : sd === -d);
     const pele = farLeg ? Pe.sh : Pe.f, cl = calca ? (farLeg ? BS : B.f) : pele;
     let s = `<path d="${tube(hp, kn, LEG.r * lw ** .5)} ${tube(kn, an, LEG.r * lw ** .5)}" fill="${cl}"/>`;
@@ -174,13 +187,23 @@ export function svg(P = DAVI, o = {}) {
   const bw = 69 * tw, bwb = 73 * tw, by1 = calca ? -255 : -260;
   const sb = k === 1 ? `M${f(-bw)},-462 L${f(bw)},-462 L${f(bwb + 6)},${by1} L${f(-bwb + 2)},${by1} Z`
     : `M${f(-bw)},-462 L${f(bw)},-462 L${f(bwb)},${by1} L5,${by1} L0,-303 L-5,${by1} L${f(-bwb)},${by1} Z`;
-  if (B.tipo !== 'calca') {
-    // bermuda acompanha as coxas quando a perna sobe
-    mid += `<path d="${sb}" fill="${B.f}"/><path d="${sb}" fill="url(#tx${uid})"/>`;
-    for (const l of legs) { const e = add(l.hp, [(l.kn[0] - l.hp[0]) / LEG.L1, (l.kn[1] - l.hp[1]) / LEG.L1], 100); if (Math.abs(l.kn[0] - l.hp[0]) > 25) mid += `<path d="${tube([l.hp[0], l.hp[1] - 20], e, 40 * tw)}" fill="${l.far ? BS : B.f}"/>`; }
-  } else mid += `<path d="M${f(-bw)},-462 L${f(bw)},-462 L${f(bw + 4)},-380 L${f(-bw - 4)},-380 Z" fill="${B.f}"/>`;
-  mid += `<path d="M${f(-L * bwb)},-462 L${f(-L * bwb * .55)},-462 L${f(-L * bwb * .58)},${by1} L${f(-L * bwb)},${by1} Z" fill="${BS}" opacity=".3"/>`;
-  if (k < 1) mid += `<path d="M0,-440 L0,-303" stroke="${dark(B.f, .45)}" stroke-width="4" stroke-linecap="round" opacity=".5"/>`;
+  // roupa de baixo presa ao quadril e às coxas (não ao tronco): acompanha qualquer pose
+  const qyP = o.ik ? o.ik.quadril || 0 : 0;
+  const cuffs = [];
+  for (const l of legs) {
+    const ux = (l.kn[0] - l.hp[0]) / LEG.L1, uy = (l.kn[1] - l.hp[1]) / LEG.L1;
+    const e = add(l.hp, [ux, uy], 120), r = (k === 1 ? 44 : 37) * tw;
+    const s0 = add(l.hp, [ux, uy], -30), n = [-uy, ux];
+    const P2 = (p, kk) => `${f(p[0] + n[0] * kk)},${f(p[1] + n[1] * kk)}`;
+    cuffs.push({ far: l.far, d: `M${P2(s0, r)} L${P2(e, r + 2)} L${P2(e, -r - 2)} L${P2(s0, -r)} Z`, e, n, r });
+  }
+  const pelvis = k === 1 ? `M${f(-46 * lw)},-470 L${f(46 * lw)},-470 L${f(50 * lw)},-372 Q0,-360 ${f(-50 * lw)},-372 Z` : `M${f(-bw)},-470 L${f(bw)},-470 L${f(bw + 2)},-372 Q0,-356 ${f(-bw - 2)},-372 Z`;
+  const pelvisQ = `<g transform="translate(0 ${f(qyP)}) rotate(${f((o.corpo || 0) * .5)} 0 -400)"><path d="${pelvis}" fill="${B.f}"/><path d="${pelvis}" fill="url(#tx${uid})"/>${k < 1 ? `<path d="M0,-450 L0,-372" stroke="${dark(B.f, .45)}" stroke-width="4" stroke-linecap="round" opacity=".5"/>` : ''}<path d="M${f(-L * bw)},-470 L${f(-L * bw * .55)},-470 L${f(-L * bw * .58)},-366 L${f(-L * bw)},-372 Z" fill="${BS}" opacity=".3"/></g>`;
+  let pel = '';
+  if (!calca) for (const c of cuffs.filter(c => c.far)) pel += `<path d="${c.d}" fill="${BS}"/>`;
+  pel += pelvisQ;
+  if (!calca) for (const c of cuffs.filter(c => !c.far)) pel += `<path d="${c.d}" fill="${B.f}"/><path d="${c.d}" fill="url(#tx${uid})"/><path d="M${f(c.e[0] + c.n[0] * (c.r - 3))},${f(c.e[1] + c.n[1] * (c.r - 3))} L${f(c.e[0] - c.n[0] * (c.r - 3))},${f(c.e[1] - c.n[1] * (c.r - 3))}" stroke="${BS}" stroke-width="5" opacity=".6"/>`;
+  back_ += pel;
   mid += `<path d="${tube([d * k * 10, -745], [d * k * 6, -700], 20)}" fill="${Pe.f}"/><ellipse cx="${f(d * k * 12 + L * 3)}" cy="-722" rx="20" ry="9" fill="${Pe.sh}" opacity=".4"/>`;
   // ---- braços
   const arms = [];
@@ -189,7 +212,7 @@ export function svg(P = DAVI, o = {}) {
     const sgn = k > 0 ? d : sd;
     const far = k > 0 && sd === -d;
     if (k === 1 && far && !o.bracoTras) { arms.push({ far, s: '', manga: '' }); }
-    const sh = [k === 1 ? -d * 4 + (far ? -d * 10 : 0) : sd * sx, SHO.y + (far && k === .5 ? 4 : 0)];
+    const sh = [k === 1 ? -d * 4 + (far ? -d * 10 : 0) : sd * sx, SHO.y + (far && k === .5 ? 4 : 0)];   // (tronco inteiro desce junto, ver translate abaixo)
     const d1 = dirOf(a1, sgn), el = add(sh, d1, ARM.L1), d2 = dirOf(a1 + a2, sgn), wr = add(el, d2, ARM.L2);
     const ang = Math.atan2(-d2[0], d2[1]) * 180 / Math.PI + (ah || 0) * sd;
     const sh0 = add(sh, d1, 30), path = `${tube(sh0, el, ARM.r)} ${tube(el, wr, ARM.r)}`;
@@ -238,19 +261,43 @@ export function svg(P = DAVI, o = {}) {
     g += mid + nearArms.filter(a => !a.frente).map(a => a.s).join('') + torso + nearArms.map(a => a.manga).join('') + nearArms.filter(a => a.frente).map(a => a.s).join('');
   }
   g += cabeca(P, { ...o, hx: d * k * 6 }, uid);
-  const body2 = `<g transform="rotate(${lean} 0 -400)">${g}</g>`;
+  const qy = o.ik ? o.ik.quadril || 0 : 0;
+  const body2 = `<g transform="translate(0 ${f(qy)}) rotate(${lean} 0 -400)">${g}</g>`;
   const s = P.alt !== 1 ? `<g transform="scale(${P.alt})">${back_}${body2}</g>` : back_ + body2;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" width="${VB.w}" height="${VB.h}">
 <defs><pattern id="tx${uid}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0,0 L0,6 M0,0 L6,0" stroke="#000" stroke-opacity=".07" stroke-width="1.4"/></pattern></defs>
 <g stroke-linecap="round" stroke-linejoin="round">${s}</g></svg>`;
 }
 
-// ------------------------------------------------------------ ciclo de caminhada
-export function andar(fase, vista = 'lado', amp = 1) {
-  const s = Math.sin(fase), c = Math.cos(fase);
-  if (vista === 'lado' || vista === 'tq') {
-    const a = 24 * amp * s;
-    return { pernas: [[a, Math.max(0, -c) * 30 * amp, 0], [-a, Math.max(0, c) * 30 * amp, 0]], bracos: [[-a * .8, 10, 0], [a * .8, 10, 0]], sobe: Math.abs(c) * 6 };
+// ------------------------------------------------------------ andar / correr / abaixar (pés presos no chão)
+// fase em radianos; tipo 'andar' | 'correr'. Devolve opções para svg() + vel (unidades por radiano de fase).
+const ANK = -46, LL = LEG.L1 + LEG.L2;
+const sm = x => x * x * (3 - 2 * x);
+export function marcha(fase, tipo = 'andar', vista = 'lado', dir = 1, amp = 1) {
+  const run = tipo === 'correr', S = (run ? 300 : 215) * amp, st = run ? .4 : .6, lift = run ? 120 : 50;
+  const lado = vista === 'lado' || vista === 'tq';
+  const pes = [], hips = [];
+  for (let i = 0; i < 2; i++) {
+    const p = (((fase / (2 * Math.PI)) + i * .5) % 1 + 1) % 1;
+    let x, y;
+    if (p < st) { const u = p / st; x = S / 2 - u * S; y = ANK; }                       // apoio: pé recua (preso ao chão)
+    else { const u = (p - st) / (1 - st); x = -S / 2 + sm(u) * S; y = ANK - lift * Math.sin(Math.PI * u) * (run ? (u < .5 ? 1 : .8) : 1); if (run) x -= Math.sin(Math.PI * u) * 40 * (1 - u); }
+    if (lado) pes.push([dir * x * (vista === 'tq' ? .8 : 1), y]); else pes.push([(i ? 1 : -1) * HIP.x, ANK - (p < st ? 0 : lift * .9 * Math.sin(Math.PI * (p - st) / (1 - st)))]);
   }
-  return { pernas: [[2, 0, Math.max(0, s) * 50 * amp], [2, 0, Math.max(0, -s) * 50 * amp]], bracos: [[4 + 6 * s * amp, -4, 0], [4 - 6 * s * amp, -4, 0]], sobe: Math.abs(s) * 6 };
+  // altura do quadril: o mais alto possível com joelho levemente dobrado (sem esticar demais)
+  let qmax = -Infinity;
+  pes.forEach((pe, i) => { if (pe[1] < ANK - 1) return; const hx = lado ? 0 : pe[0]; const dx = pe[0] - hx, h = Math.sqrt(Math.max(0, (LL * (run ? .96 : .992)) ** 2 - dx * dx)); qmax = Math.max(qmax, pe[1] - h - HIP.y); });
+  if (qmax === -Infinity) qmax = -(run ? 12 : 4);   // fase de voo (corrida)
+  const quadril = qmax + (run ? 10 : 2);
+  const ph = fase, a = Math.sin(ph);
+  const bracos = run ? [[-a * 55 * amp, 95, 0], [a * 55 * amp, 95, 0]] : [[-a * 26 * amp, 14, 0], [a * 26 * amp, 14, 0]];
+  if (!lado) { bracos[0] = [4 + a * 8, -6, 0]; bracos[1] = [4 - a * 8, -6, 0]; }
+  return { ik: { quadril, pes }, bracos, corpo: lado ? dir * (run ? 12 : 3) : 0, bracoTras: lado, vel: S / (st * 2 * Math.PI) };
 }
+// abaixar (agachar com pés no chão): t de 0 (em pé) a 1 (agachado)
+export function abaixar(t, vista = 'lado', dir = 1) {
+  const lado = vista !== 'frente' && vista !== 'costas', q = sm(Math.min(1, Math.max(0, t))) * 165;
+  const pes = lado ? [[dir * (10 + q * .25), ANK], [dir * (45 + q * .3), ANK]] : [[-HIP.x - 10 * t, ANK], [HIP.x + 10 * t, ANK]];
+  return { ik: { quadril: q, pes }, corpo: lado ? dir * q * .14 : 0 };
+}
+export function andar(fase, vista = 'lado', amp = 1) { const m = marcha(fase, 'andar', vista, 1, amp); return { ...m, sobe: 0 }; }

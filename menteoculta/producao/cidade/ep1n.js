@@ -7,7 +7,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
-import { DAVI, pessoa, PELES, andar, UNIT } from './boneco.mjs';
+import { DAVI, pessoa, PELES, andar, marcha, abaixar, UNIT } from './boneco.mjs';
 import { rnd, pick, ctex, grain, mat, put, rbox, predio, silhuetas, rua, poste, fios, arvore, semaforo, orelhao, lixeira, pontoOnibus, carro, taxi, onibus, moto, Boneco, populacao } from './cidade.mjs';
 
 await document.fonts.load('800 64px RC');
@@ -21,6 +21,7 @@ RectAreaLightUniformsLib.init();
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const seg = (t, a, b) => clamp((t - a) / (b - a));
+const sm2 = x => x * x * (3 - 2 * x);
 const ease = x => x * x * (3 - 2 * x), lerp = (a, b, x) => a + (b - a) * x;
 const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .85, metalness: 0, ...o });
 const mesh = (g, m, cast = true, recv = true) => { const x = new THREE.Mesh(g, m); x.castShadow = cast; x.receiveShadow = recv; return x; };
@@ -281,9 +282,11 @@ const DIA = { amb: [.78, .8, .88], front: [.32, .28, .22], rim: [1.4, 1.2, .9] }
 class Pedestre {
   constructor(S, P, o) { this.b = new Boneco(S, P, { px: o.px || 520, ...DIA, ...(o.luz || {}) }); Object.assign(this, o); this.fase = rnd() * 6.28; }
   async up(t, cam) {
-    const x = this.x0 + this.v * t, ph = Math.floor(((this.fase + t * this.passo) % 6.283) / 6.283 * 8);
-    const vista = this.vista || 'lado', w = andar(ph / 8 * 6.283, vista, this.amp || 1);
-    await this.b.draw({ vista, dir: Math.sign(this.v) || 1, ...w, expr: this.expr || 'neutro' }, `w${vista}${Math.sign(this.v)}${ph}`);
+    const dir = Math.sign(this.v) || 1, vista = this.vista || 'lado', passo = 7;
+    const fase = this.fase + t * passo, ph = Math.floor((((fase % 6.283) + 6.283) % 6.283) / 6.283 * 12);
+    const m = marcha(ph / 12 * 6.283, 'andar', vista, dir, this.amp || 1);
+    await this.b.draw({ vista, dir, ...m, expr: this.expr || 'neutro' }, `w${vista}${dir}${ph}`);
+    const x = this.x0 + dir * m.vel * passo * UNIT * (this.P_alt || 1) * t;
     this.b.place(x, this.y || .18, this.z, cam);
   }
 }
@@ -510,7 +513,8 @@ async function shotQuartoChao(t) {
   const cy = Math.max(.32, 1.0 - fall * fall * .7);
   clock.position.set(.82, cy, .45); clock.rotation.set(.3 + t * .4, -.8, t * .9);
   davi.place(.25, 0, .35);
-  await davi.draw({ vista: 'lado', dir: 1, expr: 'focado', corpo: reach * 38, bracos: [[lerp(4, 25, reach), -4, 0], [lerp(4, 70, reach), lerp(-2, -10, reach), 0]], pernas: [[lerp(2, -12, reach), lerp(0, 25, reach), 0], [lerp(2, 8, reach), lerp(0, 30, reach), 0]], palma: true });
+  const ag = abaixar(reach * .95, 'lado', 1);
+  await davi.draw({ vista: 'lado', dir: 1, expr: 'focado', ...ag, corpo: reach * 30, bracos: [[lerp(4, 40, reach), lerp(-4, -10, reach), 0], [lerp(4, 62, reach), lerp(-2, 4, reach), 0]], bracoTras: true, palma: true });
   return {};
 }
 async function shotPad(t) {
@@ -530,7 +534,7 @@ async function shotMargLado(t) {
   const bump = Math.sin(t * 23) * .01;
   mt.position.set(bx, bump, 5.4); mt.rotation.set(0, 0, Math.sin(t * 7) * .01);
   piloto.place(bx - .2, .22 + bump, 5.62);
-  await piloto.draw({ vista: 'lado', dir: 1, expr: 'focado', corpo: 16, bracos: [[62, -30, 0], [62, -30, 0]], pernas: [[78, 95, 0], [70, 90, 0]], bracoTras: true }, 'pil');
+  await piloto.draw({ vista: 'lado', dir: 1, expr: 'focado', corpo: 18, bracos: [[64, -34, 0], [60, -30, 0]], ik: { quadril: 0, pes: [[165, -230], [150, -222]] }, bracoTras: true }, 'pil');
   cam.fov = 50; cam.updateProjectionMatrix(); cam.position.set(bx + .3 - t * .2, 1.5, 11.6); cam.lookAt(bx + .1, 1.7, 3);
   marg.sun.position.set(bx - 30, 25, 30); marg.sun.target.position.set(bx, 0, 0);
   return {};
@@ -553,26 +557,33 @@ async function shotMargCima(t) {
 async function shotPaul(t) {
   const { cam, tr, peds, davi, ladrao, bag, cel } = paul;
   for (const o of tr) o.m.position.set(o.x0 + o.v * (t + 1), 0, o.z);
-  const k = ease(seg(t, 0, 4.6)); cam.fov = 40; cam.updateProjectionMatrix(); cam.position.set(lerp(-.85, -1.0, k), 1.0, lerp(4.3, 3.8, k)); cam.lookAt(lerp(-.85, -1.0, k), 1.75, -12);
+  const k = ease(seg(t, 0, 4.6)); cam.fov = 40; cam.updateProjectionMatrix(); const po = ease(seg(t, 2.8, 3.6)); cam.position.set(lerp(-.85, -1.0, k) - po * .1, 1.0 + po * .15, lerp(4.3, 3.8, k) + po * 1.6); cam.lookAt(lerp(-.85, -1.0, k) - po * .1, 1.75, -12);
   for (const p of peds) await p.up(t, cam);
   // Davi entra andando e para
-  const wk = seg(t, 0, 1.4), dx = lerp(-3.4, -1.5, ease(wk)), walking = wk < 1;
-  const drop = seg(t, 2.4, 2.8), catchA = ease(seg(t, 3.3, 3.8));
-  const wD = andar(t * 7.5, 'lado', walking ? 1 : 0);
-  await davi.draw({ vista: walking ? 'lado' : 'tq', dir: 1, expr: catchA > .6 ? 'feliz' : t > 1.6 ? 'focado' : 'neutro', ...(walking ? wD : {}), bracos: walking ? wD.bracos : [[lerp(4, 20, drop), lerp(-2, -20, drop), 0], [lerp(4, 150, catchA), lerp(-2, 10, catchA), 0]] }, walking ? 'dw' + Math.floor((t * 7.5 % 6.283) / 6.283 * 8) : null);
+  // anda até -1.5 m e para no fim de um passo (amplitude cai a zero)
+  const passoD = 7.2, tStop = 1.55, ampD = 1 - sm2(seg(t, tStop - .45, tStop));
+  const faseD = t * passoD, mD = marcha(faseD, 'andar', 'lado', 1, Math.max(.001, ampD));
+  const walking = t < tStop;
+  const vD = marcha(0, 'andar', 'lado', 1, 1).vel * passoD * UNIT;
+  const dx = -1.5 - vD * Math.max(0, tStop - t) * (1 - .45 * seg(t, tStop - .45, tStop));
+  const drop = seg(t, 2.4, 2.8), catchA = ease(seg(t, 3.3, 3.8)), turn = t > tStop + .15;
+  await davi.draw({ vista: turn ? 'tq' : 'lado', dir: 1, expr: catchA > .6 ? 'feliz' : t > 1.6 ? 'focado' : 'neutro', ...(walking ? mD : {}), bracos: walking ? mD.bracos : [[lerp(4, 14, drop), lerp(-2, -8, drop), 0], [lerp(4, 150, catchA), lerp(-2, 10, catchA), 0]] });
   davi.P.bau = drop < .3 ? '#e0b341' : null;
-  davi.place(dx, .18 + (walking ? wD.sobe * UNIT : 0), .4, cam);
+  davi.place(dx, .18, -.15, cam);
   // mochila cai
-  if (drop < .3) bag.position.set(0, -5, 0); else { const f = seg(t, 2.5, 2.9); bag.position.set(-1.0, .18 + .21 + (1 - f) * .55, .5); bag.rotation.set(0, 0, f * 1.3); }
+  if (drop < .3) bag.position.set(0, -5, 0); else { const f = seg(t, 2.5, 2.9); bag.position.set(-.75, .18 + .21 + (1 - f) * .55, .35); bag.rotation.set(0, 0, f * 1.3); }
   // ladrão corre da direita, tropeça na mochila e cai
-  const tr0 = 2.95, run = t < tr0, lx = run ? lerp(3.8, -.7, seg(t, .7, tr0)) : -.7 - ease(seg(t, tr0, 3.6)) * .45;
-  const fall = ease(seg(t, tr0, 3.5));
-  const wL = andar(t * 11, 'lado', 1.5);
-  await ladrao.draw({ vista: 'lado', dir: -1, expr: run ? 'focado' : 'surpreso', ...(run ? wL : {}), corpo: -fall * 80, bracos: run ? [[wL.bracos[0][0], 30, 0], [70, -60, 0]] : [[lerp(70, 150, fall), -10, 0], [lerp(70, 150, fall), -10, 0]] }, run ? 'lw' + Math.floor((t * 11 % 6.283) / 6.283 * 8) : null);
-  ladrao.place(lx, .18 - fall * .58, .7, cam); ladrao.mesh.visible = t > .6;
+  const tr0 = 2.95, run = t < tr0, passoL = 9.5;
+  const mL = marcha(t * passoL, 'correr', 'lado', -1), vL = mL.vel * passoL * UNIT;
+  const fall = ease(seg(t, tr0, 3.45)), slide = ease(seg(t, tr0, 3.7));
+  const lx = run ? -.45 + vL * (tr0 - t) : -.45 - slide * .3;
+  // tropeça: o corpo gira a partir dos pés e cai para frente, braços protegem
+  await ladrao.draw({ vista: 'lado', dir: -1, expr: run ? 'focado' : 'surpreso', ...(run ? mL : { ik: { quadril: lerp(0, 40, fall), pes: [[-20, -46], [lerp(-60, 60, fall), lerp(-46, -150, fall)]] } }), bracos: run ? [[mL.bracos[0][0], 95, 0], [65, -50, 0]] : [[lerp(70, 160, fall), -20, 0], [lerp(70, 150, fall), -10, 0]], bracoTras: true });
+  ladrao.place(lx, .18, .9, cam); ladrao.mesh.visible = t > .6;
+  ladrao.mesh.rotation.z = fall * 1.42; ladrao.mesh.position.y = fall * .1;
   // celular voa até a mão do Davi
   const fl = seg(t, tr0, 3.75);
-  if (t < tr0) cel.position.set(lx - .25, 1.3, .7); else cel.position.set(lerp(-.95, dx + .35, fl), 1.3 + Math.sin(fl * Math.PI) * 1.3 + fl * .7, lerp(.7, .55, fl));
+  if (t < tr0) cel.position.set(lx - .25, 1.3, .95); else cel.position.set(lerp(-.7, dx + .35, fl), 1.3 + Math.sin(fl * Math.PI) * 1.3 + fl * .7, lerp(.7, .55, fl));
   cel.rotation.set(fl * 10, fl * 6, fl * 3);
   return {};
 }
