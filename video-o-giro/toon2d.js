@@ -14,7 +14,10 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const dirv = (a) => [Math.sin(a), Math.cos(a)];          // 0 = para baixo; + = para a frente (x+)
 
 // proporções em unidades (altura total = 100), medidas nos quadros da referência
-const PR = { headY: 90.5, r: 11, shY: 79.5, hipY: 47, thigh: 23.5, shin: 22.5, up: 16.5, fore: 15.5, sw: 10.6, hw: 8.4, hipOff: 4.4, legW: 7.6, armW: 4.6, shoeL: 7.5 };
+const PR0 = { headY: 90.5, r: 11, shY: 79.5, hipY: 47, thigh: 23.5, shin: 22.5, up: 16.5, fore: 15.5, sw: 10.6, hw: 8.4, hipOff: 4.4, legW: 7.6, armW: 4.6, shoeL: 7.5 };
+// proporção esguia (C.slim): ~7 cabeças, cabeça menor, tronco estreito, braços até o meio da coxa, pernas compridas
+export const PR_SLIM = { headY: 92.6, r: 7.4, shY: 82.5, hipY: 50, thigh: 25.5, shin: 23.5, up: 19.5, fore: 18.5, sw: 8.4, hw: 6.6, hipOff: 3.6, legW: 6.6, armW: 4.0, shoeL: 7.0 };
+let PR = PR0;
 
 let hatchC;
 function hatch(g) {
@@ -92,6 +95,9 @@ function drawHead(g, C, f, hc, r, view, fd, S) {
   const hair = C.hair, hs = C.hairStyle ?? 'bowl';
   // cabelo de trás (desce até a nuca/ombro em 'mop' e 'long')
   if (hs === 'mop' || hs === 'long') paint(g, () => { g.beginPath(); g.ellipse(-fo * r * .35, r * .15, r * 1.12, r * 1.08, 0, 0, TAU); }, hair, SS);
+  // CAPUZ LEVANTADO (o capuz envolve a cabeça; por trás ele desce até os ombros)
+  const HOOD = hs === 'hood' ? (C.hood ?? 0x4a4e56) : null;
+  if (HOOD) paint(g, () => { g.beginPath(); g.ellipse(-fo * r * .28, -r * .02, r * 1.34, r * 1.4, 0, 0, TAU); g.moveTo(-r * 1.2 - fo * r * .3, r * .5); g.quadraticCurveTo(-fo * r * .3, r * 1.9, r * 1.2 - fo * r * .5, r * .5); }, HOOD, SS);
   // orelhas
   const ear = (x) => paint(g, () => { g.beginPath(); g.ellipse(x, r * .12, r * .17, r * .22, 0, 0, TAU); }, C.skin, SS, { grad: false });
   if (!back && view === 'front') { ear(-r * .98); ear(r * .98); }
@@ -107,7 +113,7 @@ function drawHead(g, C, f, hc, r, view, fd, S) {
   if (C.blush && !back) { g.fillStyle = 'rgba(240,90,90,.22)'; [-1, 1].forEach(s => { g.beginPath(); g.ellipse(fo * r * .5 + s * r * .45, r * .32, r * .12, r * .07, 0, 0, TAU); g.fill(); }); }
   g.restore();
   // perfil e 3/4: cabelo de trás cobrindo a nuca (até a altura da orelha / pescoço) e orelha por cima
-  if ((view === 'side' || view === '34') && hs !== 'bald') paint(g, () => { const b0 = view === 'side' ? .05 : .45; g.beginPath(); g.arc(0, 0, r * 1.06, PI * (.55 + b0 * .2), PI * 1.55); g.quadraticCurveTo(-r * b0, -r * .2, -r * (b0 * .6 + .05), r * .15); g.quadraticCurveTo(-r * (b0 + .1), r * .55, -r * (.55 + b0 * .2), r * .82); g.closePath(); }, hair, SS);
+  if ((view === 'side' || view === '34') && hs !== 'bald' && hs !== 'hood') paint(g, () => { const b0 = view === 'side' ? .05 : .45; g.beginPath(); g.arc(0, 0, r * 1.06, PI * (.55 + b0 * .2), PI * 1.55); g.quadraticCurveTo(-r * b0, -r * .2, -r * (b0 * .6 + .05), r * .15); g.quadraticCurveTo(-r * (b0 + .1), r * .55, -r * (.55 + b0 * .2), r * .82); g.closePath(); }, hair, SS);
   if (view === 'side' || view === '34') ear(view === 'side' ? -r * .02 : -r * .62);
   // cabelo da frente
   const cap = (hairline, sideDown) => paint(g, () => { g.beginPath();
@@ -155,7 +161,12 @@ function drawHead(g, C, f, hc, r, view, fd, S) {
     g.fillStyle = col(C.helmet2 ?? 0xd03030); g.fillRect(-r * .1 + fo * r * .2, -r * 1.2, r * .2, r * .45); g.strokeStyle = '#1a1a1a'; g.lineWidth = r * .05; g.beginPath(); g.moveTo(-r * .8 + fo * r * .25, r * .45); g.quadraticCurveTo(fo * r * .3, r * 1.15, r * .8 - fo * r * .5, r * .45); g.stroke(); g.restore(); }
   else if (hs === 'bald') { if (!back) [-1, 1].forEach(s => { if (view !== 'front' && s > 0) return; paint(g, () => { g.beginPath(); g.ellipse(s * r * .88 + (view === 'front' ? 0 : r * .2), -r * .05, r * .18, r * .3, s * .2, 0, TAU); }, hair, SS); });
     g.save(); g.globalAlpha = .35; g.fillStyle = '#fff2d0'; g.beginPath(); g.ellipse(-r * .35, -r * .62, r * .3, r * .12, -.3, 0, TAU); g.fill(); g.restore(); }
-  if (!back) drawFace(g, C, f, r, fo, view, SS);
+  if (HOOD) { // borda do capuz em volta do rosto (por cima da testa e das laterais) + rosto na sombra (arqueiro)
+    if (C.faceShadow && !back) { g.save(); g.beginPath(); g.arc(0, 0, r * 1.0, 0, TAU); g.clip(); const gr = g.createRadialGradient(fo * r * .2, r * .1, r * .1, 0, 0, r * 1.05); gr.addColorStop(0, '#2a2022'); gr.addColorStop(1, '#0e0a0c'); g.fillStyle = gr; g.fillRect(-r, -r, 2 * r, 2 * r); g.restore(); }
+    if (back) paint(g, () => { g.beginPath(); g.ellipse(0, 0, r * 1.36, r * 1.42, 0, 0, TAU); }, HOOD, SS);
+    else paint(g, () => { g.beginPath(); const a0 = PI * (.82 - fo * .25), a1 = PI * (2.18 - fo * .05); g.arc(fo * r * .12, -r * .02, r * 1.36, a0, a1); g.arc(fo * r * .22, r * .06, r * 1.0, a1 - .05, a0 + .05, true); g.closePath(); }, HOOD, SS);
+    if (!back) { g.save(); g.strokeStyle = mul(HOOD, .62); g.lineWidth = r * .07; g.beginPath(); g.arc(fo * r * .22, r * .06, r * 1.02, PI * (.86 - fo * .25), PI * (2.14 - fo * .05)); g.stroke(); g.restore(); } }
+  if (!back && !(HOOD && C.faceShadow)) drawFace(g, C, f, r, fo, view, SS);
   g.restore();
 }
 
@@ -227,6 +238,7 @@ function lightPass(T, light, LT) {
   g.save(); g.globalCompositeOperation = 'destination-over'; g.filter = `blur(${u * 1.2}px)`; g.globalAlpha = LT.halo ?? .35; g.drawImage(scA, lx * u * .4, ly * u * .4); g.filter = 'none'; g.restore();
 }
 function drawBody(g, T, view, fd, rimCol, light) {
+  PR = T.C.slim ? PR_SLIM : PR0;
   const { C, pose: p, face: f } = T, { CW, CH, FEET, HPX } = T.dims;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, CW, CH);
   // queda/deitado SEM virar papel fino: o desenho gira no plano da tela (sempre de frente pra câmera), pivô no quadril, e desce até o chão
