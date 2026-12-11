@@ -85,8 +85,8 @@ export function luta({ u: u0, t, d }, ctx) {
     GO.burst(u, B.ground, new THREE.Vector3(...wp('minhocao', [gp[0], .15, gp[2]])), { s: 1.3, col: '220,240,255' }); impact(u, B.ground, [.7, .9, 1], .1); FR.shake = .07 * decay(u, B.ground, 5);
     if (u > B.ground && u < B.ground + .7) FR.ov.push(() => onoma('PLAFT!', W * .5, H * .32, t - u0 + B.ground, { size: 190, rot: .08, c1: '#ffffff', c2: '#9ad8ff' }));
     if (u > B.slip && u < B.slip + .5) FR.ov.push(() => onoma('CRIC', W * .3, H * .6, t - u0 + B.slip, { size: 90, rot: 0, c1: '#ffffff', c2: '#c8e8ff', dur: .4 }));
-    const close = u > B.ground && u < B.ground + .45; if (close) { GO.mangaFrame(1, -.04); GO.speed(PI / 2, .9, 4); }
-    camF = () => close ? cam('minhocao', [gp[0] + .2, .5, gp[2] + 2.2], [gp[0], .3, gp[2]], { fov: 34, ap: .004 }) : v < sl ? cam('minhocao', [-6.4, .6, PD.z + 6.5], [PD.x + .4, .9, PD.z + 1.8], { fov: 50, ap: .002 }) : cam('minhocao', [PD.x + .2, 1.4, PD.z + 6.2], [PD.x + .7, .6, PD.z + .6], { fov: 48, ap: .0015 }); }
+    const close = false; if (u > B.ground && u < B.ground + .45) GO.mangaFrame(1, -.04);
+    camF = () => close ? (() => { const hp = Gc.joint('head'), o = G.SETS.minhocao.position, hx = hp.x - o.x, hz = hp.z - o.z; cam('minhocao', [hx + .25, .9, hz + 1.7], [hx, .25, hz], { fov: 36, ap: .003 }); })() : v < sl ? cam('minhocao', [-6.4, .6, PD.z + 6.5], [PD.x + .4, .9, PD.z + 1.8], { fov: 50, ap: .002 }) : cam('minhocao', [PD.x + .2, 1.4, PD.z + 6.2], [PD.x + .7, .6, PD.z + .6], { fov: 48, ap: .0015 }); }
   // ---------- 7) O PREÇO: 38,8 °C de novo e exausta; ela monta na bike e vai embora soltando vapor na chuva; ele no chão, no rádio ----------
   else { const v = u - B.cost, lv = B.leave - B.cost, rd = B.radio - B.cost;
     gp = [PD.x - .1, 0, PD.z + .6]; gr = fT(gp, [0, 0, 20]); K.freeze(1 - sm(8, 20, v) * .3, t); K.batonFly(10, [gp[0], 1, gp[2]]);
@@ -102,7 +102,8 @@ export function luta({ u: u0, t, d }, ctx) {
   // ---------- aplica ----------
   if (lp) { putS('minhocao', L, lp, lr).setPose(lP); } L.setFace(lF);
   const Gx = putS('minhocao', Gc, gp, gr); Gx.setPose(gP); Gx.setFace(gF); Gc.g.position.y += gY;
-  if (gRoll) { camF(); scene.updateMatrixWorld(true); const ax = new THREE.Vector3(); camera.getWorldDirection(ax); Gc.g.rotateOnWorldAxis(ax, -gRoll); Gc.g.position.y += .2; } else camF();
+  camF(); Gc.roll = gRoll ? -gRoll : 0;
+  if (gRoll) { const cp = camera.position, gw = Gc.g.position; Gc.g.rotation.y = Math.atan2(cp.x - gw.x, cp.z - gw.z); }   // cai de frente pra câmera
   K.update(); FR.ov.push(() => { UI.thermo(ov, W, H, temp, 1); UI.enemyPlate(ov, W, H, 'Gancho', u < B.ground ? 1 : u < B.cost ? .45 : .3, u > B.stop - .5 ? 1 : 0); });
 }
 

@@ -186,7 +186,9 @@ export function makeToon(o = {}) {
     const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), fwd = new THREE.Vector3(Math.sin(grp.rotation.y), 0, Math.cos(grp.rotation.y));
     const fd = view === 'front' ? 1 : (fwd.dot(right) >= 0 ? 1 : -1);
     T.view = view; T.fd = fd;
-    pivot.rotation.y = camAng - grp.rotation.y;
+    pivot.rotation.order = 'YXZ'; pivot.rotation.y = camAng - grp.rotation.y;
+    // câmera alta (vista de cima): inclina o plano pra ela, pra ninguém virar papel fino achatado (pé continua no chão)
+    { const hd = Math.hypot(camera.position.x - wp.x, camera.position.z - wp.z), el = Math.atan2(camera.position.y - (wp.y + C.height * .5), hd); pivot.rotation.x = el > .35 ? -(el - .35) * .9 : 0; }
     // luz vem do alto à esquerda da tela (L = deslocamento da borda iluminada, em unidades, com sinal na tela)
     // fora da tela ou muito pequeno: não gasta desenho (o render da cidade inteira fica viável)
     { const fpt = wp.clone().project(camera), hpt = wp.clone().add(new THREE.Vector3(0, C.height, 0)).project(camera);
@@ -231,6 +233,8 @@ function drawBody(g, T, view, fd, rimCol, light) {
   PR = T.C.slim ? PR_SLIM : PR0;
   const { C, pose: p, face: f } = T, { CW, CH, FEET, HPX } = T.dims;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, CW, CH);
+  // queda/deitado SEM virar papel fino: o desenho gira no plano da tela (sempre de frente pra câmera), pivô no quadril, e desce até o chão
+  if (T.roll) { const u0 = HPX / 100, px = CW / 2, py = FEET - 50 * u0, drop = Math.min(1, Math.abs(T.roll) / (PI / 2)) * 43 * u0; g.translate(px, py + drop); g.rotate(T.roll); g.translate(-px, -py); }
   const u = HPX / 100, x0 = CW / 2, y0 = FEET;
   const X = (v) => x0 + v * u, Y = (v) => y0 - v * u;
   const S = { u, L: [-light[0] * .9, -light[1] * .9], rim: rimCol ? col(rimCol) : null };
