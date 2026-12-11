@@ -68,14 +68,23 @@ function plateTex(txt) {
   g.fillStyle = '#111'; g.font = '700 34px monospace'; g.textAlign = 'center'; g.fillText(txt, 128, 40);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
+// placa Mercosul (Brasil): fundo branco, faixa azul com "BRASIL" e bandeirinha, letras pretas ABC1D23
+export function plateTexBR(txt) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 80; const g = c.getContext('2d');
+  g.fillStyle = '#f8f8f6'; g.fillRect(0, 0, 256, 80); g.fillStyle = '#1e3c9a'; g.fillRect(0, 0, 256, 18); g.fillStyle = '#fff'; g.font = '700 13px sans-serif'; g.textAlign = 'center'; g.fillText('BRASIL', 128, 14);
+  g.fillStyle = '#2a9a3a'; g.fillRect(226, 3, 22, 12); g.fillStyle = '#f2d020'; g.beginPath(); g.moveTo(237, 4); g.lineTo(247, 9); g.lineTo(237, 14); g.lineTo(227, 9); g.fill(); g.fillStyle = '#1e3c9a'; g.beginPath(); g.arc(237, 9, 3, 0, 6.3); g.fill();
+  g.fillStyle = '#e8e8e8'; g.fillRect(8, 4, 14, 10); g.strokeStyle = '#111'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, 253, 77);
+  g.fillStyle = '#111'; g.font = '700 44px monospace'; g.fillText(txt, 128, 66);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 const GEO = {};
-export function makeVehicle(tipo, cor, placa = 'AB 123 CD') {
+export function makeVehicle(tipo, cor, placa = 'AB 123 CD', o = {}) {
   const geo = GEO[tipo] ||= makeVehicleGeo(tipo), grp = new THREE.Group();
   const body = new THREE.Mesh(geo.body, new THREE.MeshToonMaterial({ vertexColors: true, color: cor })); body.castShadow = true; body.receiveShadow = true;
   const det = new THREE.Mesh(geo.detail, new THREE.MeshToonMaterial({ vertexColors: true })); det.castShadow = true; grp.add(body, det);
   const S0 = SPEC[tipo], S = S0.from ? SPEC[S0.from] : S0, fx = Math.max(...S.prof.map(p => p[0])), rx = Math.min(...S.prof.map(p => p[0]));
-  const pm = new THREE.MeshBasicMaterial({ map: plateTex(placa) });
-  [[fx + .125, .44, PI / 2], [rx - .125, .58, -PI / 2]].forEach(([x, y, r]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(.52, .11), pm); m.position.set(x, y, 0); m.rotation.y = r; grp.add(m); });
+  const pm = new THREE.MeshBasicMaterial({ map: o.br ? plateTexBR(placa) : plateTex(placa) });
+  [[fx + .125, .44, PI / 2], [rx - .125, .58, -PI / 2]].forEach(([x, y, r]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(o.br ? .4 : .52, o.br ? .13 : .11), pm); m.position.set(x, y, 0); m.rotation.y = r; grp.add(m); });
   grp.userData.len = S.L; grp.userData.wid = S.W; return grp;
 }
 export const VEH_SPEC = SPEC;
