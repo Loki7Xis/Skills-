@@ -56,8 +56,35 @@ Mecanismo fictício, inspirado em ciência real. A série nunca afirma que isso 
 - **Caçadores de recompensa:** freelancers pagos pelo Instituto. Alguns são acoplados que entregam os outros.
 - **Ninguém é unânime:** dentro de cada grupo há gente que começa a questionar.
 
+## 3.1 Como os caçadores acham os acoplados: as REDES SOCIAIS
+
+Ninguém é encontrado por boato. Quem entrega os acoplados é o celular de quem estava na rua.
+
+- **A rede:** um app fictício de vídeos curtos, o **FLUXO**, com feed vertical, curtidas, comentários, compartilhamentos e "duetos". Na série não aparece nenhuma rede real.
+  - Todo episódio que tiver poder usado em público mostra alguém filmando:
+    - o motoboy parado no farol;
+    - a tia da janela;
+    - o grupo de adolescentes no ponto de ônibus;
+    - o ambulante.
+- **O viral:** o vídeo sobe e na tela aparecem o contador de visualizações disparando, os comentários (piadas, gente dizendo que é montagem, teorias) e a legenda chamativa ("MINA APAGA INCÊNDIO COM A MÃO 😳🔥").
+- **A varredura do Instituto Valéria:** um sistema que vasculha os vídeos públicos atrás de anomalias físicas que não dá pra forjar com efeito barato:
+  - vapor saindo na direção errada;
+  - gelo em dia de 28 °C;
+  - metal se mexendo sozinho;
+  - lâmpadas piscando no ritmo.
+  
+  Quando acha alguma coisa, marca o vídeo como "ANOMALIA · CONFIANÇA 94%".
+- **A geolocalização:** pelo fundo do vídeo (placas, lanternas, número do ônibus, sombra do sol), o sistema descobre a rua e a hora em minutos.
+- **A confirmação:** só depois o caçador vai até o lugar com o detector de 7,8 Hz.
+- **Consequência para os personagens:** todo acoplado vive com medo de câmera. Usar o poder em público é arriscado; usar escondido é limitado. Isso cria tensão em toda cena.
+- **Arma dos dois lados:**
+  - os acoplados aprendem a sumir dos vídeos (boné, máscara, apagar postagens, pedir pra quem filmou deletar);
+  - os caçadores usam perfis falsos e "desafios" que incentivam as pessoas a postar coisas estranhas que viram.
+- **Conexão entre arcos:** um mesmo vídeo viral pode aparecer no celular de personagens de outros arcos, comentado, compartilhado, debochado.
+
 ## 4. Conexões entre as histórias
 
+- **Os vídeos virais:** o mesmo vídeo do FLUXO aparece no celular de gente de outros arcos.
 - **O noticiário:** o mesmo telejornal ("anomalia geomagnética", "incêndio sem causa") aparece ao fundo em vários episódios.
 - **O símbolo:** um círculo cortado por uma onda, o logotipo do Instituto. Aparece em caixas, crachás e vans.
 - **A van branca:** sempre com a mesma placa.

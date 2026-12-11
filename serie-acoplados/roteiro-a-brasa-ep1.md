@@ -17,10 +17,13 @@
 - **Quando ela ESQUENTA algo,** o calor sai dela: hipotermia.
 - **A regra de ouro dela:** "o calor tem que ir pra algum lugar".
 
+**Rede social (fictícia):** o app **FLUXO**. É assim que o Instituto acha os acoplados: pelos vídeos que gente comum posta, nunca por boato.
+
 **Personagens:**
 - **Lia**, 19 anos, entregadora de bike com bag térmica. Moletom vinho, tranças, fone no pescoço. Ironia rápida, cansada de tudo.
 - **Dona Mitsuko**, dona da pastelaria na Liberdade.
 - **O caçador:** "Gancho", um caçador de recompensa humano. Jaqueta de couro gasta, detector de bolso, voz calma.
+- **O motoboy que filma:** figurante importante, de capacete aberto e celular no suporte da moto.
 - **A van branca do Instituto Valéria:** de passagem, com o símbolo do círculo cortado por uma onda.
 
 **Cenários (São Paulo à noite, com garoa, extremamente detalhados):**
@@ -53,8 +56,10 @@
 | # | Fala | Imagem |
 |---|---|---|
 | 7 | "Naquela noite, a pastelaria da Dona Mitsuko pegou fogo." | O óleo do tacho pega fogo; as chamas sobem até a coifa. Um menino fica preso atrás do balcão. |
-| 8 | (sem fala, cerca de 4 s) | A Lia larga a bike, entra e encosta as mãos perto das chamas. O fogo encolhe e vira fumaça; as mãos dela brilham de vermelho. O termômetro na tela sobe: 38, 39, 40 °C. Ela tira o menino. |
-| 9 | "O fogo apagou sozinho. E alguém notou." | Do outro lado da rua, numa van branca com o símbolo do Instituto, um detector apita: "7,8 Hz". |
+| 8 | (sem fala, cerca de 4 s) | A Lia larga a bike, entra e encosta as mãos perto das chamas. O fogo encolhe e vira fumaça; as mãos dela brilham de vermelho. O termômetro na tela sobe: 38, 39, 40 °C. Ela tira o menino. **Do outro lado da rua, um motoboy parado no farol filma tudo com o celular.** |
+| 9 | "O fogo apagou sozinho. E alguém filmou." | **A tela do celular, no app FLUXO:** o vídeo dela "sugando" o fogo, com a legenda "MINA APAGA INCÊNDIO COM A MÃO 😳🔥". As visualizações disparam (12 mil, 380 mil, 2,1 milhões) e os comentários sobem ("montagem", "é a Lia da bike??", "isso é IA"). |
+| 9b | "Em uma hora, dois milhões de pessoas viram." | **A varredura do Instituto Valéria:** uma sala escura com telas. O sistema analisa o vídeo quadro a quadro: setas mostram a fumaça indo PARA as mãos dela (o contrário do normal). Aparece "ANOMALIA TÉRMICA · CONFIANÇA 94%". Pelo fundo do vídeo (as lanternas vermelhas, a placa da pastelaria e o número do ônibus), o mapa crava "R. Galvão Bueno, Liberdade". O rosto dela congelado num quadro do vídeo. |
+| 9c | (sem fala) | A van branca com o símbolo do Instituto chega na Liberdade; o detector apita: "7,8 Hz". |
 
 ### A caçada no Minhocão (1:02–1:55), quase sem fala
 | # | Fala | Imagem |
@@ -74,5 +79,5 @@
 ### Fim (1:55–2:10)
 | # | Fala | Imagem |
 |---|---|---|
-| 11 | "Ela fugiu. Mas agora eles sabem o nome dela." | Numa tela do Instituto aparece a ficha "LIA · ACOPLAMENTO: CALOR · PRIORIDADE ALTA". O símbolo do círculo e da onda. |
+| 11 | "Ela fugiu. Mas o vídeo continua rodando." | Em casa, tremendo de frio enrolada num cobertor, a Lia vê no celular o vídeo dela com 5 milhões de visualizações. Corte para a tela do Instituto: a ficha "LIA · ACOPLAMENTO: CALOR · PRIORIDADE ALTA", com a foto tirada do próprio vídeo. |
 | 12 | "E tu, usaria esse poder sabendo do preço? Conta aí." | Tela final: "ACOPLADOS · A Brasa · ep. 1". |
