@@ -91,7 +91,7 @@ export function luta({ u: u0, t, d }, ctx) {
   else { const v = u - B.cost, lv = B.leave - B.cost, rd = B.radio - B.cost;
     gp = [PD.x - .1, 0, PD.z + .6]; gr = fT(gp, [0, 0, 20]); K.freeze(1 - sm(8, 20, v) * .3, t); K.batonFly(10, [gp[0], 1, gp[2]]);
     if (v < rd) { gP = { ...STAND, lsh: -.4, rsh: .3, lel: .3, rel: .4, lhip: .15, rhip: .05, lkn: .1, rkn: .2 }; gRoll = -PI / 2 * .95; gF = { eyes: 'closed', brows: 'sad', mouth: 'o', mouthSize: .4, hurt: true }; }
-    else { gP = { hy: -46.5, lhip: 1.57, rhip: 2.15, lkn: .05, rkn: 1.25, lsh: 1.2, rsh: .6, lel: 1.9, rel: .5, lean: -2, lhand: 'fist' }; gF = { eyes: 'dot', brows: 'angry', mouth: Math.sin(u * 12) > 0 ? 'o' : 'line', mouthSize: .3 }; }
+    else { gP = { hy: -43, lhip: 1.57, rhip: 2.15, lkn: .05, rkn: 1.25, lsh: 1.2, rsh: .6, lel: 1.9, rel: .5, lean: -2, lhand: 'fist' }; gF = { eyes: 'dot', brows: 'angry', mouth: Math.sin(u * 12) > 0 ? 'o' : 'line', mouthSize: .3 }; }
     if (v < lv) { lp = [lerp(PD.x + 1.35, -.9, sm(.5, lv, v)), 0, lerp(PD.z + .2, 7.0, sm(.5, lv, v))]; lr = fT(lp, [-1.0, 0, 7.2]); lP = { ...walkLite(v, .45), lean: 3, tilt: Math.sin(v * 2) * .05 }; lF = { eyes: 'lid', brows: 'sad', mouth: 'o', mouthSize: .3 };
       BIKE.visible = true; BIKE.position.set(...wp('minhocao', [-1.0, 0, 7.2])); BIKE.rotation.set(0, PI / 2 + .4, 1.25 * (1 - sm(lv - 1, lv, v))); BIKE.userData.update(26); }
     else { const z = lerp(7.2, 40, sm(lv, lv + 6, v) ** 1.3); ride('minhocao', [-1.0, 0, z], 0, z * 1.0); lp = null; lF = { eyes: 'lid', brows: 'sad', mouth: 'line' }; }
@@ -103,8 +103,8 @@ export function luta({ u: u0, t, d }, ctx) {
   if (lp) { putS('minhocao', L, lp, lr).setPose(lP); } L.setFace(lF);
   const Gx = putS('minhocao', Gc, gp, gr); Gx.setPose(gP); Gx.setFace(gF); Gc.g.position.y += gY;
   camF(); Gc.roll = gRoll ? -gRoll : 0;
-  if (gRoll) { const cp = camera.position, gw = Gc.g.position; Gc.g.rotation.y = Math.atan2(cp.x - gw.x, cp.z - gw.z); }   // cai de frente pra câmera
-  K.update(); FR.ov.push(() => { UI.thermo(ov, W, H, temp, 1); UI.enemyPlate(ov, W, H, 'Gancho', u < B.ground ? 1 : u < B.cost ? .45 : .3, u > B.stop - .5 ? 1 : 0); });
+  if (gRoll) { const cp = camera.position, gw = Gc.g.position; Gc.g.rotation.y = Math.atan2(cp.x - gw.x, cp.z - gw.z); }   // cai de frente pra câmera (nunca papel fino)
+  K.update(); FR.ov.push(() => UI.thermo(ov, W, H, temp, 1));
 }
 
 function setup(G) {

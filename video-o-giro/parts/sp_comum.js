@@ -20,8 +20,8 @@ export function spCommon(G) {
       const cw = W / cols, rh = Hh / rows;
       for (let r = 1; r < rows; r++) for (let c = 0; c < cols; c++) { const x = c * cw + cw * .18, y = r * rh + rh * .2, w = cw * .64, h = rh * .58, on = R() < lit;
         g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x - 4, y - 4, w + 8, h + 10);
-        if (o.day !== false) { const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, pick(['#bfe0f4', '#a8d0ec', '#d4ecf8'])); gr.addColorStop(1, pick(['#5a8ab0', '#6a98bc', '#4a7aa0'])); g.fillStyle = gr; } else if (on) { const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, pick(['#ffe0a0', '#fff0c8', '#ffd890', '#d8f0ff'])); gr.addColorStop(1, pick(['#e8a858', '#f0c070', '#b8d8f0'])); g.fillStyle = gr; } else g.fillStyle = pick(['#1e2228', '#2a2e34', '#262a30']);
-        g.fillRect(x, y, w, h); if (o.day !== false) { g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.moveTo(x + w * .15, y + h); g.lineTo(x + w * .45, y); g.lineTo(x + w * .6, y); g.lineTo(x + w * .3, y + h); g.fill(); } g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + w / 2 - 1, y, 2, h);
+        if (on) { const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, pick(['#ffe0a0', '#fff0c8', '#ffd890', '#d8f0ff'])); gr.addColorStop(1, pick(['#e8a858', '#f0c070', '#b8d8f0'])); g.fillStyle = gr; } else g.fillStyle = pick(['#1e2228', '#2a2e34', '#262a30']);
+        g.fillRect(x, y, w, h); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + w / 2 - 1, y, 2, h);
         if (R() < .35) { g.fillStyle = pick(['#a87850', '#e8e0d0', '#7a5a3a']); g.fillRect(x, y, w, h * (.3 + R() * .5)); }   // persiana
         if (R() < .25) { g.fillStyle = '#e8e8e4'; g.fillRect(x + w * .2, y + h + 4, w * .6, rh * .14); g.fillStyle = '#9a9a9a'; for (let k = 0; k < 4; k++) g.fillRect(x + w * .25 + k * w * .13, y + h + 6, 2, rh * .1); }   // ar-condicionado
         if (R() < .3) { g.strokeStyle = 'rgba(30,30,30,.8)'; g.lineWidth = 2; for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(x + k * w / 5, y); g.lineTo(x + k * w / 5, y + h); g.stroke(); } }   // grade
@@ -97,8 +97,5 @@ export function spCommon(G) {
     m.userData.seat = [-.25, .95]; m.userData.update = (dist) => m.userData.wheels.forEach(w => w.rotation.z = -dist / .31);
     return m; };
 
-  const cloudTex = (() => { let t = null; return () => t ||= canvasTex(512, 256, (g, w, h) => { const blob = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }; g.fillStyle = 'rgba(190,205,225,1)'; [[120, 170, 70], [210, 140, 95], [320, 150, 80], [400, 175, 60]].forEach(([x, y, r]) => blob(x, y + 10, r)); g.fillStyle = '#ffffff'; [[120, 160, 70], [210, 128, 95], [320, 140, 80], [400, 165, 60], [270, 175, 60]].forEach(([x, y, r]) => blob(x, y, r)); g.fillStyle = 'rgba(190,205,225,1)'; g.fillRect(40, 200, 430, 60); g.clearRect(0, 205, w, 60); }); })();
-  const sky = (S, n = 14, R0 = 160, y0 = 45) => { for (let i = 0; i < n; i++) { const a = i / n * TAU + R() * .3, s = 30 + R() * 30; const m = mesh(new THREE.PlaneGeometry(s, s * .5), new THREE.MeshBasicMaterial({ map: cloudTex(), transparent: true, depthWrite: false, fog: false }), { pos: [Math.cos(a) * R0, y0 + R() * 40, Math.sin(a) * R0], parent: S, shadow: false }); m.lookAt(0, m.position.y, 0); m.userData.nocollide = true; } };
-  const DAYBG = [[0, '#4a9ad8'], [.55, '#8cc4ec'], [1, '#d8ecf6']];
-  return { facade, sign, pixo, wire, pole, makeBike, makeMoto, R, pick, sky, DAYBG };
+  return { facade, sign, pixo, wire, pole, makeBike, makeMoto, R, pick };
 }

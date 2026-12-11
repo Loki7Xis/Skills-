@@ -4,14 +4,14 @@
 export function buildAereo(G, SP) {
   const { THREE, PI, mesh, group, toon, basic, box, cyl, canvasTex, newSet, lights, gradientBg } = G, TAU = PI * 2;
   const { R, pick } = SP;
-  const S = newSet('spaereo', [0, 0, -20000], gradientBg(SP.DAYBG));
-  S.fog = new THREE.Fog(0xd8e6f2, 500, 1800);
-  lights(S, { hemi: [0xe8f2ff, 0x8a7058, 1.0], dir: [0xfff2dc, 1.3], dpos: [200, 500, 150], box: 600 }); SP.sky(S, 26, 900, 260);
+  const S = newSet('spaereo', [0, 0, -20000], gradientBg([[0, '#06081a'], [.55, '#1a1a36'], [1, '#4a2a3a']]));
+  S.fog = new THREE.Fog(0x3a2e46, 250, 1500);
+  lights(S, { hemi: [0x5a6aa8, 0x2a1a14, .5], dir: [0x8a9ad8, .4], dpos: [100, 300, 200], box: 400 });
   // textura de janelas (noite)
-  const winT = canvasTex(256, 512, (g, w, h) => { g.fillStyle = '#e8e0d4'; g.fillRect(0, 0, w, h); for (let y = 8; y < h; y += 16) for (let x = 6; x < w; x += 14) { const gr = g.createLinearGradient(x, y, x + 8, y + 9); gr.addColorStop(0, '#bfe0f4'); gr.addColorStop(1, '#5a8ab0'); g.fillStyle = gr; g.fillRect(x, y, 8, 9); } });
+  const winT = canvasTex(256, 512, (g, w, h) => { g.fillStyle = '#2a2a34'; g.fillRect(0, 0, w, h); for (let y = 8; y < h; y += 16) for (let x = 6; x < w; x += 14) { if (R() < .42) { g.fillStyle = pick(['#ffd890', '#fff0c0', '#ffc070', '#c8e0ff', '#e8f0ff']); g.fillRect(x, y, 8, 9); } else { g.fillStyle = '#1a1a22'; g.fillRect(x, y, 8, 9); } } });
   winT.wrapS = winT.wrapT = THREE.RepeatWrapping; winT.repeat.set(1, 3);
   const N = 2600, geo = new THREE.BoxGeometry(1, 1, 1); geo.translate(0, .5, 0);
-  const mat = toon(0xffffff, { map: winT });
+  const mat = new THREE.MeshBasicMaterial({ map: winT, color: 0xffffff });
   const city = new THREE.InstancedMesh(geo, mat, N); city.castShadow = false; S.add(city); city.userData.nocollide = true;
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), C = new THREE.Color();
   const blocks = []; let i = 0; const STEP = 34;
@@ -24,9 +24,9 @@ export function buildAereo(G, SP) {
   // antenas com luz vermelha no espigão
   S.beacons = []; for (let k = 0; k < 14; k++) { const [cx, cz, h] = blocks.filter(b => Math.hypot(b[0] - 180, b[1] + 260) < 260)[k * 7 % 60] || [0, 0, 60]; const a = group(S, [cx, h, cz]); cyl(.6, 1.2, 40, toon(0xd8d8d8), { pos: [0, 20, 0], parent: a }, 6); for (let j = 0; j < 4; j++) box(4 - j, .4, .4, toon(0xd8d8d8), { pos: [0, 10 + j * 8, 0], parent: a }); const b2 = mesh(new THREE.SphereGeometry(1.6, 8, 6), basic(0xff2020), { pos: [0, 41, 0], parent: a, shadow: false }); S.beacons.push(b2); }
   // chão (quarteirões escuros) e avenidas com rios de faróis
-  mesh(new THREE.PlaneGeometry(2000, 2000), toon(0x7a7670), { rot: [-PI / 2, 0, 0], parent: S, shadow: false });
-  const NL = 1800; S.cars = new THREE.InstancedMesh(new THREE.BoxGeometry(3.6, 1.4, 1.8), toon(0xffffff), NL); S.cars.frustumCulled = false; S.add(S.cars);
-  const LN = []; for (let k = 0; k < NL; k++) { const vert = R() < .5, lane = Math.round((R() - .5) * 40) * STEP + STEP / 2, dir = R() < .5 ? 1 : -1; LN.push([vert, lane + dir * 2.5, dir, R() * 1500, 25 + R() * 20]); S.cars.setColorAt(k, C.set(pick([0xe8e8ec, 0x2a2a34, 0xb82a2a, 0x3a5a8a, 0x9aa0a8, 0xe8c030]))); }
+  mesh(new THREE.PlaneGeometry(2000, 2000), toon(0x14141a), { rot: [-PI / 2, 0, 0], parent: S, shadow: false });
+  const NL = 1800; S.cars = new THREE.InstancedMesh(new THREE.SphereGeometry(.9, 6, 4), basic(0xffffff), NL); S.cars.frustumCulled = false; S.add(S.cars);
+  const LN = []; for (let k = 0; k < NL; k++) { const vert = R() < .5, lane = Math.round((R() - .5) * 40) * STEP + STEP / 2, dir = R() < .5 ? 1 : -1; LN.push([vert, lane + dir * 2.5, dir, R() * 1500, 25 + R() * 20]); S.cars.setColorAt(k, C.set(dir > 0 ? 0xfff2d0 : 0xff3a2a)); }
   // o elevado (Minhocão) atravessando e a Liberdade (brilho vermelho + lanternas)
   { const el = box(1400, 3, 14, toon(0x6a6660), { pos: [-80, 7, 120], rot: [0, .35, 0], parent: S, shadow: false }); for (let k = 0; k < 60; k++) { const x = -700 + k * 23; mesh(new THREE.SphereGeometry(1.2, 6, 4), basic(0xffa040), { pos: [x * Math.cos(.35) - 80, 12, 120 - x * Math.sin(.35)], parent: S, shadow: false }); } }
   for (let k = 0; k < 80; k++) { const x = (R() - .5) * 60, z = (R() - .5) * 110; const h = 8 + R() * 14; box(8 + R() * 6, h, 8 + R() * 6, toon(pick([0xd8c8b0, 0xc8b8a0, 0xb8a890]), { map: winT, emissive: 0x2a1a10 }), { pos: [x + (x > 0 ? 10 : -10), h / 2, z], parent: S, shadow: false }); }

@@ -26,7 +26,7 @@
 - **O motoboy que filma:** figurante importante, de capacete aberto e celular no suporte da moto.
 - **A van branca do Instituto Valéria:** de passagem, com o símbolo do círculo cortado por uma onda.
 
-**Cenários (São Paulo de dia, no estilo visual da referência: cor chapada, céu azul com nuvens fofas; extremamente detalhados):**
+**Cenários (São Paulo à noite, com garoa, extremamente detalhados):**
 - A rua Galvão Bueno, na Liberdade: lanternas vermelhas, a pastelaria com balcão de inox, o tacho de óleo, placas em japonês e português.
 - O Minhocão debaixo de chuva: pilares, luz de sódio, poças, pichações, prédios com janelas acesas e ônibus passando embaixo.
 
@@ -55,7 +55,7 @@
 ### O incêndio (0:48–1:02)
 | # | Fala | Imagem |
 |---|---|---|
-| 7 | "Naquela tarde, a pastelaria da Dona Mitsuko pegou fogo." | O óleo do tacho pega fogo; as chamas sobem até a coifa. Um menino fica preso atrás do balcão. |
+| 7 | "Naquela noite, a pastelaria da Dona Mitsuko pegou fogo." | O óleo do tacho pega fogo; as chamas sobem até a coifa. Um menino fica preso atrás do balcão. |
 | 8 | (sem fala, cerca de 4 s) | A Lia larga a bike, entra e encosta as mãos perto das chamas. O fogo encolhe e vira fumaça; as mãos dela brilham de vermelho. O termômetro na tela sobe: 38, 39, 40 °C. Ela tira o menino. **Do outro lado da rua, um motoboy parado no farol filma tudo com o celular.** |
 | 9 | "O fogo apagou sozinho. E alguém filmou." | **A tela do celular, no app FLUXO:** o vídeo dela "sugando" o fogo, com a legenda "MINA APAGA INCÊNDIO COM A MÃO 😳🔥". As visualizações disparam (12 mil, 380 mil, 2,1 milhões) e os comentários sobem ("montagem", "é a Lia da bike??", "isso é IA"). |
 | 9b | "Em uma hora, dois milhões de pessoas viram." | **A varredura do Instituto Valéria:** uma sala escura com telas. O sistema analisa o vídeo quadro a quadro: setas mostram a fumaça indo PARA as mãos dela (o contrário do normal). Aparece "ANOMALIA TÉRMICA · CONFIANÇA 94%". Pelo fundo do vídeo (as lanternas vermelhas, a placa da pastelaria e o número do ônibus), o mapa crava "R. Galvão Bueno, Liberdade". O rosto dela congelado num quadro do vídeo. |

@@ -27,7 +27,7 @@ export function fluxo(g, W, H, u, o) {
   let gr = g.createLinearGradient(0, 0, 0, 260); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, 260);
   gr = g.createLinearGradient(0, H - 620, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.75)'); g.fillStyle = gr; g.fillRect(0, H - 620, W, 620);
   // barra de status do celular
-  g.fillStyle = '#fff'; g.font = F(700, 30); g.textAlign = 'left'; g.fillText(o.clock ?? '15:47', 48, 52); g.textAlign = 'right'; g.fillText('4G  87%', W - 48, 52); g.fillRect(W - 46, 34, 6, 20);
+  g.fillStyle = '#fff'; g.font = F(700, 30); g.textAlign = 'left'; g.fillText(o.clock ?? '23:47', 48, 52); g.textAlign = 'right'; g.fillText('4G  87%', W - 48, 52); g.fillRect(W - 46, 34, 6, 20);
   // topo: logo + abas
   logo(g, 74, 118, .8); g.font = F(800, 34); g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText('Seguindo', W / 2 - 110, 128); g.fillStyle = '#fff'; g.fillText('Pra Você', W / 2 + 90, 128); g.fillRect(W / 2 + 60, 142, 60, 5);
   g.textAlign = 'right'; g.fillStyle = '#fff'; g.beginPath(); g.arc(W - 70, 116, 16, 0, TAU); g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke(); g.beginPath(); g.moveTo(W - 58, 128); g.lineTo(W - 46, 140); g.stroke();
@@ -81,24 +81,13 @@ export function scanScreen(cv, kind, u, img) { const g = cv.getContext('2d'), W 
 // =====================================================================
 // TERMÔMETRO DO CORPO DA LIA (HUD lateral): 33–42 °C, zonas azul (hipotermia < 35) e vermelha (febre > 40)
 // =====================================================================
-export function thermo(g, W, H, temp, a = 1, name = 'Lia', tag = 'CALOR') { if (a <= .01) return; g.save(); g.globalAlpha = a; const x = 40, y = 120, w = 560, h = 104;
-  const tc = cl(temp, 33, 42), col = tc > 39.5 ? '#ff4a2a' : tc < 35.5 ? '#3a9aff' : '#ffb03a';
-  g.fillStyle = 'rgba(14,20,30,.82)'; rr(g, x, y, w, h, 18); g.fill(); g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.stroke();
-  // ícone: chama dentro de um losango
-  g.save(); g.translate(x + 52, y + 52); g.rotate(PI / 4); g.fillStyle = '#2a1a1a'; rr(g, -30, -30, 60, 60, 10); g.fill(); g.strokeStyle = col; g.lineWidth = 4; g.stroke(); g.restore();
-  g.fillStyle = col; g.beginPath(); g.moveTo(x + 52, y + 26); g.quadraticCurveTo(x + 74, y + 54, x + 58, y + 74); g.quadraticCurveTo(x + 52, y + 64, x + 46, y + 74); g.quadraticCurveTo(x + 30, y + 54, x + 52, y + 26); g.fill();
-  g.fillStyle = '#fff'; g.font = F(900, 32); g.textAlign = 'left'; g.fillText(name, x + 100, y + 42); g.fillStyle = col; g.font = F(900, 22); g.fillText(tag, x + 100 + g.measureText(name).width * 1.45 + 14, y + 40);
-  // barra de temperatura com zonas
-  const bx = x + 100, by = y + 58, bw = w - 220, bh = 26, X = (c) => bx + (c - 33) / 9 * bw; g.fillStyle = '#1e2a38'; rr(g, bx, by, bw, bh, 13); g.fill();
-  g.fillStyle = 'rgba(58,154,255,.35)'; g.fillRect(bx, by, X(35) - bx, bh); g.fillStyle = 'rgba(255,74,42,.35)'; g.fillRect(X(40), by, bx + bw - X(40), bh);
-  const gr = g.createLinearGradient(bx, 0, X(tc), 0); gr.addColorStop(0, '#3a9aff'); gr.addColorStop(.5, '#ffb03a'); gr.addColorStop(1, col); g.fillStyle = gr; rr(g, bx + 3, by + 3, Math.max(10, X(tc) - bx - 6), bh - 6, 10); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.6)'; [35, 37, 40].forEach(c => g.fillRect(X(c) - 1, by - 4, 2, bh + 8));
-  g.fillStyle = col; g.font = F(900, 34); g.textAlign = 'right'; g.fillText(tc.toFixed(1).replace('.', ',') + '°', x + w - 18, y + 82);
-  if (tc > 39.5 || tc < 35.5) { g.font = F(900, 20); g.fillText(tc > 39.5 ? 'FEBRE' : 'HIPOTERMIA', x + w - 18, y + 40); }
+export function thermo(g, W, H, temp, a = 1) { if (a <= .01) return; g.save(); g.globalAlpha = a; const x = 70, y = H * .2, h = 640, w = 46;
+  g.fillStyle = 'rgba(10,10,20,.55)'; rr(g, x - 30, y - 70, w + 120, h + 170, 24); g.fill(); g.fillStyle = '#fff'; g.font = F(900, 26); g.textAlign = 'left'; g.fillText('CORPO', x - 10, y - 30);
+  const T2Y = (c) => y + h - (c - 33) / 9 * h; g.fillStyle = 'rgba(60,120,255,.35)'; g.fillRect(x, T2Y(35), w, T2Y(33) - T2Y(35)); g.fillStyle = 'rgba(255,60,40,.35)'; g.fillRect(x, T2Y(42), w, T2Y(40) - T2Y(42)); g.strokeStyle = '#fff'; g.lineWidth = 4; rr(g, x, y, w, h, 20); g.stroke();
+  const tc = cl(temp, 33, 42), col = tc > 39.5 ? '#ff3a2a' : tc < 35.5 ? '#3a8aff' : '#ffb03a'; g.fillStyle = col; rr(g, x + 9, T2Y(tc), w - 18, y + h - T2Y(tc) + 8, 10); g.fill(); g.beginPath(); g.arc(x + w / 2, y + h + 38, 40, 0, TAU); g.fill(); g.strokeStyle = '#fff'; g.stroke();
+  g.font = F(700, 20); g.fillStyle = '#fff'; [35, 37, 40].forEach(c => { g.fillRect(x + w, T2Y(c) - 1, 12, 3); g.fillText(c + '°', x + w + 16, T2Y(c) + 7); });
+  g.font = F(900, 40); g.fillStyle = col; g.fillText(tc.toFixed(1).replace('.', ',') + ' °C', x - 16, y + h + 120); if (tc > 39.5 || tc < 35.5) { g.font = F(900, 22); g.fillText(tc > 39.5 ? 'FEBRE' : 'HIPOTERMIA', x - 10, y + h + 152); }
   g.restore(); }
-export function enemyPlate(g, W, H, name, hp, a = 1, tag = 'CAÇADOR') { if (a <= .01) return; g.save(); g.globalAlpha = a; const w = 440, h = 84, x = W - 40 - w, y = 120; g.fillStyle = 'rgba(30,14,14,.82)'; rr(g, x, y, w, h, 18); g.fill(); g.strokeStyle = 'rgba(255,120,100,.35)'; g.lineWidth = 2; g.stroke();
-  g.fillStyle = '#fff'; g.font = F(900, 30); g.textAlign = 'left'; g.fillText(name, x + 24, y + 36); g.fillStyle = '#ff7a5a'; g.font = F(900, 20); g.fillText(tag, x + 30 + g.measureText(name).width * 1.5, y + 34);
-  g.fillStyle = '#2a1e1e'; rr(g, x + 24, y + 48, w - 48, 20, 10); g.fill(); g.fillStyle = '#e8402a'; rr(g, x + 26, y + 50, Math.max(8, (w - 52) * cl(hp)), 16, 8); g.fill(); g.restore(); }
 
 // =====================================================================
 // PODER: fluxo de calor (partículas de brasa correndo do alvo pra mão = esfriando o alvo; da mão pro alvo = esquentando)
@@ -117,16 +106,9 @@ export function steam(g, p, k, u, spread = 1) { if (k <= .01) return; g.save(); 
 // INFOGRÁFICOS (mesmo papel das séries anteriores, cor nova: grafite + laranja-brasa)
 // =====================================================================
 const INK = '#1e1a1a', HOT = '#e8501a', COLD = '#2a7ad8', PAPER = 'rgba(244,240,234,.95)';
-function board(g, W, H, a, title, sub) { g.save(); g.globalAlpha = a;
-  // fundo azul-petróleo com grade fina e pontinhos (estilo dos quadros da referência)
-  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0f3f52'); bg.addColorStop(1, '#0a2c3a'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  g.strokeStyle = 'rgba(120,200,220,.08)'; g.lineWidth = 1; for (let x = 0; x < W; x += 60) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for (let y = 0; y < H; y += 60) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-  g.fillStyle = 'rgba(150,220,240,.18)'; for (let i = 0; i < 40; i++) { g.beginPath(); g.arc((i * 263) % W, (i * 491) % H, 2 + (i % 3), 0, TAU); g.fill(); }
-  // o quadro: creme claro, moldura dourada fina com losangos nos cantos
-  const x = 60, y = 200, w = W - 120, h = H - 530; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 30; g.fillStyle = '#f4efe4'; rr(g, x, y, w, h, 14); g.fill(); g.shadowBlur = 0;
-  g.strokeStyle = '#c8a860'; g.lineWidth = 4; rr(g, x, y, w, h, 14); g.stroke(); g.fillStyle = '#c8a860'; [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].forEach(([cx, cy]) => { g.beginPath(); g.moveTo(cx, cy - 12); g.lineTo(cx + 12, cy); g.lineTo(cx, cy + 12); g.lineTo(cx - 12, cy); g.fill(); });
-  g.fillStyle = HOT; rr(g, x + 34, y + 34, 12, 70, 6); g.fill(); g.fillStyle = INK; g.font = F(900, 50); g.textAlign = 'left'; g.fillText(title, x + 62, y + 82); g.fillStyle = 'rgba(30,26,26,.55)'; g.font = F(700, 28); g.fillText(sub, x + 64, y + 122);
-  g.restore(); return { x, y, w, h }; }
+function board(g, W, H, a, title, sub) { g.save(); g.globalAlpha = a; g.fillStyle = 'rgba(10,8,8,.45)'; g.fillRect(0, 0, W, H); const x = 60, y = 230, w = W - 120, h = H - 560; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 40; g.fillStyle = PAPER; rr(g, x, y, w, h, 28); g.fill(); g.shadowBlur = 0;
+  g.fillStyle = HOT; g.fillRect(x, y + 40, 12, 90); g.fillStyle = INK; g.font = F(900, 54); g.textAlign = 'left'; g.fillText(title, x + 44, y + 82); g.fillStyle = 'rgba(30,26,26,.6)'; g.font = F(700, 30); g.fillText(sub, x + 46, y + 124);
+  g.strokeStyle = 'rgba(30,26,26,.08)'; g.lineWidth = 1; for (let i = y + 160; i < y + h - 20; i += 40) { g.beginPath(); g.moveTo(x + 30, i); g.lineTo(x + w - 30, i); g.stroke(); } g.restore(); return { x, y, w, h }; }
 const T = (g, s, x, y, size = 28, col = INK, wt = 800, al = 'left') => { g.fillStyle = col; g.font = F(wt, size); g.textAlign = al; g.fillText(s, x, y); };
 const arrowH = (g, x0, y0, x1, y1, col, w = 8) => { const an = Math.atan2(y1 - y0, x1 - x0); g.save(); g.strokeStyle = g.fillStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - Math.cos(an - .45) * 26, y1 - Math.sin(an - .45) * 26); g.lineTo(x1 - Math.cos(an + .45) * 26, y1 - Math.sin(an + .45) * 26); g.fill(); g.restore(); };
 
