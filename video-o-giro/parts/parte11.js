@@ -20,7 +20,7 @@ const TLS = Object.fromEntries(G.TL.shots.map(s => [s.id, s])), POST = (id) => T
 const fT = (a, b) => Math.atan2(b[0] - a[0], b[2] - a[2]);
 
 // ---------------- personagens (criados pra série) ----------------
-const mk = (k, o) => { T[k] = makeToon(o); scene.add(T[k].g); EXTRA.push(T[k].g); return T[k]; };
+const mk = (k, o) => { T[k] = makeToon({ slim: true, ...o }); scene.add(T[k].g); EXTRA.push(T[k].g); return T[k]; };
 // Lia: 19 anos, pele marrom, box braids presas em rabo alto com miçangas douradas, moletom vinho com capuz, calça preta, tênis branco, bag térmica vermelha "RANGO"
 mk('lia', { skin: 0x8a5634, shirt: 0x7a1e30, longSleeve: true, hood: true, logo: null, pants: 0x1c1c22, shoes: 0xf2f2f0, laces: 0xd02a2a, hair: 0x18100c, brow: 0x140c08, hairStyle: 'braids', blush: true, bag: 0xd02a2a, height: 1.66, seed: 41 });
 // Dona Mitsuko: 70 anos, coque grisalho, óculos, blusa azul-marinho, avental branco
@@ -65,11 +65,11 @@ const LBset = (t) => { show('liberdade'); hideAll(); camera.far = 400; camera.up
 const putS = (set, t, p, ry) => { t.g.visible = true; t.g.position.set(...wp(set, p)); t.g.rotation.set(0, ry, 0); return t; };
 const U = (t, m) => m / t.C.height * 100;   // metros → unidades do toon
 // IK de perna no plano de perfil (joelho humano: lkn positivo). hip e foot em unidades (y pra baixo +).
-const legIK = (dx, dy) => { const L1 = 23.5, L2 = 22.5, d = Math.min(L1 + L2 - .01, Math.hypot(dx, dy)), phi = Math.atan2(dx, dy), al = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1)); const a1 = phi + al, kx = Math.sin(a1) * L1, ky = Math.cos(a1) * L1, a2 = Math.atan2(dx - kx, dy - ky); return [a1, a1 - a2]; };
+const legIK = (dx, dy) => { const L1 = 25.5, L2 = 23.5, d = Math.min(L1 + L2 - .01, Math.hypot(dx, dy)), phi = Math.atan2(dx, dy), al = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1)); const a1 = phi + al, kx = Math.sin(a1) * L1, ky = Math.cos(a1) * L1, a2 = Math.atan2(dx - kx, dy - ky); return [a1, a1 - a2]; };
 // a Lia pedalando: a bike em p (set), rumo ry; pedais giram com a distância; corpo inclinado, mãos no guidão
 const ride = (set, p, ry, dist, o = {}) => { BIKE.visible = true; BIKE.position.set(...wp(set, p)); BIKE.rotation.set(0, ry - PI / 2, o.lean ?? 0); BIKE.userData.update(dist);
   const L = T.lia, h = L.C.height, seat = BIKE.userData.seat, gr = BIKE.userData.grip; const fwd = [Math.sin(ry), Math.cos(ry)];
-  putS(set, L, [p[0] + fwd[0] * seat[0], p[1], p[2] + fwd[1] * seat[0]], ry); const hy = U(L, seat[1]) - 47 - 1.5;
+  putS(set, L, [p[0] + fwd[0] * seat[0], p[1], p[2] + fwd[1] * seat[0]], ry); const hy = U(L, seat[1]) - 50 - 1.5;
   const ca = -dist / .36 * .45; const pedal = (s) => { const a = ca + (s === 'l' ? 0 : PI); return [U(L, BIKE.userData.bb[0] - seat[0] + Math.sin(-a) * .17 * 0 + Math.cos(a + PI / 2) * .17), U(L, seat[1] - (BIKE.userData.bb[1] + Math.sin(a + PI / 2) * .17))]; };
   const pose = { ...STAND, hy, lean: o.stand ? 6 : 9 }; ['l', 'r'].forEach(s => { const [fx, fy] = pedal(s); const [a1, kn] = legIK(fx, fy - 0); pose[s + 'hip'] = a1; pose[s + 'kn'] = kn; });
   L.setPose(pose); L.hold = o.noHands ? null : { l: [U(L, gr[0] - seat[0]) - 1, U(L, gr[1])], r: [U(L, gr[0] - seat[0]), U(L, gr[1])] }; return L; };

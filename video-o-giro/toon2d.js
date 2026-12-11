@@ -14,7 +14,10 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const dirv = (a) => [Math.sin(a), Math.cos(a)];          // 0 = para baixo; + = para a frente (x+)
 
 // proporções em unidades (altura total = 100), medidas nos quadros da referência
-const PR = { headY: 90.5, r: 11, shY: 79.5, hipY: 47, thigh: 23.5, shin: 22.5, up: 16.5, fore: 15.5, sw: 10.6, hw: 8.4, hipOff: 4.4, legW: 7.6, armW: 4.6, shoeL: 7.5 };
+const PR0 = { headY: 90.5, r: 11, shY: 79.5, hipY: 47, thigh: 23.5, shin: 22.5, up: 16.5, fore: 15.5, sw: 10.6, hw: 8.4, hipOff: 4.4, legW: 7.6, armW: 4.6, shoeL: 7.5 };
+// proporção "esguia" (estilo da referência do ACOPLADOS): ~7 cabeças, cabeça menor, tronco estreito e longo, braços até o meio da coxa, pernas compridas
+export const PR_SLIM = { headY: 92.6, r: 7.4, shY: 82.5, hipY: 50, thigh: 25.5, shin: 23.5, up: 19.5, fore: 18.5, sw: 8.4, hw: 6.6, hipOff: 3.6, legW: 6.6, armW: 4.0, shoeL: 7.0 };
+let PR = PR0;
 
 let hatchC;
 function hatch(g) {
@@ -225,6 +228,7 @@ function lightPass(T, light, LT) {
   g.save(); g.globalCompositeOperation = 'destination-over'; g.filter = `blur(${u * 1.2}px)`; g.globalAlpha = LT.halo ?? .35; g.drawImage(scA, lx * u * .4, ly * u * .4); g.filter = 'none'; g.restore();
 }
 function drawBody(g, T, view, fd, rimCol, light) {
+  PR = T.C.slim ? PR_SLIM : PR0;
   const { C, pose: p, face: f } = T, { CW, CH, FEET, HPX } = T.dims;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, CW, CH);
   const u = HPX / 100, x0 = CW / 2, y0 = FEET;

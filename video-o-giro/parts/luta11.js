@@ -70,7 +70,7 @@ export function luta({ u: u0, t, d }, ctx) {
     FR.ov.push(() => { const pp = proj(wp('minhocao', [PD.x, .05, PD.z])); UI.heatFlow(ov, proj(L.joint('rtip').toArray()), pp, u, sm(.4, 1.2, v) * (1 - sm(3.6, 4.4, v)), 1); UI.steam(ov, pp, bk, u, 2.2); ov.save(); ov.fillStyle = `rgba(220,225,235,${.55 * bk})`; ov.fillRect(0, 0, W, H); ov.restore(); });
     if (v > 1.0 && v < 1.8) FR.ov.push(() => onoma('SHHHHH', W * .5, H * .55, t - u0 + B.kneel + 1.0, { size: 130, rot: 0, c1: '#ffffff', c2: '#a8b8c8', dur: .8 }));
     if (v > 2.6) FR.ov.push(() => K.bubble(proj(Gc.joint('head').toArray()), 'Cof! Cof!', sm(2.6, 2.9, v) * (1 - sm(3.8, 4.2, v))));
-    camF = () => v < 1.6 ? cam('minhocao', [PD.x + 2.8, .75, PD.z + 2.3], [PD.x + .9, .55, PD.z + .1], { fov: 44, ap: .004 }) : cam('minhocao', [PD.x + 4.5, 1.6, PD.z + 5.0], [PD.x + .6, 1.0, PD.z + 1.2], { fov: 50, ap: .0015 }); }
+    camF = () => v < 1.6 ? cam('minhocao', [PD.x - 1.3, .95, PD.z + 2.6], [PD.x + 1.1, .65, PD.z + .2], { fov: 46, ap: .004 }) : cam('minhocao', [PD.x + 4.5, 1.6, PD.z + 5.0], [PD.x + .6, 1.0, PD.z + 1.2], { fov: 50, ap: .0015 }); }
   // ---------- 6) ELE ATRAVESSA O VAPOR (bastão, rastro) — ela inverte: puxa o calor da poça debaixo dele → GELO → ele escorrega e cai de costas ----------
   else if (u < B.cost) { const v = u - B.lunge, sl = B.slip - B.lunge, gd = B.ground - B.lunge, fz = sm(.5, sl, v);
     lp = [PD.x + 1.35, 0, PD.z + .2]; lr = fT(lp, PZ); lP = v < .5 ? { ...STAND, hy: -20, lhip: 1.57, lkn: 1.57, rhip: 0, rkn: 1.57, lsh: 1.0, rsh: 1.1, lel: .3, rel: .25, lean: 7, lhand: 'open', rhand: 'open' } : mixP({ ...STAND, hy: -20, lhip: 1.57, lkn: 1.57, rhip: 0, rkn: 1.57, lsh: 1.0, rsh: 1.1, lel: .3, rel: .25, lean: 7 }, GUARD, sm(gd, gd + 1.0, v));
@@ -91,7 +91,7 @@ export function luta({ u: u0, t, d }, ctx) {
   else { const v = u - B.cost, lv = B.leave - B.cost, rd = B.radio - B.cost;
     gp = [PD.x - .1, 0, PD.z + .6]; gr = fT(gp, [0, 0, 20]); K.freeze(1 - sm(8, 20, v) * .3, t); K.batonFly(10, [gp[0], 1, gp[2]]);
     if (v < rd) { gP = { ...STAND, lsh: -.4, rsh: .3, lel: .3, rel: .4, lhip: .15, rhip: .05, lkn: .1, rkn: .2 }; gRoll = -PI / 2 * .95; gF = { eyes: 'closed', brows: 'sad', mouth: 'o', mouthSize: .4, hurt: true }; }
-    else { gP = { hy: -43, lhip: 1.57, rhip: 2.15, lkn: .05, rkn: 1.25, lsh: 1.2, rsh: .6, lel: 1.9, rel: .5, lean: -2, lhand: 'fist' }; gF = { eyes: 'dot', brows: 'angry', mouth: Math.sin(u * 12) > 0 ? 'o' : 'line', mouthSize: .3 }; }
+    else { gP = { hy: -46.5, lhip: 1.57, rhip: 2.15, lkn: .05, rkn: 1.25, lsh: 1.2, rsh: .6, lel: 1.9, rel: .5, lean: -2, lhand: 'fist' }; gF = { eyes: 'dot', brows: 'angry', mouth: Math.sin(u * 12) > 0 ? 'o' : 'line', mouthSize: .3 }; }
     if (v < lv) { lp = [lerp(PD.x + 1.35, -.9, sm(.5, lv, v)), 0, lerp(PD.z + .2, 7.0, sm(.5, lv, v))]; lr = fT(lp, [-1.0, 0, 7.2]); lP = { ...walkLite(v, .45), lean: 3, tilt: Math.sin(v * 2) * .05 }; lF = { eyes: 'lid', brows: 'sad', mouth: 'o', mouthSize: .3 };
       BIKE.visible = true; BIKE.position.set(...wp('minhocao', [-1.0, 0, 7.2])); BIKE.rotation.set(0, PI / 2 + .4, 1.25 * (1 - sm(lv - 1, lv, v))); BIKE.userData.update(26); }
     else { const z = lerp(7.2, 40, sm(lv, lv + 6, v) ** 1.3); ride('minhocao', [-1.0, 0, z], 0, z * 1.0); lp = null; lF = { eyes: 'lid', brows: 'sad', mouth: 'line' }; }
@@ -135,7 +135,7 @@ function setup(G) {
       blackCar.visible = true; blackCar.position.set(...wp('minhocao', [-4.6, 0, -6.5])); blackCar.rotation.y = PI / 2 * -1 + PI; blackCar.rotation.y = -PI / 2 + .25; },
     detector: (Gc, u, on, fog = 0) => { if (!on) { det.visible = false; return; } det.visible = true; scene.updateMatrixWorld(true); const h = Gc.joint('rtip'); det.position.set(h.x, h.y + .05, h.z); det.rotation.set(0, Gc.g.rotation.y, 0);
       const g = dcv.getContext('2d'); g.fillStyle = fog > .3 ? '#8a8e94' : '#05080e'; g.fillRect(0, 0, 64, 110); g.strokeStyle = '#ff4a4a'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= 30; i++) { const x = 4 + i * 2, y = 55 + Math.sin(i * .8 + u * 30) * 18 * (1 - fog); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.fillStyle = '#ff6a6a'; g.font = '700 12px RC'; g.fillText(fog > .3 ? 'ERRO' : '7,8 Hz', 8, 100); dtx.needsUpdate = true; },
-    netgun: (Gc, on) => { gun.visible = on; if (!on) return; scene.updateMatrixWorld(true); const h = Gc.joint('rtip'); gun.position.set(h.x, h.y, h.z); gun.rotation.set(0, Gc.g.rotation.y - PI / 2, 0); },
+    netgun: (Gc, on) => { gun.visible = on; if (!on) return; scene.updateMatrixWorld(true); const h = Gc.joint('rtip'), ry = Gc.g.rotation.y; gun.position.set(h.x + Math.sin(ry) * .18, h.y - .04, h.z + Math.cos(ry) * .18); gun.rotation.set(0, ry - PI / 2, 0); },
     _netPos: new THREE.Vector3(),
     net: (v, a, b) => { if (v < 0) { net.visible = false; return; } net.visible = true; const q = Math.min(1, v / .5), A = wp('minhocao', a), Bp = wp('minhocao', b); net.position.set(A[0] + (Bp[0] - A[0]) * q, Math.max(.02, A[1] + (Bp[1] - A[1]) * q + Math.sin(q * PI) * .5), A[2] + (Bp[2] - A[2]) * q); const s = .4 + q * 1.4; net.scale.set(s, 1, s); net.rotation.set(q < 1 ? .4 : 0, q * 2, 0); K._netPos.copy(net.position); },
     netPos: () => K._netPos.clone(),
