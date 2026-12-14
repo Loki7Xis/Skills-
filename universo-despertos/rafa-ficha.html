@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:RC;font-weight:700;src:url(../igor_parte2/roboto-condensed-latin-700-normal.woff2);}
+@font-face{font-family:RC;font-weight:800;src:url(../igor_parte2/roboto-condensed-latin-800-normal.woff2);}
+html,body{margin:0;background:#000}
+svg{display:block}
+</style></head><body>
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <radialGradient id="bg" cx=".3" cy=".25" r="1"><stop offset="0" stop-color="#f6ead2"/><stop offset=".6" stop-color="#e2cfae"/><stop offset="1" stop-color="#a89275"/></radialGradient>
+  <radialGradient id="skin" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#b9774c"/><stop offset=".6" stop-color="#9c5f3b"/><stop offset="1" stop-color="#7d4a2c"/></radialGradient>
+  <linearGradient id="arm" x1="0" x2="1"><stop offset="0" stop-color="#aa6a42"/><stop offset="1" stop-color="#83502f"/></linearGradient>
+  <linearGradient id="jacket" x1="0" x2="1"><stop offset="0" stop-color="#ffc52e"/><stop offset=".55" stop-color="#f4ae12"/><stop offset="1" stop-color="#d28d05"/></linearGradient>
+  <linearGradient id="pants" x1="0" x2="1"><stop offset="0" stop-color="#34363f"/><stop offset="1" stop-color="#1f2027"/></linearGradient>
+  <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d2420"/><stop offset="1" stop-color="#141010"/></linearGradient>
+  <pattern id="fab" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#000" stroke-opacity=".09" stroke-width="1.4"/></pattern>
+  <linearGradient id="shaft" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7dc" stop-opacity=".6"/><stop offset="1" stop-color="#fff7dc" stop-opacity="0"/></linearGradient>
+  <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="1.3" seed="4"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .1 0"/></filter>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity=".55"/></filter>
+  <filter id="soft"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<rect width="1920" height="1080" fill="url(#bg)"/>
+<polygon points="0,0 420,0 1300,1080 600,1080" fill="url(#shaft)" style="mix-blend-mode:screen"/>
+<g id="main"></g>
+<rect width="1920" height="1080" fill="url(#vig)"/>
+<rect width="1920" height="1080" filter="url(#grain)"/>
+
+</svg><script>
+const rim='#f0c18e', ink='#1c120c';
+function head(o){ // origin head center, R=100
+  let g='';
+  for(const s of [-1,1]) g+=`<circle cx="${s*97}" cy="14" r="19" fill="url(#skin)" stroke="${rim}" stroke-width="5"/>`;
+  g+=`<path d="M-100 0 Q-100 -100 0 -100 Q100 -100 100 0 Q100 70 60 92 Q0 118 -60 92 Q-100 70 -100 0Z" fill="url(#skin)" stroke="${rim}" stroke-width="5"/>`;
+  // high-top fade: flat block hair
+  g+=`<path d="M-90 -30 Q-96 -90 -82 -128 Q-74 -140 -50 -142 L52 -142 Q76 -140 84 -128 Q98 -90 92 -30 Q72 -58 40 -60 L-40 -60 Q-72 -58 -90 -30Z" fill="url(#hair)" stroke="#000" stroke-opacity=".35" stroke-width="3"/>`;
+  g+=`<path d="M-96 -10 Q-92 -40 -88 -38 L-90 -6Z" fill="#2a201c" opacity=".7"/><path d="M96 -10 Q92 -40 88 -38 L90 -6Z" fill="#2a201c" opacity=".7"/>`;
+  g+=`<path d="M-56 -126 Q0 -134 54 -126" stroke="#5a4a40" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/><path d="M-40 -100 L20 -100" stroke="#4a3d36" stroke-width="4" stroke-linecap="round" opacity=".5"/>`;
+  // band-aid on right cheek
+  g+=`<g transform="translate(52,38) rotate(-28)"><rect x="-24" y="-9" width="48" height="18" rx="8" fill="#f3d1a8" stroke="#c99f72" stroke-width="2"/><rect x="-8" y="-7" width="16" height="14" rx="3" fill="#e5b98a"/></g>`;
+  const e=o.eyes||'dot';
+  if(e==='big'){
+    for(const s of [-1,1]){g+=`<circle cx="${s*32}" cy="0" r="23" fill="#fff" stroke="${ink}" stroke-width="5"/><circle cx="${s*32+2}" cy="3" r="9" fill="${ink}"/><circle cx="${s*32+5}" cy="-1" r="2.8" fill="#fff"/>`;
+      g+=`<path d="M${s*14} -36 Q${s*32} -48 ${s*50} -36" stroke="${ink}" stroke-width="8" fill="none" stroke-linecap="round"/>`;}
+    g+=`<ellipse cx="0" cy="58" rx="17" ry="22" fill="#4a1520"/><ellipse cx="0" cy="68" rx="10" ry="7" fill="#d86a7c"/>`;
+  } else {
+    const br=o.brow||'flat';
+    const L=br==='up'?'M-50 -30 L-18 -36':br==='angry'?'M-50 -32 L-18 -20':'M-50 -28 L-18 -28';
+    const R=br==='up'?'M18 -24 L50 -24':br==='angry'?'M18 -20 L50 -32':'M18 -28 L50 -28';
+    g+=`<path d="${L}" stroke="${ink}" stroke-width="10" stroke-linecap="round"/><path d="${R}" stroke="${ink}" stroke-width="10" stroke-linecap="round"/>`;
+    g+=`<ellipse cx="-32" cy="0" rx="8" ry="10.5" fill="${ink}"/><ellipse cx="32" cy="0" rx="8" ry="10.5" fill="${ink}"/>`;
+    if(o.mouth==='grin') g+=`<path d="M-26 50 Q0 78 30 48 Z" fill="#fff" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>`;
+    else if(o.mouth==='flat') g+=`<path d="M-14 56 L16 54" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>`;
+    else g+=`<path d="M-18 52 Q2 64 24 46" stroke="${ink}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  }
+  g+=`<path d="M-6 20 Q6 34 -8 36" stroke="#6d3e22" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  return g;
+}
+function body(){
+  let g='';
+  // legs (joggers) + red sneakers
+  for(const x of [-44,44]){
+    g+=`<path d="M${x-26} 470 L${x+26} 470 L${x+22} 770 Q${x} 782 ${x-22} 770 Z" fill="url(#pants)"/>`;
+    g+=`<rect x="${x-22}" y="752" width="44" height="22" rx="8" fill="#26272e"/>`;
+    g+=`<path d="M${x-34} 812 Q${x-34} 774 ${x} 772 Q${x+40} 772 ${x+44} 812 Z" fill="#d93a2f" stroke="#f6f0e8" stroke-width="5"/><rect x="${x-34}" y="804" width="78" height="10" rx="4" fill="#f6f0e8"/>`;
+  }
+  // gloves-less arms
+  for(const [sx,a] of [[-118,8],[118,-8]]){
+    g+=`<g transform="rotate(${a},${sx},180)"><rect x="${sx-24}" y="170" width="48" height="210" rx="22" fill="url(#jacket)" stroke="#f9d77a" stroke-width="4"/>`;
+    g+=`<rect x="${sx-24}" y="370" width="48" height="16" rx="6" fill="#2d2f38"/>`;
+    g+=`<rect x="${sx-16}" y="384" width="32" height="70" rx="14" fill="url(#arm)" stroke="${rim}" stroke-width="4"/>`;
+    g+=`<ellipse cx="${sx}" cy="462" rx="24" ry="27" fill="url(#arm)" stroke="${rim}" stroke-width="4"/>`;
+    g+=`<path d="M${sx-20} 456 L${sx+20} 456" stroke="#6d3e22" stroke-width="2" opacity=".5"/></g>`;
+  }
+  // jacket torso
+  g+=`<path d="M-112 140 Q0 116 112 140 L116 480 Q0 492 -116 480 Z" fill="url(#jacket)" stroke="#f9d77a" stroke-width="4"/>`;
+  g+=`<path d="M-112 140 Q0 116 112 140 L116 480 Q0 492 -116 480 Z" fill="url(#fab)"/>`;
+  // black tee showing + zipper opening
+  g+=`<path d="M-34 132 L34 132 L22 480 L-22 480 Z" fill="#202127"/>`;
+  g+=`<text x="0" y="270" font-family="RC" font-weight="700" font-size="20" fill="#f5f0e6" text-anchor="middle" transform="rotate(-90,0,270)">@SEUARROBA</text>`;
+  g+=`<line x1="-28" y1="140" x2="-24" y2="480" stroke="#b67e0a" stroke-width="4"/><line x1="28" y1="140" x2="24" y2="480" stroke="#b67e0a" stroke-width="4"/>`;
+  // reflective stripes
+  g+=`<rect x="-114" y="400" width="80" height="14" fill="#e9eef2" opacity=".9"/><rect x="34" y="400" width="80" height="14" fill="#e9eef2" opacity=".9"/>`;
+  // collar
+  g+=`<path d="M-60 132 Q-30 108 -30 150 L-50 170 Z" fill="#f4ae12" stroke="#c98a07" stroke-width="3"/><path d="M60 132 Q30 108 30 150 L50 170 Z" fill="#f4ae12" stroke="#c98a07" stroke-width="3"/>`;
+  // neck
+  g+=`<path d="M-26 74 L26 74 L28 130 Q0 140 -28 130 Z" fill="#7d4a2c"/>`;
+  return g;
+}
+function cap(t,x,y,s=34,c='#fff'){return `<text x="${x}" y="${y}" font-family="RC" font-weight="700" font-size="${s}" fill="${c}" stroke="#111" stroke-width="2.4" paint-order="stroke" text-anchor="middle" filter="url(#sh)">${t}</text>`;}
+let m='';
+m+=`<text x="80" y="110" font-family="RC" font-weight="800" font-size="84" fill="#fff" stroke="#111" stroke-width="4" paint-order="stroke" filter="url(#sh)">DESPERTOS <tspan fill="#f7b52c">· RAFA NUNES</tspan></text>`;
+m+=`<text x="84" y="160" font-family="RC" font-weight="700" font-size="34" fill="#2b2622">“ATRITO” · 19 anos · entregador de app · protagonista do Arco 1</text>`;
+// main full body
+m+=`<ellipse cx="460" cy="1018" rx="150" ry="18" fill="#000" opacity=".25" filter="url(#soft)"/>`;
+m+=`<g transform="translate(460,340) scale(.84)" filter="url(#sh)">${body()}${head({mouth:'smile'})}</g>`;
+m+=cap('FRENTE',460,1060,30,'#f7b52c');
+// expressions
+const ex=[['NORMAL',{mouth:'smile'}],['CONVENCIDO',{mouth:'grin',brow:'up'}],['SUSTO',{eyes:'big'}],['FOCADO',{brow:'angry',mouth:'flat'}]];
+ex.forEach(([n,o],i)=>{const x=880+(i%2)*330,y=380+Math.floor(i/2)*360;
+  m+=`<circle cx="${x}" cy="${y}" r="150" fill="#fff8ea" opacity=".35"/>`;
+  m+=`<g transform="translate(${x},${y+10}) scale(1.05)" filter="url(#sh)">${head(o)}</g>`;
+  m+=cap(n,x,y+175,28,'#f7b52c');});
+// palette + notes
+const pal=[['#f4ae12','Jaqueta (cor da série)'],['#9c5f3b','Pele'],['#141010','Cabelo high-top'],['#d93a2f','Tênis'],['#202127','Camiseta + @']];
+pal.forEach(([c,n],i)=>{m+=`<rect x="1470" y="${230+i*62}" width="46" height="46" rx="8" fill="${c}" stroke="#fff" stroke-width="3"/><text x="1530" y="${262+i*62}" font-family="RC" font-weight="700" font-size="26" fill="#2b2622">${n}</text>`;});
+const notes=['• Curativo na bochecha = marca dele','• Mãos fumaçam quando usa o poder','• Luvas sem dedo = “desliga” o poder','• Faixas refletivas brilham na luz','• Teu @ na camiseta (troca o texto)'];
+notes.forEach((n,i)=>m+=`<text x="1470" y="${600+i*44}" font-family="RC" font-weight="700" font-size="25" fill="#2b2622">${n}</text>`);
+document.getElementById('main').innerHTML=m;
+</script></body></html>
