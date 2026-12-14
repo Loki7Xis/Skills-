@@ -211,7 +211,7 @@ composer.addPass(grade);
 // ------------------------------------------------ roteiro da abertura (11 s)
 const cap = document.getElementById('cap');
 const LEG = [[.15, 'E SE TU'], [.8, '<b>ACORDASSE</b>'], [1.5, 'SEM <b>ATRITO</b>?'],
-  [2.7, 'O <b>RAFA</b>'], [3.3, 'DEU UM PASSO'], [3.95, 'E <b>DESLIZOU</b>'], [4.6, 'PELO QUARTO'], [5.5, '<b>TUM!</b>'],
+  [2.7, 'O <b>RAFA</b>'], [3.3, 'DEU UM PASSO'], [3.95, 'E <b>DESLIZOU</b>'], [4.65, 'PELO QUARTO'], [5.42, '<b>TUM!</b>'],
   [6.15, 'O PISO'], [6.8, 'VIROU'], [7.4, '<b>SABÃO.</b>'],
   [8.3, 'E QUANDO'], [8.95, 'ELE PEGOU'], [9.55, 'O <b>CELULAR</b>...']];
 const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
@@ -229,7 +229,7 @@ const cel = add(rbox(.075, .15, .012, .01), std('#1c1d22', { roughness: .3 }), 0
 
 window.renderFrame = async (t) => {
   let o, x = .3, z = .3, cp, lk, fov = 40, ap = .05, queda = 0, amassa = 0, shake = 0;
-  cel.visible = false; poeiraTombo(5.45, t, -9, 0);
+  cel.visible = false; poeiraTombo(-9, t, -9, 0);
   if (t < 2.6) {                       // A: espreguiça com antecipação (agacha, estica, solta)
     const k = ease(lin(t, 0, 2.6));
     const ag = Math.sin(Math.PI * lin(t, 0, .35)) * .8;                  // agachadinha
@@ -239,23 +239,39 @@ window.renderFrame = async (t) => {
       maos: [up > .55, up > .55], pernas: [[2, 18 * ag], [2, 18 * ag]], corpo: bal * .5, inclina: bal * .6 + Math.sin(t * 1.7) * 1.5 };
     amassa = ag * .5 - up * .25 * Math.max(0, 1 - lin(t, 1.0, 1.4));
     cp = L3([.42, 1.3, 3.2], [.4, 1.32, 2.85], k); lk = [.3, 1.28, -1]; fov = 40; ap = .07;
-  } else if (t < 6.0) {                // B: passo, escorregão, braços em moinho, tombo
+  } else if (t < 4.65) {               // B1: passo e escorregão (plano geral)
     x = -.35; z = .45;
     const passo = Math.sin(Math.PI * lin(t, 2.95, 3.35));
-    const sl = lin(t, 3.35, 5.25), mov = sl < 1 ? (sl < .25 ? eIn(sl / .25) * .12 : .12 + (sl - .25) / .75 * .88) : 1;
+    const sl = lin(t, 3.35, 4.65), mov = sl < .3 ? eIn(sl / .3) * .15 : .15 + (sl - .3) / .7 * .75;
     x += 1.45 * mov;
-    const w = (t - 3.35) * 11, aceso = t > 3.35;
-    if (!aceso) o = { expr: pisca(t) ? 'bocejo' : 'neutro', pernas: [[2 + 6 * passo, 34 * passo], [2, 0]], bracos: [[6 + 8 * passo, -6 * passo], [6 + 4 * passo, 0]], corpo: resp(t) * .6 + passo * 3, inclina: passo * 2 };
+    const w = (t - 3.35) * 11;
+    if (t < 3.35) o = { expr: pisca(t) ? 'bocejo' : 'neutro', pernas: [[2 + 6 * passo, 34 * passo], [2, 0]], bracos: [[6 + 8 * passo, -6 * passo], [6 + 4 * passo, 0]], corpo: resp(t) * .6 + passo * 3, inclina: passo * 2 };
     else {
       const abre = eOut(lin(t, 3.35, 3.7));
-      o = { expr: t > 5.25 ? 'dor' : 'susto', olhar: .6 * Math.sin(w * .3),
+      o = { expr: 'susto', olhar: .6 * Math.sin(w * .3),
         bracos: [[60 + 55 * Math.sin(w) * abre, -40 + 35 * Math.sin(w + 1.2)], [60 + 55 * Math.sin(w + Math.PI) * abre, -40 + 35 * Math.sin(w + 2.4)]],
         maos: [true, true], pernas: [[8 + 26 * abre, 6], [-4 - 8 * abre, 4]], corpo: -6 * abre + Math.sin(w * .7) * 7, inclina: Math.sin(w * .9) * 5 };
     }
-    queda = eIn(lin(t, 5.05, 5.45)) * 80 + (t > 5.45 ? Math.sin((t - 5.45) * 22) * 6 * Math.exp(-(t - 5.45) * 7) : 0);   // cai e quica
-    if (t > 5.45) { amassa = Math.exp(-(t - 5.45) * 9) * .9; shake = Math.exp(-(t - 5.45) * 8) * .035; }
-    poeiraTombo(5.45, t, x - .55, z);
-    cp = L3([0, 1.05, 4.6], [.2, 1.0, 4.35], ease(lin(t, 2.6, 6.0))); lk = [x - .15 - .6 * ease(lin(t, 5.0, 5.6)), .9 - .3 * lin(t, 5.0, 5.5), -1]; fov = 40; ap = .025;
+    cp = L3([0, 1.05, 4.6], [.25, 1.02, 4.4], ease(lin(t, 2.6, 4.65))); lk = [x - .1, .92, -1]; fov = 40; ap = .025;
+  } else if (t < 5.1) {                // B2: close nos pés, rente ao chão: o pé escapa e chuta pro alto
+    const k = lin(t, 4.65, 5.1); x = 1.05 + .55 * k; z = .45;
+    const chuta = eOut(lin(t, 4.78, 5.05));
+    o = { expr: 'susto', bracos: [[90, -30], [100, -40]], maos: [true, true], pernas: [[10 + 6 * chuta, 4], [-6 + 78 * chuta, 30 * chuta]], corpo: -10 * chuta };
+    cp = [x + .02, .2, z + 1.25]; lk = [x + .02, .2, z]; fov = 50; ap = .1;
+    shake = .004;
+  } else if (t < 5.42) {               // B3: close no rosto, câmera inclina e ele despenca pra fora do quadro
+    const k = lin(t, 5.1, 5.42); x = 1.6; z = .45;
+    o = { expr: 'susto', bracos: [[150, 20], [160, 30]], maos: [true, true], pernas: [[20, 0], [40, 30]], olhar: -.4, inclina: -8 };
+    cp = [x + .05, 1.42, z + 1.55]; lk = [x, 1.42, z]; fov = 38; ap = .1;
+    boneco.position.y = 0; queda = 0;
+    var cai = -eIn(k) * 1.5, rola = -.12 - .35 * eIn(k);
+  } else if (t < 6.0) {                // B4: plongée: estatelado de costas no chão
+    const k = lin(t, 5.42, 6.0); x = .85; z = .9;
+    o = { expr: t < 5.75 ? 'dor' : 'susto', bracos: [[100, 10], [95, -10]], maos: [true, true], pernas: [[22, 4], [30, 8]], olhar: Math.sin(t * 9) * .5, inclina: 6 };
+    var deitado = true;
+    shake = Math.exp(-(t - 5.42) * 9) * .06;
+    poeiraTombo(5.42, t, x, z - .7);
+    cp = [x + .02, 2.55 - .25 * ease(k), z - .75 + .02]; lk = [x, 0, z - .78]; fov = 46; ap = .03;
   } else if (t < 8.2) {                // C: close, de volta em pé, tremendo
     const k = ease(lin(t, 6.0, 8.2)); x = 1.1; z = .45;
     const coça = Math.sin(Math.PI * lin(t, 6.0, 7.0));
@@ -274,13 +290,18 @@ window.renderFrame = async (t) => {
     cel.position.set(hx + voa * .55, hy + Math.sin(Math.min(voa, .6) / .6 * Math.PI / 2) * .55 + Math.max(0, voa - .6) * .6, z + .06 + voa * .1);
     cel.rotation.set(voa * 2, voa * 1.5, -.2 - voa * 9);
   }
-  boneco.position.set(x, 0, z); boneco.rotation.z = queda * Math.PI / 180;
+  boneco.position.set(x, typeof cai === 'number' ? cai : 0, z); boneco.rotation.z = queda * Math.PI / 180;
+  boneco.rotation.x = (typeof deitado !== 'undefined' && deitado) ? -Math.PI / 2 : 0;
+  if (boneco.rotation.x) boneco.position.y = .03;
   boneco.scale.set(1 + amassa * .07, 1 - amassa * .09, 1);
-  ao.position.set(x - Math.sin(queda * Math.PI / 180) * .5, .006, z + .03); ao.scale.set(1 + queda / 50, 1, 1);
+  ao.position.set(x, .006, z + .03); ao.scale.set(1, 1, 1); ao.visible = !(typeof cai === 'number');
+  if (boneco.rotation.x) { ao.position.set(x, .006, z - .85); ao.scale.set(1.6, 5, 1); }
   await desenha(o);
   cam.fov = fov; cam.updateProjectionMatrix();
+  cam.up.set(0, 1, 0); if (boneco.rotation.x) cam.up.set(0, 0, -1);
   cam.position.set(cp[0] + Math.sin(t * 91) * shake, cp[1] + Math.cos(t * 77) * shake, cp[2]); cam.lookAt(...lk);
-  boneco.rotation.y = Math.atan2(cam.position.x - x, cam.position.z - z) * .6;
+  if (typeof rola === 'number') cam.rotateZ(rola);
+  boneco.rotation.y = boneco.rotation.x ? 0 : Math.atan2(cam.position.x - x, cam.position.z - z) * .6;
   bokeh.uniforms.focus.value = cam.position.distanceTo(new THREE.Vector3(x, 1.2, z)); bokeh.uniforms.aperture.value = ap * .02;
   poeira.up(t); grade.uniforms.time.value = t;
   let txt = ''; for (const [a, s] of LEG) if (t >= a) txt = s; cap.innerHTML = t > 10.7 ? '' : txt;
