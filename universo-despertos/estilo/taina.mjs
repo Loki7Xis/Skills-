@@ -114,27 +114,28 @@ function cabeca(o) {
   }
   if (lado) s += `<ellipse cx="${cx - vd * 42}" cy="${cy + 14}" rx="15" ry="21" fill="${COR.pele}" stroke="${COR.peleLn}" stroke-width="4"/><path d="M${cx - vd * 46},${cy + 4} q${vd * 10},7 ${vd * 3},20" fill="none" stroke="${COR.peleLn}" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>`;
   // rosto
-  const fx = cx + olhar - 4, ey = cy + 10;
+  const fx = lado ? cx + vd * 100 : cx + olhar - (vd ? 0 : 4), ey = cy + 10;
   for (const sd of [-1, 1]) {
     if (lado && sd === vd) continue;
     const lg = sd === vd, ex = fx + sd * (lg ? 20 : 26);
-    if (lg) s += `<g transform="translate(${ex} 0) scale(.72 1) translate(${-ex} 0)">`;
+    if (lg || lado) s += `<g transform="translate(${ex} 0) scale(${lado ? .82 : .72} 1) translate(${-ex} 0)">`;
     if (e.olho === 'ponto') s += `<ellipse cx="${ex}" cy="${ey}" rx="9" ry="12.5" fill="${COR.olho}"/><circle cx="${ex + 3}" cy="${ey - 5}" r="2.8" fill="#fff" opacity=".9"/>`;
-    else if (e.olho === 'grande') s += `<circle cx="${ex}" cy="${ey - 2}" r="21" fill="#fff" stroke="#6b5a52" stroke-width="4"/><circle cx="${ex + olhar * .3}" cy="${ey}" r="7.5" fill="${COR.olho}"/>`;
+    else if (e.olho === 'grande') s += `<circle cx="${ex}" cy="${ey - 2}" r="21" fill="#fff" stroke="#6b5a52" stroke-width="4"/><circle cx="${ex + (lado ? vd * 8 : olhar * .3)}" cy="${ey}" r="7.5" fill="${COR.olho}"/>`;
     else if (e.olho === 'fechado') s += `<path d="M${ex - 11},${ey - 2} Q${ex},${ey + 9} ${ex + 11},${ey - 2}" fill="none" stroke="${COR.olho}" stroke-width="5" stroke-linecap="round"/>`;
     else s += `<path d="M${ex - 12},${ey - 6} L${ex + 10},${ey} L${ex - 12},${ey + 6}" transform="scale(${sd} 1) translate(${sd < 0 ? -2 * ex : 0} 0)" fill="none" stroke="${COR.olho}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
     const b = Array.isArray(e.sob) ? e.sob : e.sob[sd < 0 ? 'L' : 'R'];
     const by = cy - 30, ix = fx + sd * 11, ox = fx + sd * 50;
     s += `<path d="M${ix},${by + b[0]} Q${(ix + ox) / 2},${by + (b[0] + b[1]) / 2 - 5} ${ox},${by + b[1]}" fill="none" stroke="${COR.sob}" stroke-width="13" stroke-linecap="round"/>`;
-    if (lg) s += '</g>';
+    if (lg || lado) s += '</g>';
   }
   if (!lado) s += `<path d="M${fx + 2},${cy + 24} q-8,9 2,13" fill="none" stroke="${COR.peleLn}" stroke-width="4" stroke-linecap="round" opacity=".75"/>`;
-  s += `<g transform="translate(${fx + 2} ${cy + 58})">${BOCA[o.boca || e.boca]}</g>`;
+  s += `<g transform="translate(${lado ? cx + vd * 80 : fx + 2} ${cy + 58})${lado ? ` scale(${vd * .6} 1)` : ''}">${BOCA[o.boca || e.boca]}</g>`;
   for (const sd of [-1, 1]) if (e.olho === 'ponto' && !(lado && sd === vd)) s += `<path d="M${fx + sd * 34},${cy - 2} l${sd * 9},-6" stroke="${COR.olho}" stroke-width="4" stroke-linecap="round"/>`;
   for (const sd of [-1, 1]) if (!(lado && sd === vd)) s += `<ellipse cx="${fx + sd * 46}" cy="${cy + 40}" rx="16" ry="9" fill="#e8846e" opacity=".35"/>`;
   if (lado) s += `<g fill="none" stroke="#3a2a22" stroke-width="4.5"><ellipse cx="${fx - vd * 27}" cy="${cy + 8}" rx="17" ry="24"/><path d="M${fx - vd * 44},${cy + 4} L${cx - vd * 36},${cy + 4}"/></g><path d="M${fx - vd * 34},${cy - 4} q6,-8 12,-8" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"/>`;
-  else s += `<g fill="none" stroke="#3a2a22" stroke-width="4.5"><circle cx="${fx - 27}" cy="${cy + 8}" r="24"/><circle cx="${fx + 27}" cy="${cy + 8}" r="24"/><path d="M${fx - 4},${cy + 6} q4,-5 8,0 M${fx - 51},${cy + 4} L${fx - 86},${cy - 4} M${fx + 51},${cy + 4} L${fx + 86},${cy - 4}"/></g>`;
-  if (!lado) s += `<g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"><path d="M${fx - 40},${cy - 4} q6,-8 14,-8"/><path d="M${fx + 14},${cy - 4} q6,-8 14,-8"/></g>`;
+  else { const L = sd => ({ x: fx + sd * (sd === vd ? 20 : 27), rx: sd === vd ? 17 : 24 }), A = L(-1), B = L(1);
+    s += `<g fill="none" stroke="#3a2a22" stroke-width="4.5"><ellipse cx="${A.x}" cy="${cy + 8}" rx="${A.rx}" ry="24"/><ellipse cx="${B.x}" cy="${cy + 8}" rx="${B.rx}" ry="24"/><path d="M${A.x + A.rx - 1},${cy + 6} Q${(A.x + B.x) / 2},${cy - 1} ${B.x - B.rx + 1},${cy + 6}"/>${vd !== -1 ? `<path d="M${A.x - A.rx},${cy + 4} L${cx - 92},${cy - 4}"/>` : ''}${vd !== 1 ? `<path d="M${B.x + B.rx},${cy + 4} L${cx + 92},${cy - 4}"/>` : ''}</g>`;
+    s += `<g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"><path d="M${A.x - 13},${cy - 4} q6,-8 14,-8"/><path d="M${B.x - 13},${cy - 4} q6,-8 14,-8"/></g>`; }
   if (lado) s += `<circle cx="${cx - vd * 42}" cy="${cy + 42}" r="9" fill="none" stroke="#E7C04F" stroke-width="4"/>`;
   else for (const sd of [-1, 1]) if (sd !== vd) s += `<circle cx="${cx + sd * 100}" cy="${cy + 44}" r="9" fill="none" stroke="#E7C04F" stroke-width="4"/>`;
   return s + '</g>';

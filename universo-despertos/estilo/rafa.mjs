@@ -118,24 +118,24 @@ function cabeca(o) {
   }
   if (lado) s += `<ellipse cx="${cx - vd * 42}" cy="${cy + 14}" rx="15" ry="21" fill="${COR.pele}" stroke="${COR.peleLn}" stroke-width="4"/><path d="M${cx - vd * 46},${cy + 4} q${vd * 10},7 ${vd * 3},20" fill="none" stroke="${COR.peleLn}" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>`;
   // rosto
-  const fx = cx + olhar - 4, ey = cy + 10;
+  const fx = lado ? cx + vd * 100 : cx + olhar - (vd ? 0 : 4), ey = cy + 10;
   for (const sd of [-1, 1]) {
     if (lado && sd === vd) continue;
     const lg = sd === vd, ex = fx + sd * (lg ? 20 : 26);
-    if (lg) s += `<g transform="translate(${ex} 0) scale(.72 1) translate(${-ex} 0)">`;
+    if (lg || lado) s += `<g transform="translate(${ex} 0) scale(${lado ? .82 : .72} 1) translate(${-ex} 0)">`;
     if (e.olho === 'ponto') s += `<ellipse cx="${ex}" cy="${ey}" rx="9" ry="12.5" fill="${COR.olho}"/><circle cx="${ex + 3}" cy="${ey - 5}" r="2.8" fill="#fff" opacity=".9"/>`;
-    else if (e.olho === 'grande') s += `<circle cx="${ex}" cy="${ey - 2}" r="21" fill="#fff" stroke="#6b5a52" stroke-width="4"/><circle cx="${ex + olhar * .3}" cy="${ey}" r="7.5" fill="${COR.olho}"/>`;
+    else if (e.olho === 'grande') s += `<circle cx="${ex}" cy="${ey - 2}" r="21" fill="#fff" stroke="#6b5a52" stroke-width="4"/><circle cx="${ex + (lado ? vd * 8 : olhar * .3)}" cy="${ey}" r="7.5" fill="${COR.olho}"/>`;
     else if (e.olho === 'fechado') s += `<path d="M${ex - 11},${ey - 2} Q${ex},${ey + 9} ${ex + 11},${ey - 2}" fill="none" stroke="${COR.olho}" stroke-width="5" stroke-linecap="round"/>`;
     else s += `<path d="M${ex - 12},${ey - 6} L${ex + 10},${ey} L${ex - 12},${ey + 6}" transform="scale(${sd} 1) translate(${sd < 0 ? -2 * ex : 0} 0)" fill="none" stroke="${COR.olho}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
     const b = Array.isArray(e.sob) ? e.sob : e.sob[sd < 0 ? 'L' : 'R'];
     const by = cy - 30, ix = fx + sd * 11, ox = fx + sd * 50;
     s += `<path d="M${ix},${by + b[0]} Q${(ix + ox) / 2},${by + (b[0] + b[1]) / 2 - 5} ${ox},${by + b[1]}" fill="none" stroke="${COR.sob}" stroke-width="13" stroke-linecap="round"/>`;
-    if (lg) s += '</g>';
+    if (lg || lado) s += '</g>';
   }
   if (!lado) s += `<path d="M${fx + 2},${cy + 24} q-8,9 2,13" fill="none" stroke="${COR.peleLn}" stroke-width="4" stroke-linecap="round" opacity=".75"/>`;
-  s += `<g transform="translate(${fx + 2} ${cy + 58})">${BOCA[o.boca || e.boca]}</g>`;
+  s += `<g transform="translate(${lado ? cx + vd * 80 : fx + 2} ${cy + 58})${lado ? ` scale(${vd * .6} 1)` : ''}">${BOCA[o.boca || e.boca]}</g>`;
   // curativo na bochecha (marca do Rafa)
-  if (!(lado && vd === 1)) s += `<g transform="translate(${lado ? cx + 4 : fx + (vd === 1 ? 44 : 58)} ${cy + 36}) rotate(-26) scale(${vd === 1 ? .75 : 1} 1)"><rect x="-22" y="-8.5" width="44" height="17" rx="8" fill="${COR.curativo}" stroke="${COR.curLn}" stroke-width="2.5"/><rect x="-7" y="-6.5" width="14" height="13" rx="3" fill="#E3B98C"/><circle cx="-14" cy="-2" r="1.2" fill="${COR.curLn}"/><circle cx="14" cy="2" r="1.2" fill="${COR.curLn}"/></g>`;
+  if (!(lado && vd === 1)) s += `<g transform="translate(${lado ? cx + vd * 24 : fx + (vd === 1 ? 44 : 58)} ${cy + 40}) rotate(-26) scale(${vd === 1 ? .75 : 1} 1)"><rect x="-22" y="-8.5" width="44" height="17" rx="8" fill="${COR.curativo}" stroke="${COR.curLn}" stroke-width="2.5"/><rect x="-7" y="-6.5" width="14" height="13" rx="3" fill="#E3B98C"/><circle cx="-14" cy="-2" r="1.2" fill="${COR.curLn}"/><circle cx="14" cy="2" r="1.2" fill="${COR.curLn}"/></g>`;
   return s + '</g>';
 }
 
