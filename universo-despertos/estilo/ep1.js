@@ -394,8 +394,8 @@ const seta = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .55), new THREE.MeshBas
 const svgTex = async (src, w, h) => { const im = new Image(); im.src = src; await im.decode(); const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im, 0, 0, w, h); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const [texMao, texAnt] = await Promise.all([svgTex('mao-parede.svg', 1024, 1024), svgTex('antebraco.svg', 512, 1194)]);
 const PAR = X1 - .001;   // superfície da parede direita
-const maoP = new THREE.Mesh(new THREE.PlaneGeometry(.26, .26), new THREE.MeshStandardMaterial({ map: texMao, transparent: true, alphaTest: .4, roughness: .8 }));
-const antP = new THREE.Mesh(new THREE.PlaneGeometry(.2, .3), new THREE.MeshStandardMaterial({ map: texAnt, transparent: true, alphaTest: .4, roughness: .8 }));
+const maoP = new THREE.Mesh(new THREE.PlaneGeometry(.26, .26), new THREE.MeshBasicMaterial({ map: texMao, transparent: true, alphaTest: .4, color: new THREE.Color(.92, .9, .88) }));
+const antP = new THREE.Mesh(new THREE.PlaneGeometry(.2, .3), new THREE.MeshBasicMaterial({ map: texAnt, transparent: true, alphaTest: .4, color: new THREE.Color(.92, .9, .88) }));
 maoP.rotation.y = antP.rotation.y = -Math.PI / 2; maoP.castShadow = antP.castShadow = true; S.add(maoP, antP);
 const anelTex = ctex(128, 128, g => { g.strokeStyle = 'rgba(255,245,225,.95)'; g.lineWidth = 6; g.beginPath(); g.arc(64, 64, 56, 0, 7); g.stroke(); });
 const aneis = [0, 1, 2].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: anelTex, transparent: true, depthWrite: false })); s.visible = false; S.add(s); return s; });
@@ -530,7 +530,7 @@ window.renderFrame = async (T) => {
     maoP.position.set(PAR - d, MY + (1 - chega) * .05, MZ); maoP.scale.setScalar(1 + (1 - chega) * .25);
     if (t > impacto) { const k = Math.exp(-(t - impacto) * 18); maoP.scale.set(1 + k * .12, 1 - k * .08, 1); }
     // antebraço: sai da mão pra baixo/esquerda do quadro; ao puxar, estica e treme (a palma fica)
-    { const ang = .35 + .08 * puxa, L = .3 * (1 + .12 * puxa), sc = maoP.scale.x, wy = maoP.position.y - .041 * sc, wz = MZ;   // punho
+    { const ang = .35 + .08 * puxa, L = .3 * (1 + .12 * puxa), sc = maoP.scale.x, wy = maoP.position.y - .06 * sc, wz = MZ;   // punho
       antP.scale.set(1, 1 + .12 * puxa, 1); antP.rotation.set(0, -Math.PI / 2, ang);
       antP.position.set(maoP.position.x - .0015, wy - Math.cos(ang) * L / 2 + vib, wz + Math.sin(ang) * L / 2 + vib); }
     cp = [1.55 - .1 * puxa, 1.27, .62]; lk = [PAR, MY - .02, MZ + .05]; fov = 38 - 6 * eOut(lin(t, 32.78, 32.95)); ap = .05;
