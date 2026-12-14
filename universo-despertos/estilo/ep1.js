@@ -281,7 +281,9 @@ const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, time: { va
 composer.addPass(grade);
 
 // ================================================ EP 1 completo (sincronizado com a narração)
-const TEMPOS = await fetch('../audio/ep1-tempos.json').then(r => r.json());
+const TEMPOS = await fetch('../audio/ep1-tempos-v4.json').then(r => r.json());
+const ANC = TEMPOS.ancoras;   // [tempo da narração nova, tempo do roteiro original]
+const WARP = T => { for (let i = 1; i < ANC.length; i++) if (T <= ANC[i][0]) { const [a0, b0] = ANC[i - 1], [a1, b1] = ANC[i]; return b0 + (b1 - b0) * (T - a0) / Math.max(1e-6, a1 - a0); } return T; };
 const LEG = TEMPOS.legenda;
 const cap = document.getElementById('cap'), labs = document.getElementById('labs'), titulo = document.getElementById('titulo');
 const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
@@ -375,7 +377,8 @@ const ROT = [];   // pedidos do quadro: [id, txt, pos, k]
 
 // ------------------------------------------------ planos
 const renderPass = composer.passes[0];
-window.renderFrame = async (t) => {
+window.renderFrame = async (T) => {
+  const t = WARP(T);
   let o, x = .3, z = .3, cp, lk, fov = 40, ap = .05, queda = 0, amassa = 0, shake = 0, cai = 0, deitado = false, rola = 0, flash = 0, cena = S, maosFum = null, kFum = 0, foco = null;
   ROT.length = 0; cel.visible = false; poeiraTombo(-9, t, -9, 0); rastro(-9, -9, 0, 0, 0);
   caneca.position.set(...CAN0); caneca.rotation.set(0, 0, 0); cadeira.position.set(1.45, 0, -.5); cadeira.rotation.set(0, 0, 0);
@@ -535,7 +538,7 @@ window.renderFrame = async (t) => {
   bokeh.uniforms.focus.value = cam.position.distanceTo(alvoF); bokeh.uniforms.aperture.value = ap * .02;
   poeira.up(t); grade.uniforms.time.value = t;
   cam.updateMatrixWorld(); for (const id in labEls) labEls[id].style.display = 'none'; for (const [id, txt, pos, k] of ROT) rotulo(id, txt, pos, k);
-  let txt = ''; for (const [a, s] of LEG) if (t >= a) txt = s; cap.innerHTML = t > 46.6 ? '' : txt;
+  let txt = ''; for (const [a, s] of LEG) if (T >= a) txt = s; cap.innerHTML = t > 46.6 ? '' : txt;
   document.getElementById('flash').style.opacity = flash;
   composer.render(); return true;
 };
