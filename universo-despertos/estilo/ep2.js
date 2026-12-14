@@ -48,7 +48,7 @@ const P = (cor, o = {}) => std('#fff', { map: pint(cor), roughness: .8, ...o });
 
 // ================================================ EP 2: cenários
 S.background = new THREE.Color('#bcd3e6');
-S.fog = new THREE.Fog('#e8dcc8', 18, 70);
+S.fog = new THREE.Fog('#dfe3e4', 35, 130);
 const U = 1.70 / 1000;
 const pmetal = std('#8a9099', { roughness: .5, metalness: .3 });
 
@@ -74,18 +74,42 @@ for (const sx of [3, -3]) faixaChao(sx - .04 * Math.sign(sx), sx + .04 * Math.si
 
 // fachadas: casas coloridas com janela, portão e muro
 const CORES = ['#e9b96e', '#9fc7a8', '#e5a28c', '#a9c3e0', '#f0dca0', '#d9a3c2', '#c8b89a', '#8fb5b0'];
+// ---- texturas de fachada da periferia (autoconstrução): tijolo baiano aparente, reboco descascando, pixo, grades, portões
+function tijolos(g, x0, y0, w, h, esc = 1) {
+  g.fillStyle = '#8f8a80'; g.fillRect(x0, y0, w, h);                                  // argamassa
+  const bw = 34 * esc, bh = 15 * esc;
+  for (let y = y0; y < y0 + h; y += bh) for (let x = x0 - ((Math.round((y - y0) / bh) % 2) ? bw / 2 : 0); x < x0 + w; x += bw) {
+    g.fillStyle = `rgb(${172 + rnd() * 30},${82 + rnd() * 22},${48 + rnd() * 16})`; g.fillRect(Math.max(x0, x + 1.5), y + 1.5, Math.min(bw - 3, x0 + w - x - 1.5), bh - 3);
+    if (rnd() < .5) { g.fillStyle = 'rgba(60,25,10,.35)'; g.fillRect(x + bw * .25, y + bh * .35, bw * .12, bh * .3); g.fillRect(x + bw * .6, y + bh * .35, bw * .12, bh * .3); }   // furinhos do tijolo baiano
+  }
+  g.fillStyle = 'rgba(40,40,45,.25)'; for (let i = 0; i < 4; i++) g.fillRect(x0 + rnd() * w, y0, 3 + rnd() * 6, h * (.2 + rnd() * .5));   // escorrido
+}
+function pixo(g, x, y, s, cor = '#151518') {        // letras altas e angulosas no estilo pixação paulistana
+  g.strokeStyle = cor; g.lineWidth = 4 * s; g.lineCap = 'square';
+  for (let i = 0; i < 6 + rnd() * 4; i++) { const lx = x + i * 22 * s, h = (38 + rnd() * 16) * s; g.beginPath(); g.moveTo(lx, y); g.lineTo(lx, y - h); g.lineTo(lx + 12 * s, y - h + (rnd() - .5) * 12 * s);
+    if (rnd() < .6) g.lineTo(lx + 12 * s, y); if (rnd() < .5) { g.moveTo(lx, y - h / 2); g.lineTo(lx + 12 * s, y - h / 2 - 6 * s); } g.stroke(); }
+}
 function fachadaTex(cor, k) {
-  return ctex(512, 512, g => {
-    g.fillStyle = cor; g.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(${rnd() > .5 ? '255,250,240' : '60,40,30'},${rnd() * .07})`; g.fillRect(rnd() * 512, rnd() * 512, 20 + rnd() * 60, 6 + rnd() * 20); }
-    g.fillStyle = 'rgba(60,40,30,.25)'; g.fillRect(0, 440, 512, 72);                              // barrado sujo
-    g.fillStyle = '#f2eee6'; g.fillRect(60, 120, 150, 120); g.fillStyle = '#8fb3cf'; g.fillRect(70, 130, 130, 100);   // janela
-    g.strokeStyle = '#f2eee6'; g.lineWidth = 6; g.beginPath(); g.moveTo(135, 130); g.lineTo(135, 230); g.stroke();
-    for (let i = 0; i < 6; i++) { g.fillStyle = '#3d3d44'; g.fillRect(64 + i * 25, 110, 6, 140); }                        // grade
-    g.fillStyle = '#4b4e58'; g.fillRect(290, 210, 170, 302); g.fillStyle = '#5c606b'; for (let i = 0; i < 9; i++) g.fillRect(296 + i * 18, 216, 10, 290);   // portão
-    if (k % 3 === 0) { g.fillStyle = 'rgba(40,40,60,.65)'; g.font = 'bold 54px sans-serif'; g.fillText(['ZL', 'R7', 'SP'][k % 3 ? 1 : 0], 70, 400); }
-    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, 512, 18);
-    grain(g, 512, 512, 4000, .08);
+  const tipo = ['tijolo', 'reboco', 'sobrado', 'tijolo', 'reboco', 'garagem'][k % 6];
+  return ctex(512, 1024, g => {
+    // térreo (baixo da textura) e andares de cima
+    if (tipo === 'tijolo') tijolos(g, 0, 0, 512, 1024);
+    else { g.fillStyle = cor; g.fillRect(0, 0, 512, 1024); for (let i = 0; i < 200; i++) { g.fillStyle = `rgba(${rnd() > .5 ? '255,250,240' : '60,40,30'},${rnd() * .08})`; g.fillRect(rnd() * 512, rnd() * 1024, 20 + rnd() * 60, 6 + rnd() * 20); } }
+    if (tipo === 'reboco') for (let i = 0; i < 4; i++) { const x = rnd() * 400, y = 300 + rnd() * 600, w = 50 + rnd() * 80, h = 30 + rnd() * 50; tijolos(g, x, y, w, h, .8); }   // reboco caído
+    if (tipo !== 'tijolo') tijolos(g, 0, 0, 512, 300);                                    // puxadinho de cima sem reboco
+    g.fillStyle = 'rgba(70,60,55,.35)'; g.fillRect(0, 900, 512, 124);                       // barrado sujo
+    // janela com grade (andar de cima e de baixo)
+    for (const [wx, wy, ww, wh] of [[60, 150, 150, 110], [300, 460, 150, 120]]) { g.fillStyle = '#e9e5dc'; g.fillRect(wx - 8, wy - 8, ww + 16, wh + 16); g.fillStyle = '#7fa6c4'; g.fillRect(wx, wy, ww, wh); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(wx + 8, wy + 6, ww * .3, wh - 12);
+      g.strokeStyle = '#2d2f36'; g.lineWidth = 5; for (let i = 0; i <= 6; i++) { g.beginPath(); g.moveTo(wx + i * ww / 6, wy - 4); g.lineTo(wx + i * ww / 6, wy + wh + 4); g.stroke(); } g.beginPath(); g.moveTo(wx, wy + wh / 2); g.lineTo(wx + ww, wy + wh / 2); g.stroke(); }
+    // térreo: portão de garagem basculante OU portão de grade + porta
+    if (tipo === 'garagem' || k % 2) { g.fillStyle = ['#4b4e58', '#7a2e2a', '#2f5d3a', '#3a4c7a'][k % 4]; g.fillRect(40, 680, 300, 344); for (let i = 0; i < 16; i++) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(40, 690 + i * 21, 300, 4); } g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(40, 680, 300, 8); }
+    else { g.fillStyle = '#2d2f36'; for (let i = 0; i < 13; i++) g.fillRect(40 + i * 23, 700, 6, 324); g.fillRect(40, 700, 300, 8); g.fillStyle = '#6b4a30'; g.fillRect(380, 760, 100, 264); }
+    // pixo e número da casa
+    if (k % 3 !== 1) pixo(g, 30 + rnd() * 100, 640, .9); if (k % 4 === 2) pixo(g, 200, 340, .7, '#1d2a55');
+    g.fillStyle = '#f2efe6'; g.fillRect(400, 690, 60, 40); g.fillStyle = '#222'; g.font = 'bold 30px sans-serif'; g.fillText(String(100 + k * 7), 404, 720);
+    // fio de luz entrando na casa e relógio de energia
+    g.fillStyle = '#d9d4c8'; g.fillRect(440, 600, 50, 70); g.fillStyle = '#333'; g.fillRect(452, 612, 26, 18);
+    grain(g, 512, 1024, 6000, .08);
   });
 }
 const casas = [];
@@ -100,20 +124,31 @@ function lojaTex(nome, sub, cor, txt) {
   });
 }
 const tijoloLaje = ctex(256, 128, g => { g.fillStyle = '#a5543a'; g.fillRect(0, 0, 256, 128); for (let y = 0; y < 128; y += 16) for (let x = (y / 16) % 2 ? -16 : 0; x < 256; x += 32) { g.fillStyle = `rgb(${160 + rnd() * 30},${80 + rnd() * 20},${55 + rnd() * 15})`; g.fillRect(x + 1, y + 1, 30, 14); } });
+const fibro = ctex(128, 128, g => { for (let x = 0; x < 128; x++) { const v = 150 + 40 * Math.sin(x / 128 * Math.PI * 8); g.fillStyle = `rgb(${v},${v},${v + 4})`; g.fillRect(x, 0, 1, 128); } grain(g, 128, 128, 800, .1); });
+const ferroM = std('#5a3d2e', { roughness: .6 });
 function casa(lado, z, w, h, k) {
   const y0 = chaoY(z), x = lado * 6.4, loja = (k % 5 === 2) && Math.abs(z) > 2;
-  const fx = loja ? std('#fff', { map: lojaTex(...LOJAS[(k >> 1) % LOJAS.length]), roughness: .9 }) : std('#fff', { map: fachadaTex(CORES[k % 8], k), roughness: .9 });
-  const m = add(new THREE.BoxGeometry(2, h, w), [0, 1, 2, 3, 4, 5].map(f => f === (lado > 0 ? 1 : 0) ? fx : std(CORES[k % 8], { roughness: .95 })), x, y0 + h / 2 - .1, z);
-  add(box(2.3, .14, w + .2), std('#c7653f'), x, y0 + h + .02, z);
+  const fx = loja ? std('#fff', { map: lojaTex(...LOJAS[(k >> 1) % LOJAS.length]), roughness: .9 }) : std('#fff', { map: fachadaTex(CORES[k % 8], k), roughness: .92 });
+  const lateral = std('#fff', { map: ctex(64, 128, g => tijolos(g, 0, 0, 64, 128, .5)), roughness: .95 });
+  const m = add(new THREE.BoxGeometry(2, h, w), [0, 1, 2, 3, 4, 5].map(f => f === (lado > 0 ? 1 : 0) ? fx : (f === 2 ? std('#8a8378') : lateral)), x, y0 + h / 2 - .1, z);
+  // telhado de fibrocimento levemente inclinado ou laje com ferros de espera
+  if (k % 3 !== 0) { const t = add(new THREE.PlaneGeometry(2.4, w + .2), std('#fff', { map: fibro, side: THREE.DoubleSide, roughness: .7 }), x, y0 + h + .05, z); t.rotation.set(-Math.PI / 2, lado * .12, 0); }
+  else { add(box(2, .12, w), std('#9a958c'), x, y0 + h - .04, z); for (let i = 0; i < 4; i++) add(new THREE.CylinderGeometry(.012, .012, .6, 4), ferroM, x + lado * (-.7 + (i % 2) * 1.4), y0 + h + .28, z - w / 2 + .2 + Math.floor(i / 2) * (w - .4)); }
   if (loja) { const t = add(new THREE.PlaneGeometry(1.1, w * .9), std('#fff', { map: ctex(64, 256, g => { for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#f2efe6' : LOJAS[(k >> 1) % LOJAS.length][2]; g.fillRect(0, i * 16, 64, 16); } }), side: THREE.DoubleSide }), x - lado * 1.45, y0 + 2.3, z); t.rotation.set(0, 0, lado * .55); t.rotation.order = 'ZYX'; t.rotateY(Math.PI / 2); }
-  if (k % 3 === 0) add(box(1.9, 1.1, w * .7), std('#fff', { map: tijoloLaje }), x + lado * .1, y0 + h + .6, z - w * .1);          // laje em construção
-  if (k % 4 === 1) { add(new THREE.CylinderGeometry(.42, .42, .55, 18), std('#2f6fb8', { roughness: .5 }), x + lado * .3, y0 + h + .35, z + w * .25); add(new THREE.CylinderGeometry(.44, .44, .06, 18), std('#2a5c9c'), x + lado * .3, y0 + h + .65, z + w * .25); }   // caixa d'água
-  if (k % 4 === 3) { add(new THREE.CylinderGeometry(.015, .015, 1.4, 6), pmetal, x, y0 + h + .7, z - w * .3); const d = add(new THREE.SphereGeometry(.22, 12, 8, 0, Math.PI), std('#e8e6e0', { side: THREE.DoubleSide }), x - lado * .2, y0 + h + .5, z + w * .3); d.rotation.y = lado * Math.PI / 2; }   // antena e parabólica
-  if (k % 6 === 4) { const vy = y0 + Math.min(h, 3.4) - .4; add(new THREE.CylinderGeometry(.008, .008, w * .8, 4), std('#333'), x - lado * 1.08, vy, z).rotation.x = Math.PI / 2;      // varal com roupas
+  if (k % 4 === 1 || k % 7 === 3) { add(new THREE.CylinderGeometry(.42, .42, .55, 18), std('#2f6fb8', { roughness: .5 }), x + lado * .3, y0 + h + .35, z + w * .25); add(new THREE.CylinderGeometry(.44, .44, .06, 18), std('#2a5c9c'), x + lado * .3, y0 + h + .65, z + w * .25); }   // caixa d'água azul
+  if (k % 4 === 3) { add(new THREE.CylinderGeometry(.015, .015, 1.4, 6), pmetal, x, y0 + h + .7, z - w * .3); const d = add(new THREE.SphereGeometry(.22, 12, 8, 0, Math.PI), std('#e8e6e0', { side: THREE.DoubleSide }), x - lado * .2, y0 + h + .5, z + w * .3); d.rotation.y = lado * Math.PI / 2; }
+  if (k % 5 === 4 && h > 4) for (let i = 0; i < 7; i++) add(box(.32, .14, .5), std('#fff', { map: ctex(32, 32, g => tijolos(g, 0, 0, 32, 32, .4)) }), x - lado * 1.17, y0 + .2 + i * h / 9, z - w / 2 + .3 + i * .22);   // escada externa sem reboco
+  if (k % 6 === 4) { const vy = y0 + Math.min(h, 3.4) - .4; add(new THREE.CylinderGeometry(.008, .008, w * .8, 4), std('#333'), x - lado * 1.08, vy, z).rotation.x = Math.PI / 2;
     for (let i = 0; i < 4; i++) { const r = add(new THREE.PlaneGeometry(.32, .4), std(['#e74c3c', '#f1c40f', '#3498db', '#ecf0f1'][i], { side: THREE.DoubleSide }), x - lado * 1.08, vy - .22, z - w * .3 + i * w * .2); r.rotation.y = Math.PI / 2; } }
+  // rampa de garagem quebrando a calçada
+  if (k % 2 && !loja) { const r = add(new THREE.BoxGeometry(1.3, .14, 1.6), std('#9e978b', { roughness: .95 }), lado * 4.6, y0 + .07, z - w * .2); r.rotation.z = lado * .1; }
   casas.push(m);
 }
-let kz = 0; for (let z = -38; z < 68; z += 4.2) { casa(1, z, 4.1, 3.2 + rnd() * 1.6, kz++); casa(-1, z + 1.3, 4.1, 3 + rnd() * 1.8, kz++); }
+let kz = 0; for (let z = -38; z < 68; z += 3.3) { casa(1, z, 3.25, 3.0 + Math.floor(rnd() * 3) * 1.4 + rnd() * .5, kz++); casa(-1, z + 1.1, 3.25, 2.9 + Math.floor(rnd() * 3) * 1.4 + rnd() * .5, kz++); }
+// bar com mesas e cadeiras de plástico na calçada; salão; igrejinha
+function mesaPlastico(x, z, cor) { const y0 = chaoY(z) + .14; add(new THREE.CylinderGeometry(.35, .35, .04, 20), std(cor, { roughness: .5 }), x, y0 + .72, z); add(new THREE.CylinderGeometry(.05, .2, .7, 10), std(cor, { roughness: .5 }), x, y0 + .35, z);
+  for (const [dx, dz] of [[.5, 0], [-.5, 0], [0, .5]]) { add(rbox(.38, .05, .38, .02), std(cor, { roughness: .5 }), x + dx, y0 + .42, z + dz); add(rbox(.38, .4, .05, .02), std(cor, { roughness: .5 }), x + dx * 1.2, y0 + .62, z + dz * 1.2 + (dz ? .0 : 0)); } }
+mesaPlastico(4.2, -12.5, '#d63a2e'); mesaPlastico(-4.2, 12.7, '#e8b32c'); mesaPlastico(-4.3, 13.9, '#e8b32c'); mesaPlastico(4.3, 27.5, '#d63a2e');
 // faixa de pedestre, bueiro, placa de rua, ponto de ônibus, motos, bicicletas, cones, lixeiras
 for (let i = 0; i < 7; i++) add(new THREE.PlaneGeometry(.45, 2.2), std('#f2efe6', { roughness: .8 }), -2.5 + i * .82, .006, 2.6, false).rotation.x = -Math.PI / 2;
 add(new THREE.CircleGeometry(.32, 20), std('#3a3b40', { roughness: .6 }), -.8, .007, -3, false).rotation.x = -Math.PI / 2;
@@ -128,12 +163,18 @@ bike(4.9, -4); bike(-4.9, 26);
 for (const [x, z] of [[2.9, 12], [2.9, 12.6], [-2.9, 40]]) add(new THREE.ConeGeometry(.13, .45, 14), std('#e8602c'), x, chaoY(z) + .23, z);
 for (const [x, z] of [[5.0, 5.5], [-5.0, -2.5], [5.0, 30], [-5.0, 46]]) add(rbox(.45, .7, .45, .05), P('#e67e22'), x, chaoY(z) + .5, z);
 // fundo: céu com nuvens e morro com casinhas (dos dois lados da rua)
-{ const ceu = new THREE.Mesh(new THREE.SphereGeometry(140, 32, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, map: ctex(1024, 512, g => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#7fb2e0'); gr.addColorStop(.5, '#cfe2f0'); gr.addColorStop(.62, '#f6e7cc'); gr.addColorStop(1, '#f2dcb8'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
+{ const ceu = new THREE.Mesh(new THREE.SphereGeometry(140, 32, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, map: ctex(1024, 512, g => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#5f9fdc'); gr.addColorStop(.5, '#a9cdeb'); gr.addColorStop(.62, '#efe2c8'); gr.addColorStop(1, '#f2dcb8'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
     g.filter = 'blur(6px)'; for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${.4 + rnd() * .4})`; const x = rnd() * 1024, y = 120 + rnd() * 120; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(x + k * 18, y + Math.sin(k) * 6, 16 + rnd() * 14, 0, 7); g.fill(); } } }) })); S.add(ceu);
-  for (const [zc, n0] of [[-62, 0], [92, 1]]) for (let i = 0; i < 160; i++) { const xx = (rnd() - .5) * 70, hill = 9 - Math.abs(xx) * .18 + rnd() * 1.5; const bx = add(new THREE.BoxGeometry(1.4 + rnd(), 1 + rnd() * .8, 1.2), std(CORES[(i + n0) % 8], { roughness: 1 }), xx, chaoY(zc) + hill * rnd() - 2, zc + (rnd() - .5) * 6, false, false); bx.material.color.multiplyScalar(.85); } }
-// postes com fios
-for (let z = -34; z < 68; z += 9) for (const sx of [5.0, -5.0]) { const y0 = chaoY(z); add(new THREE.CylinderGeometry(.07, .09, 7, 8), std('#9a958c'), sx, y0 + 3.5, z); add(box(1.2, .08, .08), std('#7a766e'), sx - Math.sign(sx) * .4, y0 + 6.5, z); }
-{ const mat = new THREE.LineBasicMaterial({ color: '#2b2b30' }); for (const sx of [4.6, -4.6]) for (const dy of [0, .25, .5]) { const pts = []; for (let z = -34; z < 68; z += .5) { const seg = ((z + 34) % 9) / 9; pts.push(new THREE.Vector3(sx, chaoY(Math.floor((z + 34) / 9) * 9 - 34) + 6.45 - dy - Math.sin(seg * Math.PI) * .35, z)); } S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat)); } }
+  for (const [zc, n0] of [[-62, 0], [92, 1]]) for (let i = 0; i < 160; i++) { const xx = (rnd() - .5) * 70, hill = 9 - Math.abs(xx) * .18 + rnd() * 1.5; const bx = add(new THREE.BoxGeometry(1.4 + rnd(), 1 + rnd() * .8, 1.2), std(i % 3 ? ['#b5663e', '#a8583a', '#c27a50'][i % 3] : CORES[(i + n0) % 8], { roughness: 1 }), xx, chaoY(zc) + hill * rnd() - 2, zc + (rnd() - .5) * 6, false, false); bx.material.color.multiplyScalar(.85); } }
+// postes de concreto com transformador; fiação densa, cruzando a rua, e fios descendo pras casas
+const fioM = new THREE.LineBasicMaterial({ color: '#232327' });
+function fio(a, b, flecha = .35) { const pts = []; for (let i = 0; i <= 20; i++) { const k = i / 20; pts.push(new THREE.Vector3(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k - Math.sin(k * Math.PI) * flecha, a[2] + (b[2] - a[2]) * k)); } S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), fioM)); }
+const POSTES = []; for (let z = -34; z < 68; z += 8) for (const sx of [5.0, -5.0]) { const zz = z + (sx > 0 ? 0 : 4), y0 = chaoY(zz); add(new THREE.CylinderGeometry(.08, .12, 7.5, 8), std('#b7b1a6'), sx, y0 + 3.75, zz); add(box(1.4, .1, .1), std('#8a857c'), sx - Math.sign(sx) * .5, y0 + 6.9, zz);
+  if (Math.round(z / 8) % 3 === 0) { add(new THREE.CylinderGeometry(.28, .28, .7, 14), std('#5d636b', { roughness: .5 }), sx + Math.sign(sx) * .25, y0 + 5.9, zz); }   // transformador
+  POSTES.push([sx, y0, zz]); }
+for (const [sx, y0, zz] of POSTES) { const prox = POSTES.find(p => p[0] === sx && p[2] > zz); if (prox) for (const dy of [0, .22, .44, .7]) fio([sx - Math.sign(sx) * .4, y0 + 6.85 - dy, zz], [sx - Math.sign(sx) * .4, prox[1] + 6.85 - dy, prox[2]], .3 + dy * .4);
+  if (Math.round(zz) % 3 === 0) fio([sx, y0 + 6.6, zz], [-sx, chaoY(zz + 4) + 6.6, zz + 4], .9);                              // fio cruzando a rua
+  for (let i = 0; i < 2; i++) fio([sx, y0 + 6.2, zz], [Math.sign(sx) * 5.45, chaoY(zz + 1.5 + i * 1.7) + 3.4 + rnd() * .5, zz + 1.5 + i * 1.7], .25); }   // ramais pras casas
 // carros estacionados, árvores, lixeiras
 function carro(x, z, cor) { const g = new THREE.Group(); const y0 = chaoY(z); const corpo = new THREE.Mesh(rbox(1.7, .6, 3.9, .18), P(cor)); corpo.position.y = .55; const cab = new THREE.Mesh(rbox(1.5, .55, 2.1, .2), std('#2d3440', { roughness: .2 })); cab.position.set(0, 1.05, -.2); g.add(corpo, cab);
   for (const [dx, dz] of [[-.8, 1.3], [.8, 1.3], [-.8, -1.3], [.8, -1.3]]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.33, .33, .25, 18), std('#1b1b1f')); r.rotation.z = Math.PI / 2; r.position.set(dx, .33, dz); g.add(r); }
@@ -282,7 +323,7 @@ const moleculas = new THREE.InstancedMesh(new THREE.SphereGeometry(.035, 10, 8),
 const molBase = [...Array(120)].map(() => [(rnd() - .5) * 1.6, (rnd() - .5) * 1.2, .3 + rnd() * .2]);
 for (let i = 0; i < 40; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(.6, .3, 1.2), transparent: true, opacity: .15 + rnd() * .2, blending: THREE.AdditiveBlending, depthWrite: false })); s.position.set((rnd() - .5) * 8, (rnd() - .5) * 12, -3 - rnd() * 3); s.scale.setScalar(.5 + rnd()); SC.add(s); }
 // ------------------------------------------------ câmera e pós
-const cam = new THREE.PerspectiveCamera(40, W / H, .05, 60);
+const cam = new THREE.PerspectiveCamera(40, W / H, .05, 320);
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(S, cam));
 const bokeh = new BokehPass(S, cam, { focus: 2.5, aperture: .05, maxblur: .016 }); composer.addPass(bokeh);
