@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+<defs><radialGradient id="pl" cx=".42" cy=".4" r=".7"><stop offset="0" stop-color="#F4AE6E"/><stop offset=".6" stop-color="#DC8C4E"/><stop offset="1" stop-color="#B8693A"/></radialGradient></defs>
+<g stroke="#8E4C26" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="url(#pl)">
+  <!-- dedos abertos, espalmados -->
+  <path d="M232,250 C220,190 206,120 200,70 C196,44 226,40 232,66 C240,110 256,180 268,236 Z"/>
+  <path d="M276,236 C276,170 278,90 282,44 C284,16 316,16 316,44 C316,96 312,170 310,234 Z"/>
+  <path d="M322,236 C330,174 346,104 358,62 C366,36 396,44 390,70 C380,116 364,184 350,246 Z"/>
+  <path d="M356,262 C378,220 410,170 434,142 C452,120 478,138 462,160 C440,194 410,240 384,282 Z"/>
+  <path d="M214,300 C180,280 140,260 104,250 C76,242 70,274 96,282 C130,294 168,316 200,340 Z"/>
+  <!-- costas da mão -->
+  <path d="M206,250 C230,226 330,222 370,250 C392,280 392,340 370,372 C340,404 260,410 226,384 C198,360 188,290 206,250 Z"/>
+</g>
+<!-- unhas nas pontas e nós dos dedos -->
+<g fill="#EBC2A0"><ellipse cx="214" cy="62" rx="11" ry="14"/><ellipse cx="299" cy="38" rx="11" ry="14"/><ellipse cx="376" cy="58" rx="11" ry="14"/><ellipse cx="452" cy="146" rx="11" ry="13" transform="rotate(35 452 146)"/><ellipse cx="88" cy="262" rx="11" ry="13" transform="rotate(-70 88 262)"/></g>
+<g stroke="#8E4C26" stroke-width="5" fill="none" stroke-linecap="round" opacity=".65"><path d="M238,258 q8,-6 16,0"/><path d="M282,248 q8,-6 16,0"/><path d="M326,252 q8,-6 16,0"/><path d="M358,276 q8,-5 14,2"/></g>
+<path d="M350,262 C372,300 370,350 350,372" stroke="#B8693A" stroke-width="18" fill="none" opacity=".45" stroke-linecap="round"/>
+</svg>

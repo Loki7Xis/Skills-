@@ -390,6 +390,18 @@ const grupoC = new THREE.Group(); grupoC.add(cerdas, espat, pisoC); SC.add(grupo
 const setaTex = ctex(256, 128, g => { g.fillStyle = '#f3b734'; g.strokeStyle = '#2a1f08'; g.lineWidth = 8; g.beginPath(); g.moveTo(10, 44); g.lineTo(170, 44); g.lineTo(170, 14); g.lineTo(246, 64); g.lineTo(170, 114); g.lineTo(170, 84); g.lineTo(10, 84); g.closePath(); g.fill(); g.stroke(); });
 const seta = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .55), new THREE.MeshBasicMaterial({ map: setaTex, transparent: true, depthTest: false })); SC.add(seta);
 
+// close da mão grudando na parede (peças planas encostadas na superfície da parede)
+const svgTex = async (src, w, h) => { const im = new Image(); im.src = src; await im.decode(); const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im, 0, 0, w, h); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const [texMao, texAnt] = await Promise.all([svgTex('mao-parede.svg', 1024, 1024), svgTex('antebraco.svg', 512, 1194)]);
+const PAR = X1 - .001;   // superfície da parede direita
+const maoP = new THREE.Mesh(new THREE.PlaneGeometry(.26, .26), new THREE.MeshStandardMaterial({ map: texMao, transparent: true, alphaTest: .4, roughness: .8 }));
+const antP = new THREE.Mesh(new THREE.PlaneGeometry(.2, .3), new THREE.MeshStandardMaterial({ map: texAnt, transparent: true, alphaTest: .4, roughness: .8 }));
+maoP.rotation.y = antP.rotation.y = -Math.PI / 2; maoP.castShadow = antP.castShadow = true; S.add(maoP, antP);
+const anelTex = ctex(128, 128, g => { g.strokeStyle = 'rgba(255,245,225,.95)'; g.lineWidth = 6; g.beginPath(); g.arc(64, 64, 56, 0, 7); g.stroke(); });
+const aneis = [0, 1, 2].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: anelTex, transparent: true, depthWrite: false })); s.visible = false; S.add(s); return s; });
+const brilhoMao = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexFn(), color: new THREE.Color(2.4, 1.0, .35), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); brilhoMao.visible = false; S.add(brilhoMao);
+const lascas = [...Array(10)].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false })); s.visible = false; s.userData.a = rnd() * 6.28; s.userData.v = .1 + rnd() * .15; S.add(s); return s; });
+
 // rótulos em 3D (texto amarelo em minúsculo, como na referência)
 const labEls = {};
 function rotulo(id, txt, pos, k, cena) {
@@ -405,7 +417,7 @@ const renderPass = composer.passes[0];
 window.renderFrame = async (T) => {
   const t = WARP(T);
   let o, x = .3, z = .3, cp, lk, fov = 40, ap = .05, queda = 0, amassa = 0, shake = 0, cai = 0, deitado = false, rola = 0, flash = 0, cena = S, maosFum = null, kFum = 0, foco = null;
-  ROT.length = 0; cel.visible = false; poeiraTombo(-9, t, -9, 0); rastro(-9, -9, 0, 0, 0);
+  ROT.length = 0; cel.visible = false; maoP.visible = antP.visible = brilhoMao.visible = false; aneis.forEach(a => a.visible = false); lascas.forEach(a => a.visible = false); poeiraTombo(-9, t, -9, 0); rastro(-9, -9, 0, 0, 0);
   caneca.position.set(...CAN0); caneca.rotation.set(0, 0, 0); cadeira.position.set(1.45, 0, -.5); cadeira.rotation.set(0, 0, 0);
   jess.visible = jessTela.visible = t > 41 && t < 45; foraM.material.color.setRGB(...(t > 41.5 && t < 44.75 ? [1.15, 1.08, 1.0] : [2.4, 2.25, 2.0]));
   titulo.style.opacity = 0;
@@ -505,18 +517,34 @@ window.renderFrame = async (T) => {
     if (t > 27.0 && t < 28.0) { seta.visible = true; seta.position.set(-1.6 + .1 * Math.sin(t * 30), topo.position.y + .5, .6); seta.lookAt(cam.position); }
     ROT.push(['m2', 'atrito', [0, 1.45, .4], lin(t, 27.5, 27.7)]);
     ROT.push(['m3', 'andar', [-1.3, 1.85, .4], lin(t, 28.95, 29.1)]); ROT.push(['m4', 'segurar', [0, 2.05, .4], lin(t, 29.2, 29.35)]); ROT.push(['m5', 'sentar', [1.3, 1.85, .4], lin(t, 29.68, 29.83)]);
-  } else if (t < 31.85) {              // 17. raiva: bate a mão na parede
-    x = 1.7; z = .3; const tapa = back(lin(t, 31.45, 31.8)), raiva = lin(t, 30.1, 30.9);
-    o = { expr: 'focado', bracos: [[10 + 6 * Math.sin(t * 30) * raiva, -10], [8 + 84 * tapa - 20 * Math.sin(Math.PI * lin(t, 31.2, 31.45)), -10 + 10 * tapa]], maos: [false, tapa > .5], corpo: 4 * tapa, inclina: -4 + 2 * Math.sin(t * 25) * raiva };
-    cp = L3([.8, 1.3, 3.4], [.9, 1.3, 3.2], ease(lin(t, 30.1, 31.85))); lk = [1.95, 1.15, .2]; fov = 48; ap = .07; shake = t > 31.8 ? .012 : raiva * .002;
-  } else if (t < 33.2) {               // 18. grudou: puxa, puxa e a mão não sai
-    x = 1.7; z = .3; const puxa = ease(lin(t, 32.45, 33.0)) + Math.sin(t * 18) * .08 * lin(t, 32.5, 32.7);
-    o = { expr: t < 32.5 ? 'focado' : 'susto', bracos: [[70 - 40 * Math.sin(t * 11) * lin(t, 32.5, 32.7), -20], [92 + 6 * puxa, 0]], maos: [true, true], corpo: -14 * puxa, inclina: -8 * puxa, olhar: 1 };
-    cp = [.9, 1.3, 3.2]; lk = [1.95, 1.15, .2]; fov = 40 - 6 * eOut(lin(t, 32.78, 32.95)); ap = .07; shake = Math.exp(-(t - 31.85) * 7) * .012 + (t > 32.78 && t < 33.0 ? .006 : 0);
+  } else if (t < 31.3) {               // 17. raiva: encara a parede e prepara o tapa (a ponta dos dedos para na parede)
+    x = 1.55; z = .3; const raiva = lin(t, 30.1, 30.9), arma = ease(lin(t, 30.85, 31.3));
+    o = { expr: 'focado', bracos: [[10 + 6 * Math.sin(t * 30) * raiva, -10], [8 + 30 * arma, -20 - 70 * arma]], maos: [false, false], corpo: -6 * arma, inclina: -4 + 2 * Math.sin(t * 25) * raiva, olhar: 1 };
+    cp = L3([.7, 1.3, 3.2], [.8, 1.32, 2.9], ease(lin(t, 30.1, 31.3))); lk = [1.75, 1.18, .2]; fov = 44; ap = .07; shake = raiva * .002;
+  } else if (t < 33.2) {               // 18. close lateral na parede: a mão espalma, PÁ!, e gruda; o braço puxa e não sai
+    x = -9; z = 0; o = { expr: 'neutro' };
+    const MY = 1.2, MZ = .25, chega = eIn(lin(t, 31.3, 31.62)), impacto = 31.62, puxa = t > 32.45 ? ease(lin(t, 32.45, 32.75)) : 0;
+    const vib = t > 32.5 ? Math.sin(t * 70) * .006 * (1 - lin(t, 33.0, 33.2)) : 0;
+    maoP.visible = antP.visible = true;
+    const d = (1 - chega) * .35;   // distância da parede antes do tapa
+    maoP.position.set(PAR - d, MY + (1 - chega) * .05, MZ); maoP.scale.setScalar(1 + (1 - chega) * .25);
+    if (t > impacto) { const k = Math.exp(-(t - impacto) * 18); maoP.scale.set(1 + k * .12, 1 - k * .08, 1); }
+    // antebraço: sai da mão pra baixo/esquerda do quadro; ao puxar, estica e treme (a palma fica)
+    { const ang = .35 + .08 * puxa, L = .3 * (1 + .12 * puxa), sc = maoP.scale.x, wy = maoP.position.y - .041 * sc, wz = MZ;   // punho
+      antP.scale.set(1, 1 + .12 * puxa, 1); antP.rotation.set(0, -Math.PI / 2, ang);
+      antP.position.set(maoP.position.x - .0015, wy - Math.cos(ang) * L / 2 + vib, wz + Math.sin(ang) * L / 2 + vib); }
+    cp = [1.55 - .1 * puxa, 1.27, .62]; lk = [PAR, MY - .02, MZ + .05]; fov = 38 - 6 * eOut(lin(t, 32.78, 32.95)); ap = .05;
+    if (t > impacto) {
+      const k = t - impacto; shake = Math.exp(-k * 10) * .02 + (t > 32.78 && t < 33.0 ? .006 : 0);
+      aneis.forEach((s, i) => { const kk = (k - i * .06) / .35; if (kk < 0 || kk > 1) return; s.visible = true; s.position.set(PAR - .01, MY + .02, MZ); s.scale.setScalar(.15 + kk * .45); s.material.opacity = (1 - kk) * .8; });
+      lascas.forEach(s => { const kk = k / .6; if (kk > 1) return; s.visible = true; s.position.set(PAR - .02 - kk * .08, MY + Math.sin(s.userData.a) * s.userData.v * Math.sqrt(kk), MZ + Math.cos(s.userData.a) * s.userData.v * Math.sqrt(kk)); s.scale.setScalar(.03 + kk * .06); s.material.opacity = (1 - kk) * .7; });
+      ROT.push(['pa', 'pá!', [PAR - .02, MY + .13, MZ + .12], lin(t, impacto, impacto + .08) * (1 - lin(t, 32.2, 32.35))]);
+    }
+    if (t > 32.6) { brilhoMao.visible = true; brilhoMao.position.set(PAR - .015, MY + .02, MZ); brilhoMao.scale.setScalar(.2 + .025 * Math.sin(t * 22)); brilhoMao.material.opacity = lin(t, 32.6, 32.9) * .35; }
   } else if (t < 35.55) {              // 19. close: a ficha cai. "ELE CONTROLA"
-    x = 1.7; z = .3; const snap = eOut(lin(t, 34.62, 34.75));
+    x = 1.55; z = .3; const snap = eOut(lin(t, 34.62, 34.75));
     o = { expr: t < 34.62 ? (pisca(t) ? 'dormindo' : 'susto') : 'convencido', bracos: [[10, 0], [92, 0]], maos: [false, true], olhar: t < 34.1 ? 1 : -.2, inclina: t > 34.62 ? 5 : -2 };
-    cp = L3([1.73, 1.48, 1.5], [1.72, 1.5, 1.25], ease(lin(t, 33.2, 35.55))); lk = [1.7, 1.47, -1]; fov = 36 - 8 * snap; ap = .14; shake = t > 34.62 && t < 34.9 ? .007 : 0;
+    cp = L3([1.58, 1.48, 1.5], [1.57, 1.5, 1.25], ease(lin(t, 33.2, 35.55))); lk = [1.55, 1.47, -1]; fov = 36 - 8 * snap; ap = .14; shake = t > 34.62 && t < 34.9 ? .007 : 0;
   } else if (t < 38.55) {              // 20. CIÊNCIA: lagartixa e os milhões de pelinhos
     cena = SC; chao.visible = topo.visible = blocoTopo.visible = blocoChao.visible = false; seta.visible = false;
     if (t < 37.0) { grupoL.visible = true; grupoC.visible = false; grupoL.position.set(0, 0, -1);
