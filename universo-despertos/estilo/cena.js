@@ -181,6 +181,11 @@ async function desenha(o) {
 // nuvens de poeira do tombo
 const puffTex = ctex(64, 64, g => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(235,215,185,.9)'); r.addColorStop(.6, 'rgba(225,200,170,.45)'); r.addColorStop(1, 'rgba(225,200,170,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
 const puffs = [...Array(9)].map((_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false })); sp.userData = { a: i / 9 * Math.PI * 2 + rnd() * .4, v: .35 + rnd() * .35 }; S.add(sp); return sp; });
+const rastros = [...Array(10)].map(() => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false })); S.add(sp); return sp; });
+function rastro(t, x, z, a, b) {   // fiapos de poeira que ficam pra trás dos pés durante o deslize
+  rastros.forEach((p, i) => { const born = a + i * (b - a) / 10, age = (t - born) / .6; if (t < a || t > b + .6 || age < 0 || age > 1) { p.visible = false; return; }
+    p.visible = true; const bx = -.35 + 1.45 * Math.min(1, Math.max(0, (born - a) / (b - a))) ; p.position.set(bx + (i % 2 ? .08 : -.08), .05 + age * .08, z + .05); p.scale.setScalar(.08 + age * .2); p.material.opacity = (1 - age) * .55; });
+}
 function poeiraTombo(t0, t, x, z) {
   const k = (t - t0) / .9;
   puffs.forEach(p => { if (k < 0 || k > 1) { p.visible = false; return; } p.visible = true; const d = Math.sqrt(k) * p.userData.v; p.position.set(x + Math.cos(p.userData.a) * d, .08 + k * .12 + Math.abs(Math.sin(p.userData.a)) * .05, z + Math.sin(p.userData.a) * d * .5); p.scale.setScalar(.15 + k * .35); p.material.opacity = (1 - k) * .8; });
@@ -210,7 +215,7 @@ composer.addPass(grade);
 
 // ------------------------------------------------ roteiro da abertura (11 s)
 const cap = document.getElementById('cap');
-const LEG = [[.15, 'E SE TU'], [.8, '<b>ACORDASSE</b>'], [1.5, 'SEM <b>ATRITO</b>?'],
+const LEG = [[.15, 'E SE TU'], [.75, '<b>ACORDASSE</b>'], [1.45, 'SEM <b>ATRITO</b>?'],
   [2.7, 'O <b>RAFA</b>'], [3.3, 'DEU UM PASSO'], [3.95, 'E <b>DESLIZOU</b>'], [4.65, 'PELO QUARTO'], [5.42, '<b>TUM!</b>'],
   [6.15, 'O PISO'], [6.8, 'VIROU'], [7.4, '<b>SABÃO.</b>'],
   [8.3, 'E QUANDO'], [8.95, 'ELE PEGOU'], [9.55, 'O <b>CELULAR</b>...']];
@@ -229,30 +234,41 @@ const cel = add(rbox(.075, .15, .012, .01), std('#1c1d22', { roughness: .3 }), 0
 
 window.renderFrame = async (t) => {
   let o, x = .3, z = .3, cp, lk, fov = 40, ap = .05, queda = 0, amassa = 0, shake = 0;
-  cel.visible = false; poeiraTombo(-9, t, -9, 0);
-  if (t < 2.6) {                       // A: espreguiça com antecipação (agacha, estica, solta)
-    const k = ease(lin(t, 0, 2.6));
-    const ag = Math.sin(Math.PI * lin(t, 0, .35)) * .8;                  // agachadinha
-    const sobe = back(lin(t, .25, 1.05)), desce = ease(lin(t, 2.05, 2.55)), up = sobe * (1 - desce);
-    const bal = Math.sin(t * 3.1) * 6 * up;                              // balanço do corpo esticado
-    o = { expr: pisca(t) ? 'bocejo' : (t < 1.9 ? 'bocejo' : 'sorriso'), bracos: [[6 + 158 * up + bal * .3, 14 * up - 4 * (1 - up)], [6 + 158 * up - bal * .3, 14 * up - 4 * (1 - up)]],
-      maos: [up > .55, up > .55], pernas: [[2, 18 * ag], [2, 18 * ag]], corpo: bal * .5, inclina: bal * .6 + Math.sin(t * 1.7) * 1.5 };
-    amassa = ag * .5 - up * .25 * Math.max(0, 1 - lin(t, 1.0, 1.4));
-    cp = L3([.42, 1.3, 3.2], [.4, 1.32, 2.85], k); lk = [.3, 1.28, -1]; fov = 40; ap = .07;
-  } else if (t < 4.65) {               // B1: passo e escorregão (plano geral)
+  cel.visible = false; poeiraTombo(-9, t, -9, 0); rastro(-9, -9, 0, 0, 0);
+  if (t < .95) {                       // A0: close extremo no rosto: dormindo em pé... abre o olho
+    x = .3; z = .3;
+    const acorda = t > .5;
+    o = { expr: !acorda ? 'dormindo' : (t < .62 ? 'susto' : 'neutro'), inclina: !acorda ? 7 * Math.sin(t * 2.2) + 4 : -2, olhar: acorda ? .4 * Math.sin(t * 14) : 0, corpo: acorda ? 0 : 2 };
+    amassa = acorda ? Math.exp(-(t - .5) * 12) * -.5 : 0;
+    cp = L3([.36, 1.52, 1.3], [.35, 1.53, 1.15], ease(lin(t, 0, .95))); lk = [.3, 1.5, -1]; fov = 34; ap = .2;
+    shake = acorda && t < .7 ? .006 : 0;
+  } else if (t < 2.6) {                // A1: puxa a câmera pra trás enquanto ele se espreguiça (antecipação, estica, solta)
+    x = .3; z = .3;
+    const ag = Math.sin(Math.PI * lin(t, .95, 1.25)) * .9;
+    const sobe = back(lin(t, 1.1, 1.7)), desce = ease(lin(t, 2.15, 2.55)), up = sobe * (1 - desce);
+    const bal = Math.sin((t - 1.1) * 3.4) * 7 * up;
+    o = { expr: t > 2.2 ? (pisca(t) ? 'dormindo' : 'sorriso') : (up > .3 ? 'bocejo' : 'neutro'), bracos: [[6 + 158 * up + bal * .3, 14 * up - 4 * (1 - up)], [6 + 158 * up - bal * .3, 14 * up - 4 * (1 - up)]],
+      maos: [up > .55, up > .55], pernas: [[2, 20 * ag], [2, 20 * ag]], corpo: bal * .5, inclina: bal * .6 };
+    amassa = ag * .6 - up * .3 * Math.max(0, 1 - lin(t, 1.5, 1.9));
+    const pull = eOut(lin(t, .95, 1.6));
+    cp = L3([.35, 1.5, 1.2], [.42, 1.28, 3.0], pull); cp[2] -= .2 * lin(t, 1.6, 2.6); lk = [.3, 1.5 - .22 * pull, -1]; fov = 34 + 6 * pull; ap = .2 - .13 * pull;
+  } else if (t < 4.65) {               // B1: transfere o peso, passo, escorregão; câmera baixa acompanhando de lado
     x = -.35; z = .45;
-    const passo = Math.sin(Math.PI * lin(t, 2.95, 3.35));
-    const sl = lin(t, 3.35, 4.65), mov = sl < .3 ? eIn(sl / .3) * .15 : .15 + (sl - .3) / .7 * .75;
+    const peso = Math.sin(Math.PI * lin(t, 2.7, 3.05)), passo = Math.sin(Math.PI * lin(t, 2.95, 3.4));
+    const sl = lin(t, 3.4, 4.65), mov = sl < .3 ? eIn(sl / .3) * .15 : .15 + (sl - .3) / .7 * .75;
     x += 1.45 * mov;
-    const w = (t - 3.35) * 11;
-    if (t < 3.35) o = { expr: pisca(t) ? 'bocejo' : 'neutro', pernas: [[2 + 6 * passo, 34 * passo], [2, 0]], bracos: [[6 + 8 * passo, -6 * passo], [6 + 4 * passo, 0]], corpo: resp(t) * .6 + passo * 3, inclina: passo * 2 };
+    const w = (t - 3.4) * 11;
+    if (t < 3.4) o = { expr: pisca(t) ? 'dormindo' : 'neutro', pernas: [[2 + 4 * peso, 0], [2 + 8 * passo, 40 * passo]], bracos: [[6 + 14 * passo, -10 * passo], [6 + 6 * peso, 4 * passo]], corpo: -5 * peso + 4 * passo, inclina: -3 * peso + 2 * passo };
     else {
-      const abre = eOut(lin(t, 3.35, 3.7));
-      o = { expr: 'susto', olhar: .6 * Math.sin(w * .3),
+      const abre = eOut(lin(t, 3.4, 3.7));
+      o = { expr: t < 3.55 ? 'medo' : 'susto', olhar: .6 * Math.sin(w * .3),
         bracos: [[60 + 55 * Math.sin(w) * abre, -40 + 35 * Math.sin(w + 1.2)], [60 + 55 * Math.sin(w + Math.PI) * abre, -40 + 35 * Math.sin(w + 2.4)]],
         maos: [true, true], pernas: [[8 + 26 * abre, 6], [-4 - 8 * abre, 4]], corpo: -6 * abre + Math.sin(w * .7) * 7, inclina: Math.sin(w * .9) * 5 };
+      amassa = Math.exp(-(t - 3.4) * 10) * .6;
+      rastro(t, x, z, 3.4, 4.65);
     }
-    cp = L3([0, 1.05, 4.6], [.25, 1.02, 4.4], ease(lin(t, 2.6, 4.65))); lk = [x - .1, .92, -1]; fov = 40; ap = .025;
+    const seg = x - .05;   // câmera baixa, desliza junto (paralaxe com os móveis)
+    cp = [seg - .25 + .1 * Math.sin(t), .78, 3.25]; lk = [seg + .12, .95, -1]; fov = 42; ap = .035;
   } else if (t < 5.1) {                // B2: close nos pés, rente ao chão: o pé escapa e chuta pro alto
     const k = lin(t, 4.65, 5.1); x = 1.05 + .55 * k; z = .45;
     const chuta = eOut(lin(t, 4.78, 5.05));
@@ -272,23 +288,34 @@ window.renderFrame = async (t) => {
     shake = Math.exp(-(t - 5.42) * 9) * .06;
     poeiraTombo(5.42, t, x, z - .7);
     cp = [x + .02, 2.55 - .25 * ease(k), z - .75 + .02]; lk = [x, 0, z - .78]; fov = 46; ap = .03;
-  } else if (t < 8.2) {                // C: close, de volta em pé, tremendo
-    const k = ease(lin(t, 6.0, 8.2)); x = 1.1; z = .45;
-    const coça = Math.sin(Math.PI * lin(t, 6.0, 7.0));
-    o = { expr: pisca(t) ? 'bocejo' : (t < 6.9 ? 'dor' : 'susto'), bracos: [[40 + 110 * coça, -30 + 110 * coça], [45, -30]], maos: [true, true],
-      inclina: -4 + Math.sin(t * 23) * 1.6 * lin(t, 6.9, 7.1), olhar: Math.sin(t * 5) * .6 };
-    cp = L3([1.15, 1.45, 2.15], [1.13, 1.47, 1.8], k); lk = [1.1, 1.45, -1]; fov = 36; ap = .13;
-    shake = t > 7.4 && t < 7.7 ? .006 : 0;
-  } else {                             // D: o celular escapa da mão
-    const k = ease(lin(t, 8.2, 11)); x = .9; z = .45;
-    const aperta = Math.sin(Math.PI * lin(t, 9.2, 9.5)), voa = lin(t, 9.45, 10.5);
+  } else if (t < 6.75) {               // C1: contra-plongée: ele levanta e entra no quadro, cambaleando
+    const k = lin(t, 6.0, 6.75); x = 1.1; z = .45;
+    var cai = -.95 * (1 - back(lin(t, 6.05, 6.5)));
+    const coça = Math.sin(Math.PI * lin(t, 6.3, 6.75));
+    o = { expr: 'dor', bracos: [[40 + 110 * coça, -30 + 110 * coça], [30 + 10 * Math.sin(t * 8), -20]], maos: [true, true], inclina: 6 * Math.sin(t * 6), corpo: 5 * Math.sin(t * 5) };
+    cp = [x + .15, .55, z + 2.1 - .2 * k]; lk = [x, 1.25, z]; fov = 44; ap = .06;
+  } else if (t < 8.2) {                // C2: close, treme; "SABÃO" com zoom seco
+    const k = ease(lin(t, 6.75, 8.2)); x = 1.1; z = .45;
+    o = { expr: pisca(t) ? 'dormindo' : 'susto', bracos: [[45, -30], [45, -30]], maos: [true, true],
+      inclina: -4 + Math.sin(t * 23) * 1.8 * lin(t, 7.35, 7.5), olhar: Math.sin(t * 5) * .6 };
+    const snap = eOut(lin(t, 7.38, 7.5));
+    cp = L3([1.15, 1.45, 2.15], [1.13, 1.47, 1.85], k); lk = [1.1, 1.45, -1]; fov = 36 - 9 * snap; ap = .13;
+    shake = t > 7.38 && t < 7.75 ? .008 * (1 - lin(t, 7.38, 7.75)) : 0;
+  } else {                             // D: o celular escapa, a câmera sobe atrás dele e ele voa na lente
+    const k = ease(lin(t, 8.2, 9.4)); x = .9; z = .45;
+    const aperta = Math.sin(Math.PI * lin(t, 9.15, 9.45)), voa = lin(t, 9.45, 10.15), lente = eIn(lin(t, 10.15, 10.6));
     const alcança = eOut(lin(t, 9.55, 10.0));
-    o = { expr: voa > 0 ? 'medo' : 'focado', olhar: voa > 0 ? .9 : .5, bracos: [[8, 0], [22 + 100 * alcança + 6 * aperta, 112 - 112 * alcança]], maos: [false, true], corpo: resp(t) * .5 - 4 * alcança, inclina: -6 * alcança };
-    cp = L3([1.15, 1.35, 2.75], [1.12, 1.38, 2.45], k); lk = [1.12, 1.25 + .15 * voa, -1]; fov = 38; ap = .09;
+    o = { expr: voa > 0 ? 'medo' : (aperta > .2 ? 'focado' : 'convencido'), olhar: voa > 0 ? .9 : .5, bracos: [[8 + 10 * alcança, 0], [22 + 100 * alcança + 6 * aperta, 112 - 112 * alcança]], maos: [false, true], corpo: resp(t) * .5 - 4 * alcança, inclina: -6 * alcança };
     cel.visible = true;
     const hx = x + .5, hy = 1.27 - .01 * aperta;
-    cel.position.set(hx + voa * .55, hy + Math.sin(Math.min(voa, .6) / .6 * Math.PI / 2) * .55 + Math.max(0, voa - .6) * .6, z + .06 + voa * .1);
-    cel.rotation.set(voa * 2, voa * 1.5, -.2 - voa * 9);
+    const px = hx - voa * .05, py = hy + Math.sin(voa * Math.PI / 2) * .5, pz = z + .06 + voa * .15;
+    let cam0 = L3([1.3, 1.35, 2.95], [1.32, 1.38, 2.7], k);
+    cp = [cam0[0], cam0[1] + .22 * eOut(voa), cam0[2]]; lk = [1.3, 1.28 + .35 * eOut(voa), -1];
+    const dv = new THREE.Vector3(lk[0] - cp[0], lk[1] - cp[1], lk[2] - cp[2]).normalize(), alvo = new THREE.Vector3(...cp).addScaledVector(dv, .2);
+    cel.position.set(px + (alvo.x - px) * lente, py + (alvo.y - py) * lente, pz + (alvo.z - pz) * lente);
+    cel.rotation.set(voa * 2 + lente * 2, voa * 1.5, -.2 - voa * 9 - lente * 4);
+    fov = 38; ap = .09; shake = aperta * .004;
+    var flash = lin(t, 10.5, 10.6) * (1 - lin(t, 10.75, 11));
   }
   boneco.position.set(x, typeof cai === 'number' ? cai : 0, z); boneco.rotation.z = queda * Math.PI / 180;
   boneco.rotation.x = (typeof deitado !== 'undefined' && deitado) ? -Math.PI / 2 : 0;
@@ -299,12 +326,14 @@ window.renderFrame = async (t) => {
   await desenha(o);
   cam.fov = fov; cam.updateProjectionMatrix();
   cam.up.set(0, 1, 0); if (boneco.rotation.x) cam.up.set(0, 0, -1);
-  cam.position.set(cp[0] + Math.sin(t * 91) * shake, cp[1] + Math.cos(t * 77) * shake, cp[2]); cam.lookAt(...lk);
+  const hh = [Math.sin(t * 1.3) * .006 + Math.sin(t * 2.9) * .003, Math.sin(t * 1.7 + 1) * .005, 0];
+  cam.position.set(cp[0] + hh[0] + Math.sin(t * 91) * shake, cp[1] + hh[1] + Math.cos(t * 77) * shake, cp[2]); cam.lookAt(lk[0] + hh[0] * 1.5, lk[1] + hh[1] * 1.5, lk[2]);
   if (typeof rola === 'number') cam.rotateZ(rola);
   boneco.rotation.y = boneco.rotation.x ? 0 : Math.atan2(cam.position.x - x, cam.position.z - z) * .6;
   bokeh.uniforms.focus.value = cam.position.distanceTo(new THREE.Vector3(x, 1.2, z)); bokeh.uniforms.aperture.value = ap * .02;
   poeira.up(t); grade.uniforms.time.value = t;
-  let txt = ''; for (const [a, s] of LEG) if (t >= a) txt = s; cap.innerHTML = t > 10.7 ? '' : txt;
+  let txt = ''; for (const [a, s] of LEG) if (t >= a) txt = s; cap.innerHTML = t > 10.5 ? '' : txt;
+  document.getElementById('flash').style.opacity = typeof flash === 'number' ? flash : 0;
   composer.render(); return true;
 };
 window.ready = true;

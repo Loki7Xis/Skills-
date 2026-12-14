@@ -44,6 +44,7 @@ const EXPR = {
   convencido: { sob: { L: [4, 2], R: [-10, -6] }, olho: 'ponto', boca: 'canto' },
   susto: { sob: [-14, -10], olho: 'grande', boca: 'O' },
   bocejo: { sob: [-4, 2], olho: 'fechado', boca: 'O' },
+  dormindo: { sob: [2, 4], olho: 'fechado', boca: 'leve' },
   medo: { sob: [-12, 4], olho: 'grande', boca: 'reta' },
   focado: { sob: [8, -6], olho: 'ponto', boca: 'reta' },
   dor: { sob: { L: [10, -2], R: [-2, 10] }, olho: 'aperta', boca: 'dente' },
