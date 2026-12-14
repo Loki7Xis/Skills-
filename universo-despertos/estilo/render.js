@@ -1,12 +1,12 @@
 // uso: node render.js fotos 0.5,3,6 saida_prefixo   |   node render.js video saida.mp4 [audio.wav]
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
-const T = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.html': 'text/html', '.woff2': 'font/woff2' };
-const srv = http.createServer((q, s) => { const f = path.join(__dirname, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream' }); s.end(d); }); }).listen(8791);
+const T = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.html': 'text/html', '.woff2': 'font/woff2', '.json': 'application/json' };
+const srv = http.createServer((q, s) => { const f = path.join(__dirname, '..', decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream' }); s.end(d); }); }).listen(8791);
 (async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
-  await p.goto('http://localhost:8791/index.html'); await p.waitForFunction('window.ready', null, { timeout: 120000 });
+  await p.goto('http://localhost:8791/estilo/' + (process.env.PAGE || 'index.html')); await p.waitForFunction('window.ready', null, { timeout: 120000 });
   const [modo, a, au] = process.argv.slice(2);
   if (modo === 'fotos') { for (const t of a.split(',').map(Number)) { await p.evaluate(t => window.renderFrame(t), t); await p.screenshot({ path: `${au}_${t}.jpg`, type: 'jpeg', quality: 90 }); } }
   else {
