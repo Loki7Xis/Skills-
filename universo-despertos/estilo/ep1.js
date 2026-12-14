@@ -352,16 +352,10 @@ const topo = relevo('#e08a4e', -1, 31); topo.rotation.z = Math.PI; SC.add(topo);
 const blocoTopo = new THREE.Mesh(new THREE.BoxGeometry(5, .9, .6), new THREE.MeshStandardMaterial({ color: '#e08a4e', roughness: .75 })); SC.add(blocoTopo);
 const blocoChao = new THREE.Mesh(new THREE.BoxGeometry(5, .9, .6), new THREE.MeshStandardMaterial({ color: '#7d4b2b', roughness: .75 })); blocoChao.position.y = -.45; SC.add(blocoChao);
 // lagartixa (desenho em textura) e os pelinhos (cerdas)
-const gTex = ctex(512, 512, g => { g.translate(256, 256); g.rotate(-.5); g.fillStyle = '#5cb04a'; g.strokeStyle = '#2d5e23'; g.lineWidth = 8;
-  const pata = (x, y, a) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 70); g.stroke(); for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(0, 70); g.lineTo(k * 14, 100); g.stroke(); g.beginPath(); g.arc(k * 14, 104, 10, 0, 7); g.fill(); g.stroke(); } g.restore(); };
-  pata(-50, -70, 2.4); pata(50, -70, -2.4); pata(-55, 80, .7); pata(55, 80, -.7);
-  g.beginPath(); g.moveTo(0, 120); g.quadraticCurveTo(40, 220, -20, 250); g.lineWidth = 30; g.strokeStyle = '#5cb04a'; g.stroke(); g.lineWidth = 8; g.strokeStyle = '#2d5e23';
-  g.beginPath(); g.ellipse(0, 10, 62, 130, 0, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.ellipse(0, -150, 52, 60, 0, 0, 7); g.fill(); g.stroke();
-  g.fillStyle = '#f5e46a'; for (const [x, y] of [[-20, -20], [25, 30], [-10, 70], [15, -70]]) { g.beginPath(); g.arc(x, y, 10, 0, 7); g.fill(); }
-  g.fillStyle = '#1a1a1a'; g.beginPath(); g.arc(-28, -170, 10, 0, 7); g.arc(28, -170, 10, 0, 7); g.fill(); });
+const gTex = await (async () => { const im = new Image(); im.src = 'lagartixa.svg'; await im.decode(); const cv = document.createElement('canvas'); cv.width = cv.height = 1024; cv.getContext('2d').drawImage(im, 0, 0, 1024, 1024); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
 const lagartixa = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshStandardMaterial({ map: gTex, transparent: true, alphaTest: .3, roughness: .8 }));
 const paredeL = new THREE.Mesh(new THREE.PlaneGeometry(9, 6), new THREE.MeshStandardMaterial({ map: tinta, roughness: .9 }));
-const grupoL = new THREE.Group(); grupoL.add(paredeL); lagartixa.position.z = .02; grupoL.add(lagartixa); SC.add(grupoL);
+const grupoL = new THREE.Group(); grupoL.add(paredeL); lagartixa.position.z = .02; lagartixa.rotation.z = -.35; grupoL.add(lagartixa); SC.add(grupoL);
 const cerdas = new THREE.InstancedMesh(new THREE.CylinderGeometry(.012, .02, 1, 6), new THREE.MeshStandardMaterial({ color: '#b9d9a6', roughness: .6 }), 900);
 { const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let i = 0; for (let a = 0; a < 30; a++) for (let b = 0; b < 30; b++) { const h = .6 + rnd() * .3; e.set((rnd() - .5) * .3, 0, -.25 + (rnd() - .5) * .2); q.setFromEuler(e); M.compose(new THREE.Vector3((a - 15) * .12 + rnd() * .04, h / 2, (b - 15) * .12 + rnd() * .04), q, new THREE.Vector3(1, h, 1)); cerdas.setMatrixAt(i++, M); } }
 const pisoC = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshStandardMaterial({ color: '#8f9bb0', roughness: .9 })); pisoC.rotation.x = -Math.PI / 2;
@@ -498,7 +492,7 @@ window.renderFrame = async (t) => {
   } else if (t < 38.55) {              // 20. CIÊNCIA: lagartixa e os milhões de pelinhos
     cena = SC; chao.visible = topo.visible = blocoTopo.visible = blocoChao.visible = false; seta.visible = false;
     if (t < 37.0) { grupoL.visible = true; grupoC.visible = false; grupoL.position.set(0, 0, -1);
-      const k = ease(lin(t, 35.55, 37.0)); cp = L3([0, 0, 3.4], [-.32, -.34, 1.2], k); lk = [cp[0] * .8, cp[1] * .8, -1]; fov = 40; ap = .02;
+      const k = ease(lin(t, 35.55, 37.0)); cp = L3([0, .05, 3.5], [-.26, .74, .75], k); lk = [cp[0], cp[1], -1]; fov = 40; ap = .02;
       ROT.push(['l1', 'lagartixa', [.9, .9, -.9], lin(t, 35.96, 36.15)]); flash = (1 - lin(t, 35.55, 35.75)) * .8; }
     else { grupoL.visible = false; grupoC.visible = true; grupoC.position.set(0, 0, 0);
       const k = ease(lin(t, 37.0, 38.55)); cp = L3([0, 1.4, 2.6], [.35, .75, 1.5], k); lk = [0, .4, 0]; fov = 44; ap = .03;

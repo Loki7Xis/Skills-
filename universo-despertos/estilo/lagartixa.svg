@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+ <radialGradient id="pele" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#9be36a"/><stop offset=".55" stop-color="#6cc24a"/><stop offset="1" stop-color="#3f9a32"/></radialGradient>
+ <linearGradient id="rabo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6cc24a"/><stop offset="1" stop-color="#3f9a32"/></linearGradient>
+</defs>
+<g stroke="#21501a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+ <!-- rabo: curva em S afinando -->
+ <path d="M240,330 C228,380 196,410 200,448 C204,482 240,498 268,486 C252,484 236,474 234,452 C230,420 262,392 272,334 Z" fill="url(#rabo)"/>
+ <!-- patas traseiras -->
+ <path d="M214,300 C186,306 166,318 152,340 C146,350 150,360 160,362 C170,348 186,334 214,326 Z" fill="#5fb43f"/>
+ <path d="M298,300 C326,306 346,318 360,340 C366,350 362,360 352,362 C342,348 326,334 298,326 Z" fill="#5fb43f"/>
+ <!-- patas dianteiras -->
+ <path d="M220,176 C190,170 168,160 152,138 C146,128 150,118 160,118 C172,134 192,146 224,152 Z" fill="#5fb43f"/>
+ <path d="M292,176 C322,170 344,160 360,138 C366,128 362,118 352,118 C340,134 320,146 288,152 Z" fill="#5fb43f"/>
+</g>
+<!-- dedos com almofadinhas -->
+<g stroke="#21501a" stroke-width="5" stroke-linecap="round" fill="#7fd257">
+ <g transform="translate(154,124)"><path d="M0,0 L-30,-14 M0,0 L-26,-34 M0,0 L-6,-40 M0,0 L16,-34 M0,0 L-34,8" fill="none"/><circle cx="-30" cy="-14" r="8"/><circle cx="-26" cy="-34" r="8"/><circle cx="-6" cy="-40" r="8"/><circle cx="16" cy="-34" r="8"/><circle cx="-34" cy="8" r="8"/></g>
+ <g transform="translate(358,124) scale(-1 1)"><path d="M0,0 L-30,-14 M0,0 L-26,-34 M0,0 L-6,-40 M0,0 L16,-34 M0,0 L-34,8" fill="none"/><circle cx="-30" cy="-14" r="8"/><circle cx="-26" cy="-34" r="8"/><circle cx="-6" cy="-40" r="8"/><circle cx="16" cy="-34" r="8"/><circle cx="-34" cy="8" r="8"/></g>
+ <g transform="translate(156,356)"><path d="M0,0 L-32,-6 M0,0 L-30,16 M0,0 L-14,34 M0,0 L8,38 M0,0 L-26,-24" fill="none"/><circle cx="-32" cy="-6" r="8"/><circle cx="-30" cy="16" r="8"/><circle cx="-14" cy="34" r="8"/><circle cx="8" cy="38" r="8"/><circle cx="-26" cy="-24" r="8"/></g>
+ <g transform="translate(356,356) scale(-1 1)"><path d="M0,0 L-32,-6 M0,0 L-30,16 M0,0 L-14,34 M0,0 L8,38 M0,0 L-26,-24" fill="none"/><circle cx="-32" cy="-6" r="8"/><circle cx="-30" cy="16" r="8"/><circle cx="-14" cy="34" r="8"/><circle cx="8" cy="38" r="8"/><circle cx="-26" cy="-24" r="8"/></g>
+</g>
+<!-- corpo + cabeça -->
+<g stroke="#21501a" stroke-width="6" stroke-linejoin="round">
+ <path d="M256,122 C292,122 306,150 304,186 C312,226 314,284 300,322 C290,348 270,360 256,360 C242,360 222,348 212,322 C198,284 200,226 208,186 C206,150 220,122 256,122 Z" fill="url(#pele)"/>
+ <path d="M256,40 C298,40 318,70 316,100 C314,128 290,146 256,146 C222,146 198,128 196,100 C194,70 214,40 256,40 Z" fill="url(#pele)"/>
+</g>
+<!-- sombra lateral e brilho -->
+<path d="M292,160 C306,210 308,280 294,320 C286,340 274,352 262,356 C284,330 294,250 284,170 Z" fill="#2f7d24" opacity=".45"/>
+<path d="M300,74 C312,96 308,124 290,138 C300,116 302,96 296,78 Z" fill="#2f7d24" opacity=".45"/>
+<path d="M226,170 C222,200 222,236 228,262" stroke="#d9ffc0" stroke-width="8" fill="none" stroke-linecap="round" opacity=".55"/>
+<path d="M222,62 C232,52 248,48 262,50" stroke="#d9ffc0" stroke-width="7" fill="none" stroke-linecap="round" opacity=".6"/>
+<!-- pintinhas -->
+<g fill="#f6c64a" stroke="#b4791a" stroke-width="3">
+ <circle cx="242" cy="196" r="11"/><circle cx="276" cy="226" r="9"/><circle cx="238" cy="258" r="10"/><circle cx="274" cy="292" r="11"/><circle cx="250" cy="326" r="8"/><circle cx="226" cy="430" r="7"/><circle cx="246" cy="466" r="6"/>
+</g>
+<!-- olhos grandes nas laterais da cabeça -->
+<g stroke="#21501a" stroke-width="5">
+ <circle cx="214" cy="82" r="24" fill="#f4f1d0"/><circle cx="298" cy="82" r="24" fill="#f4f1d0"/>
+</g>
+<ellipse cx="218" cy="84" rx="7" ry="15" fill="#1a1410"/><ellipse cx="294" cy="84" rx="7" ry="15" fill="#1a1410"/>
+<circle cx="211" cy="74" r="5" fill="#fff"/><circle cx="291" cy="74" r="5" fill="#fff"/>
+<!-- sorriso e narinas -->
+<path d="M232,118 Q256,134 280,118" stroke="#21501a" stroke-width="5" fill="none" stroke-linecap="round"/>
+<circle cx="248" cy="56" r="3" fill="#21501a"/><circle cx="264" cy="56" r="3" fill="#21501a"/>
+</svg>
