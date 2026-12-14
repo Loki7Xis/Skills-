@@ -539,7 +539,7 @@ window.renderFrame = async (t) => {
   if (rua) for (const f of figs) f.poe(f.dados.x, chaoY(f.dados.z) + .14, f.dados.z, cam);
   const cel = document.getElementById('cel'); cel.style.opacity = pov; if (pov) document.getElementById('rec').textContent = '● REC  00:0' + Math.floor(3 + (t - 21.5) * 2);
   // desenha os bonecos visíveis
-  if (poses.rafa) await rafa.desenha(poses.rafa); if (poses.jess) await jess.desenha(poses.jess); if (poses.taina) await taina.desenha(poses.taina);
+  if (poses.rafa) await rafa.desenha({ roupa: 'entregador', capacete: t < 11.2, ...poses.rafa }); if (poses.jess) await jess.desenha(poses.jess); if (poses.taina) await taina.desenha(poses.taina);
   if (detector.visible) detector.lookAt(cp[0], detector.position.y, cp[2]);
   fumaca(t, maosF, kF); brasa(brasaP, kB, t); faiscas(fT0, t, faisc);
   aneis.forEach((s, i) => { const kk = anelK < 0 ? -1 : ((anelK + i * .27) % .8) / .8; if (kk < 0 || !anelP) { s.visible = false; return; } s.visible = true; s.position.set(...anelP); s.scale.setScalar(.08 + kk * .45); s.material.opacity = (1 - kk) * .8; });

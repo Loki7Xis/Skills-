@@ -11,6 +11,7 @@ const COR = {
   ber: '#363A4A', berSh: '#272a37', berLn: '#1a1c26',
   olho: '#231612', boca: '#4b1a24', lingua: '#e07a8d', sob: '#1d1411',
   curativo: '#F0D2AE', curLn: '#B98F66',
+  jaq: '#F2A81D', jaqSh: '#CC8410', jaqLn: '#8A560A', refl: '#E6ECF0', jeans: '#3D5A86', jeansSh: '#2c4369', jeansLn: '#1c2c46',
 };
 
 const R = d => d * Math.PI / 180;
@@ -121,30 +122,37 @@ function braco(o, sd, pose) {
   const d1 = dir(a1, sd), el = mv(sh, d1, BRACO.a), d2 = dir(a1 + a2, sd), wr = mv(el, d2, BRACO.b);
   const ang = Math.atan2(-d2[0], d2[1]) * 180 / Math.PI;
   const t1 = tubo(sh, el, BRACO.r, BRACO.r), t2 = tubo(el, wr, BRACO.r, BRACO.r * .95);
-  const braco = `<path d="${t1} ${t2}" fill="${COR.peleLn}" stroke="${COR.peleLn}" stroke-width="7"/><path d="${t1} ${t2}" fill="${COR.pele}"/><path d="${sombraTubo(sh, el, BRACO.r, BRACO.r)} ${sombraTubo(el, wr, BRACO.r, BRACO.r)}" fill="${COR.peleSh}" opacity=".5"/>` + mao(wr, ang, sd, o.maos && o.maos[sd < 0 ? 0 : 1]);
+  const ent = o.roupa === 'entregador';
+  const braco = (ent ? `<path d="${t1} ${t2}" fill="${COR.jaqLn}" stroke="${COR.jaqLn}" stroke-width="9"/><path d="${t1} ${t2}" fill="${COR.jaq}"/><path d="${tubo(mv(el, d2, BRACO.b * .5), mv(el, d2, BRACO.b * .62), BRACO.r + 2, BRACO.r + 2)}" fill="${COR.refl}"/><path d="${tubo(mv(el, d2, BRACO.b * .9), wr, BRACO.r + 3, BRACO.r + 2)}" fill="#2b2d33"/>` : `<path d="${t1} ${t2}" fill="${COR.peleLn}" stroke="${COR.peleLn}" stroke-width="7"/><path d="${t1} ${t2}" fill="${COR.pele}"/>`) + `<path d="${sombraTubo(sh, el, BRACO.r, BRACO.r)} ${sombraTubo(el, wr, BRACO.r, BRACO.r)}" fill="${ent ? COR.jaqSh : COR.peleSh}" opacity=".5"/>` + mao(wr, ang, sd, o.maos && o.maos[sd < 0 ? 0 : 1]);
+  const capacete = ent && o.capacete && sd < 0 ? `<g transform="translate(${n(wr[0])} ${n(wr[1] + 96)}) scale(1.55)"><path d="M-66,10 C-66,-60 66,-60 66,10 L66,24 L-66,24Z" fill="#1d1f26" stroke="#0b0b0e" stroke-width="5"/><path d="M-50,-4 C-40,-34 40,-34 50,-4 L50,10 L-50,10Z" fill="#7fb7e0" opacity=".85"/><path d="M-30,-40 Q0,-52 30,-40" stroke="#f2a81d" stroke-width="8" fill="none"/></g>` : '';
   // manga: calota arredondada que gira com o braço
   const rot = -sd * a1;
   const manga = `<g transform="translate(${sh[0]} ${sh[1]}) rotate(${n(rot)}) scale(${sd} 1)">
-    <path d="M-34,-30 C0,-40 34,-22 38,6 C40,30 38,50 36,64 Q34,76 20,77 Q-6,80 -24,76 Q-34,72 -33,58 Q-38,10 -34,-30Z" fill="${sd > 0 ? COR.camSh : COR.cam}" stroke="${COR.camLn}" stroke-width="3.5"/>
+    <path d="M-34,-30 C0,-40 34,-22 38,6 C40,30 38,50 36,64 Q34,76 20,77 Q-6,80 -24,76 Q-34,72 -33,58 Q-38,10 -34,-30Z" fill="${ent ? (sd > 0 ? COR.jaqSh : COR.jaq) : (sd > 0 ? COR.camSh : COR.cam)}" stroke="${ent ? COR.jaqLn : COR.camLn}" stroke-width="3.5"/>
     <path d="M-34,-30 C0,-40 34,-22 38,6 C40,30 38,50 36,64 Q34,76 20,77 Q-6,80 -24,76 Q-34,72 -33,58 Q-38,10 -34,-30Z" fill="url(#trama)"/>
     <path d="M-31,63 Q2,68 35,62" stroke="${COR.costura}" stroke-width="4" opacity=".7"/>
     <path d="M-12,-26 C-26,-6 -26,28 -12,50" fill="none" stroke="${COR.costura}" stroke-width="6" stroke-linecap="round"/></g>`;
-  return { braco, manga };
+  return { braco: braco + capacete, manga };
 }
 
-function perna(sd, pose) {
+function perna(sd, pose, o = {}) {
   const [a1, a2] = pose, hp = [sd * QUADRIL.x, QUADRIL.y];
   const d1 = dir(a1, sd), kn = mv(hp, d1, PERNA.a), d2 = dir(a1 - a2, sd), an = mv(kn, d2, PERNA.b);
   const tp = `${tubo(hp, kn, PERNA.r, PERNA.r)} ${tubo(kn, an, PERNA.r, PERNA.r * .92)}`;
-  let s = `<path d="${tp}" fill="${COR.peleLn}" stroke="${COR.peleLn}" stroke-width="7"/><path d="${tp}" fill="${COR.pele}"/>`;
-  s += `<path d="${sombraTubo(hp, kn, PERNA.r, PERNA.r)} ${sombraTubo(kn, an, PERNA.r, PERNA.r)}" fill="${COR.peleSh}" opacity=".5"/>`;
+  const ent = o.roupa === 'entregador';
+  let s = ent ? `<path d="${tp}" fill="${COR.jeansLn}" stroke="${COR.jeansLn}" stroke-width="10"/><path d="${tp}" fill="${COR.jeans}"/>` : `<path d="${tp}" fill="${COR.peleLn}" stroke="${COR.peleLn}" stroke-width="7"/><path d="${tp}" fill="${COR.pele}"/>`;
+  s += `<path d="${sombraTubo(hp, kn, PERNA.r, PERNA.r)} ${sombraTubo(kn, an, PERNA.r, PERNA.r)}" fill="${ent ? COR.jeansSh : COR.peleSh}" opacity=".5"/>`;
+  if (ent) { const fx = an[0] + sd * 8, fy = an[1];
+    s += `<path d="M${n(fx - 30)},${n(fy - 14)} Q${n(fx - 36)},${n(fy + 16)} ${n(fx - 24)},${n(fy + 22)} L${n(fx + 32)},${n(fy + 22)} Q${n(fx + 44)},${n(fy + 14)} ${n(fx + 30)},${n(fy - 14)}Z" fill="#f2f0ea" stroke="#8a857c" stroke-width="3.5"/><path d="M${n(fx - 26)},${n(fy + 14)} L${n(fx + 36)},${n(fy + 14)}" stroke="#d63a2e" stroke-width="6"/><path d="M${n(fx - 10)},${n(fy - 8)} l14,0 M${n(fx - 8)},${n(fy)} l14,0" stroke="#8a857c" stroke-width="3"/>`;
+    return s; }
   const fx = an[0] + sd * 6, fy = an[1];
   s += `<path d="M${n(fx - 22)},${n(fy - 22)} C${n(fx - 26)},${n(fy - 6)} ${n(fx - 38)},${n(fy + 6)} ${n(fx - 30)},${n(fy + 14)} Q${n(fx)},${n(fy + 20)} ${n(fx + 30)},${n(fy + 14)} C${n(fx + 38)},${n(fy + 6)} ${n(fx + 26)},${n(fy - 6)} ${n(fx + 22)},${n(fy - 22)}Z" fill="${COR.pele}" stroke="${COR.peleLn}" stroke-width="3.5" stroke-linejoin="round"/>`;
   s += `<path d="M${n(fx - 17)},${n(fy + 14)} l0,-8 M${n(fx - 6)},${n(fy + 16)} l0,-9 M${n(fx + 5)},${n(fy + 16)} l0,-9 M${n(fx + 16)},${n(fy + 14)} l0,-8" stroke="${COR.peleLn}" stroke-width="2.6" stroke-linecap="round" opacity=".7"/>`;
   return s;
 }
 
-function bermuda() {
+function bermuda(o = {}) {
+  if (o.roupa === 'entregador') return `<path d="M-84,-458 L84,-458 L90,-300 L-90,-300Z" fill="${COR.jeans}" stroke="${COR.jeansLn}" stroke-width="4"/><path d="M0,-446 L0,-330" stroke="${COR.jeansLn}" stroke-width="4"/>`;
   const p = 'M-82,-458 Q0,-466 82,-458 Q90,-390 92,-300 Q52,-284 8,-292 Q3,-322 0,-352 Q-3,-322 -8,-292 Q-52,-284 -92,-300 Q-90,-390 -82,-458Z';
   return `<path d="${p}" fill="${COR.ber}" stroke="${COR.berLn}" stroke-width="3.5"/><path d="M30,-460 Q60,-462 82,-458 Q90,-390 92,-300 Q66,-290 36,-290Z" fill="${COR.berSh}" opacity=".6"/><path d="${p}" fill="url(#trama)"/>
     <path d="M0,-444 L0,-354" stroke="${COR.berLn}" stroke-width="4" opacity=".6"/><path d="M-82,-444 L82,-444" stroke="${COR.berLn}" stroke-width="3" opacity=".35"/>`;
@@ -157,6 +165,13 @@ function tronco(o) {
   s += `<g clip-path="url(#tr)"><path d="M42,-760 C48,-650 52,-520 50,-430 L110,-430 L110,-760Z" fill="${COR.camSh}" opacity=".55"/></g>`;
   s += `<path d="${p}" fill="url(#trama)"/>`;
   s += `<path d="M-36,-750 Q0,-726 36,-750" fill="none" stroke="${COR.costura}" stroke-width="9" stroke-linecap="round"/>`;
+  if (o.roupa === 'entregador') {
+    const pj = 'M-40,-760 Q0,-744 40,-760 Q84,-752 96,-724 C102,-680 100,-600 100,-540 C100,-500 102,-470 102,-430 Q102,-418 86,-416 Q0,-408 -86,-416 Q-102,-418 -102,-430 C-102,-470 -100,-500 -100,-540 C-100,-600 -102,-680 -96,-724 Q-84,-752 -40,-760Z';
+    s += `<path d="${pj}" fill="${COR.jaq}" stroke="${COR.jaqLn}" stroke-width="4"/><clipPath id="jq"><path d="${pj}"/></clipPath><g clip-path="url(#jq)"><path d="M46,-770 C52,-650 58,-520 56,-400 L120,-400 L120,-770Z" fill="${COR.jaqSh}" opacity=".6"/>
+      <rect x="-110" y="-560" width="220" height="22" fill="${COR.refl}"/><rect x="-110" y="-470" width="220" height="22" fill="${COR.refl}"/><rect x="-110" y="-555" width="220" height="4" fill="#fff" opacity=".8"/></g>`;
+    s += `<path d="${pj}" fill="url(#trama)"/><path d="M0,-744 L0,-414" stroke="#3a3d45" stroke-width="5"/><path d="M-40,-762 L-28,-712 L0,-744 L28,-712 L40,-762" fill="${COR.jaqSh}" stroke="${COR.jaqLn}" stroke-width="4" stroke-linejoin="round"/>`;
+    for (const sd of [-1, 1]) s += `<path d="M${sd * 70},-748 L${sd * 46},-420" stroke="#2b2d33" stroke-width="18" stroke-linecap="round"/><rect x="${sd * 58 - 9}" y="-610" width="18" height="16" rx="3" fill="#8a8f99"/>`;   // alças da mochila
+  }
   if (o.arroba) s += `<text x="0" y="-610" font-family="RC" font-weight="800" font-size="34" fill="${COR.texto}" fill-opacity=".85" text-anchor="middle" letter-spacing=".5">${o.arroba}</text>`;
   return s;
 }
@@ -165,9 +180,10 @@ function tronco(o) {
 export function svg(o = {}) {
   o = { expr: 'neutro', bracos: [[6, 0], [6, 0]], pernas: [[2, 0], [2, 0]], corpo: 0, maos: [false, false], ...o };
   const bE = braco(o, -1, o.bracos[0]), bD = braco(o, 1, o.bracos[1]);
-  const corpo = `<g transform="rotate(${o.corpo} 0 -300)">${bermuda()}${bE.braco}${bD.braco}${tronco(o)}${bE.manga}${bD.manga}${cabeca(o)}</g>`;
+  const mochila = o.roupa === 'entregador' ? `<g><rect x="-138" y="-880" width="276" height="330" rx="26" fill="#F2A81D" stroke="#8A560A" stroke-width="6"/><rect x="-138" y="-880" width="276" height="40" rx="20" fill="#CC8410"/><rect x="-110" y="-830" width="220" height="14" fill="#E6ECF0"/></g>` : '';
+  const corpo = `<g transform="rotate(${o.corpo} 0 -300)">${mochila}${bermuda(o)}${bE.braco}${bD.braco}${tronco(o)}${bE.manga}${bD.manga}${cabeca(o)}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" width="${VB.w}" height="${VB.h}">
 <defs><style>@font-face{font-family:RC;font-weight:800;src:url(${o.fontURL || ''});}</style>
 <pattern id="trama" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0,0 L0,7 M0,0 L7,0" stroke="#000" stroke-opacity=".09" stroke-width="1.5"/></pattern></defs>
-<g stroke-linecap="round" stroke-linejoin="round">${perna(-1, o.pernas[0])}${perna(1, o.pernas[1])}${corpo}</g></svg>`;
+<g stroke-linecap="round" stroke-linejoin="round">${perna(-1, o.pernas[0], o)}${perna(1, o.pernas[1], o)}${corpo}</g></svg>`;
 }
