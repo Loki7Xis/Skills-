@@ -100,12 +100,12 @@ function cabeca(o) {
 
 function cabeloTras(o) {
   const { cx, cy } = HEAD; let s = `<g transform="rotate(${o.inclina || 0} ${cx} ${cy + 110}) translate(0 ${cy}) scale(1.17) translate(0 ${-cy})">`;
-  // volume de cabelo ondulado atrás do rosto, caindo até o peito
-  { let p = `M${cx - 108},${cy - 40}`; for (let i = 0; i <= 6; i++) { const y = cy - 20 + i * 30, x = cx - 122 - 16 * Math.sin(i * 1.3); p += ` Q${x - 14},${y + 8} ${x},${y + 15}`; }
-    p += ` Q${cx - 80},${cy + 230} ${cx - 30},${cy + 200} L${cx + 30},${cy + 200} Q${cx + 80},${cy + 230} ${cx + 112},${cy + 205}`;
-    for (let i = 6; i >= 0; i--) { const y = cy - 20 + i * 30, x = cx + 122 + 16 * Math.sin(i * 1.3 + .6); p += ` Q${x + 14},${y + 8} ${x},${y - 15}`; }
-    s += `<path d="${p} L${cx + 108},${cy - 40}Z" fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="6" stroke-linejoin="round"/>`;
-    for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) s += `<path d="M${cx + sd * (104 + i * 6)},${cy + 10 + i * 70} q${sd * 18},25 0,50" fill="none" stroke="${COR.cabHi}" stroke-width="5" stroke-linecap="round" opacity=".55"/>`; }
+  let p = `M${cx - 100},${cy - 60}`;
+  for (let i = 0; i <= 5; i++) { const y = cy - 40 + i * 26, x = cx - 128 - 10 * Math.sin(i * 1.4); p += ` Q${x - 12},${y + 6} ${x},${y + 13}`; }
+  p += ` Q${cx - 112},${cy + 112} ${cx - 86},${cy + 100} L${cx + 86},${cy + 100} Q${cx + 112},${cy + 112} ${cx + 120},${cy + 92}`;
+  for (let i = 5; i >= 0; i--) { const y = cy - 40 + i * 26, x = cx + 128 + 10 * Math.sin(i * 1.4 + .6); p += ` Q${x + 12},${y + 6} ${x},${y - 13}`; }
+  s += `<path d="${p} L${cx + 100},${cy - 60}Z" fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="6" stroke-linejoin="round"/>`;
+  for (const sd of [-1, 1]) for (let i = 0; i < 2; i++) s += `<path d="M${cx + sd * (110 + i * 8)},${cy - 10 + i * 50} q${sd * 14},20 0,38" fill="none" stroke="${COR.cabHi}" stroke-width="5" stroke-linecap="round" opacity=".55"/>`;
   return s + '</g>';
 }
 // mão em luva: palma, polegar, dedos separados, unhas claras nas pontas
@@ -165,12 +165,10 @@ function tronco(o) {
   s += `<clipPath id="tr"><path d="${p}"/></clipPath><path d="${p}" fill="${COR.cam}" stroke="${COR.camLn}" stroke-width="3.5"/>`;
   s += `<g clip-path="url(#tr)"><path d="M42,-760 C48,-650 52,-520 50,-430 L110,-430 L110,-760Z" fill="${COR.camSh}" opacity=".55"/></g>`;
   s += `<path d="${p}" fill="url(#trama)"/>`;
-  s += `<path d="M-36,-752 Q0,-726 36,-752 L30,-440 L-30,-440Z" fill="#F3F1EC" stroke="#cfcac0" stroke-width="3"/>`;
-  s += `<path d="M-34,-752 Q0,-722 34,-752" fill="none" stroke="#cfcac0" stroke-width="6" stroke-linecap="round"/>`;
-  s += `<path d="M-36,-752 L-58,-700 L-34,-680 L-30,-440 M36,-752 L58,-700 L34,-680 L30,-440" fill="none" stroke="${COR.camLn}" stroke-width="5" stroke-linejoin="round"/>`;
-  s += `<path d="M-36,-752 L-58,-700 L-34,-680Z M36,-752 L58,-700 L34,-680Z" fill="${COR.camSh}"/>`;
-  for (const y of [-640, -570, -500]) s += `<circle cx="-40" cy="${y}" r="5" fill="${COR.camLn}"/>`;
-  s += `<g transform="translate(58 -650) rotate(-30)"><path d="M0,-14 Q12,0 0,14 Q-12,0 0,-14Z" fill="#6cc24a" stroke="#2f6d1f" stroke-width="2.5"/><path d="M0,-12 L0,12" stroke="#2f6d1f" stroke-width="2"/></g>`;
+  s += `<path d="M-36,-750 Q0,-726 36,-750" fill="none" stroke="${COR.costura}" stroke-width="9" stroke-linecap="round"/>`;
+  s += `<path d="M64,-746 L-88,-470" stroke="#6b4a30" stroke-width="16" stroke-linecap="round"/><path d="M64,-746 L-88,-470" stroke="#8a6340" stroke-width="7" stroke-linecap="round"/>`;
+  s += `<rect x="-14" y="-618" width="16" height="12" rx="3" fill="#c9a35b" stroke="#6b4a30" stroke-width="2" transform="rotate(-61 -6 -612)"/>`;
+  s += `<g transform="translate(-44 -660) rotate(-20)"><path d="M0,-14 Q12,0 0,14 Q-12,0 0,-14Z" fill="#6cc24a" stroke="#2f6d1f" stroke-width="2.5"/><path d="M0,-12 L0,12" stroke="#2f6d1f" stroke-width="2"/></g>`;
   if (o.arroba) s += `<text x="0" y="-610" font-family="RC" font-weight="800" font-size="34" fill="${COR.texto}" fill-opacity=".85" text-anchor="middle" letter-spacing=".5">${o.arroba}</text>`;
   return s;
 }
