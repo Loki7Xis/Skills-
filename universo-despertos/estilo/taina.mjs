@@ -78,13 +78,12 @@ const P_CAB = {
 };
 
 function cabeca(o) {
-  if (o.vista === 'lado') return cabecaLado(o, P_CAB);
   if (o.vista === 'costas') return cabecaCostas(o, P_CAB);
-  const vd = o.vista === 'tq' ? (o.vd || 1) : 0;
-  const { cx, cy, r } = HEAD, e = EXPR[o.expr] || EXPR.neutro, olhar = (o.olhar || 0) * 10 + vd * 30;
+  const lado = o.vista === 'lado', vd = o.vista === 'tq' || lado ? (o.vd || 1) : 0;
+  const { cx, cy, r } = HEAD, e = EXPR[o.expr] || EXPR.neutro, olhar = (o.olhar || 0) * 10 + vd * (lado ? 64 : 30);
   let s = `<g transform="rotate(${o.inclina || 0} ${cx} ${cy + 110}) translate(0 ${cy}) scale(1.17) translate(0 ${-cy})">`;
   // orelhas
-  for (const sd of [-1, 1]) if (sd !== vd) s += `<path d="M${cx + sd * (r - 6)},${cy - 10} a${18},${22} 0 0 ${sd > 0 ? 1 : 0} 0,44" fill="${sd > 0 ? COR.peleSh : COR.pele}" stroke="${COR.peleLn}" stroke-width="4"/>`;
+  for (const sd of [-1, 1]) if (sd !== vd && !lado) s += `<path d="M${cx + sd * (r - 6)},${cy - 10} a${18},${22} 0 0 ${sd > 0 ? 1 : 0} 0,44" fill="${sd > 0 ? COR.peleSh : COR.pele}" stroke="${COR.peleLn}" stroke-width="4"/>`;
   // crânio: sombra lateral em meia-lua do lado direito
   s += `<clipPath id="cr"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>`;
   s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${COR.peleSh}"/>`;
@@ -92,6 +91,8 @@ function cabeca(o) {
   s += `<ellipse cx="${cx - 40}" cy="${cy - 40}" rx="40" ry="28" fill="${COR.peleLt}" opacity=".35"/>`;
   s += `<path d="M${cx - 90},${cy - 40} Q${cx},${cy - 70} ${cx + 92},${cy - 40}" fill="none" stroke="${COR.peleSh}" stroke-width="12" opacity=".35"/></g>`;
   s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${COR.peleLn}" stroke-width="4.5"/>`;
+  if (lado) s += `<path d="M${cx + vd * (r - 6)},${cy + 6} Q${cx + vd * (r + 6)},${cy + 18} ${cx + vd * (r + 13)},${cy + 30} Q${cx + vd * (r + 15)},${cy + 38} ${cx + vd * (r + 1)},${cy + 40} L${cx + vd * (r - 8)},${cy + 40}" fill="${COR.pele}" stroke="${COR.peleLn}" stroke-width="4.5" stroke-linejoin="round"/>
+    <ellipse cx="${cx - vd * 42}" cy="${cy + 14}" rx="15" ry="21" fill="${COR.pele}" stroke="${COR.peleLn}" stroke-width="4"/><path d="M${cx - vd * 46},${cy + 4} q${vd * 10},7 ${vd * 3},20" fill="none" stroke="${COR.peleLn}" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>`;
   // topo ondulado com risca de lado, franja caindo de um lado e presilha
   s += `<path d="M${cx - 106},${cy + 6} C${cx - 122},${cy - 70} ${cx - 82},${cy - 140} ${cx - 6},${cy - 140} C${cx + 74},${cy - 142} ${cx + 124},${cy - 84} ${cx + 108},${cy + 6}
     L${cx + 98},${cy + 4} C${cx + 98},${cy - 32} ${cx + 82},${cy - 60} ${cx + 50},${cy - 66} Q${cx + 20},${cy - 40} ${cx - 10},${cy - 66} Q${cx - 50},${cy - 30} ${cx - 72},${cy - 20} C${cx - 86},${cy - 8} ${cx - 94},${cy + 2} ${cx - 98},${cy + 10}Z" fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="6" stroke-linejoin="round"/>`;
@@ -101,6 +102,7 @@ function cabeca(o) {
   // rosto
   const fx = cx + olhar - 4, ey = cy + 10;
   for (const sd of [-1, 1]) {
+    if (lado && sd === vd) continue;
     const lg = sd === vd, ex = fx + sd * (lg ? 20 : 26);
     if (lg) s += `<g transform="translate(${ex} 0) scale(.72 1) translate(${-ex} 0)">`;
     if (e.olho === 'ponto') s += `<ellipse cx="${ex}" cy="${ey}" rx="9" ry="12.5" fill="${COR.olho}"/><circle cx="${ex + 3}" cy="${ey - 5}" r="2.8" fill="#fff" opacity=".9"/>`;
@@ -112,13 +114,15 @@ function cabeca(o) {
     s += `<path d="M${ix},${by + b[0]} Q${(ix + ox) / 2},${by + (b[0] + b[1]) / 2 - 5} ${ox},${by + b[1]}" fill="none" stroke="${COR.sob}" stroke-width="13" stroke-linecap="round"/>`;
     if (lg) s += '</g>';
   }
-  s += `<path d="M${fx + 2},${cy + 24} q-8,9 2,13" fill="none" stroke="${COR.peleLn}" stroke-width="4" stroke-linecap="round" opacity=".75"/>`;
+  if (!lado) s += `<path d="M${fx + 2},${cy + 24} q-8,9 2,13" fill="none" stroke="${COR.peleLn}" stroke-width="4" stroke-linecap="round" opacity=".75"/>`;
   s += `<g transform="translate(${fx + 2} ${cy + 58})">${BOCA[o.boca || e.boca]}</g>`;
-  for (const sd of [-1, 1]) if (e.olho === 'ponto') s += `<path d="M${fx + sd * 34},${cy - 2} l${sd * 9},-6" stroke="${COR.olho}" stroke-width="4" stroke-linecap="round"/>`;
-  for (const sd of [-1, 1]) s += `<ellipse cx="${fx + sd * 46}" cy="${cy + 40}" rx="16" ry="9" fill="#e8846e" opacity=".35"/>`;
-  s += `<g fill="none" stroke="#3a2a22" stroke-width="4.5"><circle cx="${fx - 27}" cy="${cy + 8}" r="24"/><circle cx="${fx + 27}" cy="${cy + 8}" r="24"/><path d="M${fx - 4},${cy + 6} q4,-5 8,0 M${fx - 51},${cy + 4} L${fx - 86},${cy - 4} M${fx + 51},${cy + 4} L${fx + 86},${cy - 4}"/></g>`;
-  s += `<g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"><path d="M${fx - 40},${cy - 4} q6,-8 14,-8"/><path d="M${fx + 14},${cy - 4} q6,-8 14,-8"/></g>`;
-  for (const sd of [-1, 1]) if (sd !== vd) s += `<circle cx="${cx + sd * 100}" cy="${cy + 44}" r="9" fill="none" stroke="#E7C04F" stroke-width="4"/>`;
+  for (const sd of [-1, 1]) if (e.olho === 'ponto' && !(lado && sd === vd)) s += `<path d="M${fx + sd * 34},${cy - 2} l${sd * 9},-6" stroke="${COR.olho}" stroke-width="4" stroke-linecap="round"/>`;
+  for (const sd of [-1, 1]) if (!(lado && sd === vd)) s += `<ellipse cx="${fx + sd * 46}" cy="${cy + 40}" rx="16" ry="9" fill="#e8846e" opacity=".35"/>`;
+  if (lado) s += `<g fill="none" stroke="#3a2a22" stroke-width="4.5"><ellipse cx="${fx - vd * 27}" cy="${cy + 8}" rx="17" ry="24"/><path d="M${fx - vd * 44},${cy + 4} L${cx - vd * 36},${cy + 4}"/></g><path d="M${fx - vd * 34},${cy - 4} q6,-8 12,-8" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"/>`;
+  else s += `<g fill="none" stroke="#3a2a22" stroke-width="4.5"><circle cx="${fx - 27}" cy="${cy + 8}" r="24"/><circle cx="${fx + 27}" cy="${cy + 8}" r="24"/><path d="M${fx - 4},${cy + 6} q4,-5 8,0 M${fx - 51},${cy + 4} L${fx - 86},${cy - 4} M${fx + 51},${cy + 4} L${fx + 86},${cy - 4}"/></g>`;
+  if (!lado) s += `<g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"><path d="M${fx - 40},${cy - 4} q6,-8 14,-8"/><path d="M${fx + 14},${cy - 4} q6,-8 14,-8"/></g>`;
+  if (lado) s += `<circle cx="${cx - vd * 42}" cy="${cy + 42}" r="9" fill="none" stroke="#E7C04F" stroke-width="4"/>`;
+  else for (const sd of [-1, 1]) if (sd !== vd) s += `<circle cx="${cx + sd * 100}" cy="${cy + 44}" r="9" fill="none" stroke="#E7C04F" stroke-width="4"/>`;
   return s + '</g>';
 }
 
@@ -206,9 +210,9 @@ export function svg(o = {}) {
   const V = vista(o), bE = braco(o, -1, o.bracos[0], V), bD = braco(o, 1, o.bracos[1], V), pE = perna(-1, o.pernas[0], V), pD = perna(1, o.pernas[1], V);
   const tr = `<g transform="${V.troncoT}">${bermuda()}${tronco(o, V)}</g>`, cab = cabeca(o);
   let pernas = pE + pD, corpo;
-  if (V.t === 'frente' || V.t === 'costas') corpo = `${V.t === 'frente' || V.t === 'tq' ? cabeloTras(o) : ''}${bE.braco}${bD.braco}${tr}${bE.manga}${bD.manga}${cab}`;
+  if (V.t === 'frente' || V.t === 'costas') corpo = `${V.t !== 'costas' ? cabeloTras(o) : ''}${bE.braco}${bD.braco}${tr}${bE.manga}${bD.manga}${cab}`;
   else { const L = V.d, bP = L > 0 ? bE : bD, bL = L > 0 ? bD : bE, pP = L > 0 ? pE : pD, pL = L > 0 ? pD : pE;
-    pernas = longe(V, L, pL) + pP; corpo = `${V.t === 'frente' || V.t === 'tq' ? cabeloTras(o) : ''}${longe(V, L, bL.braco + bL.manga)}${tr}${bP.braco}${bP.manga}${cab}`; }
+    pernas = longe(V, L, pL) + pP; corpo = `${V.t !== 'costas' ? cabeloTras(o) : ''}${longe(V, L, bL.braco + bL.manga)}${tr}${bP.braco}${bP.manga}${cab}`; }
   corpo = `<g transform="rotate(${o.corpo} 0 -300)">${corpo}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" width="${VB.w}" height="${VB.h}">
 <defs><style>@font-face{font-family:RC;font-weight:800;src:url(${o.fontURL || ''});}</style>${FILTRO}
