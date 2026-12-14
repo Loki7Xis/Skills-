@@ -61,8 +61,6 @@ const BOCA = {
 function cabeca(o) {
   const { cx, cy, r } = HEAD, e = EXPR[o.expr] || EXPR.neutro, olhar = (o.olhar || 0) * 10;
   let s = `<g transform="rotate(${o.inclina || 0} ${cx} ${cy + 110}) translate(0 ${cy}) scale(1.17) translate(0 ${-cy})">`;
-  // mechas longas (atrás do rosto)
-  s += `<path d="M${cx - 112},${cy - 20} C${cx - 130},${cy + 60} ${cx - 124},${cy + 150} ${cx - 96},${cy + 200} L${cx - 40},${cy + 170} L${cx + 40},${cy + 170} L${cx + 96},${cy + 200} C${cx + 124},${cy + 150} ${cx + 130},${cy + 60} ${cx + 112},${cy - 20}Z" fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="6" stroke-linejoin="round"/>`;
   // orelhas
   for (const sd of [-1, 1]) s += `<path d="M${cx + sd * (r - 6)},${cy - 10} a${18},${22} 0 0 ${sd > 0 ? 1 : 0} 0,44" fill="${sd > 0 ? COR.peleSh : COR.pele}" stroke="${COR.peleLn}" stroke-width="4"/>`;
   // crânio: sombra lateral em meia-lua do lado direito
@@ -72,10 +70,12 @@ function cabeca(o) {
   s += `<ellipse cx="${cx - 40}" cy="${cy - 40}" rx="40" ry="28" fill="${COR.peleLt}" opacity=".35"/>`;
   s += `<path d="M${cx - 90},${cy - 40} Q${cx},${cy - 70} ${cx + 92},${cy - 40}" fill="none" stroke="${COR.peleSh}" stroke-width="12" opacity=".35"/></g>`;
   s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${COR.peleLn}" stroke-width="4.5"/>`;
-  // cabelo liso e comprido: calota com franja de lado + mechas caindo até os ombros
-  s += `<path d="M${cx - 104},${cy + 4} C${cx - 118},${cy - 80} ${cx - 70},${cy - 132} ${cx},${cy - 134} C${cx + 74},${cy - 132} ${cx + 118},${cy - 80} ${cx + 106},${cy + 4}
-    L${cx + 96},${cy + 2} C${cx + 92},${cy - 40} ${cx + 64},${cy - 70} ${cx + 10},${cy - 70} C${cx - 30},${cy - 64} ${cx - 70},${cy - 40} ${cx - 92},${cy + 10}Z" fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="6" stroke-linejoin="round"/>`;
-  s += `<path d="M${cx - 66},${cy - 104} Q${cx - 24},${cy - 128} ${cx + 22},${cy - 122}" fill="none" stroke="${COR.cabHi}" stroke-width="8" stroke-linecap="round" opacity=".75"/>`;
+  // topo ondulado com risca de lado, franja caindo de um lado e presilha
+  s += `<path d="M${cx - 106},${cy + 6} C${cx - 122},${cy - 70} ${cx - 82},${cy - 140} ${cx - 6},${cy - 140} C${cx + 74},${cy - 142} ${cx + 124},${cy - 84} ${cx + 108},${cy + 6}
+    L${cx + 98},${cy + 4} C${cx + 98},${cy - 32} ${cx + 82},${cy - 60} ${cx + 50},${cy - 66} Q${cx + 20},${cy - 40} ${cx - 10},${cy - 66} Q${cx - 50},${cy - 30} ${cx - 72},${cy - 20} C${cx - 86},${cy - 8} ${cx - 94},${cy + 2} ${cx - 98},${cy + 10}Z" fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="6" stroke-linejoin="round"/>`;
+  s += `<path d="M${cx - 58},${cy - 112} Q${cx - 20},${cy - 134} ${cx + 30},${cy - 124}" fill="none" stroke="${COR.cabHi}" stroke-width="8" stroke-linecap="round" opacity=".8"/>`;
+  s += `<path d="M${cx - 8},${cy - 138} Q${cx - 2},${cy - 100} ${cx - 10},${cy - 66}" fill="none" stroke="${COR.cabLn}" stroke-width="4" opacity=".5"/>`;
+  s += `<g transform="translate(${cx + 66} ${cy - 88}) rotate(25)"><rect x="-20" y="-7" width="40" height="14" rx="7" fill="#F2C94C" stroke="#a7811c" stroke-width="3"/><circle cx="-8" cy="0" r="3" fill="#fff" opacity=".7"/></g>`;
   // rosto
   const fx = cx + olhar - 4, ey = cy + 10;
   for (const sd of [-1, 1]) {
@@ -91,9 +91,23 @@ function cabeca(o) {
   s += `<path d="M${fx + 2},${cy + 24} q-8,9 2,13" fill="none" stroke="${COR.peleLn}" stroke-width="4" stroke-linecap="round" opacity=".75"/>`;
   s += `<g transform="translate(${fx + 2} ${cy + 58})">${BOCA[o.boca || e.boca]}</g>`;
   for (const sd of [-1, 1]) if (e.olho === 'ponto') s += `<path d="M${fx + sd * 34},${cy - 2} l${sd * 9},-6" stroke="${COR.olho}" stroke-width="4" stroke-linecap="round"/>`;
+  for (const sd of [-1, 1]) s += `<ellipse cx="${fx + sd * 46}" cy="${cy + 40}" rx="16" ry="9" fill="#e8846e" opacity=".35"/>`;
+  s += `<g fill="none" stroke="#3a2a22" stroke-width="4.5"><circle cx="${fx - 27}" cy="${cy + 8}" r="24"/><circle cx="${fx + 27}" cy="${cy + 8}" r="24"/><path d="M${fx - 4},${cy + 6} q4,-5 8,0 M${fx - 51},${cy + 4} L${fx - 86},${cy - 4} M${fx + 51},${cy + 4} L${fx + 86},${cy - 4}"/></g>`;
+  s += `<g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"><path d="M${fx - 40},${cy - 4} q6,-8 14,-8"/><path d="M${fx + 14},${cy - 4} q6,-8 14,-8"/></g>`;
+  for (const sd of [-1, 1]) s += `<circle cx="${cx + sd * 100}" cy="${cy + 44}" r="9" fill="none" stroke="#E7C04F" stroke-width="4"/>`;
   return s + '</g>';
 }
 
+function cabeloTras(o) {
+  const { cx, cy } = HEAD; let s = `<g transform="rotate(${o.inclina || 0} ${cx} ${cy + 110}) translate(0 ${cy}) scale(1.17) translate(0 ${-cy})">`;
+  // volume de cabelo ondulado atrás do rosto, caindo até o peito
+  { let p = `M${cx - 108},${cy - 40}`; for (let i = 0; i <= 6; i++) { const y = cy - 20 + i * 30, x = cx - 122 - 16 * Math.sin(i * 1.3); p += ` Q${x - 14},${y + 8} ${x},${y + 15}`; }
+    p += ` Q${cx - 80},${cy + 230} ${cx - 30},${cy + 200} L${cx + 30},${cy + 200} Q${cx + 80},${cy + 230} ${cx + 112},${cy + 205}`;
+    for (let i = 6; i >= 0; i--) { const y = cy - 20 + i * 30, x = cx + 122 + 16 * Math.sin(i * 1.3 + .6); p += ` Q${x + 14},${y + 8} ${x},${y - 15}`; }
+    s += `<path d="${p} L${cx + 108},${cy - 40}Z" fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="6" stroke-linejoin="round"/>`;
+    for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) s += `<path d="M${cx + sd * (104 + i * 6)},${cy + 10 + i * 70} q${sd * 18},25 0,50" fill="none" stroke="${COR.cabHi}" stroke-width="5" stroke-linecap="round" opacity=".55"/>`; }
+  return s + '</g>';
+}
 // mão em luva: palma, polegar, dedos separados, unhas claras nas pontas
 function mao(p, ang, sd, aberta) {
   let s = `<g transform="translate(${n(p[0])} ${n(p[1])}) rotate(${n(ang)}) scale(${sd} 1)">`;
@@ -151,7 +165,12 @@ function tronco(o) {
   s += `<clipPath id="tr"><path d="${p}"/></clipPath><path d="${p}" fill="${COR.cam}" stroke="${COR.camLn}" stroke-width="3.5"/>`;
   s += `<g clip-path="url(#tr)"><path d="M42,-760 C48,-650 52,-520 50,-430 L110,-430 L110,-760Z" fill="${COR.camSh}" opacity=".55"/></g>`;
   s += `<path d="${p}" fill="url(#trama)"/>`;
-  s += `<path d="M-36,-750 Q0,-726 36,-750" fill="none" stroke="${COR.costura}" stroke-width="9" stroke-linecap="round"/>`;
+  s += `<path d="M-36,-752 Q0,-726 36,-752 L30,-440 L-30,-440Z" fill="#F3F1EC" stroke="#cfcac0" stroke-width="3"/>`;
+  s += `<path d="M-34,-752 Q0,-722 34,-752" fill="none" stroke="#cfcac0" stroke-width="6" stroke-linecap="round"/>`;
+  s += `<path d="M-36,-752 L-58,-700 L-34,-680 L-30,-440 M36,-752 L58,-700 L34,-680 L30,-440" fill="none" stroke="${COR.camLn}" stroke-width="5" stroke-linejoin="round"/>`;
+  s += `<path d="M-36,-752 L-58,-700 L-34,-680Z M36,-752 L58,-700 L34,-680Z" fill="${COR.camSh}"/>`;
+  for (const y of [-640, -570, -500]) s += `<circle cx="-40" cy="${y}" r="5" fill="${COR.camLn}"/>`;
+  s += `<g transform="translate(58 -650) rotate(-30)"><path d="M0,-14 Q12,0 0,14 Q-12,0 0,-14Z" fill="#6cc24a" stroke="#2f6d1f" stroke-width="2.5"/><path d="M0,-12 L0,12" stroke="#2f6d1f" stroke-width="2"/></g>`;
   if (o.arroba) s += `<text x="0" y="-610" font-family="RC" font-weight="800" font-size="34" fill="${COR.texto}" fill-opacity=".85" text-anchor="middle" letter-spacing=".5">${o.arroba}</text>`;
   return s;
 }
@@ -160,7 +179,7 @@ function tronco(o) {
 export function svg(o = {}) {
   o = { expr: 'neutro', bracos: [[6, 0], [6, 0]], pernas: [[2, 0], [2, 0]], corpo: 0, maos: [false, false], ...o };
   const bE = braco(o, -1, o.bracos[0]), bD = braco(o, 1, o.bracos[1]);
-  const corpo = `<g transform="rotate(${o.corpo} 0 -300)">${bermuda()}${bE.braco}${bD.braco}${tronco(o)}${bE.manga}${bD.manga}${cabeca(o)}</g>`;
+  const corpo = `<g transform="rotate(${o.corpo} 0 -300)">${cabeloTras(o)}${bermuda()}${bE.braco}${bD.braco}${tronco(o)}${bE.manga}${bD.manga}${cabeca(o)}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" width="${VB.w}" height="${VB.h}">
 <defs><style>@font-face{font-family:RC;font-weight:800;src:url(${o.fontURL || ''});}</style>
 <pattern id="trama" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0,0 L0,7 M0,0 L7,0" stroke="#000" stroke-opacity=".09" stroke-width="1.5"/></pattern></defs>

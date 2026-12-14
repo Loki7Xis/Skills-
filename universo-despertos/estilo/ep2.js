@@ -10,6 +10,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import * as RAFA from './rafa.mjs';
 import * as JESS from './jessica.mjs';
 import * as TAINA from './taina.mjs';
+import * as PESSOA from './pessoa.mjs';
 
 await document.fonts.load('800 80px RC');
 const fontB64 = await fetch('rc800.woff2').then(r => r.arrayBuffer()).then(b => { let s = ''; const u = new Uint8Array(b); for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return 'data:font/woff2;base64,' + btoa(s); });
@@ -88,13 +89,48 @@ function fachadaTex(cor, k) {
   });
 }
 const casas = [];
+const LOJAS = [['PADARIA', 'PÃO DE OURO', '#c0392b', '#f3c24a'], ['BAR DO ZÉ', 'CERVEJA GELADA', '#1f6f3f', '#f2efe6'], ['MERCADINHO', 'DO BAIRRO', '#2c5fa8', '#f3c24a'], ['AÇAÍ', 'NA TIGELA', '#6b2d7a', '#f2efe6'], ['FARMÁCIA', 'POPULAR', '#1d8a8a', '#f2efe6'], ['LANCHES', 'X-TUDO', '#d35400', '#2b2d33']];
+function lojaTex(nome, sub, cor, txt) {
+  return ctex(512, 512, g => {
+    g.fillStyle = '#e8e1d2'; g.fillRect(0, 0, 512, 512); grain(g, 512, 512, 3000, .08);
+    g.fillStyle = cor; g.fillRect(20, 70, 472, 110); g.fillStyle = txt; g.font = 'bold 66px sans-serif'; g.textAlign = 'center'; g.fillText(nome, 256, 140); g.font = 'bold 26px sans-serif'; g.fillText(sub, 256, 172);
+    g.fillStyle = '#2a2723'; g.fillRect(40, 230, 432, 282);                                                  // porta de aço aberta: interior escuro
+    for (let i = 0; i < 4; i++) for (let k = 0; k < 7; k++) { g.fillStyle = ['#e0b13a', '#c0392b', '#3aa0c0', '#6cc24a', '#f2efe6'][(i * 7 + k) % 5]; g.fillRect(60 + k * 58, 260 + i * 52, 44, 34); }   // prateleiras
+    g.fillStyle = '#8e8a82'; g.fillRect(40, 214, 432, 18); for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(40, 216 + i * 3, 432, 1); }
+  });
+}
+const tijoloLaje = ctex(256, 128, g => { g.fillStyle = '#a5543a'; g.fillRect(0, 0, 256, 128); for (let y = 0; y < 128; y += 16) for (let x = (y / 16) % 2 ? -16 : 0; x < 256; x += 32) { g.fillStyle = `rgb(${160 + rnd() * 30},${80 + rnd() * 20},${55 + rnd() * 15})`; g.fillRect(x + 1, y + 1, 30, 14); } });
 function casa(lado, z, w, h, k) {
-  const y0 = chaoY(z), x = lado * 6.4;
-  const m = add(new THREE.BoxGeometry(2, h, w), [0, 1, 2, 3, 4, 5].map(f => f === (lado > 0 ? 1 : 0) ? std('#fff', { map: fachadaTex(CORES[k % 8], k), roughness: .9 }) : std(CORES[k % 8], { roughness: .95 })), x, y0 + h / 2 - .1, z);
-  add(box(2.3, .14, w + .2), std('#c7653f'), x, y0 + h + .02, z);          // beiral de telha
+  const y0 = chaoY(z), x = lado * 6.4, loja = (k % 5 === 2) && Math.abs(z) > 2;
+  const fx = loja ? std('#fff', { map: lojaTex(...LOJAS[(k >> 1) % LOJAS.length]), roughness: .9 }) : std('#fff', { map: fachadaTex(CORES[k % 8], k), roughness: .9 });
+  const m = add(new THREE.BoxGeometry(2, h, w), [0, 1, 2, 3, 4, 5].map(f => f === (lado > 0 ? 1 : 0) ? fx : std(CORES[k % 8], { roughness: .95 })), x, y0 + h / 2 - .1, z);
+  add(box(2.3, .14, w + .2), std('#c7653f'), x, y0 + h + .02, z);
+  if (loja) { const t = add(new THREE.PlaneGeometry(1.1, w * .9), std('#fff', { map: ctex(64, 256, g => { for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#f2efe6' : LOJAS[(k >> 1) % LOJAS.length][2]; g.fillRect(0, i * 16, 64, 16); } }), side: THREE.DoubleSide }), x - lado * 1.45, y0 + 2.3, z); t.rotation.set(0, 0, lado * .55); t.rotation.order = 'ZYX'; t.rotateY(Math.PI / 2); }
+  if (k % 3 === 0) add(box(1.9, 1.1, w * .7), std('#fff', { map: tijoloLaje }), x + lado * .1, y0 + h + .6, z - w * .1);          // laje em construção
+  if (k % 4 === 1) { add(new THREE.CylinderGeometry(.42, .42, .55, 18), std('#2f6fb8', { roughness: .5 }), x + lado * .3, y0 + h + .35, z + w * .25); add(new THREE.CylinderGeometry(.44, .44, .06, 18), std('#2a5c9c'), x + lado * .3, y0 + h + .65, z + w * .25); }   // caixa d'água
+  if (k % 4 === 3) { add(new THREE.CylinderGeometry(.015, .015, 1.4, 6), pmetal, x, y0 + h + .7, z - w * .3); const d = add(new THREE.SphereGeometry(.22, 12, 8, 0, Math.PI), std('#e8e6e0', { side: THREE.DoubleSide }), x - lado * .2, y0 + h + .5, z + w * .3); d.rotation.y = lado * Math.PI / 2; }   // antena e parabólica
+  if (k % 6 === 4) { const vy = y0 + Math.min(h, 3.4) - .4; add(new THREE.CylinderGeometry(.008, .008, w * .8, 4), std('#333'), x - lado * 1.08, vy, z).rotation.x = Math.PI / 2;      // varal com roupas
+    for (let i = 0; i < 4; i++) { const r = add(new THREE.PlaneGeometry(.32, .4), std(['#e74c3c', '#f1c40f', '#3498db', '#ecf0f1'][i], { side: THREE.DoubleSide }), x - lado * 1.08, vy - .22, z - w * .3 + i * w * .2); r.rotation.y = Math.PI / 2; } }
   casas.push(m);
 }
 let kz = 0; for (let z = -38; z < 68; z += 4.2) { casa(1, z, 4.1, 3.2 + rnd() * 1.6, kz++); casa(-1, z + 1.3, 4.1, 3 + rnd() * 1.8, kz++); }
+// faixa de pedestre, bueiro, placa de rua, ponto de ônibus, motos, bicicletas, cones, lixeiras
+for (let i = 0; i < 7; i++) add(new THREE.PlaneGeometry(.45, 2.2), std('#f2efe6', { roughness: .8 }), -2.5 + i * .82, .006, 2.6, false).rotation.x = -Math.PI / 2;
+add(new THREE.CircleGeometry(.32, 20), std('#3a3b40', { roughness: .6 }), -.8, .007, -3, false).rotation.x = -Math.PI / 2;
+{ add(new THREE.CylinderGeometry(.04, .04, 2.6, 8), pmetal, 3.3, 1.3, 3.4); const pl = add(box(.9, .26, .03), std('#fff', { map: ctex(256, 72, g => { g.fillStyle = '#1e6f3c'; g.fillRect(0, 0, 256, 72); g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(4, 4, 248, 64); g.fillStyle = '#fff'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.fillText('R. DA ESPERANÇA', 128, 46); }) }), 3.3, 2.55, 3.4); pl.rotation.y = Math.PI / 2; }
+{ const z0 = 8.2; for (const dz of [-.9, .9]) add(new THREE.CylinderGeometry(.04, .04, 2.3, 8), pmetal, 3.6, 1.15, z0 + dz); add(box(.9, .06, 2.2), std('#9fc4e6', { transparent: true, opacity: .55, roughness: .1 }), 3.95, 2.3, z0); add(box(.06, .3, 1.4), P('#e3b23c'), 3.55, 2.05, z0); add(box(.4, .06, 1.5), P('#8a8f99'), 4.15, .55, z0); }
+function moto(x, z, cor) { const g = new THREE.Group(); const y0 = chaoY(z); for (const dz of [-.55, .55]) { const r = new THREE.Mesh(new THREE.TorusGeometry(.27, .07, 8, 20), std('#1b1b1f')); r.rotation.y = Math.PI / 2; r.position.set(0, .3, dz); g.add(r); }
+  const c = new THREE.Mesh(rbox(.28, .35, 1.0, .1), P(cor)); c.position.set(0, .62, 0); const b = new THREE.Mesh(rbox(.25, .12, .5, .05), std('#1d1d22')); b.position.set(0, .84, -.12); const bau = new THREE.Mesh(rbox(.42, .42, .42, .06), P('#e4ab2e')); bau.position.set(0, 1.0, -.45); g.add(c, b, bau);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.position.set(x, y0, z); g.rotation.x = z > LAD0 ? Math.atan(LADK) : 0; S.add(g); }
+moto(-2.6, -2, '#c0392b'); moto(2.6, 21, '#2c6fb0'); moto(-2.6, 37, '#1d1d22');
+function bike(x, z) { const y0 = chaoY(z) + .14; for (const dz of [-.45, .45]) { const r = add(new THREE.TorusGeometry(.3, .025, 6, 24), std('#222'), x, y0 + .3, z + dz); r.rotation.y = Math.PI / 2; } add(box(.04, .04, .9), std('#c0392b'), x, y0 + .55, z).rotation.x = .2; }
+bike(4.9, -4); bike(-4.9, 26);
+for (const [x, z] of [[2.9, 12], [2.9, 12.6], [-2.9, 40]]) add(new THREE.ConeGeometry(.13, .45, 14), std('#e8602c'), x, chaoY(z) + .23, z);
+for (const [x, z] of [[5.0, 5.5], [-5.0, -2.5], [5.0, 30], [-5.0, 46]]) add(rbox(.45, .7, .45, .05), P('#e67e22'), x, chaoY(z) + .5, z);
+// fundo: céu com nuvens e morro com casinhas (dos dois lados da rua)
+{ const ceu = new THREE.Mesh(new THREE.SphereGeometry(140, 32, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, map: ctex(1024, 512, g => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#7fb2e0'); gr.addColorStop(.5, '#cfe2f0'); gr.addColorStop(.62, '#f6e7cc'); gr.addColorStop(1, '#f2dcb8'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
+    g.filter = 'blur(6px)'; for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${.4 + rnd() * .4})`; const x = rnd() * 1024, y = 120 + rnd() * 120; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(x + k * 18, y + Math.sin(k) * 6, 16 + rnd() * 14, 0, 7); g.fill(); } } }) })); S.add(ceu);
+  for (const [zc, n0] of [[-62, 0], [92, 1]]) for (let i = 0; i < 160; i++) { const xx = (rnd() - .5) * 70, hill = 9 - Math.abs(xx) * .18 + rnd() * 1.5; const bx = add(new THREE.BoxGeometry(1.4 + rnd(), 1 + rnd() * .8, 1.2), std(CORES[(i + n0) % 8], { roughness: 1 }), xx, chaoY(zc) + hill * rnd() - 2, zc + (rnd() - .5) * 6, false, false); bx.material.color.multiplyScalar(.85); } }
 // postes com fios
 for (let z = -34; z < 68; z += 9) for (const sx of [5.0, -5.0]) { const y0 = chaoY(z); add(new THREE.CylinderGeometry(.07, .09, 7, 8), std('#9a958c'), sx, y0 + 3.5, z); add(box(1.2, .08, .08), std('#7a766e'), sx - Math.sign(sx) * .4, y0 + 6.5, z); }
 { const mat = new THREE.LineBasicMaterial({ color: '#2b2b30' }); for (const sx of [4.6, -4.6]) for (const dy of [0, .25, .5]) { const pts = []; for (let z = -34; z < 68; z += .5) { const seg = ((z + 34) % 9) / 9; pts.push(new THREE.Vector3(sx, chaoY(Math.floor((z + 34) / 9) * 9 - 34) + 6.45 - dy - Math.sin(seg * Math.PI) * .35, z)); } S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat)); } }
@@ -177,6 +213,18 @@ function criaBoneco(mod) {
     some() { grupo.visible = ao.visible = false; } };
 }
 const rafa = criaBoneco(RAFA), jess = criaBoneco(JESS), taina = criaBoneco(TAINA);
+const PALETAS = [
+  { cabelo: 'bone', paleta: { pele: '#9b5f3a', peleSh: '#7c4626', peleLn: '#5a3018', cab: '#c0392b', cabLn: '#7a1d14', cam: '#2b2d33', camSh: '#1f2026', camLn: '#111', ber: '#4a5a7a' } },
+  { cabelo: 'coque', paleta: { pele: '#f0c09a', peleSh: '#d39c74', peleLn: '#9a6a48', cab: '#c9a35b', cabLn: '#8a6a30', cam: '#e05a7a', camSh: '#b8405e', camLn: '#7e2a40', ber: '#2f3340' } },
+  { cabelo: 'careca', paleta: { pele: '#6e4128', peleSh: '#55301b', peleLn: '#3a1f10', peleLt: '#8a5638', cam: '#f0ece2', camSh: '#cfc9bc', camLn: '#8e887c', ber: '#3e5a86' } },
+  { cabelo: 'liso', paleta: { pele: '#e6b089', peleSh: '#c78e66', peleLn: '#94603e', cab: '#3a2416', cam: '#4f7fd0', camSh: '#3c66ac', camLn: '#25427a', ber: '#6b4a30' } },
+  { cabelo: 'crespo', paleta: { pele: '#8a5433', peleSh: '#6c3e22', peleLn: '#4a2812', cam: '#e3b23c', camSh: '#c0912a', camLn: '#8a6620', ber: '#2b2d33' } },
+  { cabelo: 'curto', paleta: { pele: '#d9996a', peleSh: '#b8784c', peleLn: '#875030', cab: '#5a3a22', cam: '#3aa06b', camSh: '#2c7f54', camLn: '#1d5a3a', ber: '#3e5a86' } },
+];
+// figurantes na ladeira e na rua: [x, z, paleta, expressão]
+const FIG = [[4.4, 22, 0, 'susto'], [-4.3, 25, 1, 'susto'], [4.5, 30, 2, 'sorriso'], [-4.4, 33.5, 3, 'susto'], [4.3, 38, 4, 'susto'], [-4.2, 41, 5, 'sorriso'], [-4.4, 7.5, 2, 'neutro'], [4.6, 9.5, 1, 'neutro']];
+const figs = FIG.map(([x, z, p, e]) => { const b = criaBoneco(PESSOA); b.dados = { x, z, op: { ...PALETAS[p], expr: e, celular: z > 15, bracos: z > 15 ? [[10, 0], [26, 112]] : [[6, 0], [6, 0]], maos: [false, false], olhar: 0 } }; return b; });
+await Promise.all(figs.map(b => b.desenha(b.dados.op)));
 
 // posição da mão (coordenadas locais do boneco, em metros), mesma geometria do SVG
 function maoLocal(pose, lado) {
@@ -289,7 +337,7 @@ window.renderFrame = async (t) => {
   const ROT = []; const poses = {};
   let maosF = null, kF = 0, brasaP = null, kB = 0, faisc = null, fT0 = -9, anelK = -1, anelP = null;
   detector.visible = false; marca.visible = false; titulo.style.opacity = 0;
-  rafa.some(); jess.some(); taina.some();
+  rafa.some(); jess.some(); taina.some(); figs.forEach(f => f.some()); let rua = false, pov = 0;
   foraBus.offset.x = -t * .35;
 
   if (t < 2.95) {                                    // 1. macro no detector: o sinal sobe em "SENTIR"
@@ -302,26 +350,26 @@ window.renderFrame = async (t) => {
   } else if (t < 5.95) {                             // 2. Rafa sai pelo portão e caminha (câmera recuando na calçada)
     const k = lin(t, 2.95, 5.95), z = -.4 + 2.6 * k;
     poses.rafa = andar(t, 7.5, .8, { expr: pisca(t) ? 'dormindo' : 'neutro', olhar: -.2 }); rafa.poe(4.3, .14 + bob(t, 7.5, .8), z, cam);
-    cp = [4.0, 1.35, z + 2.9]; lk = [4.3, 1.15, z]; fov = 42; ap = .04; solEm(4, 0, z);
+    cp = [4.95, .42, z + 2.5]; lk = [4.3, 1.4, z]; fov = 44; ap = .04; rola = .05; solEm(4, 0, z); rua = true;
   } else if (t < 8.2) {                              // 3. do outro lado da rua: ela ergue o aparelho, que APITA
     const jx = -4.2, jz = 4, ergue = eOut(lin(t, 6.1, 6.7));
     poses.jess = { expr: t > 7.3 ? 'focado' : 'neutro', bracos: [[6, 0], [6 + 18 * ergue, 102 * ergue]], maos: [false, false], olhar: t > 7.3 ? .5 : 0 }; jess.poe(jx, .14, jz, cam);
     const m = maoLocal(poses.jess, 1); detector.visible = true; detector.position.set(jx + m.x + .02, .14 + m.y + .07, jz + .14); detector.rotation.set(-.1, .3, -.1);
     const alerta = t > 7.24; desenhaTela(t, alerta ? 1 : .2, alerta); detector.userData.led.material.color.set(alerta && (t * 7 % 1) < .5 ? '#ff3b2f' : '#3a1210');
-    cp = L3([-3.6, 1.45, 6.6], [-3.75, 1.5, 6.0], ease(lin(t, 5.95, 8.2))); lk = [-4.15, 1.3, jz]; fov = 40; ap = .08; solEm(-4, 0, 4);
+    cp = L3([-3.6, 1.45, 6.6], [-3.75, 1.5, 6.0], ease(lin(t, 5.95, 8.2))); lk = [-4.15, 1.3, jz]; fov = 40; ap = .08; solEm(-4, 0, 4); rua = true;
     if (alerta) ROT.push(['bip', 'bip! bip!', [jx + .55, 1.85, jz], lin(t, 7.24, 7.34)]);
   } else if (t < 10.95) {                            // 4. ela atravessa a rua (vindo na direção do Rafa)
     const k = lin(t, 8.2, 10.95), jx = -4.2 + 6.5 * ease(k), jz = 4 - 1.5 * k;
     poses.jess = andar(t, 6.5, .7, { expr: 'focado', bracos: [[8 + 10 * Math.sin(t * 6.5), -10], [24, 102]], olhar: .3 }); jess.poe(jx, (jx < -3 ? .14 : 0) + bob(t, 6.5, .7), jz, cam);
     const m = maoLocal(poses.jess, 1); detector.visible = true; detector.position.set(jx + m.x + .02, (jx < -3 ? .14 : 0) + m.y + .07, jz + .14); desenhaTela(t, 1, true);
     poses.rafa = { expr: 'neutro', olhar: -.8 }; rafa.poe(4.3, .14, 2.2, cam);
-    cp = [4.6, 1.5, 5.6]; lk = L3([-2.6, 1.1, 3.6], [1.2, 1.0, 2.6], ease(k)); fov = 34; ap = .04; foco = new THREE.Vector3(jx, 1.2, jz); solEm(1, 0, 3);
+    cp = L3([5.15, 4.3, 4.8], [5.05, 4.1, 4.4], ease(k)); lk = [jx * .55 + 1.4, .5, 2.9]; fov = 46; ap = .02; foco = new THREE.Vector3(jx, 1.0, jz); rua = true; solEm(1, 0, 3);
   } else if (t < 12.2) {                             // 5. "O Rafa correu": susto e arranca na direção da câmera
     const k = lin(t, 11.2, 12.2), z = 2.2 + 2.2 * eIn(k);
     poses.rafa = t < 11.2 ? { expr: 'susto', bracos: [[30, -20], [30, -20]], maos: [true, true], olhar: -.8 } : andar(t, 13, 1.2, { expr: 'medo', maos: [true, true], corpo: 6 });
     rafa.poe(4.3, .14 + (t > 11.2 ? bob(t, 13, 1) : 0), z, cam);
     poses.jess = andar(t, 6.5, .7, { expr: 'focado' }); jess.poe(1.8, 0, 2.6, cam);
-    cp = [4.0, 1.4, z + 2.6]; lk = [4.2, 1.2, z - 1]; fov = 42; ap = .04; shake = t < 11.3 ? .004 : 0; solEm(4, 0, z);
+    if (t < 11.2) { cp = [4.3, 1.5, z + 2.0]; lk = [4.3, 1.48, z]; fov = 40 - 14 * eOut(lin(t, 10.95, 11.08)); ap = .12; } else { cp = [4.0, 1.4, z + 2.6]; lk = [4.2, 1.2, z - 1]; fov = 42; ap = .04; } shake = t < 11.3 ? .004 : 0; solEm(4, 0, z); rua = true;
   } else if (t < 16.6) {                             // 6. corre e não sai do lugar: pés girando (close) e braços em moinho
     const z = 4.4;
     if (t < 14.2) {
@@ -331,22 +379,26 @@ window.renderFrame = async (t) => {
     } else {
       const w = t * 11; poses.rafa = { expr: 'medo', pernas: [[14 + 10 * Math.sin(w * 3), 20], [14 - 10 * Math.sin(w * 3), 20]], bracos: [[70 + 55 * Math.sin(w), -40 + 35 * Math.sin(w + 1.2)], [70 + 55 * Math.sin(w + Math.PI), -40 + 35 * Math.sin(w + 2.4)]], maos: [true, true], corpo: Math.sin(w * .7) * 6, olhar: -.6 };
       rafa.poe(4.3, .14, z, cam); poses.jess = andar(t, 6.5, .7, { expr: 'focado' }); jess.poe(2.6 + .4 * lin(t, 14.2, 16.6), 0, 3.2, cam);
-      cp = [4.1, 1.35, z + 2.6]; lk = [3.8, 1.2, z - 1]; fov = 44; ap = .03;
+      cp = [4.1, 1.35, z + 2.6]; lk = [3.8, 1.2, z - 1]; fov = 44; ap = .03; rola = .13;
     }
-    solEm(4, 0, z);
+    solEm(4, 0, z); rua = true;
   } else if (t < 18.35) {                            // 7. escorrega... e entende: "e usou isso"
     const z = 4.4 + 1.2 * eIn(lin(t, 16.7, 18.35)), deu = lin(t, 17.7, 18.3);
     poses.rafa = deu < .1 ? { expr: 'susto', pernas: [[30, 4], [-10, 0]], bracos: [[100, -10], [110, 10]], maos: [true, true], corpo: -12 + Math.sin(t * 20) * 4 } : { expr: 'convencido', pernas: [[20, 10], [16, 10]], bracos: [[80, -20], [80, -20]], maos: [true, true], corpo: -4 };
-    rafa.poe(4.3, .14, z, cam); cp = [4.2, 1.25, z + 2.4]; lk = [4.3, 1.1, z]; fov = 40; ap = .05; solEm(4, 0, z);
+    rafa.poe(4.3, .14, z, cam); cp = [4.2, 1.25, z + 2.4]; lk = [4.3, 1.1, z]; fov = 40; ap = .05; solEm(4, 0, z); rua = true;
     shake = deu > 0 && deu < .3 ? .003 : 0;
   } else if (t < 23.45) {                            // 8. surfando a ladeira inteira, câmera recuando na frente dele
     const k = lin(t, 18.35, 23.45), z = 5.6 + 42 * (k < .2 ? eIn(k / .2) * .1 : .1 + (k - .2) / .8 * .9);
     const y = chaoY(z) + .14;
     poses.rafa = { expr: k > .55 ? 'sorriso' : 'convencido', pernas: [[20, 12], [16, 12]], bracos: [[85 + 6 * Math.sin(t * 3), -15], [85 - 6 * Math.sin(t * 3), -15]], maos: [true, true], corpo: -4 + 5 * Math.sin(t * 2.2), inclina: 4 * Math.sin(t * 2.2) };
     rafa.poe(4.2 - 1.6 * Math.sin(k * Math.PI), y, z, cam); rafa.grupo.rotation.x = -Math.atan(LADK) * (z > LAD0 ? 1 : 0);
-    cp = [3.6 - 1.4 * Math.sin(k * Math.PI), y + 1.1 + .1 * k, z + 3.2]; lk = [4.2 - 1.6 * Math.sin(k * Math.PI), y + .7, z - 2]; fov = 48; ap = .02; solEm(3, y, z);
-    shake = .0025 + .002 * k; rastroPos = [rafa.grupo.position.x, y, z];
-    if (t > 21.56 && t < 23.0) ROT.push(['vel', 'mais rápido que qualquer um', [rafa.grupo.position.x, y + 2.15, z], 1]);
+    const rx = 4.2 - 1.6 * Math.sin(k * Math.PI);
+    if (t < 20.05) { cp = [.6, y + 6.2, z + 8.0]; lk = [rx, y + .5, z]; fov = 40; ap = .01; rola = -.04; }                       // drone
+    else if (t < 21.5) { cp = [rx + 1.9, y + .32, z + 2.4]; lk = [rx, y + 1.0, z - .5]; fov = 50; ap = .03; rola = -.09; }            // rente ao chão
+    else { pov = 1; const ox = -3.4, oz = 40.5, oy = chaoY(oz) + 1.62; cp = [ox, oy, oz]; lk = [rx, y + .9, z]; fov = 36; ap = .02; rola = .03 * Math.sin(t * 7); }   // tela do celular de quem filma
+    ap = ap; solEm(3, y, z); rua = true;
+    shake = .0025 + .002 * k + (pov ? .002 : 0);
+    if (t > 21.56 && t < 23.0 && !pov) ROT.push(['vel', 'mais rápido que qualquer um', [rx, y + 2.15, z], 1]);
   } else if (t < 26.0) {                             // 9. GRUDA o pé no chão: faíscas, fumaça, tranco
     const zf = 47.6, y = chaoY(zf) + .14, freia = t > 24.48;
     if (t < 24.9) {                                   // close no pé batendo no asfalto
@@ -358,15 +410,15 @@ window.renderFrame = async (t) => {
     } else {                                          // o corpo é jogado pra frente e volta
       const k = t - 24.9; poses.rafa = { expr: 'dor', pernas: [[20, 0], [16, 0]], bracos: [[120 - 40 * eOut(lin(t, 24.9, 25.5)), 10], [120 - 40 * eOut(lin(t, 24.9, 25.5)), 10]], maos: [true, true], corpo: 22 * Math.exp(-k * 4) * Math.cos(k * 9), inclina: 8 * Math.exp(-k * 4) };
       rafa.poe(2.6, y, zf, cam); rafa.grupo.rotation.x = -Math.atan(LADK);
-      cp = [2.9, y + 1.25, zf + 2.6]; lk = [2.6, y + .95, zf]; fov = 42; ap = .04; maosF = [[2.75, y + .08, zf + .1], [2.45, y + .08, zf + .1]]; kF = .8; faisc = [2.75, y - .09, zf + .05]; fT0 = 24.48;
+      cp = [3.1, y + .45, zf + 2.3]; lk = [2.6, y + 1.15, zf]; fov = 46; ap = .04; rola = .06; maosF = [[2.75, y + .08, zf + .1], [2.45, y + .08, zf + .1]]; kF = .8; faisc = [2.75, y - .09, zf + .05]; fT0 = 24.48;
     }
-    solEm(2.6, y, zf);
+    solEm(2.6, y, zf); rua = true;
   } else if (t < 28.2) {                             // 10. as mãos e os pés queimaram
     const zf = 47.6, y = chaoY(zf) + .14, x = 2.6;
     poses.rafa = { expr: 'dor', bracos: [[25, 115], [25, 115]], maos: [true, true], inclina: Math.sin(t * 13) * 2 }; rafa.poe(x, y, zf, cam); rafa.grupo.rotation.x = -Math.atan(LADK);
     const mE = maoLocal(poses.rafa, -1), mD = maoLocal(poses.rafa, 1);
     maosF = [[x + mE.x, y + mE.y, zf + .05], [x + mD.x, y + mD.y, zf + .05], [x - .07, y + .05, zf + .1], [x + .07, y + .05, zf + .1]]; kF = 1; brasaP = maosF; kB = lin(t, 26.2, 26.6);
-    cp = L3([x, y + 1.25, zf + 2.3], [x, y + 1.2, zf + 1.95], ease(lin(t, 26, 28.2))); lk = [x, y + 1.05, zf]; fov = 46; ap = .1; solEm(x, y, zf);
+    cp = L3([x, y + 1.25, zf + 2.3], [x, y + 1.2, zf + 1.95], ease(lin(t, 26, 28.2))); lk = [x, y + 1.05, zf]; fov = 46; ap = .1; solEm(x, y, zf); rua = true;
   } else if (t < 33.15) {                            // 11. CIÊNCIA: atrito vira calor (visão térmica das mãos esfregando)
     cena = SC; const esf = Math.sin((t - 28.2) * 14) * .22, calor = lin(t, 29.0, 32.6);
     maoA.position.set(-.32, esf, 0); maoB.position.set(.32, -esf, .01);
@@ -411,6 +463,8 @@ window.renderFrame = async (t) => {
     cp = [OX - .9, 1.02, .2]; lk = [OX - .95, .98, -1.2]; fov = 34; ap = .16; titulo.style.opacity = lin(t, 50.8, 51.3); solEm(OX, 0, 0);
   }
 
+  if (rua) for (const f of figs) f.poe(f.dados.x, chaoY(f.dados.z) + .14, f.dados.z, cam);
+  const cel = document.getElementById('cel'); cel.style.opacity = pov; if (pov) document.getElementById('rec').textContent = '● REC  00:0' + Math.floor(3 + (t - 21.5) * 2);
   // desenha os bonecos visíveis
   if (poses.rafa) await rafa.desenha(poses.rafa); if (poses.jess) await jess.desenha(poses.jess); if (poses.taina) await taina.desenha(poses.taina);
   if (detector.visible) detector.lookAt(cp[0], detector.position.y, cp[2]);
@@ -420,6 +474,7 @@ window.renderFrame = async (t) => {
   cam.fov = fov; cam.updateProjectionMatrix(); cam.up.set(0, 1, 0);
   const hh = [Math.sin(t * 1.3) * .006 + Math.sin(t * 2.9) * .003, Math.sin(t * 1.7 + 1) * .005, 0];
   cam.position.set(cp[0] + hh[0] + Math.sin(t * 91) * shake, cp[1] + hh[1] + Math.cos(t * 77) * shake, cp[2]); cam.lookAt(lk[0] + hh[0] * 1.5, lk[1] + hh[1] * 1.5, lk[2]); if (rola) cam.rotateZ(rola);
+  for (const f of figs) if (f.grupo.visible) f.grupo.rotation.y = Math.atan2(cam.position.x - f.grupo.position.x, cam.position.z - f.grupo.position.z) * .7;
   for (const b of [rafa, jess, taina]) if (b.grupo.visible && b !== jess || (b === jess && b.grupo.visible && !(t >= 42.7 && t < 45.2))) { b.grupo.rotation.y = Math.atan2(cam.position.x - b.grupo.position.x, cam.position.z - b.grupo.position.z) * .7; }
   if (t >= 37.45 && t < 40.3) rafa.grupo.rotation.y = 0;
   const alvoF = foco || (cena === S ? new THREE.Vector3(...lk) : new THREE.Vector3(0, 0, 0));
