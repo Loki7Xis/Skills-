@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:RC;font-weight:700;src:url(roboto-condensed-latin-700-normal.woff2);}
+@font-face{font-family:RC;font-weight:800;src:url(roboto-condensed-latin-800-normal.woff2);}
+html,body{margin:0;background:#000;overflow:hidden}
+svg{display:block}
+</style></head>
+<body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 540 960" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <radialGradient id="skinG" cx=".38" cy=".35" r=".8">
+    <stop offset="0" stop-color="#ffd896"/><stop offset=".6" stop-color="#fcc27f"/><stop offset="1" stop-color="#f2a564"/>
+  </radialGradient>
+  <linearGradient id="armG" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#ffc884"/><stop offset="1" stop-color="#f0a264"/>
+  </linearGradient>
+  <linearGradient id="shirtG" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#6c8459"/><stop offset=".55" stop-color="#5f7650"/><stop offset="1" stop-color="#4b5e3f"/>
+  </linearGradient>
+  <linearGradient id="hairG" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#8d6243"/><stop offset="1" stop-color="#5c3b27"/>
+  </linearGradient>
+  <linearGradient id="shortG" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#2b3258"/><stop offset="1" stop-color="#1c2140"/>
+  </linearGradient>
+  <radialGradient id="galo" cx=".35" cy=".3" r=".75">
+    <stop offset="0" stop-color="#ffb3a6"/><stop offset=".35" stop-color="#f2554a"/><stop offset="1" stop-color="#a81c16"/>
+  </radialGradient>
+  <pattern id="fabric" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="4" stroke="#000" stroke-opacity=".10" stroke-width="1.4"/>
+  </pattern>
+  <pattern id="fabric2" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+    <line x1="0" y1="0" x2="0" y2="4" stroke="#fff" stroke-opacity=".06" stroke-width="1.2"/>
+  </pattern>
+  <radialGradient id="bok" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#f4ffc0" stop-opacity=".75"/><stop offset=".7" stop-color="#e8f7a8" stop-opacity=".35"/><stop offset="1" stop-color="#e8f7a8" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="shaft" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff6d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="bloom" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#fff3cf" stop-opacity=".8"/><stop offset="1" stop-color="#fff3cf" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="vig" cx=".5" cy=".45" r=".78">
+    <stop offset=".5" stop-color="#0b0d18" stop-opacity="0"/><stop offset="1" stop-color="#0b0d18" stop-opacity=".62"/>
+  </radialGradient>
+  <linearGradient id="grade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffd9a0" stop-opacity=".16"/><stop offset="1" stop-color="#3a3f6a" stop-opacity=".14"/>
+  </linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#7f8894"/><stop offset=".35" stop-color="#e9edf1"/><stop offset=".6" stop-color="#c3c9d0"/><stop offset="1" stop-color="#6f7884"/>
+  </linearGradient>
+  <linearGradient id="blueBand" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#2c4f9c"/><stop offset=".4" stop-color="#4f7fd0"/><stop offset="1" stop-color="#22417f"/>
+  </linearGradient>
+  <filter id="dof" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="dof2" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
+  <filter id="soft"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="capShadow" x="-20%" y="-50%" width="140%" height="200%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#000" flood-opacity=".9"/>
+  </filter>
+  <filter id="grain"><feTurbulence id="turb" type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="1"/>
+    <feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .11 0"/></filter>
+  <filter id="waterGlow"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<g id="root"></g>
+</svg>
+<script>
+const root=document.getElementById('root');
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lin=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c=1.8;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+// deterministic pseudo-random
+function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+
+/* ---------- GYM BACKGROUND (drawn sharp, blurred by DOF filter) ---------- */
+function gym(o){
+  // o.signY : y of the sign band; o.scale for close vs medium
+  const sy=o.signY;
+  let g='';
+  g+=`<rect x="-60" y="-60" width="660" height="1080" fill="#ece3d1"/>`;
+  // window frames with trees and outside houses
+  for(const [wx,ww] of o.windows){
+    const wy=sy-330, wh=250;
+    g+=`<rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="#cfe1ea"/>`;
+    g+=`<rect x="${wx}" y="${wy+150}" width="${ww}" height="100" fill="#f1ede4"/>`;
+    g+=`<polygon points="${wx},${wy+170} ${wx+ww*.25},${wy+130} ${wx+ww*.5},${wy+170}" fill="#c4614a"/>`;
+    g+=`<rect x="${wx+ww*.55}" y="${wy+120}" width="${ww*.4}" height="100" fill="#f7f4ee"/>`;
+    g+=`<rect x="${wx+ww*.6}" y="${wy+140}" width="${ww*.3}" height="55" fill="#9fb3c8"/>`;
+    for(let k=0;k<8;k++)g+=`<line x1="${wx+ww*.56+k*ww*.05}" y1="${wy+200}" x2="${wx+ww*.56+k*ww*.05}" y2="${wy+225}" stroke="#555" stroke-width="2"/>`;
+    g+=`<ellipse cx="${wx+ww*.3}" cy="${wy+50}" rx="${ww*.55}" ry="85" fill="#5f9a46"/>`;
+    g+=`<ellipse cx="${wx+ww*.8}" cy="${wy+30}" rx="${ww*.45}" ry="70" fill="#78b356"/>`;
+    g+=`<rect x="${wx+ww*.32}" y="${wy+100}" width="16" height="150" fill="#6e4a31"/>`;
+    g+=`<rect x="${wx-8}" y="${wy-8}" width="${ww+16}" height="${wh+16}" fill="none" stroke="#f6f2e8" stroke-width="14"/>`;
+    g+=`<line x1="${wx+ww/2}" y1="${wy}" x2="${wx+ww/2}" y2="${wy+wh}" stroke="#f6f2e8" stroke-width="8"/>`;
+  }
+  // sign band
+  g+=`<rect x="-60" y="${sy-40}" width="660" height="${o.signH+40}" fill="#f5efe1"/>`;
+  g+=`<text x="${o.signX}" y="${sy+o.signH-22}" font-family="RC" font-weight="800" font-size="${o.signH*.95}" fill="#e5b42c" stroke="#2f3866" stroke-width="${o.signH*.07}" paint-order="stroke" letter-spacing="1">ACADEMIA</text>`;
+  const sx=o.signX+o.signH*3.95;
+  for(let i=0;i<3;i++){const x=sx+i*o.signH*.22;g+=`<polygon points="${x},${sy+o.signH-18} ${x+o.signH*.11},${sy+o.signH-18} ${x+o.signH*.45},${sy} ${x+o.signH*.34},${sy}" fill="${['#e5b42c','#ec7a2d','#d63d2f'][i]}"/>`;}
+  // treino do dia board
+  if(o.board) g+=`<rect x="${o.board[0]}" y="${o.board[1]}" width="${o.board[2]}" height="${o.board[2]*.75}" fill="#fff" stroke="#c9c9c9" stroke-width="3"/><text x="${o.board[0]+10}" y="${o.board[1]+28}" font-family="RC" font-weight="800" font-size="${o.board[2]*.11}" fill="#c0392b">TREINO DO DIA</text>`;
+  // clock
+  if(o.clock) g+=`<circle cx="${o.clock[0]}" cy="${o.clock[1]}" r="${o.clock[2]}" fill="#fff" stroke="#3a3a3a" stroke-width="4"/><line x1="${o.clock[0]}" y1="${o.clock[1]}" x2="${o.clock[0]}" y2="${o.clock[1]-o.clock[2]*.6}" stroke="#333" stroke-width="3"/><line x1="${o.clock[0]}" y1="${o.clock[1]}" x2="${o.clock[0]+o.clock[2]*.5}" y2="${o.clock[1]+o.clock[2]*.2}" stroke="#333" stroke-width="3"/>`;
+  // yellow stripe + navy wainscot
+  const ny=sy+o.signH+18;
+  g+=`<rect x="-60" y="${ny-10}" width="660" height="10" fill="#e5b42c"/>`;
+  g+=`<rect x="-60" y="${ny}" width="660" height="${o.floorY-ny}" fill="#353d5e"/>`;
+  g+=`<rect x="-60" y="${ny}" width="660" height="40" fill="#3d466b"/>`;
+  // floor
+  g+=`<rect x="-60" y="${o.floorY}" width="660" height="${1020-o.floorY}" fill="#3e4351"/>`;
+  for(let i=0;i<9;i++){const y=o.floorY+Math.pow(i,1.7)*9;g+=`<line x1="-60" y1="${y}" x2="600" y2="${y}" stroke="#343843" stroke-width="2.5"/>`;}
+  for(let i=-8;i<=8;i++)g+=`<line x1="${270+i*50}" y1="${o.floorY}" x2="${270+i*190}" y2="1020" stroke="#343843" stroke-width="2.5"/>`;
+  if(o.props){
+    g+=`<circle cx="70" cy="${o.floorY+30}" r="22" fill="#b6362f"/><circle cx="63" cy="${o.floorY+22}" r="7" fill="#d86a60"/>`;
+    g+=`<rect x="40" y="${o.floorY-60}" width="170" height="18" rx="4" fill="#222634"/>`;
+  }
+  return g;
+}
+
+/* ---------- LIGHT & ATMOSPHERE ---------- */
+function light(t,a=1){
+  let g='';
+  g+=`<g style="mix-blend-mode:screen" opacity="${a}">`;
+  g+=`<polygon points="-40,-40 120,-40 470,960 180,960" fill="url(#shaft)" opacity=".55"/>`;
+  g+=`<polygon points="150,-40 230,-40 560,720 420,760" fill="url(#shaft)" opacity=".35"/>`;
+  g+=`<ellipse cx="40" cy="120" rx="260" ry="240" fill="url(#bloom)" opacity=".6"/>`;
+  g+=`</g>`;
+  return g;
+}
+function bokeh(t,list){
+  return list.map(([x,y,r],i)=>`<circle cx="${x+Math.sin(t*.6+i)*3}" cy="${y}" r="${r}" fill="url(#bok)" style="mix-blend-mode:screen"/>`).join('');
+}
+function dust(t,n=26){
+  let g='';
+  for(let i=0;i<n;i++){
+    const x=(rnd(i)*560+t*(8+rnd(i+9)*10))%560-10, y=(rnd(i+3)*960+t*(14+rnd(i+5)*12))%960;
+    const dark=rnd(i+7)<.55, r=dark?1.6+rnd(i+11)*1.4:2+rnd(i+13)*3;
+    g+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${dark?'#1d1d26':'#fffbe6'}" opacity="${dark?.75:.55}"/>`;
+  }
+  return g;
+}
+function grade(t,frame){
+  document.getElementById('turb').setAttribute('seed',String(frame%97+1));
+  let g='';
+  g+=`<rect width="540" height="960" fill="url(#grade)" style="mix-blend-mode:soft-light"/>`;
+  g+=`<rect width="540" height="960" fill="#2a2d45" opacity=".07" style="mix-blend-mode:screen"/>`;
+  g+=`<rect width="540" height="960" fill="url(#vig)"/>`;
+  g+=`<rect width="540" height="960" filter="url(#grain)"/>`;
+  return g;
+}
+
+/* ---------- IGOR (origin = head center, R=100 units) ---------- */
+function igor(o){
+  const W=o.water;
+  const skin=W?'#9fd2ff':'url(#skinG)', arm=W?'#8cc6fb':'url(#armG)', rim=W?'#d8f0ff':'#ffe2ad';
+  const shirt=W?'#79b4f2':'url(#shirtG)', shorts=W?'#4a8be6':'url(#shortG)', hair=W?'#5d97e0':'url(#hairG)';
+  const ink='#2a1c14';
+  let g=`<g opacity="${W?.9:1}">`;
+  if(o.glow) g+=`<ellipse cx="0" cy="300" rx="230" ry="520" fill="#62b6ff" opacity="${o.glow}" filter="url(#waterGlow)"/>`;
+  const full=o.full;
+  if(full){
+    const ls=o.legSwing||0;
+    for(const [lx,s] of [[-46,1],[46,-1]]){
+      g+=`<g transform="rotate(${ls*s},${lx},520)">`;
+      g+=`<rect x="${lx-20}" y="500" width="40" height="300" rx="16" fill="${arm}" stroke="${rim}" stroke-width="4"/>`;
+      g+=`<path d="M${lx-30} 805 Q${lx-30} 775 ${lx} 775 Q${lx+34} 775 ${lx+38} 805 Z" fill="${W?'#cde8ff':'#ecedf0'}" stroke="#b9bcc4" stroke-width="3"/>`;
+      g+=`</g>`;
+    }
+    g+=`<path d="M-102 360 L102 360 L108 540 L10 540 L0 470 L-10 540 L-108 540 Z" fill="${shorts}"/>`;
+  }
+  // arms (behind torso), pivot at shoulder
+  for(const [sx,s,ang] of [[-112,1,o.armL??6],[112,-1,o.armR??-6]]){
+    g+=`<g transform="rotate(${ang},${sx},175)">`;
+    g+=`<rect x="${sx-17}" y="170" width="34" height="300" rx="17" fill="${arm}" stroke="${rim}" stroke-width="4"/>`;
+    g+=`<ellipse cx="${sx}" cy="478" rx="22" ry="26" fill="${arm}" stroke="${rim}" stroke-width="4"/>`;
+    if(o.bottle&&s<0){
+      g+=`<g transform="translate(${sx},430)"><rect x="-22" y="-110" width="44" height="105" rx="12" fill="#d7ecff" opacity=".8" stroke="#eef7ff" stroke-width="3"/>`;
+      g+=`<rect x="-20" y="-70" width="40" height="62" rx="8" fill="#4d8fe8" opacity=".85"/><rect x="-12" y="-128" width="24" height="20" rx="3" fill="#2f6fcf"/><rect x="-16" y="-92" width="32" height="12" fill="#ffffff" opacity=".5"/></g>`;
+      g+=`<ellipse cx="${sx}" cy="425" rx="25" ry="20" fill="${arm}" stroke="${rim}" stroke-width="4"/>`;
+    }
+    g+=`</g>`;
+  }
+  // torso
+  g+=`<path d="M-108 140 Q0 118 108 140 L104 380 Q0 392 -104 380 Z" fill="${shirt}"/>`;
+  if(!W) g+=`<path d="M-108 140 Q0 118 108 140 L104 380 Q0 392 -104 380 Z" fill="url(#fabric)"/><path d="M-108 140 Q0 118 108 140 L104 380 Q0 392 -104 380 Z" fill="url(#fabric2)"/>`;
+  // puffy shoulders
+  for(const s of [-1,1]){
+    g+=`<ellipse cx="${s*104}" cy="182" rx="56" ry="64" fill="${shirt}"/>`;
+    if(!W) g+=`<ellipse cx="${s*104}" cy="182" rx="56" ry="64" fill="url(#fabric)"/>`;
+    g+=`<path d="M${s*62} 136 Q${s*78} 190 ${s*66} 240" stroke="${W?'#5d9be0':'#3f5134'}" stroke-width="3" fill="none" opacity=".7"/>`;
+  }
+  // collar
+  g+=`<path d="M-40 128 Q0 160 40 128" stroke="${W?'#5d9be0':'#465a39'}" stroke-width="7" fill="none"/>`;
+  if(!W) g+=`<text x="0" y="245" font-family="RC" font-weight="700" font-size="38" fill="#ebe4cf" text-anchor="middle" opacity=".95">@rmhkaiser</text>`;
+  // neck
+  g+=`<path d="M-26 70 L26 70 L28 132 Q0 146 -28 132 Z" fill="${W?'#7fbaf5':'#e9a066'}"/>`;
+  // ears
+  for(const s of [-1,1]) g+=`<circle cx="${s*97}" cy="14" r="19" fill="${skin}" stroke="${rim}" stroke-width="4"/>`;
+  // head
+  g+=`<circle cx="0" cy="0" r="100" fill="${skin}" stroke="${rim}" stroke-width="5"/>`;
+  // hair mass: lumpy cap
+  let hp='M-101 8 ';
+  const bumps=[[-104,-28],[-96,-62],[-74,-92],[-44,-110],[-10,-118],[24,-115],[56,-102],[82,-80],[99,-48],[103,-10]];
+  for(let i=0;i<bumps.length;i++){const [x,y]=bumps[i];hp+=`Q${x*1.12} ${y*1.12-8} ${x} ${y} `;}
+  // fringe (wavy) back across forehead
+  hp+='Q96 -30 80 -38 Q66 -26 50 -44 Q34 -32 18 -50 Q2 -38 -16 -52 Q-34 -38 -50 -50 Q-66 -36 -80 -42 Q-92 -20 -101 8 Z';
+  g+=`<path d="${hp}" fill="${hair}" stroke="${W?'#cfe9ff':'#3e2617'}" stroke-width="${W?2:2.5}" stroke-opacity=".55"/>`;
+  if(!W){
+    const hl=[[-62,-84,22],[-10,-104,26],[44,-94,22],[-30,-66,14]];
+    for(const [x,y,r] of hl) g+=`<path d="M${x-r} ${y+4} Q${x} ${y-r*.8} ${x+r} ${y+2}" stroke="#b08465" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".85"/>`;
+    for(const [x,y,r] of []) g+=`<path d="M${x-r*.6} ${y+14} Q${x} ${y+2} ${x+r*.6} ${y+12}" stroke="#4a2f1f" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>`;
+  }
+  // galo
+  const gs=o.galo||1;
+  g+=`<ellipse cx="-12" cy="-58" rx="${15*gs}" ry="${13*gs}" fill="${W?'#ff7b6e':'url(#galo)'}"/><ellipse cx="${-17-gs*2}" cy="${-63-gs*2}" rx="${4*gs}" ry="${3*gs}" fill="#fff" opacity=".75"/>`;
+  // face
+  const e=o.eyes||'dot', faceInk=W?'#1d3e6e':ink;
+  if(e==='big'){
+    for(const s of [-1,1]){g+=`<circle cx="${s*30}" cy="2" r="22" fill="#fff" stroke="${faceInk}" stroke-width="4.5"/><circle cx="${s*30+2}" cy="5" r="8.5" fill="${faceInk}"/><circle cx="${s*30+5}" cy="1" r="2.6" fill="#fff"/>`;
+      g+=`<path d="M${s*14} -34 Q${s*30} -44 ${s*46} -34" stroke="${faceInk}" stroke-width="8" fill="none" stroke-linecap="round"/>`;}
+    g+=`<ellipse cx="0" cy="56" rx="16" ry="22" fill="#6b1f2c"/><ellipse cx="0" cy="66" rx="10" ry="8" fill="#e3758a"/>`;
+  } else {
+    // brows
+    const ang=o.brow==='angry';
+    g+=`<path d="M-48 ${ang?-30:-26} L-16 ${ang?-20:-28}" stroke="${faceInk}" stroke-width="9" stroke-linecap="round"/>`;
+    g+=`<path d="M16 ${ang?-20:-28} L48 ${ang?-30:-26}" stroke="${faceInk}" stroke-width="9" stroke-linecap="round"/>`;
+    g+=`<ellipse cx="-30" cy="0" rx="7.5" ry="10" fill="${faceInk}"/>`;
+    if(e==='wink') g+=`<path d="M18 2 Q30 -9 42 2" stroke="${faceInk}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    else g+=`<ellipse cx="30" cy="0" rx="7.5" ry="10" fill="${faceInk}"/>`;
+    if(o.mouth==='o') g+=`<ellipse cx="2" cy="56" rx="9" ry="11" fill="#6b1f2c"/>`;
+    else g+=`<path d="M-14 52 Q4 66 22 48" stroke="${faceInk}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+  }
+  g+=`<path d="M-4 22 Q4 34 -6 36" stroke="${W?'#4f86c9':'#c97b45'}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  g+=`</g>`;
+  return g;
+}
+
+/* ---------- CAPTIONS ---------- */
+function cap(words,y,k){
+  const txt=words.map(([w,gd])=>`<tspan fill="${gd?'#f7b52c':'#ffffff'}">${w}</tspan>`).join(' ');
+  return `<g transform="translate(270,${y}) scale(${.82+.18*k}) translate(-270,${-y})" opacity="${cl(k*1.4)}" filter="url(#capShadow)"><text x="270" y="${y}" font-family="RC" font-weight="700" font-size="40" text-anchor="middle" stroke="#111" stroke-width="2.2" paint-order="stroke">${txt}</text></g>`;
+}
+function capAt(t,list,y){for(const [a,b,w] of list) if(t>=a&&t<b) return cap(w,y,back(lin(t,a,a+.14)));return '';}
+function tag(txt,x,y,k){return k<=0?'':`<g transform="translate(${x},${y}) scale(${k})"><text x="0" y="0" font-family="RC" font-weight="800" font-size="34" fill="#f5c437" stroke="#1a1a1a" stroke-width="6" paint-order="stroke" text-anchor="middle">${txt}</text></g>`;}
+
+/* ---------- SHOTS ---------- */
+function shotA(t,frame){ // 0 - 2.6 close-up wink
+  const push=1+.05*eio(lin(t,0,2.6)), dx=-6*t;
+  let g='';
+  g=g+`<g filter="url(#dof)" transform="translate(${270+dx},480) scale(${push*1.08}) translate(-270,-480)">`+gym({signY:360,signH:120,signX:-40,windows:[[-60,230],[230,260]],floorY:820,clock:[505,330,26]})+`</g>`;
+  g+=bokeh(t,[[60,90,34],[180,40,26],[340,70,40],[470,140,30],[110,210,22]]);
+  g+=light(t,.8);
+  const wink=t>1.35&&t<2.1, by=Math.sin(t*2.2)*3;
+  g+=`<g transform="translate(${280+dx*.3},${470+by}) scale(${1.25*push}) rotate(${-2+Math.sin(t*1.6)*1.2})">`+igor({armR:-6,eyes:wink?'wink':'dot',mouth:'smile'})+`</g>`;
+  g+=dust(t);
+  g+=capAt(t,[[.12,1.05,[['LEMBRA',0],['QUE',0]]],[1.05,2.6,[['ÍMÃ',1],['SÓ',0],['PUXA?',1]]]],690);
+  return g;
+}
+function shotC(t,frame){ // 5.6 - 8.6 float
+  const lt=t-5.6;
+  const xray=lt>.05&&lt<1.0;
+  const lift=eio(lin(lt,1.0,2.3))*170+(lt>2.3?Math.sin((lt-2.3)*8)*4:0);
+  const bump=lt>=2.45; const kb=lin(lt,2.45,2.85); const sh=bump?Math.sin(lt*80)*9*(1-kb):0;
+  let g=`<g transform="translate(${sh},${sh*.4})">`;
+  g+=`<g filter="url(#dof)">`+gym({signY:250,signH:92,signX:-10,windows:[[-40,200],[200,190],[420,200]],floorY:640,clock:[500,212,20],board:[420,420,110],props:true})+`</g>`;
+  g+=bokeh(t,[[70,40,26],[250,20,30],[460,60,24]]);
+  // giant magnet coming down
+  const my=-60+eo(lin(lt,.6,1.2))*250;
+  g+=`<g><rect x="150" y="${my-260}" width="240" height="260" fill="url(#metal)"/>`;
+  g+=`<rect x="150" y="${my-150}" width="240" height="60" fill="url(#blueBand)"/>`;
+  g+=`<ellipse cx="270" cy="${my}" rx="120" ry="16" fill="#b5bcc5"/><ellipse cx="270" cy="${my}" rx="70" ry="9" fill="#3a3f4a"/>`;
+  g+=`<polygon points="258,${my-135} 282,${my-135} 270,${my-112}" fill="#f2c230" stroke="#222" stroke-width="2"/></g>`;
+  g+=tag('16 T',270,my-40,back(lin(lt,1.0,1.2)));
+  if(lt>1.0){const a=.55*lin(lt,1.0,1.3);for(let i=-3;i<=3;i++)g+=`<path d="M${270+i*28} ${my+8} Q${270+i*60} ${my+150} ${270+i*90} ${my+300}" stroke="#cfeaff" stroke-width="3" fill="none" stroke-dasharray="8 10" stroke-dashoffset="${-lt*70}" opacity="${a}"/>`;}
+  g+=light(t,.6);
+  // floor shadow
+  g+=`<ellipse cx="270" cy="890" rx="${95-lift*.2}" ry="15" fill="#000" opacity="${.38-lift*.0013}" filter="url(#dof2)"/>`;
+  const rot=lt>1.2?Math.sin(lt*3.2)*5:0;
+  const scl=.64;
+  g+=`<g transform="translate(270,${890-805*scl-lift}) scale(${scl}) rotate(${rot})">`+igor({full:true,water:xray,glow:xray?.55:(lt>1.0?.28:0),eyes:lt>1.0?'big':'dot',mouth:'o',armL:lt>1.0?48:6,armR:lt>1.0?-48:-6,legSwing:lt>1.2?Math.sin(lt*9)*12:0,galo:bump?1+.9*back(kb):1})+`</g>`;
+  if(xray) g+=tag('água',410,430,back(lin(lt,.15,.35)));
+  if(bump){const k=back(lin(lt,2.45,2.62));
+    g+=`<g transform="translate(410,300) rotate(-12) scale(${k})"><text x="0" y="0" font-family="RC" font-weight="800" font-size="86" fill="#f7b52c" stroke="#1a1a1a" stroke-width="9" paint-order="stroke" text-anchor="middle">TOC!</text></g>`;
+    const hy=890-805*scl-lift-60;
+    for(let i=0;i<5;i++){const an=i*1.2566+lt*5;g+=`<text x="${270+Math.cos(an)*70}" y="${hy-30+Math.sin(an)*16}" font-size="24" fill="#ffe14d" stroke="#6b5200" stroke-width="1" text-anchor="middle">★</text>`;}}
+  g+=dust(t);
+  g+=`</g>`;
+  g+=capAt(t,[[5.62,6.5,[['E',0],['O',0],['IGOR',1]]],[6.5,7.5,[['É',0],['QUASE',0],['TODO',0],['ÁGUA.',1]]],[7.5,8.05,[['ENTÃO...',0]]]],770);
+  return g;
+}
+function shotEnd(t,frame){ // 8.6 - 10
+  const lt=t-8.6;
+  let g=`<g filter="url(#dof)" transform="translate(270,480) scale(1.08) translate(-270,-480)">`+gym({signY:360,signH:120,signX:-40,windows:[[-60,230],[230,260]],floorY:820,clock:[505,330,26]})+`</g>`;
+  g+=bokeh(t,[[60,90,34],[340,70,40],[470,140,30]]);
+  g+=light(t,.8);
+  g+=`<g transform="translate(275,${470}) scale(1.25) rotate(3)">`+igor({eyes:'wink',mouth:'smile',galo:1.9,armR:-10})+`</g>`;
+  g+=dust(t);
+  g+=`<rect width="540" height="960" fill="#05060c" opacity="${.5*eo(lin(lt,0,.3))}"/>`;
+  const k1=back(lin(lt,.05,.3)),k2=back(lin(lt,.25,.5));
+  g+=`<g transform="translate(270,200) scale(${k1})" filter="url(#capShadow)"><text font-family="RC" font-weight="800" font-size="112" fill="#f7b52c" stroke="#111" stroke-width="7" paint-order="stroke" text-anchor="middle">PARTE 2</text></g>`;
+  g+=`<g transform="translate(270,262) scale(${k2})" filter="url(#capShadow)"><text font-family="RC" font-weight="700" font-size="50" fill="#fff" stroke="#111" stroke-width="5" paint-order="stroke" text-anchor="middle">EM BREVE</text></g>`;
+  return g;
+}
+
+window.render=function(t,frame){
+  let g;
+  if(t<2.6) g=shotA(t,frame);
+  else if(t<8.6) g=shotC(t,frame);
+  else g=shotEnd(t,frame);
+  g+=grade(t,frame);
+  const fade=Math.max(1-lin(t,0,.2),lin(t,9.72,10));
+  g+=`<rect width="540" height="960" fill="#000" opacity="${fade}"/>`;
+  root.innerHTML=g;
+};
+</script>
+</body></html>
