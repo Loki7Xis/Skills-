@@ -17,7 +17,7 @@ export function vista(o) {
   return {
     t, d,
     ombroX: sd => fx(sd, 94), quadrilX: sd => fx(sd, 44),
-    sg: sd => t === 'lado' ? d : t === 'costas' ? -sd : sd,   // sinal da direção dos membros
+    sg: sd => t === 'lado' || (t === 'tq' && o.passo) ? d : t === 'costas' ? -sd : sd,   // sinal da direção dos membros
     longe: sd => (t === 'tq' || t === 'lado') && sd === d,
     troncoT: t === 'tq' ? `translate(${d * 6} 0) scale(.84 1)` : t === 'lado' ? 'scale(.74 1)' : '',
     frontal: t === 'frente' || t === 'tq', sentado: !!o.sentado,

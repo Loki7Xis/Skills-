@@ -453,11 +453,12 @@ const lin = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 const L3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 const PISCA = [3.6, 9.9, 15.1, 27.4, 38.9, 44.0, 47.6];
 const pisca = t => PISCA.some(p => t > p && t < p + .11);
-// caminhada/corrida vista de frente: joelho alterna, braços balançam ao contrário
+// caminhada/corrida vista de FRENTE ou de COSTAS: o joelho vai pra frente (na direção do passo), então a coxa
+// encurta na perspectiva e o pé sobe; nada de joelho abrindo pro lado. Braços balançam ao contrário das pernas.
 function andar(t, f, amp, extra = {}) {
-  const s = Math.sin(t * f), c = Math.cos(t * f);
-  return { pernas: [[3 + 6 * amp * Math.max(0, s), 38 * amp * Math.max(0, s)], [3 + 6 * amp * Math.max(0, -s), 38 * amp * Math.max(0, -s)]],
-    bracos: [[8 + 22 * amp * Math.max(0, -s), -12 * amp - 30 * amp * Math.max(0, -s)], [8 + 22 * amp * Math.max(0, s), -12 * amp - 30 * amp * Math.max(0, s)]], corpo: 3 * amp * s, inclina: 2 * amp * c, ...extra };
+  const s = Math.sin(t * f), c = Math.cos(t * f), L = k => Math.min(1, 1.15 * amp * Math.max(0, k));
+  return { pernas: [[3, 0, L(s)], [3, 0, L(-s)]],
+    bracos: [[7, -6 - 24 * amp * Math.max(0, -s)], [7, -6 - 24 * amp * Math.max(0, s)]], corpo: 1.5 * amp * s, inclina: 1.5 * amp * c, ...extra };
 }
 const bob = (t, f, amp) => Math.abs(Math.sin(t * f)) * .03 * amp;
 
@@ -473,11 +474,11 @@ const renderPass = composer.passes[0];
 // caminhada/corrida de PERFIL: pernas e braços vão pra frente e pra trás
 function andarLado(t, f, amp, v, extra = {}) {
   const s = Math.sin(t * f), c = Math.cos(t * f), A = 26 * amp, d = v.vd || 1;
-  return { pernas: [[A * s, 6 + 44 * amp * Math.max(0, -c)], [-A * s, 6 + 44 * amp * Math.max(0, c)]],
-    bracos: [[-A * 1.1 * s, 18 + 30 * amp], [A * 1.1 * s, 18 + 30 * amp]], corpo: d * (2 + 5 * amp), inclina: d * 2 * amp, ...extra };
+  return { pernas: [[A * s, 6 + 48 * amp * Math.max(0, c)], [-A * s, 6 + 48 * amp * Math.max(0, -c)]],   // joelho dobra quando a perna volta pra frente
+    bracos: [[-A * 1.1 * s, Math.min(100, 18 + 46 * amp)], [A * 1.1 * s, Math.min(100, 18 + 46 * amp)]], corpo: d * (2 + 5 * amp), inclina: d * 2 * amp, ...extra };
 }
 // pose que se adapta à vista escolhida para o plano
-const anda = (t, f, amp, extra = {}) => v => v.vista === 'lado' ? andarLado(t, f, amp, v, extra) : andar(t, f, amp, extra);
+const anda = (t, f, amp, extra = {}) => v => v.vista === 'lado' ? andarLado(t, f, amp, v, extra) : v.vista === 'tq' ? { ...andarLado(t, f, amp * .8, v, extra), passo: true } : andar(t, f, amp, extra);
 const sentado = (extra = {}, lado = {}) => v => v.vista === 'lado' ? { sentado: true, pernas: [[90, 90], [84, 92]], bracos: [[22, 48], [14, 52]], maos: [false, false], ...extra, ...lado } : { sentado: true, pernas: [[4, 0], [4, 0]], bracos: [[8, -32], [8, -32]], ...extra };
 
 // passageiros do ônibus
@@ -530,9 +531,9 @@ window.renderFrame = async (t) => {
   } else if (t < 12.2) {                             // 5. "O Rafa correu": susto (3/4) e arranca na direção da câmera
     const k = lin(t, 11.2, 12.2), z = 2.2 + 2.2 * eIn(k);
     if (t < 11.2) { poses.rafa = { expr: 'susto', bracos: [[30, -20], [30, -20]], maos: [true, true], olhar: .2 }; rafa.poe(4.3, .14, z, -.9); }
-    else { poses.rafa = anda(t, 13, 1.2, { expr: 'medo', maos: [true, true], corpo: 6 }); rafa.poe(4.3, .14 + bob(t, 13, 1), z, 0); }
+    else { poses.rafa = anda(t, 13, 1.7, { expr: 'medo', maos: [true, true] }); rafa.poe(4.3, .14 + bob(t, 13, 1), z, .5); }
     poses.jess = anda(t, 6.5, .7, { expr: 'focado' }); jess.poe(1.8, bob(t, 6.5, .7), 2.6, Math.PI / 2);
-    if (t < 11.2) { cp = [4.3, 1.5, z + 2.0]; lk = [4.3, 1.48, z]; fov = 40 - 14 * eOut(lin(t, 10.95, 11.08)); ap = .12; } else { cp = [3.1, 1.4, z + 2.6]; lk = [4.2, 1.2, z - 1]; fov = 42; ap = .04; } shake = t < 11.3 ? .004 : 0; solEm(4, 0, z); rua = true;
+    if (t < 11.2) { cp = [4.3, 1.5, z + 2.0]; lk = [4.3, 1.48, z]; fov = 40 - 14 * eOut(lin(t, 10.95, 11.08)); ap = .12; } else { cp = [3.15, 1.35, z + 3.3]; lk = [4.3, 1.0, z]; fov = 44; ap = .04; foco = new THREE.Vector3(4.3, 1.0, z); } shake = t < 11.3 ? .004 : 0; solEm(4, 0, z); rua = true;
   } else if (t < 16.6) {                             // 6. corre e não sai do lugar: de PERFIL, pernas girando no vazio; depois braços em moinho
     const z = 4.4;
     if (t < 14.2) {
