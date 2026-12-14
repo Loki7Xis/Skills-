@@ -19,7 +19,7 @@ const W = 1080, H = 1920;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(W, H);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
 document.body.prepend(renderer.domElement);
 
 let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -58,19 +58,37 @@ const chaoY = z => z > LAD0 ? -(z - LAD0) * LADK : 0;
 function faixaChao(x0, x1, mat, y0 = 0, z0 = -40, z1 = 70) {
   const n = 110, pos = [], uv = [], idx = [];
   for (let i = 0; i <= n; i++) { const z = z0 + (z1 - z0) * i / n, y = chaoY(z) + y0; pos.push(x0, y, z, x1, y, z); uv.push(0, i / 4, 1, i / 4); }
-  for (let i = 0; i < n; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  for (let i = 0; i < n; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
   const m = new THREE.Mesh(g, mat); m.receiveShadow = true; S.add(m); return m;
 }
-const asfalto = ctex(512, 512, g => { g.fillStyle = '#5a5c63'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${rnd() > .5 ? '200,200,205' : '30,30,35'},${rnd() * .18})`; g.fillRect(rnd() * 512, rnd() * 512, 2, 2); }
-  g.strokeStyle = 'rgba(30,30,32,.5)'; g.lineWidth = 3; for (let i = 0; i < 6; i++) { g.beginPath(); let x = rnd() * 512, y = rnd() * 512; g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (rnd() - .5) * 60; y += rnd() * 40; g.lineTo(x, y); } g.stroke(); }
-  g.fillStyle = '#e9d27a'; g.fillRect(250, 0, 12, 200); g.fillRect(250, 300, 12, 160); }, [1, 1]);
+// asfalto gasto: base escura, agregado, remendos, rachaduras, buracos, faixa amarela apagada; sarjeta com sujeira
+const asfalto = ctex(1024, 1024, g => {
+  g.fillStyle = '#44464c'; g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 40000; i++) { const v = rnd(); g.fillStyle = v > .5 ? `rgba(170,170,175,${rnd() * .22})` : `rgba(15,15,18,${rnd() * .3})`; g.fillRect(rnd() * 1024, rnd() * 1024, 2, 2); }
+  for (let i = 0; i < 7; i++) { g.fillStyle = `rgba(${rnd() > .5 ? '30,30,34' : '80,80,86'},.55)`; const x = rnd() * 900, y = rnd() * 900, w = 60 + rnd() * 160, h = 40 + rnd() * 120; g.fillRect(x, y, w, h); g.strokeStyle = 'rgba(20,20,22,.6)'; g.lineWidth = 3; g.strokeRect(x, y, w, h); }   // remendos
+  g.strokeStyle = 'rgba(18,18,20,.75)'; for (let i = 0; i < 18; i++) { g.lineWidth = 1 + rnd() * 2.5; g.beginPath(); let x = rnd() * 1024, y = rnd() * 1024; g.moveTo(x, y); for (let k = 0; k < 9; k++) { x += (rnd() - .5) * 70; y += (rnd() - .3) * 50; g.lineTo(x, y); } g.stroke(); }   // rachaduras
+  for (let i = 0; i < 4; i++) { const x = 100 + rnd() * 800, y = rnd() * 1000, r = 14 + rnd() * 22; g.fillStyle = 'rgba(12,12,14,.85)'; g.beginPath(); g.ellipse(x, y, r * 1.4, r, rnd(), 0, 7); g.fill(); g.strokeStyle = 'rgba(120,115,105,.5)'; g.lineWidth = 3; g.stroke(); }   // buracos
+  g.fillStyle = 'rgba(214,176,58,.75)'; for (let y = 0; y < 1024; y += 128) { g.fillRect(500, y, 22, 74); g.fillStyle = 'rgba(40,40,44,.35)'; for (let i = 0; i < 30; i++) g.fillRect(500 + rnd() * 22, y + rnd() * 74, 4, 4); g.fillStyle = 'rgba(214,176,58,.75)'; }
+  for (const x of [0, 1000]) { const gr = g.createLinearGradient(x ? 1024 : 0, 0, x ? 940 : 84, 0); gr.addColorStop(0, 'rgba(70,60,45,.7)'); gr.addColorStop(1, 'rgba(70,60,45,0)'); g.fillStyle = gr; g.fillRect(x ? 940 : 0, 0, 84, 1024); }   // sarjeta suja
+  for (let i = 0; i < 60; i++) { g.fillStyle = ['#c9b27a', '#7a5a3a', '#e8e4dc', '#c0392b'][i % 4]; const x = rnd() > .5 ? 8 + rnd() * 50 : 960 + rnd() * 50; g.fillRect(x, rnd() * 1024, 6 + rnd() * 10, 3 + rnd() * 6); }   // lixo e folhas na sarjeta
+}, [1, 1]);
 asfalto.wrapS = asfalto.wrapT = THREE.RepeatWrapping;
-const calcada = ctex(256, 256, g => { g.fillStyle = '#b9b2a6'; g.fillRect(0, 0, 256, 256); g.strokeStyle = 'rgba(80,70,60,.45)'; g.lineWidth = 3; for (let i = 0; i <= 256; i += 64) { g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke(); g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke(); } grain(g, 256, 256, 5000, .1); });
+// calçada de cimento: placas com junta, rachaduras, manchas, mato nas frestas e folhas
+const calcada = ctex(512, 512, g => {
+  g.fillStyle = '#a49c90'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 16000; i++) { g.fillStyle = `rgba(${rnd() > .5 ? '220,215,205' : '60,55,50'},${rnd() * .14})`; g.fillRect(rnd() * 512, rnd() * 512, 2, 2); }
+  for (let i = 0; i < 10; i++) { g.fillStyle = `rgba(70,62,55,${.1 + rnd() * .15})`; g.beginPath(); g.ellipse(rnd() * 512, rnd() * 512, 20 + rnd() * 50, 12 + rnd() * 30, rnd() * 3, 0, 7); g.fill(); }   // manchas
+  g.strokeStyle = 'rgba(55,48,42,.7)'; g.lineWidth = 3; for (let i = 0; i <= 512; i += 128) { g.beginPath(); g.moveTo(0, i); g.lineTo(512, i); g.stroke(); }
+  g.lineWidth = 1.6; for (let i = 0; i < 8; i++) { g.beginPath(); let x = rnd() * 512, y = rnd() * 512; g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (rnd() - .5) * 50; y += (rnd() - .5) * 50; g.lineTo(x, y); } g.stroke(); }
+  for (let i = 0; i <= 512; i += 128) for (let k = 0; k < 14; k++) { g.strokeStyle = `rgba(${70 + rnd() * 40},${120 + rnd() * 40},${50 + rnd() * 20},.9)`; g.lineWidth = 2; const x = rnd() * 512; g.beginPath(); g.moveTo(x, i); g.lineTo(x + (rnd() - .5) * 8, i - 6 - rnd() * 8); g.stroke(); }   // matinho na junta
+  for (let i = 0; i < 25; i++) { g.fillStyle = ['#b98a3e', '#8a6a2e', '#6f8a3a'][i % 3]; g.beginPath(); g.ellipse(rnd() * 512, rnd() * 512, 6, 3, rnd() * 3, 0, 7); g.fill(); }   // folhas
+}, [1, 1]);
 calcada.wrapS = calcada.wrapT = THREE.RepeatWrapping;
-faixaChao(-3, 3, std('#fff', { map: asfalto, roughness: .9 }));
-faixaChao(3, 5.4, std('#fff', { map: calcada, roughness: .85 }), .14); faixaChao(-5.4, -3, std('#fff', { map: calcada, roughness: .85 }), .14);
-for (const sx of [3, -3]) faixaChao(sx - .04 * Math.sign(sx), sx + .04 * Math.sign(sx) * 0, std('#d8d2c6'), .145);
+faixaChao(-3, 3, std('#fff', { map: asfalto, roughness: .95 }));
+faixaChao(3, 5.4, std('#fff', { map: calcada, roughness: .92 }), .14); faixaChao(-5.4, -3, std('#fff', { map: calcada, roughness: .92 }), .14);
+// guia (meio-fio) pintada de branco e amarelo, com degrau
+for (const sx of [3, -3]) { const n = 110, z0 = -40, z1 = 70; for (let i = 0; i < n; i++) { const z = z0 + (z1 - z0) * (i + .5) / n; add(new THREE.BoxGeometry(.14, .16, (z1 - z0) / n + .01), std(i % 2 ? '#e8e4da' : '#e3b23c', { roughness: .8 }), sx, chaoY(z) + .07, z, false, true).rotation.x = z > LAD0 ? Math.atan(LADK) : 0; } }
 
 // fachadas: casas coloridas com janela, portão e muro
 const CORES = ['#e9b96e', '#9fc7a8', '#e5a28c', '#a9c3e0', '#f0dca0', '#d9a3c2', '#c8b89a', '#8fb5b0'];
@@ -165,7 +183,21 @@ for (const [x, z] of [[5.0, 5.5], [-5.0, -2.5], [5.0, 30], [-5.0, 46]]) add(rbox
 // fundo: céu com nuvens e morro com casinhas (dos dois lados da rua)
 { const ceu = new THREE.Mesh(new THREE.SphereGeometry(140, 32, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, map: ctex(1024, 512, g => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#5f9fdc'); gr.addColorStop(.5, '#a9cdeb'); gr.addColorStop(.62, '#efe2c8'); gr.addColorStop(1, '#f2dcb8'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
     g.filter = 'blur(6px)'; for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${.4 + rnd() * .4})`; const x = rnd() * 1024, y = 120 + rnd() * 120; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(x + k * 18, y + Math.sin(k) * 6, 16 + rnd() * 14, 0, 7); g.fill(); } } }) })); S.add(ceu);
-  for (const [zc, n0] of [[-62, 0], [92, 1]]) for (let i = 0; i < 160; i++) { const xx = (rnd() - .5) * 70, hill = 9 - Math.abs(xx) * .18 + rnd() * 1.5; const bx = add(new THREE.BoxGeometry(1.4 + rnd(), 1 + rnd() * .8, 1.2), std(i % 3 ? ['#b5663e', '#a8583a', '#c27a50'][i % 3] : CORES[(i + n0) % 8], { roughness: 1 }), xx, chaoY(zc) + hill * rnd() - 2, zc + (rnd() - .5) * 6, false, false); bx.material.color.multiplyScalar(.85); } }
+  for (const [zc, dirz, n0] of [[-70, -1, 0], [100, 1, 1]]) {
+    const base = chaoY(zc), alt = (x, d) => Math.max(0, 16 - Math.abs(x) * .22 + 6 * Math.sin(x * .09 + n0) ) * Math.min(1, (d + 2) / 14) - 1;   // altura da encosta
+    const g = new THREE.PlaneGeometry(120, 30, 120, 30); const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), d = p.getY(i) + 15; p.setZ(i, alt(x, d) + Math.sin(x * .7) * .3 + Math.cos(d * .9) * .25); }
+    g.computeVertexNormals(); const terra = new THREE.Mesh(g, std('#fff', { map: ctex(512, 512, t => { t.fillStyle = '#6f8a48'; t.fillRect(0, 0, 512, 512); for (let i = 0; i < 4000; i++) { t.fillStyle = ['rgba(90,120,60,.5)', 'rgba(140,110,70,.4)', 'rgba(60,90,40,.5)'][i % 3]; t.fillRect(rnd() * 512, rnd() * 512, 6, 6); } }, [6, 2]) }));
+    terra.rotation.x = -Math.PI / 2; if (dirz < 0) terra.rotation.z = Math.PI; terra.position.set(0, base, zc + dirz * 15); S.add(terra);
+    for (let i = 0; i < 420; i++) {                                                  // casas grudadas na encosta, de baixo pra cima
+      const x = (rnd() - .5) * 90, d = rnd() * 26, h = alt(x, d); if (h < .2) continue;
+      const w = 1.2 + rnd() * 1.2, hh = 1.4 + rnd() * 2.2, z = zc + dirz * d;
+      const cor = i % 4 ? ['#b5663e', '#a8583a', '#c27a50', '#9a5236'][i % 4] : CORES[(i + n0) % 8];
+      const bx = add(new THREE.BoxGeometry(w, hh, 1.6 + rnd()), std(cor, { roughness: 1 }), x, base + h + hh / 2 - .3, z, false, false);
+      if (i % 3 === 0) add(new THREE.CylinderGeometry(.35, .35, .45, 10), std('#2f6fb8'), x + .2, base + h + hh + .05, z, false, false);
+      if (i % 9 === 0) add(new THREE.SphereGeometry(1 + rnd(), 10, 8), std('#4e8a3a'), x + 1.5, base + h + 1, z + dirz, false, false);   // árvore no meio das casas
+    }
+  } }
 // postes de concreto com transformador; fiação densa, cruzando a rua, e fios descendo pras casas
 const fioM = new THREE.LineBasicMaterial({ color: '#232327' });
 function fio(a, b, flecha = .35) { const pts = []; for (let i = 0; i <= 20; i++) { const k = i / 20; pts.push(new THREE.Vector3(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k - Math.sin(k * Math.PI) * flecha, a[2] + (b[2] - a[2]) * k)); } S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), fioM)); }
@@ -214,9 +246,9 @@ for (let z = -4; z <= 4; z += 2) for (const sx of [-.55, .55]) bAdd(new THREE.Cy
 for (let z = -4; z <= 4; z += 2) bAdd(new THREE.BoxGeometry(.5, .03, .9), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.75, 1.6) }), 0, 2.22, z);
 
 // ---------- luz (sol baixo da manhã, contraluz quente)
-const sol = new THREE.DirectionalLight('#ffd49a', 4.2); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40 }); sol.shadow.bias = -.0005; sol.shadow.normalBias = .03; sol.shadow.radius = 3;
+const sol = new THREE.DirectionalLight('#ffd49a', 3.1); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40 }); sol.shadow.bias = -.0005; sol.shadow.normalBias = .03; sol.shadow.radius = 3;
 S.add(sol, sol.target);
-S.add(new THREE.HemisphereLight('#cfe0f5', '#7a6450', 1.25));
+S.add(new THREE.HemisphereLight('#cfe0f5', '#6a5646', .95));
 const luzBus = new THREE.PointLight('#fff2dc', 2.2, 0, 2); luzBus.position.set(OX, 2.0, 0); S.add(luzBus);
 function solEm(x, y, z) { sol.position.set(x - 6, y + 9, z - 10); sol.target.position.set(x, y, z); sol.target.updateMatrixWorld(); }
 
