@@ -173,9 +173,71 @@ for (let i = 0; i < 7; i++) add(new THREE.PlaneGeometry(.45, 2.2), std('#f2efe6'
 add(new THREE.CircleGeometry(.32, 20), std('#3a3b40', { roughness: .6 }), -.8, .007, -3, false).rotation.x = -Math.PI / 2;
 { add(new THREE.CylinderGeometry(.04, .04, 2.6, 8), pmetal, 3.3, 1.3, 3.4); const pl = add(box(.9, .26, .03), std('#fff', { map: ctex(256, 72, g => { g.fillStyle = '#1e6f3c'; g.fillRect(0, 0, 256, 72); g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(4, 4, 248, 64); g.fillStyle = '#fff'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.fillText('R. DA ESPERANÇA', 128, 46); }) }), 3.3, 2.55, 3.4); pl.rotation.y = Math.PI / 2; }
 { const z0 = 8.2; for (const dz of [-.9, .9]) add(new THREE.CylinderGeometry(.04, .04, 2.3, 8), pmetal, 3.6, 1.15, z0 + dz); add(box(.9, .06, 2.2), std('#9fc4e6', { transparent: true, opacity: .55, roughness: .1 }), 3.95, 2.3, z0); add(box(.06, .3, 1.4), P('#e3b23c'), 3.55, 2.05, z0); add(box(.4, .06, 1.5), P('#8a8f99'), 4.15, .55, z0); }
-function moto(x, z, cor) { const g = new THREE.Group(); const y0 = chaoY(z); for (const dz of [-.55, .55]) { const r = new THREE.Mesh(new THREE.TorusGeometry(.27, .07, 8, 20), std('#1b1b1f')); r.rotation.y = Math.PI / 2; r.position.set(0, .3, dz); g.add(r); }
-  const c = new THREE.Mesh(rbox(.28, .35, 1.0, .1), P(cor)); c.position.set(0, .62, 0); const b = new THREE.Mesh(rbox(.25, .12, .5, .05), std('#1d1d22')); b.position.set(0, .84, -.12); const bau = new THREE.Mesh(rbox(.42, .42, .42, .06), P('#e4ab2e')); bau.position.set(0, 1.0, -.45); g.add(c, b, bau);
-  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.position.set(x, y0, z); g.rotation.x = z > LAD0 ? Math.atan(LADK) : 0; S.add(g); }
+// MOTO de entregador (150/160 cc genérica, sem marca). Frente = +z do grupo. Parada no descanso lateral, inclinada.
+const cromo2 = std('#d7dade', { metalness: .85, roughness: .22 }), pretoF = std('#17181c', { roughness: .55 }), borr = std('#141416', { roughness: .9 }), alum = std('#9ea3aa', { metalness: .6, roughness: .35 });
+function cano(g, a, b, r, mat) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, A.distanceTo(B), 10), mat); m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); g.add(m); return m; }
+function peca(g, geo, mat, x, y, z) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; }
+function roda(g, z, frente) {
+  const w = new THREE.Group(); w.position.set(0, .31, z); w.rotation.y = Math.PI / 2; g.add(w);
+  peca(w, new THREE.TorusGeometry(.255, .058, 10, 28), borr, 0, 0, 0);                                     // pneu
+  for (const zz of [-.045, .045]) peca(w, new THREE.TorusGeometry(.232, .006, 4, 32), std('#2c2d31', { roughness: .8 }), 0, 0, zz);   // friso lateral do pneu de rua
+  peca(w, new THREE.TorusGeometry(.2, .016, 6, 28), alum, 0, 0, 0);                                         // aro
+  for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2, r = peca(w, new THREE.BoxGeometry(.2, .022, .018), pretoF, Math.cos(a) * .1, Math.sin(a) * .1, 0); r.rotation.z = a; }   // raios de liga
+  const cubo = peca(w, new THREE.CylinderGeometry(.045, .045, .12, 12), alum, 0, 0, 0); cubo.rotation.x = Math.PI / 2;
+  if (frente) { const d = peca(w, new THREE.CylinderGeometry(.12, .12, .008, 24), cromo2, 0, 0, .06); d.rotation.x = Math.PI / 2; peca(w, new THREE.BoxGeometry(.07, .09, .05), pretoF, .08, .07, .07); }   // disco e pinça
+  else { const t = peca(w, new THREE.CylinderGeometry(.1, .1, .05, 16), alum, 0, 0, -.06); t.rotation.x = Math.PI / 2; }   // tambor traseiro
+}
+function moto(x, z, cor, rumo = 0) {
+  const g = new THREE.Group(), tinta = std(cor, { roughness: .35, metalness: .15 }), y0 = chaoY(z);
+  roda(g, .66, true); roda(g, -.66, false);
+  // garfo dianteiro inclinado, mesa, guidão, manoplas, retrovisores, farol e painel
+  for (const sx of [-.07, .07]) { cano(g, [sx, .31, .66], [sx, .98, .44], .022, cromo2); cano(g, [sx, .52, .59], [sx, .31, .66], .028, pretoF); }
+  peca(g, new THREE.BoxGeometry(.2, .04, .08), alum, 0, .99, .44);
+  cano(g, [-.34, 1.08, .38], [.34, 1.08, .38], .014, pretoF); cano(g, [-.1, 1.0, .43], [-.24, 1.08, .38], .014, pretoF); cano(g, [.1, 1.0, .43], [.24, 1.08, .38], .014, pretoF);
+  for (const sx of [-1, 1]) { cano(g, [sx * .28, 1.08, .38], [sx * .37, 1.08, .37], .024, borr); cano(g, [sx * .22, 1.08, .38], [sx * .27, 1.36, .34], .007, cromo2); const esp = peca(g, new THREE.CylinderGeometry(.05, .05, .015, 16), pretoF, sx * .28, 1.4, .34); esp.rotation.x = Math.PI / 2; }
+  const far = peca(g, new THREE.CylinderGeometry(.09, .075, .1, 20), cromo2, 0, .9, .53); far.rotation.x = Math.PI / 2 - .35;
+  const lente = peca(g, new THREE.CircleGeometry(.075, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.55, 1.3) }), 0, .91, .585); lente.rotation.x = -.35;
+  peca(g, new THREE.BoxGeometry(.16, .08, .07), pretoF, 0, 1.03, .4).rotation.x = -.5;                    // painel
+  for (const sx of [-1, 1]) peca(g, new THREE.BoxGeometry(.05, .025, .04), std('#f39c12', { emissive: '#5a3000' }), sx * .14, .9, .5);   // piscas
+  const pl = peca(g, new THREE.CylinderGeometry(.29, .29, .1, 20, 1, false, -.4, 1.5), tinta, 0, .31, .66); pl.rotation.z = Math.PI / 2; pl.rotation.y = Math.PI / 2;   // para-lama dianteiro
+  // quadro tubular, tanque, carenagens, banco
+  cano(g, [0, .98, .42], [0, .95, -.1], .03, pretoF); cano(g, [0, .98, .42], [0, .42, .12], .03, pretoF); cano(g, [0, .95, -.1], [0, .85, -.55], .025, pretoF);
+  const tanque = peca(g, new THREE.SphereGeometry(.2, 20, 14), tinta, 0, .97, .14); tanque.scale.set(.85, .62, 1.45);
+  const faixa = peca(g, new THREE.SphereGeometry(.201, 20, 14, 0, Math.PI * 2, 1.2, .25), std('#f4f1ea', { roughness: .4 }), 0, .97, .14); faixa.scale.copy(tanque.scale);
+  peca(g, new THREE.CylinderGeometry(.04, .04, .02, 14), cromo2, 0, 1.1, .16);                              // tampa do tanque
+  { const sh = new THREE.Shape(); sh.moveTo(-.04, .12); sh.lineTo(-.4, .14); sh.quadraticCurveTo(-.42, .02, -.34, -.04); sh.lineTo(-.1, -.06); sh.quadraticCurveTo(-.02, -.02, -.04, .12);
+    const tg = new THREE.ExtrudeGeometry(sh, { depth: .025, bevelEnabled: true, bevelThickness: .008, bevelSize: .008, bevelSegments: 2 });
+    for (const sx of [-1, 1]) { const tp = peca(g, tg, tinta, sx * .1 - (sx < 0 ? .025 : 0), .8, 0); tp.rotation.y = -Math.PI / 2; tp.position.z = 0; }
+    peca(g, new THREE.BoxGeometry(.02, .03, .12), std('#f4f1ea'), .126, .84, -.22); }   // tampas laterais triangulares com friso
+  const banco = peca(g, rbox(.24, .1, .74, .05), borr, 0, .96, -.36); banco.rotation.x = .05;
+  peca(g, new THREE.BoxGeometry(.25, .015, .6), std('#2a2b30'), 0, 1.008, -.36);                            // costura do banco
+  // motor: cárter, cilindro com aletas, tampa lateral; escapamento cromado com protetor; corrente
+  const blocoM = std('#3b3d43', { roughness: .45, metalness: .4 });
+  peca(g, rbox(.22, .24, .34, .06), blocoM, 0, .44, .02); const tmp = peca(g, new THREE.CylinderGeometry(.1, .1, .04, 20), alum, -.12, .44, .06); tmp.rotation.z = Math.PI / 2;
+  peca(g, rbox(.13, .2, .13, .03), blocoM, 0, .64, .2).rotation.x = .45; for (let k = 0; k < 6; k++) { const f = peca(g, new THREE.BoxGeometry(.19, .012, .17), alum, 0, .57 + k * .03, .21); f.rotation.x = .45; }
+  const tl = peca(g, new THREE.CylinderGeometry(.11, .11, .03, 20), cromo2, .13, .44, .02); tl.rotation.z = Math.PI / 2;
+  cano(g, [-.08, .58, .26], [-.12, .3, .2], .028, cromo2); cano(g, [-.12, .3, .2], [-.15, .3, -.3], .028, cromo2); cano(g, [-.15, .3, -.3], [-.16, .44, -.75], .06, cromo2);
+  cano(g, [-.2, .36, -.38], [-.21, .47, -.7], .045, pretoF);
+  cano(g, [.1, .32, -.04], [.1, .3, -.66], .012, std('#3a3a3f', { metalness: .5 })); const capa = peca(g, rbox(.03, .07, .5, .02), pretoF, .12, .36, -.34); capa.rotation.x = .02;
+  for (const sx of [-1, 1]) cano(g, [sx * .09, .4, -.08], [sx * .09, .31, -.66], .022, pretoF);              // balança
+  for (const sx of [-1, 1]) cano(g, [sx * .1, .86, -.52], [sx * .1, .34, -.62], .025, std('#c0392b', { metalness: .3 }));   // amortecedores
+  for (const sx of [-1, 1]) cano(g, [sx * .12, .34, .04], [sx * .24, .34, .04], .015, pretoF);              // pedaleiras
+  // traseira: para-lama, lanterna, placa, bagageiro + BAÚ de entrega
+  const plt = peca(g, new THREE.CylinderGeometry(.3, .3, .12, 20, 1, false, .3, 1.6), pretoF, 0, .31, -.66); plt.rotation.z = Math.PI / 2; plt.rotation.y = Math.PI / 2;
+  peca(g, new THREE.BoxGeometry(.12, .05, .03), std('#d63a2e', { emissive: '#5a0808' }), 0, .9, -.94);
+  const placa = ctex(128, 48, t => { t.fillStyle = '#eef0f2'; t.fillRect(0, 0, 128, 48); t.fillStyle = '#1f4fa0'; t.fillRect(0, 0, 128, 10); t.fillStyle = '#111'; t.font = 'bold 26px monospace'; t.fillText('DSP2E25', 6, 40); t.strokeStyle = '#333'; t.lineWidth = 3; t.strokeRect(1, 1, 126, 46); });
+  const pm = peca(g, new THREE.PlaneGeometry(.2, .075), new THREE.MeshStandardMaterial({ map: placa, roughness: .5 }), 0, .78, -.96); pm.rotation.y = Math.PI; pm.rotation.x = -.15;
+  cano(g, [-.12, 1.0, -.62], [-.12, 1.0, -1.0], .012, pretoF); cano(g, [.12, 1.0, -.62], [.12, 1.0, -1.0], .012, pretoF);
+  const corBau = ['#e4ab2e', '#d63a2e', '#e4ab2e'][Math.abs(Math.round(z)) % 3];
+  const bau = peca(g, rbox(.44, .42, .44, .05), P(corBau), 0, 1.23, -.8);
+  peca(g, new THREE.BoxGeometry(.452, .02, .452), pretoF, 0, 1.33, -.8);                                     // linha da tampa
+  peca(g, new THREE.BoxGeometry(.452, .05, .452), std('#e6ecf0', { roughness: .3, emissive: '#222' }), 0, 1.14, -.8);   // faixa refletiva
+  peca(g, new THREE.BoxGeometry(.06, .04, .02), alum, 0, 1.3, -.58);                                          // trava
+  // descanso lateral e inclinação da moto apoiada nele
+  cano(g, [.1, .36, -.05], [.3, .02, -.12], .016, pretoF);
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  g.rotation.order = 'YXZ'; g.rotation.set(z > LAD0 ? Math.atan(LADK) : 0, rumo, -.11); g.position.set(x, y0 + .02, z); S.add(g); return g;
+}
 moto(-2.6, -2, '#c0392b'); moto(2.6, 21, '#2c6fb0'); moto(-2.6, 37, '#1d1d22');
 function bike(x, z) { const y0 = chaoY(z) + .14; for (const dz of [-.45, .45]) { const r = add(new THREE.TorusGeometry(.3, .025, 6, 24), std('#222'), x, y0 + .3, z + dz); r.rotation.y = Math.PI / 2; } add(box(.04, .04, .9), std('#c0392b'), x, y0 + .55, z).rotation.x = .2; }
 bike(4.9, -4); bike(-4.9, 26);
@@ -258,9 +320,36 @@ for (const [sx, y0, zz] of POSTES) { const prox = POSTES.find(p => p[0] === sx &
   if (Math.round(zz) % 3 === 0) fio([sx, y0 + 6.6, zz], [-sx, chaoY(zz + 4) + 6.6, zz + 4], .9);                              // fio cruzando a rua
   for (let i = 0; i < 2; i++) fio([sx, y0 + 6.2, zz], [Math.sign(sx) * 5.45, chaoY(zz + 1.5 + i * 1.7) + 3.4 + rnd() * .5, zz + 1.5 + i * 1.7], .25); }   // ramais pras casas
 // carros estacionados, árvores, lixeiras
-function carro(x, z, cor) { const g = new THREE.Group(); const y0 = chaoY(z); const corpo = new THREE.Mesh(rbox(1.7, .6, 3.9, .18), P(cor)); corpo.position.y = .55; const cab = new THREE.Mesh(rbox(1.5, .55, 2.1, .2), std('#2d3440', { roughness: .2 })); cab.position.set(0, 1.05, -.2); g.add(corpo, cab);
-  for (const [dx, dz] of [[-.8, 1.3], [.8, 1.3], [-.8, -1.3], [.8, -1.3]]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.33, .33, .25, 18), std('#1b1b1f')); r.rotation.z = Math.PI / 2; r.position.set(dx, .33, dz); g.add(r); }
-  g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); g.position.set(x, y0, z); g.rotation.x = z > LAD0 ? Math.atan(LADK) : 0; S.add(g); return g; }
+// CARRO popular hatch (genérico): carroceria com capô e porta-malas, cabine de vidro com colunas, portas, maçanetas, retrovisores, faróis, lanternas, para-choques, placa e rodas com calota
+function carro(x, z, cor) {
+  const g = new THREE.Group(), y0 = chaoY(z), tinta = std(cor, { roughness: .3, metalness: .25 }), vidro = std('#22303d', { roughness: .08, metalness: .2 }), plast = std('#26272b', { roughness: .7 });
+  const corpo = peca(g, rbox(1.66, .5, 3.7, .14), tinta, 0, .52, 0);
+  peca(g, rbox(1.6, .08, 1.0, .04), tinta, 0, .8, 1.25).rotation.x = .1;                                   // capô
+  const cab = peca(g, rbox(1.5, .5, 1.9, .16), tinta, 0, 1.0, -.3);                                         // cabine
+  const pb = peca(g, new THREE.PlaneGeometry(1.36, .5), vidro, 0, 1.02, .66); pb.rotation.x = -.95;        // para-brisa
+  const tv = peca(g, new THREE.PlaneGeometry(1.3, .4), vidro, 0, 1.02, -1.26); tv.rotation.x = Math.PI + .7;   // vidro traseiro
+  for (const sx of [-1, 1]) {
+    for (const [zc, w] of [[.12, .78], [-.7, .74]]) { const jn = peca(g, new THREE.PlaneGeometry(w, .34), vidro, sx * .752, 1.05, zc); jn.rotation.y = sx * Math.PI / 2; }   // janelas laterais
+    peca(g, new THREE.BoxGeometry(.02, .42, .08), tinta, sx * .755, 1.04, -.3);                              // coluna do meio
+    peca(g, new THREE.BoxGeometry(.012, .4, .012), plast, sx * .832, .58, -.3); peca(g, new THREE.BoxGeometry(.012, .4, .012), plast, sx * .832, .58, .5);   // vãos das portas
+    peca(g, new THREE.BoxGeometry(.02, .025, .1), alum, sx * .84, .68, .3); peca(g, new THREE.BoxGeometry(.02, .025, .1), alum, sx * .84, .68, -.5);   // maçanetas
+    const rv = peca(g, rbox(.14, .09, .06, .02), tinta, sx * .86, .9, .62); rv.rotation.y = sx * .3;          // retrovisor
+    peca(g, new THREE.BoxGeometry(.03, .06, 3.3), plast, sx * .835, .36, 0);                                  // friso de baixo
+  }
+  for (const sx of [-1, 1]) { peca(g, rbox(.32, .12, .05, .03), std('#f4f1e6', { emissive: '#3a3528' }), sx * .55, .62, 1.86); peca(g, rbox(.3, .12, .05, .03), std('#c0281e', { emissive: '#3a0606' }), sx * .58, .66, -1.86); }   // faróis e lanternas
+  peca(g, rbox(1.68, .16, .12, .05), plast, 0, .36, 1.86); peca(g, rbox(1.68, .16, .12, .05), plast, 0, .36, -1.86);   // para-choques
+  peca(g, new THREE.BoxGeometry(.7, .1, .02), plast, 0, .5, 1.9);                                            // grade
+  const placaC = ctex(128, 48, t => { t.fillStyle = '#eef0f2'; t.fillRect(0, 0, 128, 48); t.fillStyle = '#1f4fa0'; t.fillRect(0, 0, 128, 10); t.fillStyle = '#111'; t.font = 'bold 26px monospace'; t.fillText('RUA' + (Math.abs(Math.round(z)) % 9) + 'B' + (10 + Math.abs(Math.round(x * 7)) % 89), 4, 40); });
+  for (const zz of [1.93, -1.93]) { const pl = peca(g, new THREE.PlaneGeometry(.36, .12), new THREE.MeshStandardMaterial({ map: placaC }), 0, .46, zz); if (zz < 0) pl.rotation.y = Math.PI; }
+  for (const [dx, dz] of [[-.78, 1.2], [.78, 1.2], [-.78, -1.2], [.78, -1.2]]) {
+    const w = new THREE.Group(); w.position.set(dx, .31, dz); w.rotation.z = Math.PI / 2; g.add(w);
+    peca(w, new THREE.CylinderGeometry(.31, .31, .2, 24), borr, 0, 0, 0); const cal = peca(w, new THREE.CylinderGeometry(.2, .2, .21, 20), alum, 0, 0, 0);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; peca(w, new THREE.BoxGeometry(.03, .215, .03), plast, Math.cos(a) * .13, 0, Math.sin(a) * .13); }
+    peca(g, new THREE.TorusGeometry(.36, .04, 6, 20, Math.PI), plast, dx * 1.02, .31, dz).rotation.y = Math.PI / 2;   // caixa de roda
+  }
+  void corpo; void cab;
+  g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); g.position.set(x, y0, z); g.rotation.x = z > LAD0 ? Math.atan(LADK) : 0; S.add(g); return g;
+}
 carro(-2.1, -6, '#c0392b'); carro(-2.1, 16, '#2c6fb0'); carro(-2.1, 30, '#e3b23c'); carro(-2.1, 44, '#e8e4dc');
 function arvore(x, z) { const y0 = chaoY(z); add(new THREE.CylinderGeometry(.09, .13, 2.2, 8), std('#6b4a30'), x, y0 + 1.1, z); for (let i = 0; i < 4; i++) add(new THREE.SphereGeometry(.7 + rnd() * .3, 12, 10), std(['#5f9a46', '#78b356', '#4e8a3a'][i % 3]), x + (rnd() - .5) * .7, y0 + 2.6 + rnd() * .5, z + (rnd() - .5) * .7); }
 for (const z of [-18, 7, 24, 39, 55]) arvore(4.6, z); for (const z of [-10, 14, 33, 50]) arvore(-4.6, z);
@@ -397,7 +486,7 @@ const PALETAS = [
   { cabelo: 'curto', paleta: { pele: '#d9996a', peleSh: '#b8784c', peleLn: '#875030', cab: '#5a3a22', cam: '#3aa06b', camSh: '#2c7f54', camLn: '#1d5a3a', ber: '#3e5a86' } },
 ];
 // figurantes na ladeira e na rua: [x, z, paleta, expressão]
-const FIG = [[4.4, 22, 0, 'susto'], [-4.3, 25, 1, 'susto'], [4.5, 30, 2, 'sorriso'], [-4.4, 33.5, 3, 'susto'], [4.3, 38, 4, 'susto'], [-4.2, 41, 5, 'sorriso'], [-4.4, 7.5, 2, 'neutro'], [4.6, 9.5, 1, 'neutro']];
+const FIG = [[-4.4, 20.5, 0, 'susto'], [-4.3, 25, 1, 'susto'], [-4.5, 28.6, 2, 'sorriso'], [-4.4, 33.5, 3, 'susto'], [-4.2, 37.2, 4, 'susto'], [-4.2, 41, 5, 'sorriso'], [-4.4, 7.5, 2, 'neutro'], [4.6, 9.5, 1, 'neutro']];
 const figs = FIG.map(([x, z, p, e]) => { const b = criaBoneco(PESSOA); b.dados = { x, z, op: { ...PALETAS[p], expr: e, celular: z > 15, bracos: z > 15 ? [[10, 0], [26, 112]] : [[6, 0], [6, 0]], maos: [false, false], olhar: 0 } }; return b; });
 
 // posição da mão no mundo (usa a geometria do SVG, já com a vista e a rotação do boneco)
