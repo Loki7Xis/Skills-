@@ -8,6 +8,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import * as RAFA from './rafa.mjs';
+import { vistaPara } from './vista.mjs';
 import * as JESS from './jessica.mjs';
 import * as TAINA from './taina.mjs';
 import * as PESSOA from './pessoa.mjs';
@@ -226,24 +227,76 @@ const parTij = std('#fff', { map: tijolo, roughness: .95 });
 add(box(.3, 5, 9), parTij, BX - .95, 2.5, -4); add(box(.3, 5, 9), parTij, BX + .95, 2.5, -4); add(box(2.2, 5, .3), parTij, BX, 2.5, -8.4);
 add(new THREE.PlaneGeometry(1.6, 9), std('#4c4d52', { roughness: .95 }), BX, .005, -4, false).rotation.x = -Math.PI / 2;
 add(new THREE.CylinderGeometry(.05, .05, 5, 8), pmetal, BX + .75, 2.5, -6); add(new THREE.CylinderGeometry(.05, .05, 5, 8), pmetal, BX - .75, 2.5, -3);
-add(rbox(.6, .8, .5, .06), P('#2e6b3a'), BX + .45, .4, -1.5); add(rbox(.5, .7, .45, .06), P('#4a4f5c'), BX - .5, .35, -5.5);
+add(rbox(.5, .8, .5, .06), P('#2e6b3a'), BX + .58, .4, -2.6); add(rbox(.45, .7, .45, .06), P('#4a4f5c'), BX - .58, .35, -5.5);
 add(new THREE.PlaneGeometry(16, 10), std('#bdb6aa'), BX, .002, 4, false).rotation.x = -Math.PI / 2;      // rua lá fora
 for (const sx of [-1, 1]) add(box(6, 4.5, 1), std(CORES[sx > 0 ? 3 : 6]), BX + sx * 4.1, 2.25, 0);       // fachadas de esquina
 add(new THREE.PlaneGeometry(30, 14), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.55, 1.45), map: fachadaTex('#e9e1d2', 1) }), BX, 4, 9, false).rotation.y = Math.PI;
 
-// ---------- ônibus por dentro (x=40)
-const OX = 40;
+// ---------- ônibus por dentro (x=40): ônibus urbano de SP, 2+2 bancos, catraca, alças, campainhas, anúncios
+const OX = 40, BL = 11;   // comprimento interno (frente = +z)
 const busG = new THREE.Group(); S.add(busG); busG.position.set(OX, 0, 0);
-const bAdd = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; busG.add(m); return m; };
-bAdd(new THREE.BoxGeometry(2.6, .05, 10), std('#4a4d55'), 0, 0, 0); bAdd(new THREE.BoxGeometry(2.6, .05, 10), std('#e8e6e0'), 0, 2.25, 0);
-const foraBus = ctex(1024, 256, g => { const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#fff6e2'); gr.addColorStop(1, '#e8d6b8'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 256); g.filter = 'blur(4px)'; for (let i = 0; i < 26; i++) { g.fillStyle = CORES[i % 8]; const w = 60 + rnd() * 80; g.fillRect(i * 40, 120 - rnd() * 40, w, 140); } for (let i = 0; i < 10; i++) { g.fillStyle = 'rgba(90,150,70,.8)'; g.beginPath(); g.arc(rnd() * 1024, 90, 40, 0, 7); g.fill(); } }, [1, 1]);
+const bAdd = (geo, mat, x, y, z, sh = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = sh; busG.add(m); return m; };
+// piso de borracha canelada com faixa amarela no corredor
+const pisoBus = ctex(256, 1024, g => { g.fillStyle = '#3c3f46'; g.fillRect(0, 0, 256, 1024); for (let y = 0; y < 1024; y += 8) { g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, y, 256, 3); g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(0, y + 3, 256, 1); }
+  g.fillStyle = '#d9a823'; g.fillRect(74, 0, 6, 1024); g.fillRect(176, 0, 6, 1024); grain(g, 256, 1024, 5000, .12); for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(20,15,10,${rnd() * .2})`; g.beginPath(); g.ellipse(rnd() * 256, rnd() * 1024, 6 + rnd() * 20, 4 + rnd() * 10, rnd() * 3, 0, 7); g.fill(); } });
+bAdd(new THREE.BoxGeometry(2.6, .05, BL), std('#fff', { map: pisoBus, roughness: .9 }), 0, -.025, 0);
+// teto com faixas de luz e saídas de ar
+bAdd(new THREE.BoxGeometry(2.6, .06, BL), P('#e9e6de'), 0, 2.28, 0);
+for (const sx of [-1, 1]) { bAdd(new THREE.BoxGeometry(.5, .14, BL), P('#dedad0'), sx * 1.05, 2.18, 0).rotation.z = sx * .35; bAdd(new THREE.BoxGeometry(.16, .02, BL - .6), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.1, 1.9) }), sx * .74, 2.2, 0, false); }
+for (let z = -4.5; z <= 4.5; z += 1.5) bAdd(new THREE.BoxGeometry(.5, .03, .22), std('#9da2a8'), 0, 2.245, z);
+// paisagem que passa (duas camadas com paralaxe): casas ao fundo + postes/árvores perto
+const foraBus = ctex(2048, 512, g => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#cfe3f2'); gr.addColorStop(.6, '#fff1d8'); gr.addColorStop(1, '#d8c7aa'); g.fillStyle = gr; g.fillRect(0, 0, 2048, 512);
+  for (let x = 0; x < 2048;) { const w = 70 + rnd() * 110, h = 120 + rnd() * 170; g.fillStyle = CORES[Math.floor(rnd() * 8)]; g.fillRect(x, 400 - h, w, h + 112); g.fillStyle = 'rgba(40,30,25,.55)'; for (let yy = 400 - h + 24; yy < 380; yy += 52) for (let xx = x + 12; xx < x + w - 26; xx += 34) g.fillRect(xx, yy, 18, 24);
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x + w - 8, 400 - h, 8, h + 112); if (rnd() > .5) { g.fillStyle = '#3d7bc0'; g.fillRect(x + w * .3, 400 - h - 22, 34, 22); } x += w + 2; }
+  g.fillStyle = '#6f6a64'; g.fillRect(0, 430, 2048, 82); g.fillStyle = '#cfc6b6'; g.fillRect(0, 418, 2048, 14); });
 foraBus.wrapS = THREE.RepeatWrapping;
-const janelaM = new THREE.MeshBasicMaterial({ map: foraBus, color: new THREE.Color(1.7, 1.65, 1.5) });
-for (const sx of [-1.3, 1.3]) { bAdd(new THREE.BoxGeometry(.06, .85, 10), std('#d9d6cf'), sx, .45, 0); bAdd(new THREE.BoxGeometry(.06, .45, 10), std('#d9d6cf'), sx, 2.0, 0); const j = bAdd(new THREE.PlaneGeometry(10, .9), janelaM, sx * .99, 1.32, 0); j.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2; for (let z = -4.5; z <= 4.5; z += 1.5) bAdd(new THREE.BoxGeometry(.08, .95, .08), std('#2b2d33'), sx * .97, 1.32, z); }
-const assento = ctex(128, 128, g => { g.fillStyle = '#2f4f8a'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 300; i++) { g.fillStyle = ['#e0b13a', '#c0392b', '#3aa0c0'][i % 3]; g.fillRect(rnd() * 128, rnd() * 128, 3, 3); } });
-for (const sx of [-1, 1]) for (let z = -4; z <= 4; z += 1.6) { bAdd(rbox(.55, .12, .5, .04), std('#fff', { map: assento }), sx * .95, .48, z); bAdd(rbox(.1, .55, .5, .04), std('#fff', { map: assento }), sx * 1.2, .78, z); }
-for (let z = -4; z <= 4; z += 2) for (const sx of [-.55, .55]) bAdd(new THREE.CylinderGeometry(.025, .025, 2.2, 10), std('#e3b23c', { metalness: .4, roughness: .3 }), sx, 1.1, z);
-for (let z = -4; z <= 4; z += 2) bAdd(new THREE.BoxGeometry(.5, .03, .9), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.75, 1.6) }), 0, 2.22, z);
+const pertoBus = ctex(2048, 512, g => { for (let i = 0; i < 9; i++) { const x = 60 + i * 225 + rnd() * 60; if (i % 3 === 1) { g.fillStyle = 'rgba(60,110,50,.95)'; for (let k = 0; k < 9; k++) { g.beginPath(); g.arc(x + (rnd() - .5) * 150, 150 + (rnd() - .5) * 110, 55 + rnd() * 30, 0, 7); g.fill(); } g.fillStyle = '#5a4030'; g.fillRect(x - 9, 200, 18, 312); }
+    else { g.fillStyle = '#8d8f91'; g.fillRect(x - 10, 0, 20, 512); g.fillStyle = '#6c6e70'; g.fillRect(x - 40, 60, 80, 10); } }
+  g.strokeStyle = 'rgba(30,30,30,.8)'; g.lineWidth = 3; for (const y of [40, 64, 90]) { g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 2048; x += 64) g.lineTo(x, y + 14 * Math.sin(x / 2048 * Math.PI * 9) ** 2); g.stroke(); } });
+pertoBus.wrapS = THREE.RepeatWrapping;
+const janelaM = new THREE.MeshBasicMaterial({ map: foraBus, color: new THREE.Color(1.75, 1.7, 1.6) });
+const pertoM = new THREE.MeshBasicMaterial({ map: pertoBus, transparent: true, alphaTest: .4, color: new THREE.Color(1.1, 1.1, 1.1) });
+const painel = P('#d8d4cb'), borracha = std('#1d1e22', { roughness: .7 });
+for (const sx of [-1, 1]) {
+  bAdd(new THREE.BoxGeometry(.06, .86, BL), painel, sx * 1.3, .43, 0);                    // parede de baixo
+  bAdd(new THREE.BoxGeometry(.06, .52, BL), painel, sx * 1.3, 2.0, 0);                    // faixa de cima
+  const j = bAdd(new THREE.PlaneGeometry(BL, .9), janelaM, sx * 1.36, 1.31, 0, false); j.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2;
+  const jp = bAdd(new THREE.PlaneGeometry(BL, .9), pertoM, sx * 1.34, 1.31, 0, false); jp.rotation.y = j.rotation.y;
+  for (let z = -BL / 2 + .2; z <= BL / 2; z += 1.35) bAdd(rbox(.1, .92, .1, .03), borracha, sx * 1.28, 1.31, z);   // colunas das janelas
+  bAdd(rbox(.08, .05, BL, .02), borracha, sx * 1.28, .86, 0); bAdd(rbox(.08, .05, BL, .02), borracha, sx * 1.28, 1.76, 0);
+  bAdd(rbox(.05, .03, BL, .01), borracha, sx * 1.29, 1.55, 0);                             // trilho da janela de correr
+  // painéis de anúncio acima das janelas
+  for (let z = -4.3, i = 0; z <= 4.3; z += 1.35, i++) { const ad = ctex(256, 96, g => { g.fillStyle = ['#e94f37', '#2f7fd0', '#f2c230', '#3aa06b', '#ffffff', '#7c4ac9'][i % 6]; g.fillRect(0, 0, 256, 96); g.fillStyle = i % 6 === 4 ? '#e94f37' : '#fff'; g.font = 'bold 34px sans-serif'; g.fillText(['CURSO TÉCNICO', 'BILHETE ÚNICO', 'CELULAR NOVO', 'ACADEMIA', 'DISQUE 156', 'PIZZA 2x1'][i % 6], 12, 46); g.font = '20px sans-serif'; g.fillText('ligue já · (11) 4002-8922', 12, 78); });
+    const m = bAdd(new THREE.PlaneGeometry(.95, .3), new THREE.MeshBasicMaterial({ map: ad, color: new THREE.Color(.95, .93, .9) }), sx * 1.26, 1.96, z, false); m.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2; }
+}
+// bancos 2+2 (estofado azul estampado, encosto com pega de metal)
+const assento = ctex(256, 256, g => { g.fillStyle = '#26467e'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 900; i++) { g.fillStyle = ['#e0b13a', '#c0392b', '#3aa0c0', '#18315c'][i % 4]; g.save(); g.translate(rnd() * 256, rnd() * 256); g.rotate(rnd() * 3); g.fillRect(-4, -1.5, 8, 3); g.restore(); } grain(g, 256, 256, 2000, .1); });
+const estofado = std('#fff', { map: assento, roughness: .95 }), cromo = std('#c9ccd1', { metalness: .6, roughness: .3 }), amarelo = std('#e3b23c', { metalness: .35, roughness: .35 });
+const SEAT_Y = .42, FILEIRAS = [-4.2, -3.4, -2.6, -1.8, -1.0, -.2, .6, 1.4];
+for (const z of FILEIRAS) for (const x of [-.95, -.5, .5, .95]) {
+  if (x > 0 && z > 1) continue;                     // espaço da catraca
+  bAdd(rbox(.42, .1, .44, .04), estofado, x, SEAT_Y - .05, z); bAdd(rbox(.42, .5, .08, .04), estofado, x, SEAT_Y + .22, z - .24);
+  bAdd(rbox(.4, .04, .42, .02), std('#2b2d33'), x, SEAT_Y - .12, z); bAdd(new THREE.CylinderGeometry(.025, .025, SEAT_Y - .12, 8), cromo, x, (SEAT_Y - .12) / 2, z);
+  const pega = bAdd(new THREE.TorusGeometry(.12, .014, 6, 16, Math.PI), cromo, x, SEAT_Y + .5, z - .27); }
+// barras: verticais amarelas, horizontais no teto com alças penduradas, campainhas vermelhas
+for (const z of [-3.8, -2.2, -.6, 1.0]) for (const sx of [-.26, .26]) { bAdd(new THREE.CylinderGeometry(.022, .022, 2.25, 10), amarelo, sx, 1.12, z); if (z === -2.2 || z === 1.0) bAdd(rbox(.06, .09, .05, .015), std('#d4302b', { emissive: '#5a0a08' }), sx + (sx > 0 ? -.03 : .03), 1.45, z); }
+const alcas = [];
+for (const sx of [-.3, .3]) { const b = bAdd(new THREE.CylinderGeometry(.018, .018, BL - .5, 10), cromo, sx, 1.98, 0); b.rotation.x = Math.PI / 2;
+  for (let z = -4.6; z <= 4.6; z += .42) { const a = new THREE.Group(); a.position.set(sx, 1.98, z); busG.add(a); const fita = new THREE.Mesh(new THREE.BoxGeometry(.03, .2, .008), std('#1b1c20')); fita.position.y = -.11; a.add(fita); const alca = new THREE.Mesh(new THREE.TorusGeometry(.055, .012, 6, 3), std('#e8e4da', { roughness: .5 })); alca.position.y = -.25; alca.rotation.z = Math.PI / 2; a.add(alca); alcas.push(a); } }
+// catraca + cadeira do cobrador
+{ const cz = 2.3; bAdd(rbox(.4, .9, .5, .04), P('#8c9096'), .62, .45, cz); bAdd(rbox(.34, .12, .3, .03), std('#2b2d33'), .62, .96, cz); bAdd(rbox(.16, .1, .06, .02), std('#3d7bc0', { emissive: '#163a66' }), .62, 1.06, cz + .1);
+  for (let i = 0; i < 3; i++) { const br = bAdd(new THREE.CylinderGeometry(.02, .02, .42, 8), cromo, .4, .86, cz); br.rotation.set(0, 0, Math.PI / 2); br.rotateX(i * Math.PI * 2 / 3); br.position.x = .22; }
+  bAdd(rbox(.46, .08, .44, .03), P('#4a4f5c'), 1.0, .62, cz + .7); bAdd(rbox(.46, .5, .08, .03), P('#4a4f5c'), 1.0, .9, cz + .48); }
+// fundo e frente fechados (vidro de trás claro; frente com o motorista em silhueta)
+bAdd(new THREE.BoxGeometry(2.6, 2.3, .06), painel, 0, 1.15, -BL / 2);
+{ const f = bAdd(new THREE.PlaneGeometry(2.4, .9), janelaM, 0, 1.4, -BL / 2 + .04, false); f.rotation.y = 0; }
+bAdd(new THREE.BoxGeometry(2.6, 2.3, .06), P('#c9c4b9'), 0, 1.15, BL / 2);
+{ const f = bAdd(new THREE.PlaneGeometry(1.6, .8), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.85, 1.7), map: foraBus }), 0, 1.45, BL / 2 - .04, false); f.rotation.y = Math.PI; }
+// manchas de sol que entram pelas janelas e correm pelo chão/bancos (o ônibus andando)
+const solJan = ctex(512, 128, g => { for (let i = 0; i < 6; i++) { const x = i * 85 + 10, gr = g.createLinearGradient(x, 0, x + 60, 0); gr.addColorStop(0, 'rgba(255,214,150,0)'); gr.addColorStop(.2, 'rgba(255,214,150,.75)'); gr.addColorStop(.8, 'rgba(255,214,150,.75)'); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = gr; g.fillRect(x, 0, 60, 128); } });
+solJan.wrapS = THREE.RepeatWrapping;
+const manchasSol = [];
+for (const [x, y, w] of [[-.75, .01, .9], [.75, .01, .9]]) { const m = bAdd(new THREE.PlaneGeometry(BL, w), new THREE.MeshBasicMaterial({ map: solJan, transparent: true, opacity: .45, blending: THREE.AdditiveBlending, depthWrite: false }), x, y, 0, false); m.rotation.set(-Math.PI / 2, 0, Math.PI / 2); manchasSol.push(m); }
 
 // ---------- luz (sol baixo da manhã, contraluz quente)
 const sol = new THREE.DirectionalLight('#ffd49a', 3.1); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40 }); sol.shadow.bias = -.0005; sol.shadow.normalBias = .03; sol.shadow.radius = 3;
@@ -281,9 +334,9 @@ function criaBoneco(mod) {
   const ao = new THREE.Mesh(new THREE.PlaneGeometry(.8, .34), new THREE.MeshBasicMaterial({ map: ctex(128, 64, g => { const r = g.createRadialGradient(64, 32, 2, 64, 32, 62); r.addColorStop(0, 'rgba(25,14,8,.55)'); r.addColorStop(1, 'rgba(25,14,8,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 64); }), transparent: true, depthWrite: false }));
   ao.rotation.x = -Math.PI / 2; S.add(ao);
   let ult = '';
-  return { grupo, ao, async desenha(o) { const k = JSON.stringify(o); if (k === ult) return; ult = k; const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(mod.svg({ ...o, fontURL: fontB64 })); await im.decode(); cg.clearRect(0, 0, CWb, PXh); cg.drawImage(im, 0, 0, CWb, PXh); tex.needsUpdate = true; },
-    poe(x, y, z, cam) { grupo.visible = ao.visible = true; grupo.position.set(x, y, z); ao.position.set(x, y + .02, z + .03); grupo.rotation.y = Math.atan2(cam.position.x - x, cam.position.z - z) * .7; },
-    some() { grupo.visible = ao.visible = false; } };
+  return { grupo, ao, mod, rumo: null, fixo: false, async desenha(o) { const k = JSON.stringify(o); if (k === ult) return; ult = k; const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(mod.svg({ ...o, fontURL: fontB64 })); await im.decode(); cg.clearRect(0, 0, CWb, PXh); cg.drawImage(im, 0, 0, CWb, PXh); tex.needsUpdate = true; },
+    poe(x, y, z, rumo = null) { grupo.visible = ao.visible = true; grupo.position.set(x, y, z); grupo.rotation.set(0, 0, 0); ao.position.set(x, y + .02, z + .03); this.rumo = rumo; this.fixo = false; },
+    some() { grupo.visible = ao.visible = false; this.rumo = null; } };
 }
 const rafa = criaBoneco(RAFA), jess = criaBoneco(JESS), taina = criaBoneco(TAINA);
 const PALETAS = [
@@ -297,15 +350,14 @@ const PALETAS = [
 // figurantes na ladeira e na rua: [x, z, paleta, expressão]
 const FIG = [[4.4, 22, 0, 'susto'], [-4.3, 25, 1, 'susto'], [4.5, 30, 2, 'sorriso'], [-4.4, 33.5, 3, 'susto'], [4.3, 38, 4, 'susto'], [-4.2, 41, 5, 'sorriso'], [-4.4, 7.5, 2, 'neutro'], [4.6, 9.5, 1, 'neutro']];
 const figs = FIG.map(([x, z, p, e]) => { const b = criaBoneco(PESSOA); b.dados = { x, z, op: { ...PALETAS[p], expr: e, celular: z > 15, bracos: z > 15 ? [[10, 0], [26, 112]] : [[6, 0], [6, 0]], maos: [false, false], olhar: 0 } }; return b; });
-await Promise.all(figs.map(b => b.desenha(b.dados.op)));
 
-// posição da mão (coordenadas locais do boneco, em metros), mesma geometria do SVG
-function maoLocal(pose, lado) {
-  const sd = lado > 0 ? 1 : -1, [a1, a2] = pose.bracos[lado > 0 ? 1 : 0], R = d => d * Math.PI / 180;
-  const sh = [sd * 94, -712], el = [sh[0] + sd * Math.sin(R(a1)) * 150, sh[1] + Math.cos(R(a1)) * 150], wr = [el[0] + sd * Math.sin(R(a1 + a2)) * 148, el[1] + Math.cos(R(a1 + a2)) * 148];
-  return new THREE.Vector3(wr[0] * U, -wr[1] * U, .02);
+// posição da mão no mundo (usa a geometria do SVG, já com a vista e a rotação do boneco)
+function naMao(b, pose, lado, off = [.02, .07, .1]) {
+  const p = RAFA.pulso(pose, lado > 0 ? 1 : -1), v = new THREE.Vector3(p[0] * U + off[0], -p[1] * U + off[1], off[2]);
+  b.grupo.updateMatrixWorld(true); return b.grupo.localToWorld(v);
 }
-
+// mão de encontro à parede (inserto): manga da jaqueta + punho + mão aberta, desenhada pelo mesmo código do Rafa
+const maoParedeTex = await (async () => { const c = document.createElement('canvas'); c.width = 512; c.height = 1138; const im = new Image(); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(RAFA.maoParedeSVG()); await im.decode(); c.getContext("2d").drawImage(im, 0, 0, 512, 1138); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 // ---------- detector da DIVISA (objeto 3D com tela animada)
 const telaCan = document.createElement('canvas'); telaCan.width = 256; telaCan.height = 160; const tg = telaCan.getContext('2d');
 const telaTex = new THREE.CanvasTexture(telaCan); telaTex.colorSpace = THREE.SRGBColorSpace;
@@ -405,93 +457,120 @@ function rotulo(id, txt, pos, k) {
 }
 const renderPass = composer.passes[0];
 
+// caminhada/corrida de PERFIL: pernas e braços vão pra frente e pra trás
+function andarLado(t, f, amp, v, extra = {}) {
+  const s = Math.sin(t * f), c = Math.cos(t * f), A = 26 * amp, d = v.vd || 1;
+  return { pernas: [[A * s, 6 + 44 * amp * Math.max(0, -c)], [-A * s, 6 + 44 * amp * Math.max(0, c)]],
+    bracos: [[-A * 1.1 * s, 18 + 30 * amp], [A * 1.1 * s, 18 + 30 * amp]], corpo: d * (2 + 5 * amp), inclina: d * 2 * amp, ...extra };
+}
+// pose que se adapta à vista escolhida para o plano
+const anda = (t, f, amp, extra = {}) => v => v.vista === 'lado' ? andarLado(t, f, amp, v, extra) : andar(t, f, amp, extra);
+const sentado = (extra = {}, lado = {}) => v => v.vista === 'lado' ? { sentado: true, pernas: [[90, 90], [84, 92]], bracos: [[22, 48], [14, 52]], maos: [false, false], ...extra, ...lado } : { sentado: true, pernas: [[4, 0], [4, 0]], bracos: [[8, -32], [8, -32]], ...extra };
+
+// passageiros do ônibus
+const figsBus = [[-.5, -1.8, 2, 'neutro', 0, true], [.95, -1.8, 1, 'dormindo', 0, true], [-.95, .6, 3, 'neutro', 0, true], [.5, -2.6, 5, 'neutro', 0, true], [.05, -3.3, 0, 'neutro', .3, false]].map(([x, z, p, e, r, sen]) => { const b = criaBoneco(PESSOA); b.dados = { x, z, r, sen, op: { ...PALETAS[p], expr: e, celular: x === -.5, bracos: x === -.5 ? [[10, 0], [26, 112]] : sen ? [[8, -32], [8, -32]] : [[6, 0], [172, -8]], maos: [false, false], olhar: 0 } }; return b; });
+
+// mão grudada na parede (inserto) + brilho de aderência
+const maoParede = add(new THREE.PlaneGeometry(.2, .444), new THREE.MeshBasicMaterial({ map: maoParedeTex, transparent: true, alphaTest: .5, color: new THREE.Color(.9, .86, .82) }), BX + .42, 2.62, -8.24, true, true); maoParede.visible = false;
+const brilhoTex = ctex(128, 128, g => { const r = g.createRadialGradient(64, 64, 10, 64, 64, 62); r.addColorStop(0, 'rgba(255,220,140,.0)'); r.addColorStop(.55, 'rgba(255,200,90,.0)'); r.addColorStop(.75, 'rgba(255,205,100,.95)'); r.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
+const brilhos = [...Array(4)].map(() => { const m = add(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: brilhoTex, color: new THREE.Color(2.2, 1.6, .7), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), 0, 0, 0, false, false); m.visible = false; return m; });
+const halo = brilhos.map(() => { const m = add(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color(1.6, 1.1, .45), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), 0, 0, 0, false, false); m.visible = false; return m; });
+function brilhaParede(i, p, kRing, kHalo, esc = 1) {
+  const b = brilhos[i], h = halo[i];
+  b.visible = kRing > 0 && kRing < 1; if (b.visible) { b.position.set(p[0], p[1], -8.245); b.scale.setScalar((.05 + kRing * .3) * esc); b.material.opacity = (1 - kRing) * .9; }
+  h.visible = kHalo > 0; if (h.visible) { h.position.set(p[0], p[1], -8.243); h.scale.setScalar(.16 * esc); h.material.opacity = kHalo; }
+}
+
 window.renderFrame = async (t) => {
   let cp, lk, fov = 40, ap = .05, shake = 0, flash = 0, cena = S, foco = null, rola = 0;
-  const ROT = []; const poses = {};
-  let maosF = null, kF = 0, brasaP = null, kB = 0, faisc = null, fT0 = -9, anelK = -1, anelP = null;
-  detector.visible = false; marca.visible = false; titulo.style.opacity = 0;
-  rafa.some(); jess.some(); taina.some(); figs.forEach(f => f.some()); let rua = false, pov = 0;
-  foraBus.offset.x = -t * .35;
+  const ROT = []; const poses = {}, depois = []; let det = null;
+  let maosF = null, kF = 0, sobeF = .5, brasaP = null, kB = 0, faisc = null, fT0 = -9, anelK = -1, anelP = null;
+  detector.visible = false; marca.visible = false; titulo.style.opacity = 0; maoParede.visible = false; brilhos.forEach(b => b.visible = false); halo.forEach(b => b.visible = false);
+  rafa.some(); jess.some(); taina.some(); figs.forEach(f => f.some()); figsBus.forEach(f => f.some()); let rua = false, pov = 0, onibus = false;
+  foraBus.offset.x = -t * .12; pertoBus.offset.x = -t * .55; solJan.offset.x = -t * .9;
+  busG.rotation.z = .006 * Math.sin(t * 1.7) + .003 * Math.sin(t * 4.3); alcas.forEach((a, i) => { a.rotation.x = .12 * Math.sin(t * 1.9 + i * .07); a.rotation.z = .05 * Math.sin(t * 1.7 + .5); });
+  const alertaLed = (on, f) => detector.userData.led.material.color.set(on && (t * f % 1) < .5 ? '#ff3b2f' : '#3a1210');
 
   if (t < 2.95) {                                    // 1. macro no detector: o sinal sobe em "SENTIR"
     const nivel = lin(t, 1.3, 1.7) * (.6 + .4 * Math.sin(t * 12));
-    const jx = -4.2, jz = 4; poses.jess = { expr: 'focado', bracos: [[6, 0], [24, 102]], maos: [false, false], olhar: .3 }; jess.poe(jx, .14, jz, cam);
-    const m = maoLocal(poses.jess, 1); detector.visible = true; detector.position.set(jx + m.x + .02, .14 + m.y + .07, jz + .14); detector.rotation.set(-.15, .45, -.15);
-    desenhaTela(t, nivel, t > 1.5); detector.userData.led.material.color.set(t > 1.5 && (t * 6 % 1) < .5 ? '#ff3b2f' : '#3a1210');
+    const jx = -4.2, jz = 4; poses.jess = { vista: 'tq', vd: 1, expr: 'focado', bracos: [[6, 0], [24, 102]], maos: [false, false], olhar: .3 }; jess.poe(jx, .14, jz); jess.fixo = true; jess.grupo.rotation.y = .35;
+    detector.visible = true; detector.position.copy(naMao(jess, poses.jess, 1)); detector.rotation.set(-.15, .45, -.15);
+    desenhaTela(t, nivel, t > 1.5); alertaLed(t > 1.5, 6);
     const d = detector.position; cp = L3([d.x + .05, d.y + .02, d.z + .5], [d.x + .03, d.y + .02, d.z + .3], ease(lin(t, 0, 2.95))); lk = [d.x, d.y + .02, d.z]; fov = 38; ap = .25; foco = d.clone();
     solEm(-3, 0, 2); shake = t > 1.4 && t < 1.7 ? .002 : 0;
-  } else if (t < 5.95) {                             // 2. Rafa sai pelo portão e caminha (câmera recuando na calçada)
+  } else if (t < 5.95) {                             // 2. Rafa sai pelo portão e caminha (câmera recuando na calçada, em 3/4)
     const k = lin(t, 2.95, 5.95), z = -.4 + 2.6 * k;
-    poses.rafa = andar(t, 7.5, .8, { expr: pisca(t) ? 'dormindo' : 'neutro', olhar: -.2 }); rafa.poe(4.3, .14 + bob(t, 7.5, .8), z, cam);
-    cp = [4.95, .42, z + 2.5]; lk = [4.3, 1.4, z]; fov = 44; ap = .04; rola = .05; solEm(4, 0, z); rua = true;
+    poses.rafa = anda(t, 7.5, .8, { expr: pisca(t) ? 'dormindo' : 'neutro', olhar: -.2 }); rafa.poe(4.3, .14 + bob(t, 7.5, .8), z, 0);
+    cp = [3.05, .45, z + 2.5]; lk = [4.3, 1.4, z]; fov = 44; ap = .04; rola = .05; solEm(4, 0, z); rua = true;
   } else if (t < 8.2) {                              // 3. do outro lado da rua: ela ergue o aparelho, que APITA
     const jx = -4.2, jz = 4, ergue = eOut(lin(t, 6.1, 6.7));
-    poses.jess = { expr: t > 7.3 ? 'focado' : 'neutro', bracos: [[6, 0], [6 + 18 * ergue, 102 * ergue]], maos: [false, false], olhar: t > 7.3 ? .5 : 0 }; jess.poe(jx, .14, jz, cam);
-    const m = maoLocal(poses.jess, 1); detector.visible = true; detector.position.set(jx + m.x + .02, .14 + m.y + .07, jz + .14); detector.rotation.set(-.1, .3, -.1);
-    const alerta = t > 7.24; desenhaTela(t, alerta ? 1 : .2, alerta); detector.userData.led.material.color.set(alerta && (t * 7 % 1) < .5 ? '#ff3b2f' : '#3a1210');
+    poses.jess = { expr: t > 7.3 ? 'focado' : 'neutro', bracos: [[6, 0], [6 + 18 * ergue, 102 * ergue]], maos: [false, false], olhar: t > 7.3 ? .5 : 0 }; jess.poe(jx, .14, jz, 1.0); det = [jess];
+    detector.rotation.set(-.1, .3, -.1);
+    const alerta = t > 7.24; desenhaTela(t, alerta ? 1 : .2, alerta); alertaLed(alerta, 7);
     cp = L3([-3.6, 1.45, 6.6], [-3.75, 1.5, 6.0], ease(lin(t, 5.95, 8.2))); lk = [-4.15, 1.3, jz]; fov = 40; ap = .08; solEm(-4, 0, 4); rua = true;
     if (alerta) ROT.push(['bip', 'bip! bip!', [jx + .55, 1.85, jz], lin(t, 7.24, 7.34)]);
-  } else if (t < 10.95) {                            // 4. ela atravessa a rua (vindo na direção do Rafa)
+  } else if (t < 10.95) {                            // 4. ela atravessa a rua (de perfil), ele a vê de lado
     const k = lin(t, 8.2, 10.95), jx = -4.2 + 6.5 * ease(k), jz = 4 - 1.5 * k;
-    poses.jess = andar(t, 6.5, .7, { expr: 'focado', bracos: [[8 + 10 * Math.sin(t * 6.5), -10], [24, 102]], olhar: .3 }); jess.poe(jx, (jx < -3 ? .14 : 0) + bob(t, 6.5, .7), jz, cam);
-    const m = maoLocal(poses.jess, 1); detector.visible = true; detector.position.set(jx + m.x + .02, (jx < -3 ? .14 : 0) + m.y + .07, jz + .14); desenhaTela(t, 1, true);
-    poses.rafa = { expr: 'neutro', olhar: -.8 }; rafa.poe(4.3, .14, 2.2, cam);
-    cp = L3([5.15, 4.3, 4.8], [5.05, 4.1, 4.4], ease(k)); lk = [jx * .55 + 1.4, .5, 2.9]; fov = 46; ap = .02; foco = new THREE.Vector3(jx, 1.0, jz); rua = true; solEm(1, 0, 3);
-  } else if (t < 12.2) {                             // 5. "O Rafa correu": susto e arranca na direção da câmera
+    poses.jess = anda(t, 6.5, .7, { expr: 'focado', bracos: [[8 + 10 * Math.sin(t * 6.5), -10], [24, 102]], olhar: .3 }); jess.poe(jx, (jx < -3 ? .14 : 0) + bob(t, 6.5, .7), jz, 1.75); det = [jess]; desenhaTela(t, 1, true); alertaLed(true, 7);
+    poses.rafa = { expr: 'neutro', olhar: .3 }; rafa.poe(4.3, .14, 2.2, -1.3);
+    cp = L3([5.05, 2.55, 1.2], [4.98, 2.45, 1.45], ease(k)); lk = [jx * .45 + .9, .85, 3.0]; fov = 46; ap = .05; foco = new THREE.Vector3(jx, 1.1, jz); rua = true; solEm(1, 0, 3);
+  } else if (t < 12.2) {                             // 5. "O Rafa correu": susto (3/4) e arranca na direção da câmera
     const k = lin(t, 11.2, 12.2), z = 2.2 + 2.2 * eIn(k);
-    poses.rafa = t < 11.2 ? { expr: 'susto', bracos: [[30, -20], [30, -20]], maos: [true, true], olhar: -.8 } : andar(t, 13, 1.2, { expr: 'medo', maos: [true, true], corpo: 6 });
-    rafa.poe(4.3, .14 + (t > 11.2 ? bob(t, 13, 1) : 0), z, cam);
-    poses.jess = andar(t, 6.5, .7, { expr: 'focado' }); jess.poe(1.8, 0, 2.6, cam);
-    if (t < 11.2) { cp = [4.3, 1.5, z + 2.0]; lk = [4.3, 1.48, z]; fov = 40 - 14 * eOut(lin(t, 10.95, 11.08)); ap = .12; } else { cp = [4.0, 1.4, z + 2.6]; lk = [4.2, 1.2, z - 1]; fov = 42; ap = .04; } shake = t < 11.3 ? .004 : 0; solEm(4, 0, z); rua = true;
-  } else if (t < 16.6) {                             // 6. corre e não sai do lugar: pés girando (close) e braços em moinho
+    if (t < 11.2) { poses.rafa = { expr: 'susto', bracos: [[30, -20], [30, -20]], maos: [true, true], olhar: .2 }; rafa.poe(4.3, .14, z, -.9); }
+    else { poses.rafa = anda(t, 13, 1.2, { expr: 'medo', maos: [true, true], corpo: 6 }); rafa.poe(4.3, .14 + bob(t, 13, 1), z, 0); }
+    poses.jess = anda(t, 6.5, .7, { expr: 'focado' }); jess.poe(1.8, bob(t, 6.5, .7), 2.6, Math.PI / 2);
+    if (t < 11.2) { cp = [4.3, 1.5, z + 2.0]; lk = [4.3, 1.48, z]; fov = 40 - 14 * eOut(lin(t, 10.95, 11.08)); ap = .12; } else { cp = [3.1, 1.4, z + 2.6]; lk = [4.2, 1.2, z - 1]; fov = 42; ap = .04; } shake = t < 11.3 ? .004 : 0; solEm(4, 0, z); rua = true;
+  } else if (t < 16.6) {                             // 6. corre e não sai do lugar: de PERFIL, pernas girando no vazio; depois braços em moinho
     const z = 4.4;
     if (t < 14.2) {
-      poses.rafa = andar(t, 34, 1.6, { expr: 'medo', maos: [true, true], corpo: 8 }); rafa.poe(4.3, .14 + bob(t, 34, .6), z, cam);
-      cp = [4.35, .32, z + 1.3]; lk = [4.3, .3, z]; fov = 46; ap = .1; shake = .003;
-      ROT.push(['zap', 'zzzzzz', [4.75, .55, z], lin(t, 12.4, 12.6)]);
+      poses.rafa = anda(t, 30, 1.7, { expr: 'medo', maos: [true, true] }); rafa.poe(4.3, .14 + bob(t, 30, .6), z, 0);
+      cp = [5.7, .55, z + .25]; lk = [4.3, .55, z]; fov = 44; ap = .08; shake = .003;
+      ROT.push(['zap', 'zzzzzz', [4.3, .45, z + .3], lin(t, 12.4, 12.6)]);
+      maosF = [[4.3, .17, z + .05], [4.15, .17, z + .05]]; kF = .45; sobeF = .25;
     } else {
-      const w = t * 11; poses.rafa = { expr: 'medo', pernas: [[14 + 10 * Math.sin(w * 3), 20], [14 - 10 * Math.sin(w * 3), 20]], bracos: [[70 + 55 * Math.sin(w), -40 + 35 * Math.sin(w + 1.2)], [70 + 55 * Math.sin(w + Math.PI), -40 + 35 * Math.sin(w + 2.4)]], maos: [true, true], corpo: Math.sin(w * .7) * 6, olhar: -.6 };
-      rafa.poe(4.3, .14, z, cam); poses.jess = andar(t, 6.5, .7, { expr: 'focado' }); jess.poe(2.6 + .4 * lin(t, 14.2, 16.6), 0, 3.2, cam);
+      const w = t * 11; poses.rafa = { vista: 'frente', expr: 'medo', pernas: [[14 + 10 * Math.sin(w * 3), 20], [14 - 10 * Math.sin(w * 3), 20]], bracos: [[70 + 55 * Math.sin(w), -40 + 35 * Math.sin(w + 1.2)], [70 + 55 * Math.sin(w + Math.PI), -40 + 35 * Math.sin(w + 2.4)]], maos: [true, true], corpo: Math.sin(w * .7) * 6, olhar: -.6 };
+      rafa.poe(4.3, .14, z); poses.jess = anda(t, 6.5, .7, { expr: 'focado' }); jess.poe(2.6 + .4 * lin(t, 14.2, 16.6), bob(t, 6.5, .7), 3.2, Math.PI / 2);
       cp = [4.1, 1.35, z + 2.6]; lk = [3.8, 1.2, z - 1]; fov = 44; ap = .03; rola = .13;
     }
     solEm(4, 0, z); rua = true;
   } else if (t < 18.35) {                            // 7. escorrega... e entende: "e usou isso"
     const z = 4.4 + 1.2 * eIn(lin(t, 16.7, 18.35)), deu = lin(t, 17.7, 18.3);
     poses.rafa = deu < .1 ? { expr: 'susto', pernas: [[30, 4], [-10, 0]], bracos: [[100, -10], [110, 10]], maos: [true, true], corpo: -12 + Math.sin(t * 20) * 4 } : { expr: 'convencido', pernas: [[20, 10], [16, 10]], bracos: [[80, -20], [80, -20]], maos: [true, true], corpo: -4 };
-    rafa.poe(4.3, .14, z, cam); cp = [4.2, 1.25, z + 2.4]; lk = [4.3, 1.1, z]; fov = 40; ap = .05; solEm(4, 0, z); rua = true;
+    rafa.poe(4.3, .14, z, .35); cp = [3.4, 1.25, z + 2.4]; lk = [4.3, 1.1, z]; fov = 40; ap = .05; solEm(4, 0, z); rua = true;
     shake = deu > 0 && deu < .3 ? .003 : 0;
-  } else if (t < 23.45) {                            // 8. surfando a ladeira inteira, câmera recuando na frente dele
+  } else if (t < 23.45) {                            // 8. surfando a ladeira inteira: base de surfista de lado, câmera em vários ângulos
     const k = lin(t, 18.35, 23.45), z = 5.6 + 42 * (k < .2 ? eIn(k / .2) * .1 : .1 + (k - .2) / .8 * .9);
-    const y = chaoY(z) + .14;
-    poses.rafa = { expr: k > .55 ? 'sorriso' : 'convencido', pernas: [[20, 12], [16, 12]], bracos: [[85 + 6 * Math.sin(t * 3), -15], [85 - 6 * Math.sin(t * 3), -15]], maos: [true, true], corpo: -4 + 5 * Math.sin(t * 2.2), inclina: 4 * Math.sin(t * 2.2) };
-    rafa.poe(4.2 - 1.6 * Math.sin(k * Math.PI), y, z, cam); rafa.grupo.rotation.x = -Math.atan(LADK) * (z > LAD0 ? 1 : 0);
-    const rx = 4.2 - 1.6 * Math.sin(k * Math.PI);
+    const y = chaoY(z) + .14, rx = 4.2 - 1.6 * Math.sin(k * Math.PI), bal = Math.sin(t * 2.2);
+    poses.rafa = v => v.vista === 'lado' ? { expr: k > .55 ? 'sorriso' : 'convencido', pernas: [[30, 18], [-26, 8]], bracos: [[70 + 8 * bal, -20], [-60 - 8 * bal, 20]], maos: [true, true], corpo: -(v.vd || 1) * (3 + 3 * bal), inclina: 3 * bal }
+      : { expr: k > .55 ? 'sorriso' : 'convencido', pernas: [[20, 12], [16, 12]], bracos: [[85 + 6 * Math.sin(t * 3), -15], [85 - 6 * Math.sin(t * 3), -15]], maos: [true, true], corpo: -4 + 5 * bal, inclina: 4 * bal };
+    rafa.poe(rx, y, z, Math.PI / 2 - .2); rafa.grupo.rotation.x = -Math.atan(LADK) * (z > LAD0 ? 1 : 0);
     if (t < 20.05) { cp = [.6, y + 6.2, z + 8.0]; lk = [rx, y + .5, z]; fov = 40; ap = .01; rola = -.04; }                       // drone
     else if (t < 21.5) { cp = [rx + 1.9, y + .32, z + 2.4]; lk = [rx, y + 1.0, z - .5]; fov = 50; ap = .03; rola = -.09; }            // rente ao chão
     else { pov = 1; const ox = -3.4, oz = 40.5, oy = chaoY(oz) + 1.62; cp = [ox, oy, oz]; lk = [rx, y + .9, z]; fov = 36; ap = .02; rola = .03 * Math.sin(t * 7); }   // tela do celular de quem filma
-    ap = ap; solEm(3, y, z); rua = true;
+    solEm(3, y, z); rua = true; maosF = [[rx, y - .1, z - .1]]; kF = .25; sobeF = .2;
     shake = .0025 + .002 * k + (pov ? .002 : 0);
     if (t > 21.56 && t < 23.0 && !pov) ROT.push(['vel', 'mais rápido que qualquer um', [rx, y + 2.15, z], 1]);
-  } else if (t < 26.0) {                             // 9. GRUDA o pé no chão: faíscas, fumaça, tranco
+  } else if (t < 26.0) {                             // 9. GRUDA o pé no chão: de perfil, faíscas, fumaça, tranco pra frente
     const zf = 47.6, y = chaoY(zf) + .14, freia = t > 24.48;
     if (t < 24.9) {                                   // close no pé batendo no asfalto
       const zz = freia ? zf : zf - 2 + 2 * lin(t, 23.45, 24.48);
-      poses.rafa = { expr: 'focado', pernas: [[20, 12], [16 + (freia ? 0 : 10), freia ? 0 : 30]], bracos: [[85, -15], [85, -15]], maos: [true, true] };
-      rafa.poe(2.6, chaoY(zz) + .14, zz, cam); rafa.grupo.rotation.x = -Math.atan(LADK);
-      cp = [2.85, chaoY(zz) + .35, zz + 1.25]; lk = [2.65, chaoY(zz) + .2, zz]; fov = 46; ap = .12;
-      if (freia) { faisc = [2.75, chaoY(zf) + .05, zf + .05]; fT0 = 24.48; shake = Math.exp(-(t - 24.48) * 9) * .03; flash = Math.max(0, 1 - (t - 24.48) * 10) * .5; }
-    } else {                                          // o corpo é jogado pra frente e volta
-      const k = t - 24.9; poses.rafa = { expr: 'dor', pernas: [[20, 0], [16, 0]], bracos: [[120 - 40 * eOut(lin(t, 24.9, 25.5)), 10], [120 - 40 * eOut(lin(t, 24.9, 25.5)), 10]], maos: [true, true], corpo: 22 * Math.exp(-k * 4) * Math.cos(k * 9), inclina: 8 * Math.exp(-k * 4) };
-      rafa.poe(2.6, y, zf, cam); rafa.grupo.rotation.x = -Math.atan(LADK);
-      cp = [3.1, y + .45, zf + 2.3]; lk = [2.6, y + 1.15, zf]; fov = 46; ap = .04; rola = .06; maosF = [[2.75, y + .08, zf + .1], [2.45, y + .08, zf + .1]]; kF = .8; faisc = [2.75, y - .09, zf + .05]; fT0 = 24.48;
+      poses.rafa = { vista: 'lado', vd: 1, expr: 'focado', pernas: freia ? [[34, 0], [-22, 30]] : [[30, 18], [-26, 8 + 20 * lin(t, 24.2, 24.48)]], bracos: [[70, -20], [-60, 20]], maos: [true, true], corpo: freia ? -6 : -3 };
+      rafa.poe(2.6, chaoY(zz) + .14, zz); rafa.grupo.rotation.x = -Math.atan(LADK);
+      cp = [2.85, chaoY(zz) + .35, zz + 1.25]; lk = [2.72, chaoY(zz) + .2, zz]; fov = 46; ap = .12;
+      if (freia) { faisc = [2.95, chaoY(zf) + .05, zf + .05]; fT0 = 24.48; shake = Math.exp(-(t - 24.48) * 9) * .03; flash = Math.max(0, 1 - (t - 24.48) * 10) * .5; }
+    } else {                                          // o corpo é jogado pra frente (de perfil) e volta
+      const k = t - 24.9, tr = 26 * Math.exp(-k * 4) * Math.cos(k * 9);
+      poses.rafa = { vista: 'lado', vd: 1, expr: 'dor', pernas: [[34, 0], [-22, 30]], bracos: [[120 - 40 * eOut(lin(t, 24.9, 25.5)), 30], [100 - 60 * eOut(lin(t, 24.9, 25.5)), 20]], maos: [true, true], corpo: tr, inclina: 8 * Math.exp(-k * 4) };
+      rafa.poe(2.6, y, zf); rafa.grupo.rotation.x = -Math.atan(LADK);
+      cp = [3.25, y + .55, zf + 2.4]; lk = [2.6, y + 1.1, zf]; fov = 46; ap = .04; rola = .06; maosF = [[2.95, y + .08, zf + .1], [2.5, y + .08, zf + .1]]; kF = .8; faisc = [2.95, y - .09, zf + .05]; fT0 = 24.48;
     }
     solEm(2.6, y, zf); rua = true;
-  } else if (t < 28.2) {                             // 10. as mãos e os pés queimaram
+  } else if (t < 28.2) {                             // 10. as mãos e os pés queimaram (3/4)
     const zf = 47.6, y = chaoY(zf) + .14, x = 2.6;
-    poses.rafa = { expr: 'dor', bracos: [[25, 115], [25, 115]], maos: [true, true], inclina: Math.sin(t * 13) * 2 }; rafa.poe(x, y, zf, cam); rafa.grupo.rotation.x = -Math.atan(LADK);
-    const mE = maoLocal(poses.rafa, -1), mD = maoLocal(poses.rafa, 1);
-    maosF = [[x + mE.x, y + mE.y, zf + .05], [x + mD.x, y + mD.y, zf + .05], [x - .07, y + .05, zf + .1], [x + .07, y + .05, zf + .1]]; kF = 1; brasaP = maosF; kB = lin(t, 26.2, 26.6);
-    cp = L3([x, y + 1.25, zf + 2.3], [x, y + 1.2, zf + 1.95], ease(lin(t, 26, 28.2))); lk = [x, y + 1.05, zf]; fov = 46; ap = .1; solEm(x, y, zf); rua = true;
+    poses.rafa = { expr: 'dor', bracos: [[25, 115], [25, 115]], maos: [true, true], inclina: Math.sin(t * 13) * 2 }; rafa.poe(x, y, zf, -.6); rafa.grupo.rotation.x = -Math.atan(LADK);
+    depois.push(() => { const mE = naMao(rafa, poses.rafa, -1, [0, 0, .05]), mD = naMao(rafa, poses.rafa, 1, [0, 0, .05]); maosF = [mE.toArray(), mD.toArray(), [x - .07, y + .05, zf + .1], [x + .07, y + .05, zf + .1]]; brasaP = maosF; });
+    kF = 1; kB = lin(t, 26.2, 26.6);
+    cp = L3([x + .2, y + 1.25, zf + 2.3], [x + .15, y + 1.2, zf + 1.95], ease(lin(t, 26, 28.2))); lk = [x, y + 1.05, zf]; fov = 46; ap = .1; solEm(x, y, zf); rua = true;
   } else if (t < 33.15) {                            // 11. CIÊNCIA: atrito vira calor (visão térmica das mãos esfregando)
     cena = SC; const esf = Math.sin((t - 28.2) * 14) * .22, calor = lin(t, 29.0, 32.6);
     maoA.position.set(-.32, esf, 0); maoB.position.set(.32, -esf, .01);
@@ -503,53 +582,93 @@ window.renderFrame = async (t) => {
     ROT.push(['c3', 'moléculas agitadas', [0, -1.05, .3], lin(t, 31.2, 31.4)]);
   } else if (t < 37.45) {                            // 12. replay em câmera lenta: a sola em brasa e a marca preta no asfalto
     const zf = 47.6, y = chaoY(zf) + .14, x = 2.6, k = lin(t, 33.15, 37.45);
-    poses.rafa = { expr: 'dor', pernas: [[20, 0], [16, 0]], bracos: [[60, -20], [60, -20]], maos: [true, true] }; rafa.poe(x, y, zf, cam); rafa.grupo.rotation.x = -Math.atan(LADK);
-    marca.visible = true; marca.position.set(x + .08, chaoY(zf - .8) + .02, zf - .8); marca.rotation.set(-Math.PI / 2 + Math.atan(LADK), 0, 0);
-    brasaP = [[x + .08, y - .1, zf + .06], [x - .08, y - .1, zf + .06]]; kB = 1; maosF = [[x + .08, y - .08, zf], [x + .08, chaoY(zf - .5) + .05, zf - .5]]; kF = .7;
-    cp = L3([x + .75, y + .3, zf + 1.0], [x + .55, y + .22, zf + .75], ease(k)); lk = [x + .06, y - .02, zf - .15]; fov = 40; ap = .1; solEm(x, y, zf);
+    poses.rafa = { vista: 'frente', expr: 'dor', pernas: [[4, 0], [4, 0]], bracos: [[60, -20], [60, -20]], maos: [true, true] }; rafa.poe(x, y, zf); rafa.grupo.rotation.x = -Math.atan(LADK);
+    marca.visible = true; marca.position.set(x + .11, chaoY(zf - .8) + .02, zf - .8); marca.rotation.set(-Math.PI / 2 + Math.atan(LADK), 0, 0);
+    brasaP = [[x + .11, y - .1, zf + .06], [x - .11, y - .1, zf + .06]]; kB = 1; maosF = [[x + .11, y - .08, zf], [x + .11, chaoY(zf - .5) + .05, zf - .5]]; kF = .7;
+    cp = L3([x + .95, y + .32, zf + 1.3], [x + .75, y + .26, zf + 1.0], ease(k)); lk = [x + .04, y + .05, zf - .15]; fov = 40; ap = .1; solEm(x, y, zf);
     ROT.push(['r1', 'atrito → calor', [x + .1, y + .45, zf], lin(t, 34.7, 34.9)]);
     flash = (1 - lin(t, 33.15, 33.3)) * .6;
-  } else if (t < 40.3) {                             // 13. escondido, grudado no alto da parede do beco
-    const k = lin(t, 37.45, 40.3); poses.rafa = { expr: 'medo', bracos: [[115, 20], [115, 20]], maos: [true, true], pernas: [[16, 0], [16, 0]], olhar: -.5 + .6 * Math.sin(t * 2.5) };
-    rafa.poe(BX, 1.9 + .02 * Math.sin(t * 3), -8.05, cam); rafa.ao.visible = false; rafa.grupo.rotation.y = 0;
-    cp = L3([BX + .2, .7, -5.0], [BX + .15, .85, -5.7], ease(k)); lk = [BX, 2.7, -8]; fov = 48; ap = .04; solEm(BX, 0, -4);
-  } else if (t < 42.7) {                             // 14. a mulher passa pela entrada do beco... e para
-    const anda = lin(t, 40.3, 41.5), jx = BX - 2.6 + 2.6 * eOut(anda);
-    poses.jess = anda < 1 ? andar(t, 6.5, .7, { expr: 'focado', bracos: [[8, -10], [24, 102]] }) : { expr: 'focado', bracos: [[6, 0], [24, 102]], olhar: -.4 };
-    jess.poe(jx, 0, 1.8, cam); const m = maoLocal(poses.jess, 1); detector.visible = true; detector.position.set(jx + m.x + .02, m.y + .07, 1.94); desenhaTela(t, 1, true); detector.userData.led.material.color.set((t * 8 % 1) < .5 ? '#ff3b2f' : '#3a1210');
-    cp = [BX - .25, 1.55, -6.6]; lk = [BX, 1.2, 1.8]; fov = 38; ap = .05; foco = new THREE.Vector3(BX, 1.3, 1.8); solEm(BX, 0, 2);
+  } else if (t < 40.3) {                             // 13. se esconde no beco: corre de costas, salta girando, GRUDA na parede
+    if (t < 38.3) {                                   // a. entra correndo no beco (de costas pra câmera)
+      const k = lin(t, 37.45, 38.3), z = 1.2 - 8.2 * k;
+      poses.rafa = anda(t, 17, 1.4, { expr: 'medo', maos: [true, true] }); rafa.poe(BX + .05, bob(t, 17, 1), z, Math.PI);
+      cp = L3([BX + .3, 1.0, 3.0], [BX + .25, 1.1, 2.4], ease(k)); lk = [BX, 1.2, -6]; fov = 42; ap = .02; foco = new THREE.Vector3(BX, 1, z); solEm(BX, 0, -2);
+      maosF = [[BX, .05, z + .25]]; kF = .35; sobeF = .2;
+    } else if (t < 38.72) {                           // b. salta e gira no ar (costas → perfil → 3/4 → frente)
+      const k = lin(t, 38.3, 38.72), z = -7.0 - 1.05 * eOut(k), y = 1.9 * eOut(k) + .25 * Math.sin(k * Math.PI);
+      const vs = k < .3 ? { vista: 'costas' } : k < .55 ? { vista: 'lado', vd: 1 } : k < .78 ? { vista: 'tq', vd: 1 } : { vista: 'frente' };
+      poses.rafa = { ...vs, expr: 'medo', bracos: [[150 - 35 * k, 10 + 10 * k], [150 - 35 * k, 10 + 10 * k]], pernas: [[30 - 14 * k, 50 - 50 * k], [20 - 4 * k, 40 - 40 * k]], maos: [true, true] };
+      rafa.poe(BX, y, z); rafa.fixo = true; rafa.grupo.rotation.y = 0; rafa.ao.visible = false;
+      cp = [BX + .3, 1.15 + .6 * k, -3.4]; lk = [BX, 1.3 + y * .75, -7.7]; fov = 44; ap = .02; solEm(BX, 0, -4);
+    } else if (t < 39.42) {                           // c. inserto: a mão bate no tijolo e gruda (brilho de aderência + poeira)
+      const k = lin(t, 38.72, 38.79), hp = [BX + .42, 2.62];
+      maoParede.visible = true; maoParede.position.set(hp[0], hp[1], -8.0 - .238 * eIn(k)); maoParede.rotation.set(0, 0, Math.PI - .35); maoParede.scale.setScalar(1 + .25 * (1 - k));
+      brilhaParede(0, hp, lin(t, 38.79, 39.25), (.35 + .15 * Math.sin(t * 9)) * lin(t, 38.79, 38.85));
+      cp = [BX + .22, 2.52, -7.74]; lk = [hp[0], hp[1] + .02, -8.24]; fov = 40; ap = .1; foco = new THREE.Vector3(hp[0], hp[1], -8.24); solEm(BX, 0, -4);
+      shake = t > 38.79 ? Math.exp(-(t - 38.79) * 10) * .012 : 0; flash = t > 38.79 ? Math.max(0, 1 - (t - 38.79) * 8) * .35 : 0;
+      maosF = [[hp[0], hp[1] - .1, -8.2], [hp[0] - .08, hp[1] + .05, -8.2]]; kF = .5 * (1 - lin(t, 38.9, 39.4)) * (t > 38.79 ? 1 : 0); sobeF = -.35;
+      ROT.push(['gr', 'gruda!', [hp[0] - .1, hp[1] + .1, -8.2], lin(t, 38.85, 38.95) * (1 - lin(t, 39.3, 39.4))]);
+    } else {                                          // d. aberto: lá no alto da parede, de frente, olhando pros lados
+      const k = lin(t, 39.42, 40.3);
+      poses.rafa = { vista: 'frente', expr: 'medo', bracos: [[115, 20], [115, 20]], maos: [true, true], pernas: [[16, 0], [16, 0]], olhar: -.6 + 1.2 * Math.sin(t * 2.2), corpo: .8 * Math.sin(t * 5) };
+      rafa.poe(BX, 1.9 + .012 * Math.sin(t * 5), -8.05); rafa.fixo = true; rafa.ao.visible = false;
+      depois.push(() => { for (const [i, l] of [[0, -1], [1, 1]]) { const m = naMao(rafa, poses.rafa, l, [0, -.06, 0]); brilhaParede(i, [m.x, m.y], -1, .3 + .1 * Math.sin(t * 7 + i), .8); } });
+      brilhaParede(2, [BX - .12, 1.93], -1, .22, .6); brilhaParede(3, [BX + .12, 1.93], -1, .22, .6);
+      cp = L3([BX + .2, .6, -4.6], [BX + .15, .75, -5.3], ease(k)); lk = [BX, 2.7, -8]; fov = 50; ap = .04; solEm(BX, 0, -4);
+    }
+  } else if (t < 42.7) {                             // 14. vista da rua: ela passa de perfil pela entrada do beco, para e se vira pra dentro
+    const anda1 = lin(t, 40.3, 41.65), jx = BX - 2.9 + 2.8 * eOut(anda1), vira = eOut(lin(t, 41.7, 42.15));
+    poses.jess = anda1 < 1 ? anda(t, 6.5, .7, { expr: 'focado', bracos: [[8 + 10 * Math.sin(t * 6.5), -10], [24, 102]] }) : { expr: 'focado', bracos: [[6, 0], [24, 102]], olhar: .4 };
+    jess.poe(jx, anda1 < 1 ? bob(t, 6.5, .7) : 0, 1.8, Math.PI / 2 + Math.PI / 2 * vira); det = [jess]; desenhaTela(t, 1, true); alertaLed(true, 8);
+    poses.rafa = { vista: 'frente', expr: 'medo', bracos: [[115, 20], [115, 20]], maos: [true, true], pernas: [[16, 0], [16, 0]], olhar: 0 }; rafa.poe(BX, 1.9, -8.05); rafa.fixo = true; rafa.ao.visible = false;
+    cp = [BX + .3, 1.5, 5.6]; lk = [BX - .1, 1.75, -4]; fov = 38; ap = .07; solEm(BX, 0, 2);
+    foco = new THREE.Vector3(...L3([jx, 1.3, 1.8], [BX, 2.7, -8.05], ease(lin(t, 41.9, 42.5))));
   } else if (t < 45.2) {                             // 15. close nela: "Eu sei que você tá aqui."
     poses.jess = { expr: 'focado', bracos: [[6, 0], [24, 102]], olhar: -.3, inclina: -4 * lin(t, 42.8, 43.6) };
-    jess.poe(BX, 0, 1.8, cam); jess.grupo.rotation.y = Math.PI;   // olhando pra dentro do beco
-    const m = maoLocal(poses.jess, 1); detector.visible = true; detector.position.set(BX - m.x, m.y + .07, 1.66); desenhaTela(t, 1, true);
-    cp = L3([BX + .05, 1.58, .55], [BX + .04, 1.6, .9], ease(lin(t, 42.7, 45.2))); lk = [BX, 1.55, 1.8]; fov = 34; ap = .18; solEm(BX, 0, 2);
+    jess.poe(BX, 0, 1.8, Math.PI - .45); det = [jess]; desenhaTela(t, 1, true); alertaLed(true, 8);
+    cp = L3([BX + .06, 1.6, .3], [BX + .04, 1.6, .62], ease(lin(t, 42.7, 45.2))); lk = [BX, 1.47, 1.8]; fov = 34; ap = .18; solEm(BX, 0, 2);
   } else if (t < 50.6) {                             // 16. no ônibus: a garota sente o coração dele
-    const R = [OX - .95, 0, -1.2], T2 = [OX + .95, 0, -.2];
-    poses.rafa = { expr: pisca(t) ? 'dormindo' : 'neutro', bracos: [[8, -30], [8, -30]], olhar: .4 }; poses.taina = { expr: t > 46.0 ? 'susto' : 'neutro', olhar: t > 46.0 ? -1 : -.2 };
-    rafa.poe(R[0], -.45, R[2], cam); taina.poe(T2[0], -.45, T2[2], cam); rafa.ao.visible = taina.ao.visible = false;
-    if (t < 46.6) { cp = [OX + .1, 1.4, 3.0]; lk = [OX, 1.0, -.6]; fov = 44; ap = .03; }
-    else if (t < 48.4) { cp = L3([OX + .3, 1.08, 1.0], [OX + .4, 1.1, .75], ease(lin(t, 46.6, 48.4))); lk = [T2[0], 1.05, T2[2]]; fov = 34; ap = .15; }
-    else { cp = [OX - .2, 1.05, .55]; lk = [R[0], .95, R[2]]; fov = 36; ap = .14; anelK = (t - 48.6); anelP = [R[0] + .02, .78, R[2] + .1]; }
-    solEm(OX, 0, 0);
+    onibus = true;
+    const R = [OX - .95, -.05, -1.0], T2 = [OX + .5, -.05, -.2], olha = eOut(lin(t, 46.1, 46.6));
+    poses.rafa = sentado({ expr: pisca(t) ? 'dormindo' : 'neutro', olhar: -.3 }); rafa.poe(R[0], R[1], R[2] - .03, -.15); rafa.ao.visible = false;
+    poses.taina = sentado({ expr: t > 46.0 ? 'susto' : 'neutro', olhar: t > 46.0 ? 0 : .4 }); taina.poe(T2[0], T2[1], T2[2] - .03, -2.05 * olha); taina.ao.visible = false;
+    if (t < 46.6) { cp = L3([OX + .2, 1.62, 3.5], [OX + .15, 1.55, 3.1], ease(lin(t, 45.2, 46.6))); lk = [OX - .2, 1.0, -1.5]; fov = 50; ap = .03; }
+    else if (t < 48.4) { cp = L3([OX + .1, 1.4, .85], [OX + .16, 1.4, .62], ease(lin(t, 46.6, 48.4))); lk = [T2[0] - .05, 1.38, T2[2]]; fov = 34; ap = .15; foco = new THREE.Vector3(T2[0], 1.38, T2[2]); }
+    else { cp = L3([OX - .15, 1.36, -.15], [OX - .25, 1.34, -.3], ease(lin(t, 48.4, 50.6))); lk = [R[0] - .1, 1.25, R[2]]; fov = 36; ap = .14; foco = new THREE.Vector3(R[0], 1.25, R[2]); anelK = (t - 48.6); anelP = [R[0] + .05, 1.05, R[2] + .05]; }
+    shake = .0015; solEm(OX, 0, 0);
   } else {                                           // 17. título
-    poses.rafa = { expr: 'medo', olhar: -.8 }; rafa.poe(OX - .95, -.45, -1.2, cam); rafa.ao.visible = false;
-    cp = [OX - .9, 1.02, .2]; lk = [OX - .95, .98, -1.2]; fov = 34; ap = .16; titulo.style.opacity = lin(t, 50.8, 51.3); solEm(OX, 0, 0);
+    onibus = true;
+    poses.rafa = sentado({ expr: 'medo', olhar: .6 }); rafa.poe(OX - .95, -.05, -1.03, .25); rafa.ao.visible = false;
+    cp = [OX - .9, 1.36, .3]; lk = [OX - .95, 1.3, -1.0]; fov = 34; ap = .16; titulo.style.opacity = lin(t, 50.8, 51.3); solEm(OX, 0, 0); shake = .0015;
   }
 
-  if (rua) for (const f of figs) f.poe(f.dados.x, chaoY(f.dados.z) + .14, f.dados.z, cam);
+  // passageiros do ônibus e figurantes da rua (viram para a ação)
+  if (onibus) for (const f of figsBus) { const d = f.dados; f.poe(OX + d.x, d.sen ? -.05 : 0, d.z - .03, d.r); f.ao.visible = !d.sen; }
+  if (rua) { const alvo = rafa.grupo.visible ? rafa.grupo.position : new THREE.Vector3(2, 0, 30); for (const f of figs) f.poe(f.dados.x, chaoY(f.dados.z) + .14, f.dados.z, Math.atan2(alvo.x - f.dados.x, alvo.z - f.dados.z)); }
+
+  // vistas: cada boneco é desenhado no ângulo certo para a câmera deste plano
+  const resolve = (b, pose) => {
+    let v = {}; if (b.rumo !== null) v = vistaPara(b.rumo, b.grupo.position.x, b.grupo.position.z, cp[0], cp[2]);
+    const p = typeof pose === 'function' ? pose(v.vista ? v : { vista: 'frente', vd: 1 }) : pose;
+    if (!b.fixo) b.grupo.rotation.y = Math.atan2(cp[0] - b.grupo.position.x, cp[2] - b.grupo.position.z);
+    return { ...v, ...p };
+  };
+  for (const [b, k] of [[rafa, 'rafa'], [jess, 'jess'], [taina, 'taina']]) if (b.grupo.visible && poses[k]) poses[k] = resolve(b, poses[k]);
+  for (const f of [...figs, ...figsBus]) if (f.grupo.visible) f.pose = resolve(f, f.dados.sen ? sentado(f.dados.op) : f.dados.op);
+  if (det) { detector.visible = true; detector.position.copy(naMao(det[0], poses.jess, 1)); }
+  depois.forEach(f => f());
+
   const cel = document.getElementById('cel'); cel.style.opacity = pov; if (pov) document.getElementById('rec').textContent = '● REC  00:0' + Math.floor(3 + (t - 21.5) * 2);
   // desenha os bonecos visíveis
   if (poses.rafa) await rafa.desenha({ roupa: 'entregador', capacete: t < 11.2, ...poses.rafa }); if (poses.jess) await jess.desenha(poses.jess); if (poses.taina) await taina.desenha(poses.taina);
+  for (const f of [...figs, ...figsBus]) if (f.grupo.visible) await f.desenha(f.pose);
   if (detector.visible) detector.lookAt(cp[0], detector.position.y, cp[2]);
-  fumaca(t, maosF, kF); brasa(brasaP, kB, t); faiscas(fT0, t, faisc);
+  fumaca(t, maosF, kF, sobeF); brasa(brasaP, kB, t); faiscas(fT0, t, faisc);
   aneis.forEach((s, i) => { const kk = anelK < 0 ? -1 : ((anelK + i * .27) % .8) / .8; if (kk < 0 || !anelP) { s.visible = false; return; } s.visible = true; s.position.set(...anelP); s.scale.setScalar(.08 + kk * .45); s.material.opacity = (1 - kk) * .8; });
   renderPass.scene = cena; bokeh.scene = cena;
   cam.fov = fov; cam.updateProjectionMatrix(); cam.up.set(0, 1, 0);
   const hh = [Math.sin(t * 1.3) * .006 + Math.sin(t * 2.9) * .003, Math.sin(t * 1.7 + 1) * .005, 0];
   cam.position.set(cp[0] + hh[0] + Math.sin(t * 91) * shake, cp[1] + hh[1] + Math.cos(t * 77) * shake, cp[2]); cam.lookAt(lk[0] + hh[0] * 1.5, lk[1] + hh[1] * 1.5, lk[2]); if (rola) cam.rotateZ(rola);
-  for (const f of figs) if (f.grupo.visible) f.grupo.rotation.y = Math.atan2(cam.position.x - f.grupo.position.x, cam.position.z - f.grupo.position.z) * .7;
-  for (const b of [rafa, jess, taina]) if (b.grupo.visible && b !== jess || (b === jess && b.grupo.visible && !(t >= 42.7 && t < 45.2))) { b.grupo.rotation.y = Math.atan2(cam.position.x - b.grupo.position.x, cam.position.z - b.grupo.position.z) * .7; }
-  if (t >= 37.45 && t < 40.3) rafa.grupo.rotation.y = 0;
   const alvoF = foco || (cena === S ? new THREE.Vector3(...lk) : new THREE.Vector3(0, 0, 0));
   bokeh.uniforms.focus.value = cam.position.distanceTo(alvoF); bokeh.uniforms.aperture.value = ap * .02;
   grade.uniforms.time.value = t;
