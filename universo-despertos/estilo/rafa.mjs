@@ -69,15 +69,16 @@ function cabeca(o) {
   s += `<ellipse cx="${cx - 40}" cy="${cy - 40}" rx="40" ry="28" fill="${COR.peleLt}" opacity=".35"/>`;
   s += `<path d="M${cx - 90},${cy - 40} Q${cx},${cy - 70} ${cx + 92},${cy - 40}" fill="none" stroke="${COR.peleSh}" stroke-width="12" opacity=".35"/></g>`;
   s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${COR.peleLn}" stroke-width="4.5"/>`;
-  // cabelo high-top crespo: bloco alto arredondado, laterais em degradê
-  s += `<path d="M${cx - 104},${cy - 8} C${cx - 108},${cy - 50} ${cx - 100},${cy - 80} ${cx - 92},${cy - 96} C${cx - 96},${cy - 140} ${cx - 92},${cy - 176} ${cx - 72},${cy - 190}
-    Q${cx - 48},${cy - 202} ${cx - 24},${cy - 194} Q${cx},${cy - 204} ${cx + 24},${cy - 195} Q${cx + 50},${cy - 202} ${cx + 74},${cy - 188}
-    C${cx + 94},${cy - 174} ${cx + 98},${cy - 140} ${cx + 94},${cy - 96} C${cx + 102},${cy - 80} ${cx + 110},${cy - 50} ${cx + 106},${cy - 8}
-    L${cx + 96},${cy - 8} C${cx + 94},${cy - 34} ${cx + 86},${cy - 52} ${cx + 72},${cy - 62} C${cx + 40},${cy - 78} ${cx - 40},${cy - 78} ${cx - 72},${cy - 62} C${cx - 86},${cy - 52} ${cx - 94},${cy - 34} ${cx - 96},${cy - 8}Z"
-    fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="5" stroke-linejoin="round"/>`;
-  for (const sd of [-1, 1]) s += `<path d="M${cx + sd * 101},${cy - 12} C${cx + sd * 103},${cy - 44} ${cx + sd * 98},${cy - 70} ${cx + sd * 88},${cy - 86}" fill="none" stroke="${COR.peleSh}" stroke-width="7" stroke-linecap="round" opacity=".55"/>`;
-  s += `<path d="M${cx - 60},${cy - 178} Q${cx - 30},${cy - 190} ${cx + 4},${cy - 184}" fill="none" stroke="${COR.cabHi}" stroke-width="8" stroke-linecap="round" opacity=".9"/>`;
-  for (let i = 0; i < 16; i++) { const x = cx - 66 + (i % 8) * 18 + (i > 7 ? 9 : 0), y = cy - 150 + (i > 7 ? 42 : 0); s += `<path d="M${x},${y} q4.5,-6 9,0" fill="none" stroke="${COR.cabHi}" stroke-width="3" stroke-linecap="round" opacity=".45"/>`; }
+  // cabelo crespo arredondado: massa única com borda em ondas (bolinhas), contorno só por fora, um arco de brilho
+  const dome = `M${cx - 106},${cy + 2} C${cx - 116},${cy - 70} ${cx - 92},${cy - 158} ${cx - 40},${cy - 176} Q${cx},${cy - 190} ${cx + 40},${cy - 176} C${cx + 92},${cy - 158} ${cx + 116},${cy - 70} ${cx + 106},${cy + 2}
+    L${cx + 97},${cy + 2} C${cx + 94},${cy - 34} ${cx + 80},${cy - 58} ${cx + 48},${cy - 60} Q${cx + 26},${cy - 50} ${cx + 4},${cy - 62} Q${cx - 18},${cy - 50} ${cx - 40},${cy - 62} C${cx - 76},${cy - 60} ${cx - 94},${cy - 34} ${cx - 97},${cy + 2}Z`;
+  const bolas = [];
+  for (let i = 0; i <= 12; i++) { const a = Math.PI * (1.08 + i * .84 / 12); bolas.push([cx + Math.cos(a) * 104, cy - 62 + Math.sin(a) * 118, 25 + (i % 3) * 3]); }
+  const forma = `<path d="${dome}"/>` + bolas.map(([x, y, r]) => `<circle cx="${n(x)}" cy="${n(y)}" r="${r}"/>`).join('');
+  s += `<g fill="${COR.cabLn}" stroke="${COR.cabLn}" stroke-width="10" stroke-linejoin="round">${forma}</g><g fill="${COR.cab}">${forma}</g>`;
+  for (const sd of [-1, 1]) s += `<path d="M${cx + sd * 100},${cy - 6} C${cx + sd * 102},${cy - 34} ${cx + sd * 96},${cy - 52} ${cx + sd * 84},${cy - 64}" fill="none" stroke="${COR.peleSh}" stroke-width="6" stroke-linecap="round" opacity=".45"/>`;
+  s += `<path d="M${cx - 62},${cy - 150} Q${cx - 26},${cy - 174} ${cx + 18},${cy - 168}" fill="none" stroke="${COR.cabHi}" stroke-width="9" stroke-linecap="round" opacity=".9"/>`;
+  for (const [x, y] of [[-70, -110], [-40, -132], [-8, -140], [26, -132], [58, -112], [-56, -82], [-20, -100], [16, -98], [50, -84]]) s += `<path d="M${cx + x - 7},${cy + y + 3} q7,-9 14,0" fill="none" stroke="${COR.cabHi}" stroke-width="3.2" stroke-linecap="round" opacity=".5"/>`;
   // rosto
   const fx = cx + olhar - 4, ey = cy + 10;
   for (const sd of [-1, 1]) {
@@ -123,9 +124,9 @@ function braco(o, sd, pose) {
   // manga: calota arredondada que gira com o braço
   const rot = -sd * a1;
   const manga = `<g transform="translate(${sh[0]} ${sh[1]}) rotate(${n(rot)}) scale(${sd} 1)">
-    <path d="M-34,-30 C0,-40 34,-22 38,6 C40,30 36,52 34,70 L-30,72 Z" fill="${sd > 0 ? COR.camSh : COR.cam}" stroke="${COR.camLn}" stroke-width="3.5"/>
-    <path d="M-34,-30 C0,-40 34,-22 38,6 C40,30 36,52 34,70 L-30,72 Z" fill="url(#trama)"/>
-    <path d="M-30,62 L34,62" stroke="${COR.costura}" stroke-width="4" opacity=".7"/>
+    <path d="M-34,-30 C0,-40 34,-22 38,6 C40,30 38,50 36,64 Q34,76 20,77 Q-6,80 -24,76 Q-34,72 -33,58 Q-38,10 -34,-30Z" fill="${sd > 0 ? COR.camSh : COR.cam}" stroke="${COR.camLn}" stroke-width="3.5"/>
+    <path d="M-34,-30 C0,-40 34,-22 38,6 C40,30 38,50 36,64 Q34,76 20,77 Q-6,80 -24,76 Q-34,72 -33,58 Q-38,10 -34,-30Z" fill="url(#trama)"/>
+    <path d="M-31,63 Q2,68 35,62" stroke="${COR.costura}" stroke-width="4" opacity=".7"/>
     <path d="M-12,-26 C-26,-6 -26,28 -12,50" fill="none" stroke="${COR.costura}" stroke-width="6" stroke-linecap="round"/></g>`;
   return { braco, manga };
 }
@@ -143,13 +144,13 @@ function perna(sd, pose) {
 }
 
 function bermuda() {
-  const p = 'M-82,-456 L82,-456 L88,-292 L6,-292 L0,-352 L-6,-292 L-88,-292Z';
-  return `<path d="${p}" fill="${COR.ber}" stroke="${COR.berLn}" stroke-width="3.5"/><path d="M30,-456 L82,-456 L88,-292 L34,-292Z" fill="${COR.berSh}" opacity=".6"/><path d="${p}" fill="url(#trama)"/>
+  const p = 'M-82,-458 Q0,-466 82,-458 Q90,-390 92,-300 Q52,-284 8,-292 Q3,-322 0,-352 Q-3,-322 -8,-292 Q-52,-284 -92,-300 Q-90,-390 -82,-458Z';
+  return `<path d="${p}" fill="${COR.ber}" stroke="${COR.berLn}" stroke-width="3.5"/><path d="M30,-460 Q60,-462 82,-458 Q90,-390 92,-300 Q66,-290 36,-290Z" fill="${COR.berSh}" opacity=".6"/><path d="${p}" fill="url(#trama)"/>
     <path d="M0,-444 L0,-354" stroke="${COR.berLn}" stroke-width="4" opacity=".6"/><path d="M-82,-444 L82,-444" stroke="${COR.berLn}" stroke-width="3" opacity=".35"/>`;
 }
 
 function tronco(o) {
-  const p = 'M-34,-752 Q0,-736 34,-752 L88,-736 C92,-680 90,-600 90,-540 C90,-500 92,-470 94,-444 Q0,-436 -94,-444 C-92,-470 -90,-500 -90,-540 C-90,-600 -92,-680 -88,-736Z';
+  const p = 'M-34,-752 Q0,-736 34,-752 Q76,-748 88,-724 C94,-680 92,-600 92,-540 C92,-500 94,-470 94,-452 Q94,-440 80,-438 Q0,-430 -80,-438 Q-94,-440 -94,-452 C-94,-470 -92,-500 -92,-540 C-92,-600 -94,-680 -88,-724 Q-76,-748 -34,-752Z';
   let s = `<path d="M-26,-790 L26,-790 L28,-740 Q0,-728 -28,-740Z" fill="${COR.peleSh}"/>`;  // pescoço
   s += `<clipPath id="tr"><path d="${p}"/></clipPath><path d="${p}" fill="${COR.cam}" stroke="${COR.camLn}" stroke-width="3.5"/>`;
   s += `<g clip-path="url(#tr)"><path d="M42,-760 C48,-650 52,-520 50,-430 L110,-430 L110,-760Z" fill="${COR.camSh}" opacity=".55"/></g>`;

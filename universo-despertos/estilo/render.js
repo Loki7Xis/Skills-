@@ -11,7 +11,7 @@ const srv = http.createServer((q, s) => { const f = path.join(__dirname, decodeU
   if (modo === 'fotos') { for (const t of a.split(',').map(Number)) { await p.evaluate(t => window.renderFrame(t), t); await p.screenshot({ path: `${au}_${t}.jpg`, type: 'jpeg', quality: 90 }); } }
   else {
     const FPS = 30, N = Math.round((+process.env.DUR || 10) * FPS);
-    const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', ...(au ? ['-i', au] : []), '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', ...(au ? ['-c:a', 'aac', '-b:a', '192k', '-shortest'] : []), '-movflags', '+faststart', a], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', ...(au ? ['-i', au] : []), '-c:v', 'libx264', '-crf', '23', '-pix_fmt', 'yuv420p', ...(au ? ['-c:a', 'aac', '-b:a', '192k', '-shortest'] : []), '-movflags', '+faststart', a], { stdio: ['pipe', 'inherit', 'inherit'] });
     const t0 = Date.now();
     for (let i = 0; i < N; i++) { await p.evaluate(t => window.renderFrame(t), i / FPS); const buf = await p.screenshot({ type: 'jpeg', quality: 93 }); if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r)); if (i % 60 === 0) console.log(`quadro ${i}/${N} ${((Date.now() - t0) / 1000).toFixed(0)}s`); }
     ff.stdin.end(); await new Promise(r => ff.on('close', r));
