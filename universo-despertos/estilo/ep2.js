@@ -182,8 +182,44 @@ bike(4.9, -4); bike(-4.9, 26);
 for (const [x, z] of [[2.9, 12], [2.9, 12.6], [-2.9, 40]]) add(new THREE.ConeGeometry(.13, .45, 14), std('#e8602c'), x, chaoY(z) + .23, z);
 for (const [x, z] of [[5.0, 5.5], [-5.0, -2.5], [5.0, 30], [-5.0, 46]]) add(rbox(.45, .7, .45, .05), P('#e67e22'), x, chaoY(z) + .5, z);
 // fundo: céu com nuvens e morro com casinhas (dos dois lados da rua)
-{ const ceu = new THREE.Mesh(new THREE.SphereGeometry(140, 32, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, map: ctex(1024, 512, g => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#5f9fdc'); gr.addColorStop(.5, '#a9cdeb'); gr.addColorStop(.62, '#efe2c8'); gr.addColorStop(1, '#f2dcb8'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
-    g.filter = 'blur(6px)'; for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${.4 + rnd() * .4})`; const x = rnd() * 1024, y = 120 + rnd() * 120; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(x + k * 18, y + Math.sin(k) * 6, 16 + rnd() * 14, 0, 7); g.fill(); } } }) })); S.add(ceu);
+let ceu;
+{ // CÉU pintado (equirretangular 4096x2048: 1 grau ≈ 11 px). Sol baixo da manhã atrás da rua (mesma direção da luz), cúmulos com volume.
+  const SW = 4096, SH = 2048, ceuCan = document.createElement('canvas'); ceuCan.width = SW; ceuCan.height = SH; const g = ceuCan.getContext('2d');
+  const sd = new THREE.Vector3(-6, 9, -10).normalize(), phi = Math.atan2(sd.z, -sd.x), theta = Math.acos(sd.y);
+  const SX = ((phi / (2 * Math.PI)) % 1 + 1) % 1 * SW, SY = theta / Math.PI * SH, HZ = SH / 2;   // sol e horizonte no canvas
+  const gr = g.createLinearGradient(0, 0, 0, SH); gr.addColorStop(0, '#1f5fb8'); gr.addColorStop(.2, '#3478cc'); gr.addColorStop(.36, '#5f9ad8'); gr.addColorStop(.45, '#9ec3e6'); gr.addColorStop(.49, '#e9e2cf'); gr.addColorStop(.5, '#f3dfbe'); gr.addColorStop(.56, '#eed3a8'); gr.addColorStop(1, '#d9bf98');
+  g.fillStyle = gr; g.fillRect(0, 0, SW, SH);
+  const brilho = (x, y, r, cor) => { for (const dx of [-SW, 0, SW]) { const rg = g.createRadialGradient(x + dx, y, 0, x + dx, y, r); rg.addColorStop(0, cor); rg.addColorStop(1, 'rgba(255,220,160,0)'); g.fillStyle = rg; g.fillRect(x + dx - r, y - r, 2 * r, 2 * r); } };
+  brilho(SX, SY, 520, 'rgba(255,214,150,.32)'); brilho(SX, SY, 200, 'rgba(255,236,190,.7)');                 // céu esquenta perto do sol
+  { const hz = g.createLinearGradient(0, HZ - 120, 0, HZ + 40); hz.addColorStop(0, 'rgba(255,226,180,0)'); hz.addColorStop(1, 'rgba(255,226,180,.55)'); g.fillStyle = hz; g.fillRect(0, HZ - 120, SW, 160); }   // névoa quente no horizonte
+  // cirros: véus finos e borrados lá no alto
+  for (let i = 0; i < 16; i++) { const x = rnd() * SW, y = 180 + rnd() * 380, L = 300 + rnd() * 500; g.save(); g.filter = 'blur(7px)'; g.lineCap = 'round';
+    for (let k = 0; k < 4; k++) { g.strokeStyle = `rgba(255,255,255,${.08 + rnd() * .12})`; g.lineWidth = 10 + rnd() * 18; g.beginPath(); const yy = y + k * 14; g.moveTo(x + k * 30, yy); g.bezierCurveTo(x + L * .3, yy - 26, x + L * .7, yy + 22, x + L - k * 40, yy - 8); g.stroke(); } g.restore(); }
+  // cúmulos: forma desenhada num canvas próprio; sombreamento só por dentro da forma (source-atop)
+  function nuvem(cx, by, w, h) {
+    const PW = Math.ceil(w + 260), PH = Math.ceil(h * 2.4 + 80), c = document.createElement('canvas'); c.width = PW; c.height = PH; const q = c.getContext('2d');
+    const ox = PW / 2 - cx, oy = PH - 40 - by, bol = [], n = 6 + Math.floor(w / 70);
+    for (let i = 0; i < n; i++) { const k = i / (n - 1), a = Math.sin(k * Math.PI); bol.push([cx - w / 2 + k * w + (rnd() - .5) * 26, by - h * (.2 + .55 * a), h * (.26 + .42 * a) * (.85 + rnd() * .35)]); }
+    for (let i = 0; i < n / 2; i++) bol.push([cx + (rnd() - .5) * w * .55, by - h * (.65 + rnd() * .45), h * (.22 + rnd() * .22)]);
+    const path = (dx = 0, dy = 0, e = 1) => { q.beginPath(); for (const [x, y, r] of bol) { const X = x + ox + dx, Y = Math.min(y + oy + dy, by + oy - r * .25); q.moveTo(X + r * e, Y); q.arc(X, Y, r * e, 0, 7); } q.rect(cx - w / 2 + ox + dx - 6, by + oy - h * .32, w + 12, h * .32); };
+    const lado = Math.sign(((SX - cx + SW * 1.5) % SW) - SW / 2) || 1, perto = Math.max(0, 1 - Math.abs(((SX - cx + SW * 1.5) % SW) - SW / 2) / 700);
+    q.save(); q.beginPath(); q.rect(0, 0, PW, by + oy); q.clip();
+    q.filter = 'blur(10px)'; q.fillStyle = 'rgba(255,255,255,.45)'; path(0, 0, 1.06); q.fill(); q.filter = 'blur(1.2px)';      // borda macia
+    q.fillStyle = '#ffffff'; path(); q.fill();
+    q.globalCompositeOperation = 'source-atop';
+    q.filter = 'blur(9px)'; q.fillStyle = 'rgba(176,192,220,.5)'; path(-lado * 26, 30, .95); q.fill(); q.filter = 'blur(1.2px)';                                                   // sombra própria (deixa a borda do lado do sol acesa)
+    const gb = q.createLinearGradient(0, by + oy - h * .9, 0, by + oy); gb.addColorStop(0, 'rgba(150,168,204,0)'); gb.addColorStop(.55, 'rgba(150,168,204,.12)'); gb.addColorStop(1, 'rgba(150,168,204,.55)'); q.fillStyle = gb; q.fillRect(0, 0, PW, PH);   // base azulada
+    if (perto > 0) { q.fillStyle = `rgba(255,214,150,${.35 * perto})`; q.fillRect(0, 0, PW, PH); }                                // perto do sol esquenta
+    q.restore(); g.drawImage(c, cx - PW / 2, by - (PH - 40));
+  }
+  const nuv = []; for (let i = 0; i < 24; i++) { const x = (i + rnd() * .7) / 24 * SW, el = 7 + rnd() * 30, esc = 1 - el / 75, by = HZ - el * SH / 180; if (Math.abs(x - SX) < 380 && by < SY + 260) continue; nuv.push([x, by, (200 + rnd() * 420) * esc, (90 + rnd() * 130) * esc]); }
+  nuv.sort((a, b) => a[1] - b[1]);                                                     // as mais altas (longe) primeiro
+  for (const [x, by, w, h] of nuv) { nuvem(x, by, w, h); if (x < 500) nuvem(x + SW, by, w, h); if (x > SW - 500) nuvem(x - SW, by, w, h); }
+  // disco do sol por cima de tudo
+  brilho(SX, SY, 160, 'rgba(255,250,225,1)'); g.fillStyle = '#fffaf0'; for (const dx of [-SW, 0, SW]) { g.beginPath(); g.arc(SX + dx, SY, 52, 0, 7); g.fill(); }
+  grain(g, SW, SH, 30000, .03);
+  const ceuTex = new THREE.CanvasTexture(ceuCan); ceuTex.colorSpace = THREE.SRGBColorSpace; ceuTex.anisotropy = 8;
+  ceu = new THREE.Mesh(new THREE.SphereGeometry(140, 64, 32), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, toneMapped: false, map: ceuTex, color: new THREE.Color(.74, .76, .8) })); S.add(ceu);
   for (const [zc, dirz, n0] of [[-70, -1, 0], [100, 1, 1]]) {
     const base = chaoY(zc), alt = (x, d) => Math.max(0, 16 - Math.abs(x) * .22 + 6 * Math.sin(x * .09 + n0) ) * Math.min(1, (d + 2) / 14) - 1;   // altura da encosta
     const g = new THREE.PlaneGeometry(120, 30, 120, 30); const p = g.attributes.position;
@@ -501,6 +537,7 @@ window.renderFrame = async (t) => {
   let maosF = null, kF = 0, sobeF = .5, brasaP = null, kB = 0, faisc = null, fT0 = -9, anelK = -1, anelP = null;
   detector.visible = false; marca.visible = false; titulo.style.opacity = 0; maoParede.visible = false; brilhos.forEach(b => b.visible = false); halo.forEach(b => b.visible = false);
   rafa.some(); jess.some(); taina.some(); figs.forEach(f => f.some()); figsBus.forEach(f => f.some()); let rua = false, pov = 0, onibus = false;
+  ceu.rotation.y = t * .0025;
   foraBus.offset.x = -t * .12; pertoBus.offset.x = -t * .55; solJan.offset.x = -t * .9;
   busG.rotation.z = .006 * Math.sin(t * 1.7) + .003 * Math.sin(t * 4.3); alcas.forEach((a, i) => { a.rotation.x = .12 * Math.sin(t * 1.9 + i * .07); a.rotation.z = .05 * Math.sin(t * 1.7 + .5); });
   const alertaLed = (on, f) => detector.userData.led.material.color.set(on && (t * f % 1) < .5 ? '#ff3b2f' : '#3a1210');
