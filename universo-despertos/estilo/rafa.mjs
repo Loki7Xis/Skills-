@@ -124,7 +124,19 @@ function braco(o, sd, pose) {
   const t1 = tubo(sh, el, BRACO.r, BRACO.r), t2 = tubo(el, wr, BRACO.r, BRACO.r * .95);
   const ent = o.roupa === 'entregador';
   const braco = (ent ? `<path d="${t1} ${t2}" fill="${COR.jaqLn}" stroke="${COR.jaqLn}" stroke-width="9"/><path d="${t1} ${t2}" fill="${COR.jaq}"/><path d="${tubo(mv(el, d2, BRACO.b * .5), mv(el, d2, BRACO.b * .62), BRACO.r + 2, BRACO.r + 2)}" fill="${COR.refl}"/><path d="${tubo(mv(el, d2, BRACO.b * .9), wr, BRACO.r + 3, BRACO.r + 2)}" fill="#2b2d33"/>` : `<path d="${t1} ${t2}" fill="${COR.peleLn}" stroke="${COR.peleLn}" stroke-width="7"/><path d="${t1} ${t2}" fill="${COR.pele}"/>`) + `<path d="${sombraTubo(sh, el, BRACO.r, BRACO.r)} ${sombraTubo(el, wr, BRACO.r, BRACO.r)}" fill="${ent ? COR.jaqSh : COR.peleSh}" opacity=".5"/>` + mao(wr, ang, sd, o.maos && o.maos[sd < 0 ? 0 : 1]);
-  const capacete = ent && o.capacete && sd < 0 ? `<g transform="translate(${n(wr[0])} ${n(wr[1] + 96)}) scale(1.55)"><path d="M-66,10 C-66,-60 66,-60 66,10 L66,24 L-66,24Z" fill="#1d1f26" stroke="#0b0b0e" stroke-width="5"/><path d="M-50,-4 C-40,-34 40,-34 50,-4 L50,10 L-50,10Z" fill="#7fb7e0" opacity=".85"/><path d="M-30,-40 Q0,-52 30,-40" stroke="#f2a81d" stroke-width="8" fill="none"/></g>` : '';
+  const capacete = ent && o.capacete && sd < 0 ? `<g transform="translate(${n(wr[0])} ${n(wr[1] + 70)})">
+    <path d="M-6,0 C-10,40 -26,70 -30,96 M8,0 C14,40 30,70 32,96" fill="none" stroke="#1b1c22" stroke-width="7" stroke-linecap="round"/>
+    <g transform="translate(0 200)">
+      <path d="M-104,-28 C-108,-118 -60,-168 0,-168 C62,-168 108,-118 104,-28 C102,20 84,62 58,82 L-58,82 C-84,62 -102,20 -104,-28Z" fill="#202229" stroke="#0a0a0d" stroke-width="7"/>
+      <path d="M-104,-28 C-108,-118 -60,-168 0,-168 C-40,-150 -70,-110 -76,-40 C-80,10 -70,50 -52,80 L-58,82 C-84,62 -102,20 -104,-28Z" fill="#000" opacity=".25"/>
+      <path d="M-30,-166 C-10,-170 10,-170 30,-166 L22,-52 L-22,-52Z" fill="#F2A81D" stroke="#8A560A" stroke-width="3"/>
+      <path d="M-82,-58 C-70,-96 70,-96 82,-58 C86,-30 82,-8 74,6 C40,-4 -40,-4 -74,6 C-82,-8 -86,-30 -82,-58Z" fill="#3b4a5e" stroke="#0a0a0d" stroke-width="5"/>
+      <path d="M-66,-62 C-50,-82 -10,-86 20,-82 C-20,-74 -48,-60 -60,-40Z" fill="#cfe6ff" opacity=".55"/>
+      <path d="M-52,22 Q0,40 52,22 L44,70 Q0,82 -44,70Z" fill="#17181d" stroke="#0a0a0d" stroke-width="4"/>
+      ${[-24, -8, 8, 24].map(x => `<rect x="${x - 4}" y="38" width="8" height="22" rx="3" fill="#3a3d46"/>`).join('')}
+      <rect x="58" y="-100" width="30" height="14" rx="4" fill="#E6ECF0" transform="rotate(30 73 -93)"/>
+      <path d="M-90,-120 Q-60,-150 -20,-158" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".35"/>
+    </g></g>` : '';
   // manga: calota arredondada que gira com o braço
   const rot = -sd * a1;
   const manga = `<g transform="translate(${sh[0]} ${sh[1]}) rotate(${n(rot)}) scale(${sd} 1)">
