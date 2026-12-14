@@ -41,6 +41,20 @@ const BRACO = { a: 150, b: 148, r: 19 };
 const QUADRIL = { x: 44, y: -300 };
 const PERNA = { a: 150, b: 140, r: 22 };
 
+// cabelo crespo DE PERFIL (coordenadas locais: +x = frente do rosto). Mesma massa arredondada com bolinhas,
+// só que a franja fica na testa e o volume vai pra trás da cabeça, cobrindo a nuca.
+function cabeloPerfil(cy) {
+  const Y = v => n(cy + v);
+  const massa = `M94,${Y(-66)} Q60,${Y(-52)} 26,${Y(-58)} Q2,${Y(-50)} -6,${Y(-22)} L-10,${Y(16)} L-36,${Y(30)} Q-62,${Y(56)} -96,${Y(44)} C-128,${Y(4)} -128,${Y(-104)} -84,${Y(-158)} C-42,${Y(-198)} 40,${Y(-202)} 84,${Y(-164)} C112,${Y(-138)} 120,${Y(-100)} 94,${Y(-66)}Z`;
+  let bolas = ''; for (let i = 0; i <= 13; i++) { const a = (168 + i * 172 / 13) * Math.PI / 180; bolas += `<circle cx="${n(-12 + Math.cos(a) * 106)}" cy="${Y(-64 + Math.sin(a) * 116)}" r="${25 + (i % 3) * 3}"/>`; }
+  const forma = `<path d="${massa}"/>${bolas}`;
+  let s = `<g fill="${COR.cabLn}" stroke="${COR.cabLn}" stroke-width="10" stroke-linejoin="round">${forma}</g><g fill="${COR.cab}">${forma}</g>`;
+  s += `<path d="M-2,${Y(-8)} C-2,${Y(-30)} 6,${Y(-46)} 20,${Y(-54)}" fill="none" stroke="${COR.peleSh}" stroke-width="6" stroke-linecap="round" opacity=".45"/>`;
+  s += `<path d="M-74,${Y(-150)} Q-30,${Y(-178)} 22,${Y(-170)}" fill="none" stroke="${COR.cabHi}" stroke-width="9" stroke-linecap="round" opacity=".9"/>`;
+  for (const [x, y] of [[-86, -110], [-56, -132], [-22, -142], [14, -136], [48, -118], [-96, -60], [-66, -84], [-32, -102], [4, -98], [40, -86], [-80, -14], [-56, -40]]) s += `<path d="M${x - 7},${Y(y + 3)} q7,-9 14,0" fill="none" stroke="${COR.cabHi}" stroke-width="3.2" stroke-linecap="round" opacity=".5"/>`;
+  return s;
+}
+
 // ---------------- expressões
 const EXPR = {
   neutro: { sob: [0, 0], olho: 'ponto', boca: 'leve' },
@@ -88,8 +102,9 @@ function cabeca(o) {
   s += `<ellipse cx="${cx - 40}" cy="${cy - 40}" rx="40" ry="28" fill="${COR.peleLt}" opacity=".35"/>`;
   s += `<path d="M${cx - 90},${cy - 40} Q${cx},${cy - 70} ${cx + 92},${cy - 40}" fill="none" stroke="${COR.peleSh}" stroke-width="12" opacity=".35"/></g>`;
   s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${COR.peleLn}" stroke-width="4.5"/>`;
-  if (lado) s += `<path d="M${cx + vd * (r - 6)},${cy + 6} Q${cx + vd * (r + 6)},${cy + 18} ${cx + vd * (r + 13)},${cy + 30} Q${cx + vd * (r + 15)},${cy + 38} ${cx + vd * (r + 1)},${cy + 40} L${cx + vd * (r - 8)},${cy + 40}" fill="${COR.pele}" stroke="${COR.peleLn}" stroke-width="4.5" stroke-linejoin="round"/>
-    <ellipse cx="${cx - vd * 42}" cy="${cy + 14}" rx="15" ry="21" fill="${COR.pele}" stroke="${COR.peleLn}" stroke-width="4"/><path d="M${cx - vd * 46},${cy + 4} q${vd * 10},7 ${vd * 3},20" fill="none" stroke="${COR.peleLn}" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>`;
+  if (lado) s += `<path d="M${cx + vd * (r - 6)},${cy + 6} Q${cx + vd * (r + 6)},${cy + 18} ${cx + vd * (r + 13)},${cy + 30} Q${cx + vd * (r + 15)},${cy + 38} ${cx + vd * (r + 1)},${cy + 40} L${cx + vd * (r - 8)},${cy + 40}" fill="${COR.pele}" stroke="${COR.peleLn}" stroke-width="4.5" stroke-linejoin="round"/>`;
+  if (lado) s += `<g transform="translate(${cx} 0) scale(${vd} 1)">${cabeloPerfil(cy, vd, o)}</g>`;
+  else {
   // cabelo crespo arredondado: massa única com borda em ondas (bolinhas), contorno só por fora, um arco de brilho
   const dome = `M${cx - 106},${cy + 2} C${cx - 116},${cy - 70} ${cx - 92},${cy - 158} ${cx - 40},${cy - 176} Q${cx},${cy - 190} ${cx + 40},${cy - 176} C${cx + 92},${cy - 158} ${cx + 116},${cy - 70} ${cx + 106},${cy + 2}
     L${cx + 97},${cy + 2} C${cx + 94},${cy - 34} ${cx + 80},${cy - 58} ${cx + 48},${cy - 60} Q${cx + 26},${cy - 50} ${cx + 4},${cy - 62} Q${cx - 18},${cy - 50} ${cx - 40},${cy - 62} C${cx - 76},${cy - 60} ${cx - 94},${cy - 34} ${cx - 97},${cy + 2}Z`;
@@ -100,6 +115,8 @@ function cabeca(o) {
   for (const sd of [-1, 1]) s += `<path d="M${cx + sd * 100},${cy - 6} C${cx + sd * 102},${cy - 34} ${cx + sd * 96},${cy - 52} ${cx + sd * 84},${cy - 64}" fill="none" stroke="${COR.peleSh}" stroke-width="6" stroke-linecap="round" opacity=".45"/>`;
   s += `<path d="M${cx - 62},${cy - 150} Q${cx - 26},${cy - 174} ${cx + 18},${cy - 168}" fill="none" stroke="${COR.cabHi}" stroke-width="9" stroke-linecap="round" opacity=".9"/>`;
   for (const [x, y] of [[-70, -110], [-40, -132], [-8, -140], [26, -132], [58, -112], [-56, -82], [-20, -100], [16, -98], [50, -84]]) s += `<path d="M${cx + x - 7},${cy + y + 3} q7,-9 14,0" fill="none" stroke="${COR.cabHi}" stroke-width="3.2" stroke-linecap="round" opacity=".5"/>`;
+  }
+  if (lado) s += `<ellipse cx="${cx - vd * 42}" cy="${cy + 14}" rx="15" ry="21" fill="${COR.pele}" stroke="${COR.peleLn}" stroke-width="4"/><path d="M${cx - vd * 46},${cy + 4} q${vd * 10},7 ${vd * 3},20" fill="none" stroke="${COR.peleLn}" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>`;
   // rosto
   const fx = cx + olhar - 4, ey = cy + 10;
   for (const sd of [-1, 1]) {

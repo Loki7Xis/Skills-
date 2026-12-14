@@ -227,7 +227,7 @@ const parTij = std('#fff', { map: tijolo, roughness: .95 });
 add(box(.3, 5, 9), parTij, BX - .95, 2.5, -4); add(box(.3, 5, 9), parTij, BX + .95, 2.5, -4); add(box(2.2, 5, .3), parTij, BX, 2.5, -8.4);
 add(new THREE.PlaneGeometry(1.6, 9), std('#4c4d52', { roughness: .95 }), BX, .005, -4, false).rotation.x = -Math.PI / 2;
 add(new THREE.CylinderGeometry(.05, .05, 5, 8), pmetal, BX + .75, 2.5, -6); add(new THREE.CylinderGeometry(.05, .05, 5, 8), pmetal, BX - .75, 2.5, -3);
-add(rbox(.5, .8, .5, .06), P('#2e6b3a'), BX + .58, .4, -2.6); add(rbox(.45, .7, .45, .06), P('#4a4f5c'), BX - .58, .35, -5.5);
+add(rbox(.5, .8, .5, .06), P('#2e6b3a'), BX - .55, .4, .1); add(rbox(.45, .7, .45, .06), P('#4a4f5c'), BX - .58, .35, -5.5);
 add(new THREE.PlaneGeometry(16, 10), std('#bdb6aa'), BX, .002, 4, false).rotation.x = -Math.PI / 2;      // rua lá fora
 for (const sx of [-1, 1]) add(box(6, 4.5, 1), std(CORES[sx > 0 ? 3 : 6]), BX + sx * 4.1, 2.25, 0);       // fachadas de esquina
 add(new THREE.PlaneGeometry(30, 14), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.55, 1.45), map: fachadaTex('#e9e1d2', 1) }), BX, 4, 9, false).rotation.y = Math.PI;

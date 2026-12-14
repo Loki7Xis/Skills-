@@ -40,6 +40,16 @@ const BRACO = { a: 150, b: 148, r: 19 };
 const QUADRIL = { x: 44, y: -300 };
 const PERNA = { a: 150, b: 140, r: 22 };
 
+// cabelo preso DE PERFIL (+x = frente): calota puxada pra trás, mechas penteadas até o coque, coque no alto-atrás
+function cabeloPerfil(cy) {
+  const Y = v => n(cy + v);
+  let s = `<circle cx="-30" cy="${Y(-160)}" r="46" fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="6"/><path d="M-58,${Y(-166)} Q-30,${Y(-196)} -2,${Y(-168)}" fill="none" stroke="${COR.cabHi}" stroke-width="6" stroke-linecap="round" opacity=".7"/>`;
+  s += `<path d="M94,${Y(-48)} Q66,${Y(-70)} 30,${Y(-62)} Q4,${Y(-52)} -6,${Y(-20)} L-10,${Y(12)} L-34,${Y(26)} Q-70,${Y(40)} -100,${Y(24)} C-122,${Y(-20)} -118,${Y(-102)} -62,${Y(-128)} C-12,${Y(-148)} 60,${Y(-138)} 92,${Y(-98)} Q106,${Y(-76)} 94,${Y(-48)}Z" fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="6" stroke-linejoin="round"/>`;
+  for (const [x0, y0, x1, y1] of [[80, -76, -40, -130], [50, -66, -60, -118], [10, -50, -80, -92], [-4, -10, -88, -40]]) s += `<path d="M${x0},${Y(y0)} Q${(x0 + x1) / 2},${Y((y0 + y1) / 2 - 18)} ${x1},${Y(y1)}" fill="none" stroke="${COR.cabLn}" stroke-width="3.5" opacity=".5"/>`;
+  s += `<path d="M-70,${Y(-104)} Q-20,${Y(-134)} 50,${Y(-118)}" fill="none" stroke="${COR.cabHi}" stroke-width="8" stroke-linecap="round" opacity=".7"/>`;
+  return s;
+}
+
 // ---------------- expressões
 const EXPR = {
   neutro: { sob: [0, 0], olho: 'ponto', boca: 'leve' },
@@ -69,7 +79,7 @@ const P_CAB = {
   cabeloLado: cy => `<path d="M-46,${cy + 80} C-112,${cy + 62} -124,${cy - 40} -98,${cy - 100} C-72,${cy - 144} 18,${cy - 148} 70,${cy - 112} C92,${cy - 92} 102,${cy - 62} 100,${cy - 40} Q62,${cy - 62} 24,${cy - 50} Q-6,${cy - 38} -18,${cy - 8} Q-22,${cy + 34} -46,${cy + 80}Z" fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="6" stroke-linejoin="round"/>
     <path d="M-80,${cy - 96} Q-30,${cy - 132} 40,${cy - 116}" fill="none" stroke="${COR.cabHi}" stroke-width="8" stroke-linecap="round" opacity=".7"/><path d="M-60,${cy - 40} Q-40,${cy - 90} 10,${cy - 110}" fill="none" stroke="${COR.cabLn}" stroke-width="4" opacity=".5"/>`,
   cabeloCostas: cy => `<path d="M-110,${cy + 24} C-120,${cy - 80} -70,${cy - 138} 0,${cy - 138} C70,${cy - 138} 120,${cy - 80} 110,${cy + 24} Q60,${cy + 46} 0,${cy + 50} Q-60,${cy + 46} -110,${cy + 24}Z" fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="6" stroke-linejoin="round"/>
-    ${[-60, -30, 0, 30, 60].map(x => `<path d="M${x * .3},${cy - 130} Q${x},${cy - 40} ${x * 1.2},${cy + 40}" fill="none" stroke="${COR.cabLn}" stroke-width="3.5" opacity=".45"/>`).join('')}<path d="M-70,${cy - 104} Q-30,${cy - 128} 10,${cy - 126}" fill="none" stroke="${COR.cabHi}" stroke-width="8" stroke-linecap="round" opacity=".7"/>`,
+    ${[-80, -48, -16, 16, 48, 80].map(x => `<path d="M${x},${cy + 40} Q${x * .8},${cy - 60} ${8 + x * .12},${cy - 128}" fill="none" stroke="${COR.cabLn}" stroke-width="3.5" opacity=".45"/>`).join('')}<path d="M-70,${cy - 104} Q-30,${cy - 128} 10,${cy - 126}" fill="none" stroke="${COR.cabHi}" stroke-width="8" stroke-linecap="round" opacity=".7"/>`,
 };
 
 function cabeca(o) {
@@ -86,8 +96,9 @@ function cabeca(o) {
   s += `<ellipse cx="${cx - 40}" cy="${cy - 40}" rx="40" ry="28" fill="${COR.peleLt}" opacity=".35"/>`;
   s += `<path d="M${cx - 90},${cy - 40} Q${cx},${cy - 70} ${cx + 92},${cy - 40}" fill="none" stroke="${COR.peleSh}" stroke-width="12" opacity=".35"/></g>`;
   s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${COR.peleLn}" stroke-width="4.5"/>`;
-  if (lado) s += `<path d="M${cx + vd * (r - 6)},${cy + 6} Q${cx + vd * (r + 6)},${cy + 18} ${cx + vd * (r + 13)},${cy + 30} Q${cx + vd * (r + 15)},${cy + 38} ${cx + vd * (r + 1)},${cy + 40} L${cx + vd * (r - 8)},${cy + 40}" fill="${COR.pele}" stroke="${COR.peleLn}" stroke-width="4.5" stroke-linejoin="round"/>
-    <ellipse cx="${cx - vd * 42}" cy="${cy + 14}" rx="15" ry="21" fill="${COR.pele}" stroke="${COR.peleLn}" stroke-width="4"/><path d="M${cx - vd * 46},${cy + 4} q${vd * 10},7 ${vd * 3},20" fill="none" stroke="${COR.peleLn}" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>`;
+  if (lado) s += `<path d="M${cx + vd * (r - 6)},${cy + 6} Q${cx + vd * (r + 6)},${cy + 18} ${cx + vd * (r + 13)},${cy + 30} Q${cx + vd * (r + 15)},${cy + 38} ${cx + vd * (r + 1)},${cy + 40} L${cx + vd * (r - 8)},${cy + 40}" fill="${COR.pele}" stroke="${COR.peleLn}" stroke-width="4.5" stroke-linejoin="round"/>`;
+  if (lado) s += `<g transform="translate(${cx} 0) scale(${vd} 1)">${cabeloPerfil(cy, vd, o)}</g>`;
+  else {
   // cabelo liso preso: calota com risca de lado + coque no alto
   s += `<circle cx="${cx + 8}" cy="${cy - 168}" r="46" fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="6"/><path d="M${cx - 22},${cy - 170} Q${cx + 8},${cy - 200} ${cx + 38},${cy - 172}" fill="none" stroke="${COR.cabHi}" stroke-width="6" stroke-linecap="round" opacity=".8"/>`;
   s += `<path d="M${cx - 108},${cy + 10} C${cx - 116},${cy - 70} ${cx - 80},${cy - 132} ${cx},${cy - 136} C${cx + 80},${cy - 132} ${cx + 116},${cy - 70} ${cx + 108},${cy + 10}
@@ -95,6 +106,8 @@ function cabeca(o) {
     fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="6" stroke-linejoin="round"/>`;
   s += `<path d="M${cx - 18},${cy - 132} Q${cx - 10},${cy - 100} ${cx - 40},${cy - 56}" fill="none" stroke="${COR.cabLn}" stroke-width="4" opacity=".6"/>`;
   s += `<path d="M${cx - 70},${cy - 104} Q${cx - 30},${cy - 128} ${cx + 10},${cy - 126}" fill="none" stroke="${COR.cabHi}" stroke-width="8" stroke-linecap="round" opacity=".7"/>`;
+  }
+  if (lado) s += `<ellipse cx="${cx - vd * 42}" cy="${cy + 14}" rx="15" ry="21" fill="${COR.pele}" stroke="${COR.peleLn}" stroke-width="4"/><path d="M${cx - vd * 46},${cy + 4} q${vd * 10},7 ${vd * 3},20" fill="none" stroke="${COR.peleLn}" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>`;
   // rosto
   const fx = cx + olhar - 4, ey = cy + 10;
   for (const sd of [-1, 1]) {

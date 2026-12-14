@@ -40,6 +40,17 @@ const BRACO = { a: 150, b: 148, r: 19 };
 const QUADRIL = { x: 44, y: -300 };
 const PERNA = { a: 150, b: 140, r: 22 };
 
+// cabelo ondulado DE PERFIL (+x = frente): franja curta na testa, volume descendo atrás da orelha até o queixo, pontas em onda
+function cabeloPerfil(cy, vd) {
+  const Y = v => n(cy + v);
+  let onda = ''; const x0 = -18, x1 = -132, yb = 100; for (let i = 1; i <= 6; i++) { const x = x0 + (x1 - x0) * i / 6, xm = x0 + (x1 - x0) * (i - .5) / 6; onda += ` Q${n(xm)},${Y(yb + 16)} ${n(x)},${Y(yb)}`; }
+  let s = `<path d="M96,${Y(-46)} Q78,${Y(-74)} 46,${Y(-66)} Q30,${Y(-42)} 14,${Y(-62)} Q-2,${Y(-46)} -6,${Y(-20)} Q-10,${Y(20)} -16,${Y(56)} Q-22,${Y(84)} -18,${Y(yb)}${onda} C-150,${Y(40)} -142,${Y(-70)} -98,${Y(-116)} C-52,${Y(-152)} 40,${Y(-150)} 82,${Y(-114)} C100,${Y(-96)} 108,${Y(-70)} 96,${Y(-46)}Z" fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="6" stroke-linejoin="round"/>`;
+  for (const [x, y] of [[-40, -40], [-72, -30], [-104, -10]]) s += `<path d="M${x},${Y(y)} q-14,30 0,64 q10,22 -4,42" fill="none" stroke="${COR.cabHi}" stroke-width="5" stroke-linecap="round" opacity=".5"/>`;
+  s += `<path d="M-74,${Y(-112)} Q-24,${Y(-140)} 40,${Y(-126)}" fill="none" stroke="${COR.cabHi}" stroke-width="8" stroke-linecap="round" opacity=".8"/>`;
+  if (vd < 0) s += `<g transform="translate(36 ${Y(-100)}) rotate(14)"><rect x="-20" y="-7" width="40" height="14" rx="7" fill="#F2C94C" stroke="#a7811c" stroke-width="3"/><circle cx="-8" cy="0" r="3" fill="#fff" opacity=".7"/></g>`;
+  return s;
+}
+
 // ---------------- expressões
 const EXPR = {
   neutro: { sob: [0, 0], olho: 'ponto', boca: 'leve' },
@@ -91,14 +102,17 @@ function cabeca(o) {
   s += `<ellipse cx="${cx - 40}" cy="${cy - 40}" rx="40" ry="28" fill="${COR.peleLt}" opacity=".35"/>`;
   s += `<path d="M${cx - 90},${cy - 40} Q${cx},${cy - 70} ${cx + 92},${cy - 40}" fill="none" stroke="${COR.peleSh}" stroke-width="12" opacity=".35"/></g>`;
   s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${COR.peleLn}" stroke-width="4.5"/>`;
-  if (lado) s += `<path d="M${cx + vd * (r - 6)},${cy + 6} Q${cx + vd * (r + 6)},${cy + 18} ${cx + vd * (r + 13)},${cy + 30} Q${cx + vd * (r + 15)},${cy + 38} ${cx + vd * (r + 1)},${cy + 40} L${cx + vd * (r - 8)},${cy + 40}" fill="${COR.pele}" stroke="${COR.peleLn}" stroke-width="4.5" stroke-linejoin="round"/>
-    <ellipse cx="${cx - vd * 42}" cy="${cy + 14}" rx="15" ry="21" fill="${COR.pele}" stroke="${COR.peleLn}" stroke-width="4"/><path d="M${cx - vd * 46},${cy + 4} q${vd * 10},7 ${vd * 3},20" fill="none" stroke="${COR.peleLn}" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>`;
+  if (lado) s += `<path d="M${cx + vd * (r - 6)},${cy + 6} Q${cx + vd * (r + 6)},${cy + 18} ${cx + vd * (r + 13)},${cy + 30} Q${cx + vd * (r + 15)},${cy + 38} ${cx + vd * (r + 1)},${cy + 40} L${cx + vd * (r - 8)},${cy + 40}" fill="${COR.pele}" stroke="${COR.peleLn}" stroke-width="4.5" stroke-linejoin="round"/>`;
+  if (lado) s += `<g transform="translate(${cx} 0) scale(${vd} 1)">${cabeloPerfil(cy, vd, o)}</g>`;
+  else {
   // topo ondulado com risca de lado, franja caindo de um lado e presilha
   s += `<path d="M${cx - 106},${cy + 6} C${cx - 122},${cy - 70} ${cx - 82},${cy - 140} ${cx - 6},${cy - 140} C${cx + 74},${cy - 142} ${cx + 124},${cy - 84} ${cx + 108},${cy + 6}
     L${cx + 98},${cy + 4} C${cx + 98},${cy - 32} ${cx + 82},${cy - 60} ${cx + 50},${cy - 66} Q${cx + 20},${cy - 40} ${cx - 10},${cy - 66} Q${cx - 50},${cy - 30} ${cx - 72},${cy - 20} C${cx - 86},${cy - 8} ${cx - 94},${cy + 2} ${cx - 98},${cy + 10}Z" fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="6" stroke-linejoin="round"/>`;
   s += `<path d="M${cx - 58},${cy - 112} Q${cx - 20},${cy - 134} ${cx + 30},${cy - 124}" fill="none" stroke="${COR.cabHi}" stroke-width="8" stroke-linecap="round" opacity=".8"/>`;
   s += `<path d="M${cx - 8},${cy - 138} Q${cx - 2},${cy - 100} ${cx - 10},${cy - 66}" fill="none" stroke="${COR.cabLn}" stroke-width="4" opacity=".5"/>`;
   s += `<g transform="translate(${cx + 66} ${cy - 88}) rotate(25)"><rect x="-20" y="-7" width="40" height="14" rx="7" fill="#F2C94C" stroke="#a7811c" stroke-width="3"/><circle cx="-8" cy="0" r="3" fill="#fff" opacity=".7"/></g>`;
+  }
+  if (lado) s += `<ellipse cx="${cx - vd * 42}" cy="${cy + 14}" rx="15" ry="21" fill="${COR.pele}" stroke="${COR.peleLn}" stroke-width="4"/><path d="M${cx - vd * 46},${cy + 4} q${vd * 10},7 ${vd * 3},20" fill="none" stroke="${COR.peleLn}" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>`;
   // rosto
   const fx = cx + olhar - 4, ey = cy + 10;
   for (const sd of [-1, 1]) {
@@ -210,9 +224,9 @@ export function svg(o = {}) {
   const V = vista(o), bE = braco(o, -1, o.bracos[0], V), bD = braco(o, 1, o.bracos[1], V), pE = perna(-1, o.pernas[0], V), pD = perna(1, o.pernas[1], V);
   const tr = `<g transform="${V.troncoT}">${bermuda()}${tronco(o, V)}</g>`, cab = cabeca(o);
   let pernas = pE + pD, corpo;
-  if (V.t === 'frente' || V.t === 'costas') corpo = `${V.t !== 'costas' ? cabeloTras(o) : ''}${bE.braco}${bD.braco}${tr}${bE.manga}${bD.manga}${cab}`;
+  if (V.t === 'frente' || V.t === 'costas') corpo = `${V.t === 'frente' || V.t === 'tq' ? cabeloTras(o) : ''}${bE.braco}${bD.braco}${tr}${bE.manga}${bD.manga}${cab}`;
   else { const L = V.d, bP = L > 0 ? bE : bD, bL = L > 0 ? bD : bE, pP = L > 0 ? pE : pD, pL = L > 0 ? pD : pE;
-    pernas = longe(V, L, pL) + pP; corpo = `${V.t !== 'costas' ? cabeloTras(o) : ''}${longe(V, L, bL.braco + bL.manga)}${tr}${bP.braco}${bP.manga}${cab}`; }
+    pernas = longe(V, L, pL) + pP; corpo = `${V.t === 'frente' || V.t === 'tq' ? cabeloTras(o) : ''}${longe(V, L, bL.braco + bL.manga)}${tr}${bP.braco}${bP.manga}${cab}`; }
   corpo = `<g transform="rotate(${o.corpo} 0 -300)">${corpo}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" width="${VB.w}" height="${VB.h}">
 <defs><style>@font-face{font-family:RC;font-weight:800;src:url(${o.fontURL || ''});}</style>${FILTRO}
