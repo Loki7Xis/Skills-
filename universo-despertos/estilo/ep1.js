@@ -281,7 +281,7 @@ const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, time: { va
 composer.addPass(grade);
 
 // ================================================ EP 1 completo (sincronizado com a narração)
-const TEMPOS = await fetch('../audio/ep1-tempos-v4.json').then(r => r.json());
+const TEMPOS = await fetch('../audio/ep1-tempos-atual.json').then(r => r.json());
 const ANC = TEMPOS.ancoras;   // [tempo da narração nova, tempo do roteiro original]
 const WARP = T => { for (let i = 1; i < ANC.length; i++) if (T <= ANC[i][0]) { const [a0, b0] = ANC[i - 1], [a1, b1] = ANC[i]; return b0 + (b1 - b0) * (T - a0) / Math.max(1e-6, a1 - a0); } return T; };
 const LEG = TEMPOS.legenda;
