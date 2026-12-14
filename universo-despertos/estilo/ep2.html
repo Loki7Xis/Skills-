@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: RC; font-weight: 800; src: url('rc800.woff2'); }
+html,body { margin:0; padding:0; width:1080px; height:1920px; overflow:hidden; background:#000; }
+canvas { position:absolute; left:0; top:0; }
+#cap { position:absolute; left:30px; right:30px; top:1392px; text-align:center; font-family:RC; font-weight:800;
+  font-size:88px; line-height:1; color:#fff; text-transform:uppercase; letter-spacing:.5px;
+  -webkit-text-stroke:11px #000; paint-order:stroke fill; text-shadow:0 5px 14px rgba(0,0,0,.6); }
+#cap b { color:#F3B734; font-weight:800; }
+.lab { position:absolute; transform:translate(-50%,-50%); font-family:RC; font-weight:800; font-size:74px; color:#F5C33B;
+  -webkit-text-stroke:9px #2a1f08; paint-order:stroke fill; text-transform:lowercase; }
+</style></head>
+<body>
+<div id="flash" style="position:absolute;inset:0;background:#fff8ea;opacity:0"></div><div id="cap"></div><div id="labs"></div>
+<div id="titulo" style="position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center, rgba(10,8,14,.55), rgba(5,4,8,.9));display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:RC;font-weight:800;text-transform:uppercase;-webkit-text-stroke:10px #000;paint-order:stroke fill">
+<div style="font-size:150px;color:#fff;letter-spacing:2px">DESPERTOS</div>
+<div style="font-size:96px;color:#F3B734">EP 2 · O APARELHO</div>
+<div style="font-size:64px;color:#fff;margin-top:60px">PARTE 3 EM BREVE</div></div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module" src="./ep2.js"></script>
+</body></html>
