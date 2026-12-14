@@ -2,7 +2,7 @@
 // Origem: chão, entre os pés. y negativo para cima. Altura total ≈ 1000 u.
 // Luz principal vem de trás/esquerda (janela): sombra lateral do lado direito.
 
-export const VB = { x: -360, y: -1180, w: 720, h: 1215 };
+export const VB = { x: -620, y: -1260, w: 1240, h: 1300 };
 
 const COR = {
   pele: '#DC8C4E', peleSh: '#B8693A', peleLn: '#8E4C26', peleLt: '#F4AE6E', unha: '#EBC2A0',
