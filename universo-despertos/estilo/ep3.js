@@ -281,19 +281,28 @@ const granito = ctex(1024, 1024, g => { g.fillStyle = '#d9d4cb'; g.fillRect(0, 0
   g.strokeStyle = 'rgba(80,70,60,.35)'; g.lineWidth = 2; for (let i = 0; i <= 1024; i += 256) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 1024); g.moveTo(0, i); g.lineTo(1024, i); g.stroke(); } }, [4, 4]);
 granito.wrapS = granito.wrapT = THREE.RepeatWrapping;
 { const p = add(new THREE.PlaneGeometry(14, 12), std('#fff', { map: granito, roughness: .18, metalness: .05 }), PX, 0, 0, false); p.rotation.x = -Math.PI / 2; }
-const paredeLobby = std('#efe9df', { roughness: .9 }), madeira = std('#8a5a36', { roughness: .55 }), inox = std('#c9cdd2', { metalness: .8, roughness: .28 });
+const pedraTex = ctex(1024, 1024, g => { for (let y = 0; y < 1024; y += 256) for (let x = 0; x < 1024; x += 512) { const v = 205 + rnd() * 25; g.fillStyle = `rgb(${v},${v - 12},${v - 30})`; g.fillRect(x, y, 512, 256); for (let i = 0; i < 1800; i++) { g.fillStyle = `rgba(${rnd() > .5 ? '120,100,80' : '255,250,240'},${rnd() * .18})`; g.fillRect(x + rnd() * 512, y + rnd() * 256, 3 + rnd() * 10, 1 + rnd() * 2); } } g.strokeStyle = 'rgba(90,75,60,.6)'; g.lineWidth = 4; for (let y = 0; y <= 1024; y += 256) { g.beginPath(); g.moveTo(0, y); g.lineTo(1024, y); g.stroke(); } for (let y = 0; y < 1024; y += 256) for (let x = 0; x <= 1024; x += 512) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 256); g.stroke(); } }, [3, 1.2]);
+pedraTex.wrapS = pedraTex.wrapT = THREE.RepeatWrapping;
+const paredeLobby = std('#fff', { map: pedraTex, roughness: .7 }), madeira = std('#8a5a36', { roughness: .55 }), inox = std('#c9cdd2', { metalness: .8, roughness: .28 });
 add(new THREE.BoxGeometry(14, 4.2, .3), paredeLobby, PX, 2.1, -6); add(new THREE.BoxGeometry(.3, 4.2, 12), paredeLobby, PX - 7, 2.1, 0); add(new THREE.BoxGeometry(.3, 4.2, 12), paredeLobby, PX + 7, 2.1, 0);
 add(new THREE.BoxGeometry(14, .2, 12), std('#f4f1ea'), PX, 4.2, 0, false);
+{ const rua = ctex(1024, 512, g => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#bcd8ee'); gr.addColorStop(.55, '#f3e3c4'); gr.addColorStop(1, '#a9a196'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
+    for (let x = 0; x < 1024; x += 90 + rnd() * 60) { g.fillStyle = ['#c9c1b2', '#b7b9bd', '#d6c8a8', '#9fa8b3'][Math.floor(rnd() * 4)]; const h = 150 + rnd() * 220; g.fillRect(x, 330 - h, 80, h); g.fillStyle = 'rgba(40,55,70,.5)'; for (let y = 340 - h; y < 320; y += 30) for (let xx = x + 8; xx < x + 70; xx += 20) g.fillRect(xx, y, 12, 16); }
+    g.fillStyle = '#6a6660'; g.fillRect(0, 380, 1024, 132); g.fillStyle = '#5f9a46'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(80 + i * 180, 300, 50, 0, 7); g.fill(); }
+    g.fillStyle = '#c9ced4'; for (let x = 0; x <= 1024; x += 205) g.fillRect(x - 5, 0, 10, 512); });
+  const vj = add(new THREE.PlaneGeometry(12, 4), new THREE.MeshBasicMaterial({ map: rua, color: new THREE.Color(1.25, 1.22, 1.15) }), PX, 2.0, 5.95, false, false); vj.rotation.y = Math.PI;
+  const vj2 = add(new THREE.PlaneGeometry(12, 4), new THREE.MeshBasicMaterial({ map: rua, color: new THREE.Color(1.25, 1.22, 1.15) }), PX + 6.84, 2.0, 0, false, false); vj2.rotation.y = -Math.PI / 2; }
+const solLobby = new THREE.SpotLight('#ffe7c2', 30, 16, .7, .6); solLobby.position.set(PX + 6.5, 3.5, 3); solLobby.target.position.set(PX - 1, 0, -2); S.add(solLobby, solLobby.target);
 for (let x = -5; x <= 5; x += 2.5) for (const z of [-3.5, 0, 3.5]) add(new THREE.CylinderGeometry(.16, .16, .03, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(2, 1.85, 1.5) }), PX + x, 4.09, z, false, false);   // spots
 // painel de madeira ripada atrás do balcão com o logo
 { const rip = ctex(512, 256, g => { g.fillStyle = '#7a4c2c'; g.fillRect(0, 0, 512, 256); for (let x = 0; x < 512; x += 16) { g.fillStyle = x % 32 ? '#8f5c37' : '#6a4024'; g.fillRect(x, 0, 12, 256); } grain(g, 512, 256, 3000, .1); }, [3, 1]);
   add(new THREE.BoxGeometry(6, 3.4, .12), std('#fff', { map: rip, roughness: .6 }), PX, 2.0, -5.8);
   const lg = add(new THREE.PlaneGeometry(3.4, .85), new THREE.MeshBasicMaterial({ map: logoVela, transparent: true, color: new THREE.Color(1.3, 1.28, 1.2) }), PX, 2.75, -5.72, false, false); }
 // balcão curvo de recepção
-{ const sh = new THREE.Shape(); sh.absarc(0, 0, 1.6, Math.PI * .1, Math.PI * .9, false); sh.absarc(0, 0, 1.0, Math.PI * .9, Math.PI * .1, true);
-  const bg = new THREE.ExtrudeGeometry(sh, { depth: 1.1, bevelEnabled: true, bevelSize: .02, bevelThickness: .02 }); const b = add(bg, std('#f2efe8', { roughness: .35 }), PX, 0, -2.6); b.rotation.x = -Math.PI / 2; b.scale.set(1, 1, 1);
-  const tampo = new THREE.ExtrudeGeometry(sh, { depth: .05, bevelEnabled: false }); const tp = add(tampo, std('#2b2724', { roughness: .2, metalness: .2 }), PX, 1.15, -2.6); tp.rotation.x = -Math.PI / 2; tp.scale.set(1.04, 1.04, 1);
-  const fr = add(new THREE.PlaneGeometry(1.4, .35), new THREE.MeshBasicMaterial({ map: logoVela, transparent: true, color: new THREE.Color(.5, .62, .62) }), PX, .7, -1.0, false, false); }
+{ const sh = new THREE.Shape(); sh.absarc(0, 0, 1.6, Math.PI * 1.1, Math.PI * 1.9, false); sh.absarc(0, 0, 1.25, Math.PI * 1.9, Math.PI * 1.1, true);
+  const bg = new THREE.ExtrudeGeometry(sh, { depth: 1.1, bevelEnabled: true, bevelSize: .02, bevelThickness: .02 }); const b = add(bg, std('#efe7da', { roughness: .3 }), PX, 0, -2.75); b.rotation.x = -Math.PI / 2; b.scale.set(1, 1, 1);
+  const tampo = new THREE.ExtrudeGeometry(sh, { depth: .05, bevelEnabled: false }); const tp = add(tampo, std('#2b2724', { roughness: .2, metalness: .2 }), PX, 1.12, -2.75); tp.rotation.x = -Math.PI / 2; tp.scale.set(1.04, 1.04, 1);
+  const fr = add(new THREE.PlaneGeometry(1.4, .35), new THREE.MeshBasicMaterial({ map: logoVela, transparent: true, color: new THREE.Color(.45, .55, .55) }), PX, .7, -1.13, false, false); }
 // em cima do balcão: rádio AM, livro de protocolo, caneta, monitor
 const radio = new THREE.Group(); radio.position.set(PX - .55, 1.2, -1.45); S.add(radio);
 { const c = new THREE.Mesh(rbox(.34, .2, .12, .03), std('#6e4a2e', { roughness: .5 })); c.position.y = .1; radio.add(c);
@@ -303,7 +312,7 @@ const radio = new THREE.Group(); radio.position.set(PX - .55, 1.2, -1.45); S.add
   const vis = ctex(256, 128, g => { g.fillStyle = '#e8d9a8'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#3a2f10'; g.font = 'bold 30px monospace'; g.fillText('AM 1040', 40, 50); g.fillText('04:12', 70, 100); }); d.material.map = vis; }
 const livro = add(new THREE.BoxGeometry(.42, .03, .3), std('#1f3d7a'), PX + .1, 1.215, -1.35); const folha = add(new THREE.BoxGeometry(.38, .005, .28), std('#f4f1e8'), PX + .1, 1.235, -1.35);
 const caneta = add(new THREE.CylinderGeometry(.006, .006, .14, 8), std('#1a1a1a'), PX + .15, 1.25, -1.3); caneta.rotation.z = Math.PI / 2;
-add(rbox(.5, .32, .04, .01), std('#1b1c20'), PX + .6, 1.42, -1.7).rotation.y = -.3;
+add(rbox(.5, .32, .04, .01), std('#1b1c20'), PX + .6, 1.42, -1.55).rotation.y = -.3;
 // elevadores de inox, relógio na parede (4:12), plantas, sofá de espera
 for (const x of [-4.2, -2.6]) { add(new THREE.BoxGeometry(1.1, 2.3, .06), inox, PX + x, 1.15, -5.82); add(new THREE.BoxGeometry(.012, 2.3, .07), std('#5a5e64'), PX + x, 1.15, -5.8); add(new THREE.BoxGeometry(.3, .08, .02), std('#111', { emissive: '#ff6a2a' }), PX + x, 2.5, -5.8); }
 const relogio = ctex(256, 256, g => { g.fillStyle = '#f7f4ee'; g.beginPath(); g.arc(128, 128, 120, 0, 7); g.fill(); g.lineWidth = 10; g.strokeStyle = '#2b2724'; g.stroke(); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.fillStyle = '#2b2724'; g.fillRect(128 + Math.sin(a) * 96 - 3, 128 - Math.cos(a) * 96 - 10, 6, 20); }
@@ -326,13 +335,28 @@ const pisoG = add(new THREE.PlaneGeometry(32, 44), std('#fff', { map: concretoPi
 const tinta = std('#e8e2c8', { roughness: .7 }), amareloG = std('#e3b23c', { roughness: .7 });
 for (const sx of [-1, 1]) for (let z = -18; z <= 18; z += 2.5) { const m = add(new THREE.PlaneGeometry(5, .1), tinta, GX + sx * 6.5, .006, z, false); m.rotation.x = -Math.PI / 2; }
 for (let z = -18; z <= 18; z += 3) { const m = add(new THREE.PlaneGeometry(.15, 1.6), amareloG, GX, .006, z, false); m.rotation.x = -Math.PI / 2; }
+{ const cor = std('#3d7a5a', { roughness: .6 }); const fx = add(new THREE.PlaneGeometry(7.4, 44), cor, GX, .004, 0, false); fx.rotation.x = -Math.PI / 2; fx.material = fx.material.clone(); fx.material.transparent = true; fx.material.opacity = .28; }
+const setaTex = ctex(128, 256, g => { g.clearRect(0, 0, 128, 256); g.fillStyle = '#f2efe6'; g.beginPath(); g.moveTo(64, 10); g.lineTo(118, 90); g.lineTo(84, 90); g.lineTo(84, 246); g.lineTo(44, 246); g.lineTo(44, 90); g.lineTo(10, 90); g.fill(); });
+for (const z of [-12, 4]) { const m = add(new THREE.PlaneGeometry(.9, 1.8), new THREE.MeshStandardMaterial({ map: setaTex, transparent: true, roughness: .6 }), GX + 1.8, .007, z, false); m.rotation.x = -Math.PI / 2; }
 const numVaga = (n) => ctex(128, 64, g => { g.fillStyle = 'rgba(0,0,0,0)'; g.clearRect(0, 0, 128, 64); g.fillStyle = '#e8e2c8'; g.font = 'bold 48px sans-serif'; g.fillText(n, 22, 50); });
 for (const sx of [-1, 1]) for (let i = 0; i < 14; i++) { const z = -16.75 + i * 2.5; const m = add(new THREE.PlaneGeometry(.8, .4), new THREE.MeshStandardMaterial({ map: numVaga((sx > 0 ? 'B' : 'A') + (i + 1)), transparent: true }), GX + sx * 8.4, .007, z, false); m.rotation.set(-Math.PI / 2, 0, sx > 0 ? Math.PI / 2 : -Math.PI / 2); }
 // teto com vigas, paredes de concreto
-const tetoG = add(new THREE.BoxGeometry(32, .3, 44), std('#8d8a84', { roughness: 1 }), GX, GH + .15, 0, false, true); tetoG.castShadow = false;
+const tetoTex = ctex(1024, 1024, g => { g.fillStyle = '#7f7b74'; g.fillRect(0, 0, 1024, 1024); for (let i = 0; i < 40000; i++) { g.fillStyle = rnd() > .5 ? `rgba(220,215,205,${rnd() * .08})` : `rgba(20,18,15,${rnd() * .14})`; g.fillRect(rnd() * 1024, rnd() * 1024, 2, 2); }
+  g.strokeStyle = 'rgba(35,32,28,.45)'; g.lineWidth = 3; for (let y = 0; y <= 1024; y += 128) { g.beginPath(); g.moveTo(0, y); g.lineTo(1024, y); g.stroke(); }   // marcas da forma de madeira
+  for (let i = 0; i < 10; i++) { g.fillStyle = `rgba(40,32,22,${.15 + rnd() * .2})`; g.beginPath(); g.ellipse(rnd() * 1024, rnd() * 1024, 40 + rnd() * 90, 20 + rnd() * 50, rnd() * 3, 0, 7); g.fill(); } }, [5, 6]);
+tetoTex.wrapS = tetoTex.wrapT = THREE.RepeatWrapping;
+const tetoG = add(new THREE.BoxGeometry(32, .3, 44), std('#fff', { map: tetoTex, roughness: 1 }), GX, GH + .15, 0, false, true); tetoG.castShadow = false;
 for (let z = -20; z <= 20; z += 8) { const v = add(new THREE.BoxGeometry(32, .45, .5), std('#9a968f', { roughness: 1 }), GX, GH - .22, z, false, true); v.castShadow = false; }
-for (const sx of [-1, 1]) add(new THREE.BoxGeometry(.3, GH, 44), std('#a19c93', { roughness: 1 }), GX + sx * 16, GH / 2, 0, false);
-add(new THREE.BoxGeometry(32, GH, .3), std('#a19c93', { roughness: 1 }), GX, GH / 2, -22, false); add(new THREE.BoxGeometry(32, GH, .3), std('#a19c93', { roughness: 1 }), GX, GH / 2, 22, false);
+const paredeG = ctex(1024, 512, g => { g.fillStyle = '#c9c4b8'; g.fillRect(0, 0, 1024, 512); for (let i = 0; i < 30000; i++) { g.fillStyle = rnd() > .5 ? `rgba(255,255,250,${rnd() * .1})` : `rgba(40,36,30,${rnd() * .12})`; g.fillRect(rnd() * 1024, rnd() * 512, 2, 2); }
+  for (let i = 0; i < 14; i++) { const x = rnd() * 1024, gr = g.createLinearGradient(0, 0, 0, 300); gr.addColorStop(0, 'rgba(60,50,40,.25)'); gr.addColorStop(1, 'rgba(60,50,40,0)'); g.fillStyle = gr; g.fillRect(x, 0, 6 + rnd() * 20, 200 + rnd() * 120); }   // escorridos
+  g.fillStyle = '#2f5f9a'; g.fillRect(0, 300, 1024, 212); g.fillStyle = '#f2efe6'; g.fillRect(0, 288, 1024, 12); g.fillStyle = '#e3b23c'; g.fillRect(0, 470, 1024, 14);
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '800 150px RC'; g.fillText('G1', 60, 470); g.font = 'bold 40px sans-serif'; g.fillText('VAGAS 1 — 14  →', 560, 380);
+  g.fillStyle = '#c0281e'; g.fillRect(860, 150, 60, 90); g.fillStyle = '#fff'; g.font = 'bold 22px sans-serif'; g.fillText('EXTINTOR', 846, 140);
+  g.strokeStyle = 'rgba(30,30,30,.35)'; g.lineWidth = 3; for (let x = 0; x <= 1024; x += 256) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 288); g.stroke(); } }, [8, 1]);
+paredeG.wrapS = THREE.RepeatWrapping;
+const paredeGM = std('#fff', { map: paredeG, roughness: .95 }), paredeGM2 = std('#fff', { map: (() => { const t = paredeG.clone(); t.repeat.set(6, 1); t.needsUpdate = true; return t; })(), roughness: .95 });
+for (const sx of [-1, 1]) add(new THREE.BoxGeometry(.3, GH, 44), paredeGM, GX + sx * 16, GH / 2, 0, false);
+add(new THREE.BoxGeometry(32, GH, .3), paredeGM2, GX, GH / 2, -22, false); add(new THREE.BoxGeometry(32, GH, .3), paredeGM2, GX, GH / 2, 22, false);
 // pilastras com faixa zebrada e placa
 const zebra = ctex(128, 128, g => { for (let i = -128; i < 256; i += 32) { g.fillStyle = (i / 32) % 2 ? '#1d1d1f' : '#e3b23c'; g.beginPath(); g.moveTo(i, 128); g.lineTo(i + 32, 128); g.lineTo(i + 160, 0); g.lineTo(i + 128, 0); g.fill(); } }, [2, 1]);
 const pilastraM = std('#b9b4aa', { roughness: .95 }), zebraM = std('#fff', { map: zebra, roughness: .8 });
@@ -638,10 +662,10 @@ grade.material.uniforms = grade.uniforms; grade.material.needsUpdate = true;
 
 // ambientes de luz
 function ambiente(qual) {
-  if (qual === 'rua') { sol.color.set('#ffd49a'); sol.intensity = 3.1; hemi.intensity = .95; hemi.color.set('#cfe0f5'); renderer.toneMappingExposure = 1.02; ceu.visible = true; }
-  else if (qual === 'lobby') { sol.color.set('#ffe2b8'); sol.intensity = .9; hemi.intensity = .75; hemi.color.set('#fff0dc'); renderer.toneMappingExposure = 1.0; ceu.visible = false; }
-  else { sol.color.set('#d8ecff'); sol.intensity = 1.25; hemi.intensity = .55; hemi.color.set('#cfe6ff'); renderer.toneMappingExposure = .95; ceu.visible = false; }
-  luzLobby.forEach(l => l.visible = qual === 'lobby'); PONTOS.forEach(p => p.visible = qual === 'garagem');
+  if (qual === 'rua') { sol.color.set('#ffd49a'); sol.intensity = 3.1; hemi.intensity = .95; hemi.color.set('#cfe0f5'); renderer.toneMappingExposure = 1.02; ceu.visible = true; S.fog.color.set('#e4dccb'); S.fog.near = 60; S.fog.far = 230; }
+  else if (qual === 'lobby') { sol.color.set('#ffe2b8'); sol.intensity = .9; hemi.intensity = .75; hemi.color.set('#fff0dc'); renderer.toneMappingExposure = 1.0; ceu.visible = false; S.fog.near = 200; S.fog.far = 400; }
+  else { sol.color.set('#d8ecff'); sol.intensity = 1.25; hemi.intensity = .55; hemi.color.set('#cfe6ff'); renderer.toneMappingExposure = .95; ceu.visible = false; S.fog.color.set('#151a22'); S.fog.near = 9; S.fog.far = 42; }
+  luzLobby.forEach(l => l.visible = qual === 'lobby'); solLobby.visible = qual === 'lobby'; PONTOS.forEach(p => p.visible = qual === 'garagem');
 }
 const B = txt => { const v = TEMPOS.blocos[txt]; if (v === undefined) throw new Error('bloco? ' + txt); return v; };
 const FALA = n => TEMPOS.falas[n];                   // [início, fim, palavras]
@@ -650,7 +674,7 @@ const bocaFala = (t, n) => fala(t, n) ? ((t * 7.5) % 1 < .5 ? 'O' : 'leve') : un
 const AG_POS = [[GX - 4.6, 3.2], [GX + 3.4, 5.2], [GX - 1.2, 7.4], [GX + 4.8, 9.8], [GX + .8, 11.6]];
 const RAFA_G = [GX + .3, -15.5];
 const pilastraTeto = [GX + 4, -8];
-const penduraY = GH - 1.73;
+const penduraY = GH - 1.73, hangX = GX + 2.6;
 // LED vermelho do rastreador dentro da caixa (pisca pelas frestas)
 const luzBreu = new THREE.PointLight('#9a6bff', 0, 4, 1.6); S.add(luzBreu);
 const ledCaixa = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(3, .25, .15), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); ledCaixa.visible = false; S.add(ledCaixa);
@@ -676,19 +700,19 @@ window.renderFrame = async (t) => {
   if (t < B('O RAFA DESCOBRIU')) {                     // 1. GANCHO: pendurado no teto, mãos fumaçando
     ambiente('garagem');
     poses.rafa = { vista: 'frente', expr: 'dor', bracos: [[172, -4], [172, -4]], maos: [true, true], pernas: [[6 + 5 * Math.sin(t * 2.2), 0], [6 - 5 * Math.sin(t * 2.2), 4]], olhar: .2 * Math.sin(t * 3) };
-    rafa.poe(pilastraTeto[0] - .8, penduraY, pilastraTeto[1]); rafa.ao.visible = false;
+    rafa.poe(hangX, penduraY, pilastraTeto[1]); rafa.ao.visible = false;
     depois.push(() => { const a = naMao(rafa, poses.rafa, -1, [0, .1, .05]), b = naMao(rafa, poses.rafa, 1, [0, .1, .05]); maosF = [a.toArray(), b.toArray()]; brasaP = maosF; });
     kF = .8; kB = .6 + .4 * Math.sin(t * 9);
-    const k = lin(t, 0, B('O RAFA DESCOBRIU')); cp = L3([pilastraTeto[0] - .5, .35, pilastraTeto[1] + 2.6], [pilastraTeto[0] - .6, .55, pilastraTeto[1] + 1.8], ease(k)); lk = [pilastraTeto[0] - .8, 2.2, pilastraTeto[1]]; fov = 50; ap = .05; shake = .002; rola = -.06; solEm(GX, 0, -8);
+    const k = lin(t, 0, B('O RAFA DESCOBRIU')); cp = L3([hangX + 1.6, .5, pilastraTeto[1] + 3.0], [hangX + 1.1, .7, pilastraTeto[1] + 2.2], ease(k)); lk = [hangX, 2.15, pilastraTeto[1]]; fov = 52; ap = .05; shake = .002; rola = -.06; solEm(GX, 0, -8);
   } else if (t < B('NO CAMINHO, A CAIXA')) {           // 2. entrega comum: tira a caixa do baú, "FRÁGIL", a torre de vidro da Vela
     ambiente('rua');
     if (t < B('UMA CAIXA ESCRITO')) {                  // 2a. moto parada no meio-fio, ele tira a caixa do baú
       const k = lin(t, B('O RAFA DESCOBRIU'), B('UMA CAIXA ESCRITO'));
-      poses.rafa = { expr: 'neutro', bracos: [[60 + 30 * Math.sin(k * 3), -40], [55, -30]], maos: [true, false], olhar: -.3 }; rafa.poe(3.25, .14, 2.3, -.6);
-      cp = L3([-.8, 1.3, 7.2], [-.4, 1.35, 6.6], ease(k)); lk = [2.6, 1.0, 2.6]; fov = 44; ap = .03;
+      poses.rafa = { expr: 'neutro', bracos: [[55 + 25 * Math.sin(k * 3), -50], [50, -40]], maos: [true, false], olhar: -.3 }; rafa.poe(3.5, .14, 4.55, -1.9);
+      cp = L3([-1.0, 1.45, 9.6], [-.5, 1.4, 8.8], ease(k)); lk = [2.9, 1.0, 4.0]; fov = 42; ap = .03;
     } else if (t < B('PRÉDIO DE VIDRO:')) {             // 2b. inserto: a caixa "FRÁGIL" nas mãos dele
       poses.rafa = { expr: 'neutro', bracos: [[28, -62], [28, -62]], maos: [false, false], olhar: .5 }; rafa.poe(3.4, .14, 1.0, Math.PI / 2 - .9); caixaNaMao = true;
-      depois.push(() => { const c = caixa.position; cp = [c.x - .75, c.y + .3, c.z + .75]; lk = [c.x, c.y + .02, c.z]; foco = c.clone(); });
+      depois.push(() => { const c = caixa.position; cp = [c.x - 1.05, c.y + .35, c.z + 1.05]; lk = [c.x, c.y + .12, c.z]; foco = c.clone(); });
       cp = [2.6, 1.3, 1.8]; lk = [3.4, 1.0, 1.0]; fov = 36; ap = .25;
     } else {                                           // 2c. grua sobe e revela a torre de vidro com o letreiro
       const k = lin(t, B('PRÉDIO DE VIDRO:'), B('NO CAMINHO, A CAIXA')), x = 3.4 + 1.6 * k, z = 1.0 - 1.0 * k;
@@ -716,8 +740,8 @@ window.renderFrame = async (t) => {
     poses.rafa = { expr: t > fa[0] ? 'susto' : 'convencido', bracos: [[10, -30], [24, 40]], maos: [false, true], pernas: [[3, 0], [8 + (imp && t < fa[0] ? 10 : 0), imp && t < fa[0] ? 18 : 0]], olhar: -.4 };
     rafa.poe(xa + 1.25, 0, -1.05, -2.33);
     caneta.position.set(PX + .1 + .05 * Math.sin(t * .35), 1.25, -1.33);
-    if (t < B('O RECIBO TÃO DEVAGAR…')) { cp = L3([PX - 2.3, 1.5, 1.5], [PX - 2.0, 1.48, 1.2], lin(t, B('NA PORTARIA, O'), B('O RECIBO TÃO DEVAGAR…'))); lk = [PX + .55, 1.2, -1.6]; fov = 42; ap = .04; }
-    else if (t < B('QUE PARECIA VIVER')) { cp = L3([PX + .35, 1.42, -.9], [PX + .3, 1.38, -1.0], lin(t, B('O RECIBO TÃO DEVAGAR…'), B('QUE PARECIA VIVER'))); lk = [PX + .12, 1.24, -1.34]; fov = 34; ap = .3; foco = caneta.position.clone(); }
+    if (t < B('O RECIBO TÃO DEVAGAR…')) { cp = L3([PX - 3.2, 1.6, 2.6], [PX - 2.8, 1.55, 2.1], lin(t, B('NA PORTARIA, O'), B('O RECIBO TÃO DEVAGAR…'))); lk = [PX + .45, 1.2, -1.5]; fov = 44; ap = .03; }
+    else if (t < B('QUE PARECIA VIVER')) { cp = L3([PX + .75, 1.85, -.35], [PX + .65, 1.8, -.5], lin(t, B('O RECIBO TÃO DEVAGAR…'), B('QUE PARECIA VIVER'))); lk = [PX + .05, 1.25, -1.45]; fov = 38; ap = .12; foco = caneta.position.clone(); }
     else if (t < B('E QUANDO O RAFA')) { cp = L3([PX + .25, 1.6, -.4], [PX + .2, 1.58, -.75], ease(lin(t, B('QUE PARECIA VIVER'), B('E QUANDO O RAFA')))); lk = [xa, 1.62, za - .25]; fov = 32; ap = .12; foco = new THREE.Vector3(xa, 1.6, za - .25);
       if (t > fa[0] - .2) ROT.push(['tempo', '04:12', [PX - .55, 1.5, -1.4], lin(t, fa[0], fa[0] + .2)]); }
     else if (t < B('NÃO SAI PELA FRENTE.')) {          // ele vira pra sair; o Ademir acompanha com os olhos
@@ -745,7 +769,7 @@ window.renderFrame = async (t) => {
         if (alt === 0) depois.push(() => { const c = caixa.position; cp = [c.x - .25, c.y + .25, c.z + .95]; lk = [c.x, c.y + .03, c.z]; foco = c.clone(); }); else depois.push(() => { const d = detector.position; cp = [d.x + .05, d.y + .03, d.z + .42]; lk = [d.x, d.y, d.z]; foco = d.clone(); });
         cp = [GX + 2.6, 1.2, -16]; lk = [GX + 2.6, 1.0, -16.8]; fov = 36; ap = .12;
         ROT.push(['ras', 'rastreador', [0, 0, 0], 0]);
-      } else if (t < fj[0] - .3) { poses.rafa.expr = 'medo'; poses.rafa.olhar = -.6; cp = L3([GX + 2.9, 1.62, -15.3], [GX + 2.85, 1.6, -15.6], lin(t, B('E ELE MESMO TINHA'), fj[0])); lk = [GX + 2.6, 1.55, -16.8]; fov = 34; ap = .12; foco = new THREE.Vector3(GX + 2.6, 1.55, -16.8); }
+      } else if (t < fj[0] - .3) { poses.rafa.expr = 'medo'; poses.rafa.olhar = -.6; cp = L3([GX + 3.0, 1.6, -14.9], [GX + 2.9, 1.6, -15.2], lin(t, B('E ELE MESMO TINHA'), fj[0])); lk = [GX + 2.6, 1.6, -16.8]; fov = 38; ap = .12; foco = new THREE.Vector3(GX + 2.6, 1.55, -16.8); }
       else { cp = L3([GX + 1.2, 1.58, -10.8], [GX + 1.25, 1.58, -11.3], lin(t, fj[0], B('ELE NÃO ESPEROU'))); const jz = jess.grupo.position.z; lk = [GX + 1.6, 1.5, jz]; fov = 34; ap = .14; foco = new THREE.Vector3(GX + 1.6, 1.5, jz); }
     }
     solEm(GX, 0, -10);
@@ -753,9 +777,9 @@ window.renderFrame = async (t) => {
     ambiente('garagem'); giroflex(); const tg = B('NO CHÃO E DEIXOU') - .1, tb = B('OS AGENTES CAÍRAM');
     caixaChao = [RAFA_G[0] - .5, RAFA_G[1] + .2];
     const kGelo = Math.max(0, (t - tg) / 1.2);
-    if (t < B('ENCOSTOU AS MÃOS')) { const k = lin(t, B('ELE NÃO ESPEROU'), B('ENCOSTOU AS MÃOS')); poses.rafa = { vista: 'lado', vd: 1, expr: 'focado', bracos: [[40 - 30 * k, -40 + 30 * k], [40 - 30 * k, -40 + 30 * k]], maos: [true, true], pernas: [[20 + 40 * k, 30 + 70 * k], [-6, 30 * k]], corpo: 18 * k }; rafa.poe(RAFA_G[0], -.2 * k, RAFA_G[1]); caixaChao = k > .3 ? caixaChao : null; caixaNaMao = k <= .3; }
-    else poses.rafa = t < tg ? { vista: 'lado', vd: 1, expr: 'focado', bracos: [[70, 20], [60, 30]], maos: [true, true], pernas: [[60, 100], [-10, 70]], corpo: 18 } : { vista: 'lado', vd: 1, expr: 'convencido', bracos: [[95, -8], [90, -4]], maos: [true, true], pernas: [[62, 110], [-14, 78]], corpo: 26 };
-    if (t >= B('ENCOSTOU AS MÃOS')) rafa.poe(RAFA_G[0], -.2, RAFA_G[1]);
+    if (t < B('ENCOSTOU AS MÃOS')) { const k = ease(lin(t, B('ELE NÃO ESPEROU'), B('ENCOSTOU AS MÃOS'))); poses.rafa = { vista: 'lado', vd: 1, expr: 'focado', bracos: [[28, -60 + 70 * k], [28, -60 + 70 * k]], maos: [true, true], pernas: [[8 + 72 * k, 90 * k], [2 - 7 * k, 85 * k]], corpo: 32 * k }; rafa.poe(RAFA_G[0], -.255 * k, RAFA_G[1]); caixaChao = k > .3 ? caixaChao : null; caixaNaMao = k <= .3; }
+    else poses.rafa = { vista: 'lado', vd: 1, expr: t < tg ? 'focado' : 'convencido', bracos: [[34, 8], [30, 12]], maos: [true, true], pernas: [[80, 90], [-5, 85]], corpo: 36 };
+    if (t >= B('ENCOSTOU AS MÃOS')) rafa.poe(RAFA_G[0], -.255, RAFA_G[1]);
     if (kGelo > 0) { gelo.visible = true; const r = 1 + Math.min(1, kGelo) * 30; gelo.scale.set(r, r, 1); gelo.position.set(RAFA_G[0] + .4, .012, RAFA_G[1]); gelo.material.opacity = 1 - Math.max(0, kGelo - 1.2) * .4; flash = Math.max(0, 1 - (t - tg) * 6) * .35; }
     agentes.forEach((a, i) => { const [x0, z0] = AG_POS[i]; const kk = lin(t, B('ENCOSTOU AS MÃOS'), tb + .2), z = z0 - 10 - 6 * eOut(kk) - (t > tb ? 1.8 * eOut(lin(t, tb, tb + .6)) : 0);
       if (t < tb) agPose[i] = { ...AGENTES_OP[i], ...andar(t + i, 9, 1.1), expr: 'focado' };
@@ -769,14 +793,14 @@ window.renderFrame = async (t) => {
     solEm(GX, 0, -12);
   } else if (t < B('SABE POR QUE O TEU')) {            // 7. sobe pela pilastra e gruda no teto
     ambiente('garagem'); caixaChao = [RAFA_G[0] - .5, RAFA_G[1] + .2];
-    agentes.forEach((a, i) => { agPose[i] = { ...AGENTES_OP[i], vista: 'tq', vd: i % 2 ? 1 : -1, expr: 'susto', bracos: [[30, -40], [60, -20]], olhar: 0 }; a.poe(GX + 1.2 + i * .95, 0, pilastraTeto[1] - 2.4 - (i % 2) * .9, .3 * (i - 2)); });
+    agentes.forEach((a, i) => { agPose[i] = { ...AGENTES_OP[i], vista: 'tq', vd: i % 2 ? 1 : -1, expr: 'susto', bracos: [[30, -40], [60, -20]], olhar: 0 }; a.poe(GX + 5.6 + (i % 3) * .8, 0, pilastraTeto[1] + 1.2 - i * .9, -1.6); });
     if (t < B('E SE GRUDOU NO TETO,')) { const k = lin(t, B('DEPOIS SUBIU'), B('E SE GRUDOU NO TETO,')), sobe = Math.sin(t * 9);
       poses.rafa = { vista: 'costas', expr: 'focado', bracos: [[160 + 15 * sobe, 10], [160 - 15 * sobe, 10]], maos: [true, true], pernas: [[20 + 25 * Math.max(0, sobe), 40 * Math.max(0, sobe)], [20 + 25 * Math.max(0, -sobe), 40 * Math.max(0, -sobe)]] };
       rafa.poe(pilastraTeto[0], .1 + 1.15 * ease(k), pilastraTeto[1] + .36); rafa.fixo = true; rafa.ao.visible = false;
-      cp = [pilastraTeto[0] - .4, .9, pilastraTeto[1] + 3.2]; lk = [pilastraTeto[0], 1.6 + .5 * k, pilastraTeto[1]]; fov = 46; ap = .04; }
+      cp = L3([pilastraTeto[0] - 2.2, .7, pilastraTeto[1] + 3.6], [pilastraTeto[0] - 1.9, 1.1, pilastraTeto[1] + 3.2], k); lk = [pilastraTeto[0], 1.5 + .7 * k, pilastraTeto[1]]; fov = 48; ap = .03; }
     else { poses.rafa = { vista: 'frente', expr: 'convencido', bracos: [[172, -4], [172, -4]], maos: [true, true], pernas: [[6 + 5 * Math.sin(t * 2.2), 0], [6 - 5 * Math.sin(t * 2.2), 4]], olhar: -.3 };
-      rafa.poe(pilastraTeto[0] - .8, penduraY, pilastraTeto[1]); rafa.ao.visible = false;
-      const k = lin(t, B('E SE GRUDOU NO TETO,'), B('SABE POR QUE O TEU')); cp = L3([pilastraTeto[0] - 1.2, .25, pilastraTeto[1] + 1.6], [pilastraTeto[0] - 1.1, .3, pilastraTeto[1] + 1.2], ease(k)); lk = [pilastraTeto[0] - .8, 2.3, pilastraTeto[1]]; fov = 54; ap = .03; rola = .08; }
+      rafa.poe(hangX, penduraY, pilastraTeto[1]); rafa.ao.visible = false;
+      const k = lin(t, B('E SE GRUDOU NO TETO,'), B('SABE POR QUE O TEU')); cp = L3([hangX - 1.4, .5, pilastraTeto[1] + 3.0], [hangX - 1.0, .45, pilastraTeto[1] + 2.4], ease(k)); lk = [hangX, 2.1, pilastraTeto[1]]; fov = 54; ap = .03; rola = .06; }
     solEm(GX, 0, -8);
   } else if (t < B('E O RAFA TAVA')) {                 // 8. CIÊNCIA: dedo enrugado → pneu de chuva → digital = sulco do pneu da mão
     cena = SC;
@@ -789,11 +813,11 @@ window.renderFrame = async (t) => {
     flash = (1 - lin(t, B('SABE POR QUE O TEU'), B('SABE POR QUE O TEU') + .15)) * .7;
   } else if (t < B('ELE CAIU.')) {                     // 9. gastando o pneu: esquenta, bolha, digital queimada
     if (t < B('MAIS AS MÃOS')) { ambiente('garagem'); caixaChao = [RAFA_G[0] - .5, RAFA_G[1] + .2];
-      poses.rafa = { vista: 'frente', expr: 'dor', bracos: [[172, -4], [172, -4]], maos: [true, true], pernas: [[6, 0], [8, 6]], inclina: 3 * Math.sin(t * 13) }; rafa.poe(pilastraTeto[0] - .8, penduraY, pilastraTeto[1]); rafa.ao.visible = false;
+      poses.rafa = { vista: 'frente', expr: 'dor', bracos: [[172, -4], [172, -4]], maos: [true, true], pernas: [[6, 0], [8, 6]], inclina: 3 * Math.sin(t * 13) }; rafa.poe(hangX, penduraY, pilastraTeto[1]); rafa.ao.visible = false;
       depois.push(() => { const a = naMao(rafa, poses.rafa, -1, [0, .1, .05]), b = naMao(rafa, poses.rafa, 1, [0, .1, .05]); maosF = [a.toArray(), b.toArray()]; brasaP = maosF; });
       kF = .5 + .5 * lin(t, B('E O RAFA TAVA'), B('MAIS AS MÃOS')); kB = lin(t, B('E O RAFA TAVA'), B('MAIS AS MÃOS')); shake = .0025;
-      agentes.forEach((a, i) => { agPose[i] = { ...AGENTES_OP[i], expr: 'focado', bracos: [[10, 0], [30, -50]], olhar: 0 }; a.poe(GX + 1.4 + i * .9, 0, pilastraTeto[1] + 1.6 + (i % 2) * .7, Math.PI); });
-      if (t < B('QUANTO MAIS ELE GRUDAVA,')) { cp = [pilastraTeto[0] - .55, 1.45, pilastraTeto[1] + .7]; lk = [pilastraTeto[0] - .8, 2.75, pilastraTeto[1]]; fov = 40; ap = .1; foco = new THREE.Vector3(pilastraTeto[0] - .8, 2.8, pilastraTeto[1]); }
+      agentes.forEach((a, i) => { agPose[i] = { ...AGENTES_OP[i], expr: 'focado', bracos: [[10, 0], [30, -50]], olhar: 0 }; a.poe(GX + .6 + i * .9, 0, pilastraTeto[1] + 2.4 + (i % 2) * .8, Math.PI); });
+      if (t < B('QUANTO MAIS ELE GRUDAVA,')) { cp = L3([hangX + .9, 1.0, pilastraTeto[1] + 1.5], [hangX + .7, 1.15, pilastraTeto[1] + 1.2], lin(t, B('E O RAFA TAVA'), B('QUANTO MAIS ELE GRUDAVA,'))); lk = [hangX, 2.55, pilastraTeto[1]]; fov = 46; ap = .06; foco = new THREE.Vector3(hangX, 2.6, pilastraTeto[1]); }
       else { cp = [pilastraTeto[0] - 3.4, .9, pilastraTeto[1] + 5.2]; lk = [pilastraTeto[0] - .4, 1.6, pilastraTeto[1]]; fov = 42; ap = .03; }        // aberto: agentes se levantando lá embaixo
       solEm(GX, 0, -8); }
     else { cena = SC; const k = lin(t, B('MAIS AS MÃOS'), B('ELE CAIU.') - .1); ciencia(t, k, 'digital'); cp = L3([12.4, 1.2, 2.4], [12.1, 1.05, 1.7], ease(k)); lk = [12, 1, 0]; fov = 40; ap = .02; foco = new THREE.Vector3(12, 1, 0); shake = .002 * k;
@@ -801,25 +825,25 @@ window.renderFrame = async (t) => {
   } else if (t < B('A AGENTE DE CINZA')) {             // 10. ele caiu
     ambiente('garagem'); caixaChao = [RAFA_G[0] - .5, RAFA_G[1] + .2]; const tq = B('ELE CAIU.') + .12, kq = lin(t, tq, tq + .42), noChao = kq >= 1;
     poses.rafa = noChao ? { vista: 'tq', vd: 1, sentado: true, expr: 'dor', pernas: [[80, 20], [60, 30]], bracos: [[60, 70], [55, 80]], maos: [true, true], corpo: -6 } : { vista: 'frente', expr: 'susto', bracos: [[150 - 60 * kq, 10], [150 - 60 * kq, 10]], maos: [true, true], pernas: [[14, 20 * kq], [10, 30 * kq]] };
-    rafa.poe(pilastraTeto[0] - .8, noChao ? -.06 : penduraY * (1 - eIn(kq)), pilastraTeto[1]); rafa.fixo = !noChao; if (!noChao) rafa.ao.visible = false;
-    if (noChao) { const dt = t - (tq + .42); shake = Math.exp(-dt * 8) * .025; flash = Math.max(0, .3 - dt); poeiraQueda.forEach(p => { const d = p.userData, f = Math.min(1, dt * d.v); p.visible = f < 1; p.position.set(pilastraTeto[0] - .8 + Math.cos(d.a) * f * 1.2, .1 + f * .3, pilastraTeto[1] + Math.sin(d.a) * f * 1.2); p.scale.setScalar(.2 + f * .6); p.material.opacity = (1 - f) * .6; }); }
+    rafa.poe(hangX, noChao ? -.06 : penduraY * (1 - eIn(kq)), pilastraTeto[1]); rafa.fixo = !noChao; if (!noChao) rafa.ao.visible = false;
+    if (noChao) { const dt = t - (tq + .42); shake = Math.exp(-dt * 8) * .025; flash = Math.max(0, .3 - dt); poeiraQueda.forEach(p => { const d = p.userData, f = Math.min(1, dt * d.v); p.visible = f < 1; p.position.set(hangX + Math.cos(d.a) * f * 1.2, .1 + f * .3, pilastraTeto[1] + Math.sin(d.a) * f * 1.2); p.scale.setScalar(.2 + f * .6); p.material.opacity = (1 - f) * .6; }); }
     depois.push(() => { if (noChao) { const a = naMao(rafa, poses.rafa, -1, [0, 0, .05]), b = naMao(rafa, poses.rafa, 1, [0, 0, .05]); maosF = [a.toArray(), b.toArray()]; kF = .7; sobeF = .4; } });
-    cp = [pilastraTeto[0] - .2, .5, pilastraTeto[1] + 2.8]; lk = [pilastraTeto[0] - .8, noChao ? .7 : 1.4, pilastraTeto[1]]; fov = 48; ap = .04; solEm(GX, 0, -8);
+    cp = [pilastraTeto[0] - .2, .5, pilastraTeto[1] + 2.8]; lk = [hangX, noChao ? .7 : 1.4, pilastraTeto[1]]; fov = 48; ap = .04; solEm(GX, 0, -8);
   } else if (t < B('AÍ VEIO UMA VOZ.')) {              // 11. mira o dardo; de perto, só um garoto, da idade do filho dela; hesita
-    ambiente('garagem'); caixaChao = [RAFA_G[0] - .5, RAFA_G[1] + .2]; const R = [pilastraTeto[0] - .8, pilastraTeto[1]];
+    ambiente('garagem'); caixaChao = [RAFA_G[0] - .5, RAFA_G[1] + .2]; const R = [hangX, pilastraTeto[1]];
     poses.rafa = { vista: 'lado', vd: 1, sentado: true, expr: 'dor', pernas: [[80, 20], [70, 30]], bracos: [[50, 80], [40, 90]], maos: [true, true], corpo: -8 }; rafa.poe(R[0], -.06, R[1]);
     depois.push(() => { const a = naMao(rafa, poses.rafa, -1, [0, 0, .05]), b = naMao(rafa, poses.rafa, 1, [0, 0, .05]); maosF = [a.toArray(), b.toArray()]; brasaP = maosF; }); kF = .5; kB = .5;
     const hes = lin(t, B('E ELA HESITOU.'), B('E ELA HESITOU.') + .6), abaixa = 14 * hes;
     poses.jess = { vista: 'lado', vd: -1, expr: hes > .3 ? 'medo' : 'focado', bracos: [[8, 0], [84 - abaixa, 4]], olhar: 0, inclina: 3 * hes }; jess.poe(R[0] + .6, 0, R[1] + 2.6); jess.fixo = true; jess.grupo.rotation.y = -Math.PI / 2; arma = true;
-    if (t < B('MAS DE PERTO,')) { poses.rafa.vd = -1; cp = L3([R[0] - 7.6, 1.5, R[1] + 1.2], [R[0] - 7.0, 1.45, R[1] + 1.2], lin(t, B('A AGENTE DE CINZA'), B('MAS DE PERTO,'))); lk = [R[0] + .3, 1.0, R[1] + 1.3]; fov = 44; ap = .03; foco = new THREE.Vector3(R[0] + .3, 1.1, R[1] + 1.3); }
+    if (t < B('MAS DE PERTO,')) { poses.rafa.vd = -1; cp = L3([R[0] - 7.6, 1.5, R[1] + 1.2], [R[0] - 7.0, 1.45, R[1] + 1.2], lin(t, B('A AGENTE DE CINZA'), B('MAS DE PERTO,'))); lk = [R[0] + .3, 1.0, R[1] + .95]; fov = 46; ap = .03; foco = new THREE.Vector3(R[0] + .3, 1.1, R[1] + 1.3); }
     else if (t < B('DA IDADE DO')) {                  // o que ela vê: um garoto assustado, de perto (POV pela mira)
-      poses.rafa = { vista: 'tq', vd: 1, sentado: true, expr: 'medo', olhar: .5, pernas: [[4, 0], [4, 0]], bracos: [[40, 90], [40, 90]], maos: [true, true] }; rafa.poe(R[0], -.06, R[1]); cp = L3([R[0] + .45, 1.42, R[1] + 1.3], [R[0] + .4, 1.4, R[1] + 1.05], lin(t, B('MAS DE PERTO,'), B('DA IDADE DO'))); lk = [R[0], 1.36, R[1]]; fov = 32; ap = .14; foco = new THREE.Vector3(R[0], 1.36, R[1]); }
+      poses.rafa = { vista: 'tq', vd: 1, sentado: true, expr: 'medo', olhar: .5, pernas: [[4, 0], [4, 0]], bracos: [[40, 90], [40, 90]], maos: [true, true] }; rafa.poe(R[0], -.06, R[1]); cp = L3([R[0] + .55, 1.45, R[1] + 1.75], [R[0] + .5, 1.44, R[1] + 1.5], lin(t, B('MAS DE PERTO,'), B('DA IDADE DO'))); lk = [R[0], 1.4, R[1]]; fov = 34; ap = .14; foco = new THREE.Vector3(R[0], 1.36, R[1]); }
     else { jess.grupo.rotation.y = Math.PI * .85; poses.jess.vista = 'tq'; poses.jess.vd = -1; poses.jess.bracos = [[8, 0], [30 - 10 * hes, 60]];
-      cp = L3([R[0] + .25, 1.55, R[1] + 1.55], [R[0] + .3, 1.56, R[1] + 1.75], lin(t, B('DA IDADE DO'), B('AÍ VEIO UMA VOZ.'))); lk = [R[0] + .6, 1.5, R[1] + 2.6]; fov = 34; ap = .14; foco = new THREE.Vector3(R[0] + .6, 1.5, R[1] + 2.6);
+      cp = L3([R[0] + .1, 1.58, R[1] + 1.0], [R[0] + .15, 1.58, R[1] + 1.2], lin(t, B('DA IDADE DO'), B('AÍ VEIO UMA VOZ.'))); lk = [R[0] + .6, 1.55, R[1] + 2.6]; fov = 36; ap = .14; foco = new THREE.Vector3(R[0] + .6, 1.5, R[1] + 2.6);
       polaroid.style.opacity = lin(t, B('DA IDADE DO'), B('DA IDADE DO') + .3) * (1 - lin(t, B('E ELA HESITOU.'), B('E ELA HESITOU.') + .4)); }
     solEm(GX, 0, -8);
   } else if (t < B('ERA A GAROTA')) {                  // 12. "aí veio uma voz": a Tainá + VISÃO DA TAINÁ
-    ambiente('garagem'); caixaChao = [RAFA_G[0] - .5, RAFA_G[1] + .2]; const R = [pilastraTeto[0] - .8, pilastraTeto[1]], PT = [GX - 10, -20.6], ft = FALA('taina'), TT = ft[0];
+    ambiente('garagem'); caixaChao = [RAFA_G[0] - .5, RAFA_G[1] + .2]; const R = [hangX, pilastraTeto[1]], PT = [GX - 10, -20.6], ft = FALA('taina'), TT = ft[0];
     poses.taina = { expr: 'focado', olhar: 0, bracos: [[10, 0], [60, -20]], maos: [false, true], boca: bocaFala(t, 'taina') }; taina.poe(PT[0], 0, PT[1], .3);
     poses.rafa = { vista: 'tq', vd: 1, sentado: true, expr: 'susto', pernas: [[80, 20], [60, 30]], bracos: [[60, 70], [55, 80]], maos: [true, true], corpo: -6, olhar: -1 }; rafa.poe(R[0], -.06, R[1], .4);
     poses.jess = { vista: 'tq', vd: -1, expr: 'susto', bracos: [[8, 0], [60, 4]], olhar: 0 }; jess.poe(R[0] + .6, 0, R[1] + 2.6, Math.PI); arma = true;
@@ -834,27 +858,27 @@ window.renderFrame = async (t) => {
   } else if (t < B('OS DOIS FUGIRAM')) {               // 13. a garota do ônibus: guia sem ver; ele foge desviando
     ambiente('garagem'); caixaChao = [RAFA_G[0] - .5, RAFA_G[1] + .2]; const PT = [GX - 10, -20.6];
     if (t < B('ELA SABIA ONDE')) { poses.taina = { expr: 'focado', olhar: 0, bracos: [[10, 0], [70, -10]], maos: [false, true], inclina: -3 }; taina.poe(PT[0], 0, PT[1], .3);
-      cp = L3([PT[0] + .45, 1.5, PT[1] + 1.2], [PT[0] + .4, 1.5, PT[1] + .95], lin(t, B('ERA A GAROTA'), B('ELA SABIA ONDE'))); lk = [PT[0], 1.5, PT[1]]; fov = 32; ap = .16; foco = new THREE.Vector3(PT[0], 1.5, PT[1]); sentido = .25; }
-    else { const k = lin(t, B('ELA SABIA ONDE'), B('OS DOIS FUGIRAM')), x = GX + 1 - 9 * k, z = -6 - 13 * k + Math.sin(k * 12) * .8;
-      poses.rafa = anda(t, 15, 1.5, { expr: 'medo', maos: [true, true] }); rafa.poe(x, bob(t, 15, 1), z, Math.atan2(-9, -13) + Math.cos(k * 12) * .5);
+      cp = L3([PT[0] + .6, 1.52, PT[1] + 1.9], [PT[0] + .5, 1.52, PT[1] + 1.55], lin(t, B('ERA A GAROTA'), B('ELA SABIA ONDE'))); lk = [PT[0], 1.48, PT[1]]; fov = 34; ap = .16; foco = new THREE.Vector3(PT[0], 1.5, PT[1]); sentido = .25; }
+    else { const k = lin(t, B('ELA SABIA ONDE'), B('OS DOIS FUGIRAM')), k1 = Math.min(1, k / .55), k2 = Math.max(0, (k - .55) / .45), x = k < .55 ? GX + 1 - 2.0 * k1 + .35 * Math.sin(k1 * 9) : GX - 1.0 - 8.4 * k2, z = k < .55 ? -6 - 11.5 * k1 : -17.5 - 2.3 * k2;
+      poses.rafa = anda(t, 15, 1.5, { expr: 'medo', maos: [true, true] }); rafa.poe(x, bob(t, 15, 1), z, k < .55 ? Math.PI + .2 * Math.cos(k1 * 9) : -1.85);
       depois.push(() => { const a = naMao(rafa, poses.rafa, -1, [0, 0, .05]); maosF = [a.toArray()]; kF = .35; });
-      agentes.forEach((a, i) => { const pos = [[GX - 4.4, -11.2], [GX - 4.7, -10.6], [GX + 1.4, -4.6], [GX - .8, -14.2], [GX - 6, -17]][i]; const perto = Math.hypot(pos[0] - x, pos[1] - z) < 2.6;
+      agentes.forEach((a, i) => { const pos = [[GX - 3.1, -11.2], [GX + 3.0, -10.6], [GX + 2.4, -4.6], [GX + 1.9, -13.6], [GX - 6, -16.4]][i]; const perto = Math.hypot(pos[0] - x, pos[1] - z) < 2.6;
         agPose[i] = { ...AGENTES_OP[i], expr: perto ? 'susto' : 'focado', bracos: perto ? [[80, -10], [90, -20]] : [[10, 0], [30, -50]], maos: [perto, perto] }; a.poe(pos[0], 0, pos[1], Math.atan2(x - pos[0], z - pos[1])); });
-      cp = [x + 2.6, 1.2, z + 1.6]; lk = [x, 1.0, z - .5]; fov = 46; ap = .03; shake = .002; }
+      if (k < .55) { cp = [x + 1.6, 1.35, z + 3.4]; lk = [x, 1.05, z - .5]; } else { cp = [GX - 6.6, 1.45, -21.2]; lk = [x + .3, 1.05, z]; } fov = 48; ap = .03; shake = .002; }
     solEm(GX, 0, -14);
   } else if (t < B('MAS ATRÁS DELES,')) {              // 14. fogem pela escada
     ambiente('garagem'); caixaChao = [RAFA_G[0] - .5, RAFA_G[1] + .2]; const PT = [GX - 10, -20.6], k = lin(t, B('OS DOIS FUGIRAM'), B('MAS ATRÁS DELES,'));
     poses.rafa = anda(t, 14, 1.4, { expr: 'medo' }); rafa.poe(PT[0] + .4 + 1.2 * (1 - k), bob(t, 14, 1), PT[1] + 1.8 * (1 - k), Math.PI);
     poses.taina = anda(t, 14, 1.3, { expr: 'focado' }); taina.poe(PT[0] - .3, bob(t, 14, 1), PT[1] + .4 - .6 * k, Math.PI);
-    cp = [PT[0] + .6, 1.3, PT[1] + 5]; lk = [PT[0], 1.2, PT[1]]; fov = 40; ap = .03; solEm(GX, 0, -16);
+    cp = [PT[0] + 1.6, 1.45, PT[1] + 6.2]; lk = [PT[0] + .2, 1.15, PT[1]]; fov = 42; ap = .03; solEm(GX, 0, -16);
   } else if (t < B('FIM DA PRIMEIRA PARTE.')) {        // 15. as luzes apagam uma por uma... e alguém pega a caixa (BREU)
     ambiente('garagem'); caixaChao = [RAFA_G[0] - .5, RAFA_G[1] + .2];
     const ka = lin(t, B('AS LUZES DA GARAGEM'), B('E ALGUÉM PEGOU') - .2), ordem = [...LUZES].sort((a, b) => b.z - a.z), apagadas = Math.floor(ka * ordem.length);
     ordem.forEach((l, i) => { const pisca = i === apagadas && (t * 25 % 1) < .5; l.tubo.visible = i > apagadas || (i === apagadas && pisca); });
     PONTOS.forEach(p => { const n = ordem.filter(l => l.tubo.visible && Math.abs(l.z - p.position.z) < 4.5).length; p.intensity = 7 * n / 6; });
     sol.intensity = 1.25 * (1 - ka); hemi.intensity = .55 * (1 - .85 * ka);
-    agentes.forEach((a, i) => { agPose[i] = { ...AGENTES_OP[i], vista: 'tq', vd: i % 2 ? 1 : -1, expr: 'medo', bracos: [[10, 0], [20, -30]], olhar: Math.sin(t * 2 + i) }; a.poe(GX - 3 + i * 1.5, 0, -12 + (i % 2) * 2, Math.PI); });
-    if (t < B('E ALGUÉM PEGOU')) { cp = L3([GX - 9.2, 1.5, -20.2], [GX - 9.0, 1.45, -19.9], ease(ka)); lk = [GX - 2, 1.4, 8]; fov = 42; ap = .02; }
+    agentes.forEach((a, i) => { agPose[i] = { ...AGENTES_OP[i], vista: 'tq', vd: i % 2 ? 1 : -1, expr: 'medo', bracos: [[10, 0], [20, -30]], olhar: Math.sin(t * 2 + i) }; a.poe(GX - 2.4 + i * 1.2, 0, -6 + (i % 2) * 3, Math.PI); });
+    if (t < B('E ALGUÉM PEGOU')) { cp = L3([GX - .6, 1.55, -20.6], [GX - .4, 1.5, -19.8], ease(ka)); lk = [GX + .2, 1.45, 10]; fov = 44; ap = .02; }
     else {                                             // close: uma mão escura de contorno roxo pega a caixa do chão
       const kp = lin(t, B('E ALGUÉM PEGOU') + .3, B('A CAIXA DO CHÃO.') + .6), C = caixaChao;
       LUZES.forEach(l => l.tubo.visible = false); PONTOS.forEach(p => p.intensity = 0); PONTOS[0].intensity = 1.2; sol.intensity = .1; hemi.intensity = .06;
