@@ -233,6 +233,13 @@ function tronco(o, V) {
       for (const y of [-560, -490]) s += `<circle cx="-12" cy="${y}" r="6" fill="${COR.camLn}"/>`;
       s += `<g transform="translate(46 -650)"><circle r="17" fill="#1f4fa0" stroke="#F3B734" stroke-width="3.5"/><path d="M-8,-2 L0,-10 L8,-2 L0,8Z" fill="#F3B734"/></g>`; }
     else s += `<path d="M30,-750 L58,-700" stroke="${COR.camLn}" stroke-width="6"/><rect x="-14" y="-640" width="26" height="22" rx="4" fill="#1f4fa0"/>`;
+  } else if (o.traje === 'jaleco') {                     // jaleco branco de laboratório aberto sobre a camisa (paleta.camisa)
+    const cont = 'M-40,-756 Q-80,-750 -94,-722 C-100,-660 -100,-520 -102,-330 Q-50,-322 0,-324 Q50,-322 102,-330 C100,-520 100,-660 94,-722 Q80,-750 40,-756 Z';
+    s += `<path d="${cont}" fill="${COR.cam}" stroke="${COR.camLn}" stroke-width="4"/><path d="M48,-752 C60,-640 62,-480 64,-328 L104,-330 C100,-520 100,-660 94,-722 Q80,-750 48,-752Z" fill="${COR.camSh}" opacity=".75"/>`;
+    if (V.t === 'costas') s += `<path d="M0,-740 L0,-330" stroke="${COR.camLn}" stroke-width="3" opacity=".6"/>`;
+    else if (V.frontal) { s += `<path d="M-36,-752 Q0,-740 36,-752 L20,-560 L8,-330 L-8,-330 L-20,-560Z" fill="${COR.camisa || '#3a5f8a'}" stroke="#1d2a3a" stroke-width="3"/><path d="M-36,-752 L-60,-660 L-20,-560 M36,-752 L60,-660 L20,-560" fill="${COR.cam}" stroke="${COR.camLn}" stroke-width="4" stroke-linejoin="round"/><path d="M-20,-560 L-8,-330 M20,-560 L8,-330" stroke="${COR.camLn}" stroke-width="4"/>`;
+      s += `<rect x="38" y="-650" width="44" height="40" rx="4" fill="none" stroke="${COR.camLn}" stroke-width="3"/><rect x="52" y="-676" width="7" height="34" rx="3" fill="#1d1e24"/><rect x="-86" y="-430" width="54" height="48" rx="5" fill="none" stroke="${COR.camLn}" stroke-width="3"/><rect x="34" y="-430" width="54" height="48" rx="5" fill="none" stroke="${COR.camLn}" stroke-width="3"/>`; }
+    else s += `<path d="M${(V.d || 1) * 62},-748 L${(V.d || 1) * 70},-560 L${(V.d || 1) * 66},-330" fill="none" stroke="${COR.camLn}" stroke-width="4"/>`;
   } else if (o.traje === 'porteiro') {
     if (V.t !== 'costas') s += `<path d="M-30,-752 L0,-700 L30,-752" fill="none" stroke="${COR.camLn}" stroke-width="5"/><path d="M-7,-730 L7,-730 L10,-640 L0,-622 L-10,-640Z" fill="#6b4226" stroke="#3a2212" stroke-width="2.5"/>`;
     const colete = V.t === 'costas' ? 'M-92,-720 L92,-720 L94,-440 L-94,-440Z' : V.frontal ? 'M-90,-724 L-30,-720 L-10,-600 L-10,-440 L-94,-440Z M90,-724 L30,-720 L10,-600 L10,-440 L94,-440Z' : 'M-92,-720 L92,-720 L94,-440 L-94,-440Z';

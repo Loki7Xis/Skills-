@@ -88,8 +88,32 @@ const P_CAB = {
     <g transform="translate(-66 ${cy - 88}) rotate(-25)"><rect x="-20" y="-7" width="40" height="14" rx="7" fill="#F2C94C" stroke="#a7811c" stroke-width="3"/></g>`,
 };
 
+const JAL = { cor: '#f3f5f4', sh: '#c8d2d4', ln: '#7f8c90' };
+// fone de ouvido grande (arco + conchas), desenhado por cima do cabelo
+function fone(o, cx, cy, vd, lado, costas) {
+  const ar = '#2b2e35', arLn = '#121318', ac = '#4DB3A4';
+  const concha = (x, w) => `<rect x="${x - w / 2}" y="${cy - 30}" width="${w}" height="${86}" rx="${w / 2.2}" fill="${ar}" stroke="${arLn}" stroke-width="5"/><rect x="${x - w / 2 + 6}" y="${cy - 18}" width="${Math.max(4, w - 12)}" height="62" rx="${w / 3}" fill="#3c414b"/><circle cx="${x}" cy="${cy + 13}" r="${Math.min(10, w / 4)}" fill="${ac}" opacity=".9"/>`;
+  if (lado) { const ex = cx - vd * 42;
+    return `<path d="M${ex},${cy - 22} C${ex - vd * 4},${cy - 80} ${ex + vd * 2},${cy - 128} ${ex + vd * 16},${cy - 146}" fill="none" stroke="${arLn}" stroke-width="22" stroke-linecap="round"/><path d="M${ex},${cy - 22} C${ex - vd * 4},${cy - 80} ${ex + vd * 2},${cy - 128} ${ex + vd * 16},${cy - 146}" fill="none" stroke="${ar}" stroke-width="14" stroke-linecap="round"/>` + `<ellipse cx="${ex}" cy="${cy + 14}" rx="40" ry="50" fill="${ar}" stroke="${arLn}" stroke-width="5"/><ellipse cx="${ex}" cy="${cy + 14}" rx="27" ry="36" fill="#3c414b"/><circle cx="${ex}" cy="${cy + 14}" r="11" fill="${ac}"/>`; }
+  const band = `M${cx - 120},${cy - 8} C${cx - 132},${cy - 150} ${cx + 132},${cy - 150} ${cx + 120},${cy - 8}`;
+  let s = `<path d="${band}" fill="none" stroke="${arLn}" stroke-width="24" stroke-linecap="round"/><path d="${band}" fill="none" stroke="${ar}" stroke-width="15" stroke-linecap="round"/>`;
+  for (const sd of [-1, 1]) { const longe = !costas && vd && sd === vd; s += concha(cx + sd * (longe ? 112 : 122), longe ? 26 : 44); }
+  return s;
+}
+function extrasCabeca(o, cx, cy, fx, vd, lado) {
+  let s = '';
+  if (o.rubor) for (const sd of [-1, 1]) if (!(lado && sd === vd)) s += `<ellipse cx="${(lado ? fx - vd * 40 : fx + sd * 46)}" cy="${cy + 42}" rx="${22}" ry="${12}" fill="#e2404a" opacity="${(.55 * o.rubor).toFixed(2)}"/>`;
+  if (o.embaca) { const op = (.72 * o.embaca).toFixed(2);
+    if (lado) s += `<ellipse cx="${fx - vd * 27}" cy="${cy + 8}" rx="15" ry="22" fill="#eef3f5" opacity="${op}"/>`;
+    else for (const sd of [-1, 1]) s += `<ellipse cx="${fx + sd * (sd === vd ? 20 : 27)}" cy="${cy + 8}" rx="${sd === vd ? 15 : 22}" ry="22" fill="#eef3f5" opacity="${op}"/>`; }
+  if (o.sangue) { const k = Math.min(1, o.sangue), nx = lado ? cx + vd * (100 + 6) : fx + 9, y0 = cy + 37, y1 = y0 + 8 + 64 * k;
+    s += `<path d="M${nx},${y0} C${nx + 3},${y0 + 12} ${nx - 4},${(y0 + y1) / 2} ${nx + 1},${y1}" fill="none" stroke="#7a0a12" stroke-width="10" stroke-linecap="round"/><path d="M${nx},${y0} C${nx + 3},${y0 + 12} ${nx - 4},${(y0 + y1) / 2} ${nx + 1},${y1}" fill="none" stroke="#c4141f" stroke-width="6" stroke-linecap="round"/><circle cx="${nx + 1}" cy="${y1 + 3}" r="${5 + 2 * k}" fill="#c4141f" stroke="#7a0a12" stroke-width="2"/><path d="M${nx - 1},${y0 + 6} l0,10" stroke="#ff8a8a" stroke-width="2" stroke-linecap="round" opacity=".8"/>`; }
+  if (o.fone) s += fone(o, cx, cy, vd, lado, false);
+  return s;
+}
+
 function cabeca(o) {
-  if (o.vista === 'costas') return cabecaCostas(o, P_CAB);
+  if (o.vista === 'costas') { const { cy } = HEAD; return cabecaCostas(o, P_CAB) + (o.fone ? `<g transform="rotate(${-(o.inclina || 0)} 0 ${cy + 110}) translate(0 ${cy}) scale(1.17) translate(0 ${-cy})">${fone(o, 0, cy, 0, false, true)}</g>` : ''); }
   const lado = o.vista === 'lado', vd = o.vista === 'tq' || lado ? (o.vd || 1) : 0;
   const { cx, cy, r } = HEAD, e = EXPR[o.expr] || EXPR.neutro, olhar = (o.olhar || 0) * 10 + vd * (lado ? 64 : 30);
   let s = `<g transform="rotate(${o.inclina || 0} ${cx} ${cy + 110}) translate(0 ${cy}) scale(1.17) translate(0 ${-cy})">`;
@@ -138,6 +162,7 @@ function cabeca(o) {
     s += `<g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"><path d="M${A.x - 13},${cy - 4} q6,-8 14,-8"/><path d="M${B.x - 13},${cy - 4} q6,-8 14,-8"/></g>`; }
   if (lado) s += `<circle cx="${cx - vd * 42}" cy="${cy + 42}" r="9" fill="none" stroke="#E7C04F" stroke-width="4"/>`;
   else for (const sd of [-1, 1]) if (sd !== vd) s += `<circle cx="${cx + sd * 100}" cy="${cy + 44}" r="9" fill="none" stroke="#E7C04F" stroke-width="4"/>`;
+  s += extrasCabeca(o, cx, cy, fx, vd, lado);
   return s + '</g>';
 }
 
@@ -173,7 +198,10 @@ function braco(o, sd, pose, V) {
   const d1 = dir(a1, sd), el = mv(sh, d1, BRACO.a), d2 = dir(a1 + a2, sd), wr = mv(el, d2, BRACO.b);
   const ang = Math.atan2(-d2[0], d2[1]) * 180 / Math.PI;
   const t1 = tubo(sh, el, BRACO.r, BRACO.r), t2 = tubo(el, wr, BRACO.r, BRACO.r * .95);
-  const braco = `<path d="${t1} ${t2}" fill="${COR.peleLn}" stroke="${COR.peleLn}" stroke-width="7"/><path d="${t1} ${t2}" fill="${COR.pele}"/><path d="${sombraTubo(sh, el, BRACO.r, BRACO.r)} ${sombraTubo(el, wr, BRACO.r, BRACO.r)}" fill="${COR.peleSh}" opacity=".5"/>` + mao(wr, ang, sd, o.maos && o.maos[sc < 0 ? 0 : 1]);
+  let braco = `<path d="${t1} ${t2}" fill="${COR.peleLn}" stroke="${COR.peleLn}" stroke-width="7"/><path d="${t1} ${t2}" fill="${COR.pele}"/><path d="${sombraTubo(sh, el, BRACO.r, BRACO.r)} ${sombraTubo(el, wr, BRACO.r, BRACO.r)}" fill="${COR.peleSh}" opacity=".5"/>` + mao(wr, ang, sd, o.maos && o.maos[sc < 0 ? 0 : 1]);
+  if (o.jaleco) { const R2 = BRACO.r * 1.55, pun = mv(el, d2, BRACO.b - 14), m1 = tubo(sh, el, R2, R2), m2 = tubo(el, pun, R2, R2 * .95);
+    braco = `<path d="${m1} ${m2}" fill="${JAL.ln}" stroke="${JAL.ln}" stroke-width="7"/><path d="${m1} ${m2}" fill="${JAL.cor}"/><path d="${sombraTubo(sh, el, R2, R2)} ${sombraTubo(el, pun, R2, R2)}" fill="${JAL.sh}" opacity=".8"/><path d="${tubo(mv(pun, d2, -16), pun, R2 * .97, R2 * .97)}" fill="none" stroke="${JAL.ln}" stroke-width="3" opacity=".7"/>` + mao(wr, ang, sd, o.maos && o.maos[sc < 0 ? 0 : 1]);
+    return { braco, manga: '' }; }
   // manga: calota arredondada que gira com o braço
   const rot = -sd * a1;
   const manga = `<g transform="translate(${sh[0]} ${sh[1]}) rotate(${n(rot)}) scale(${sd} 1)">
@@ -184,10 +212,28 @@ function braco(o, sd, pose, V) {
   return { braco, manga };
 }
 
+// calça jeans + tênis branco (roupa da faculdade)
+let CALCA = false;
+const JEANS = { c: '#34507e', sh: '#263c60', ln: '#18263e', hi: '#5c7bab', tenis: '#f4f2ee', tenisSh: '#cfccc4', tenisLn: '#5a5650', sola: '#d9d5cc', faixa: '#4DB3A4' };
+function calcaTenis(hp, kn, an, d2, sd, V) {
+  const J = JEANS, r = PERNA.r * 1.22, bar = mv(an, d2, V.t === 'lado' ? -6 : -26), tp = `${tubo(hp, kn, r, r)} ${tubo(kn, bar, r, r * 1.02)}`;
+  let s = `<path d="${tp}" fill="${J.ln}" stroke="${J.ln}" stroke-width="7"/><path d="${tp}" fill="${J.c}"/><path d="${sombraTubo(hp, kn, r, r)} ${sombraTubo(kn, bar, r, r)}" fill="${J.sh}" opacity=".75"/><path d="${tp}" fill="url(#trama)"/>`;
+  s += `<path d="${tubo(mv(bar, d2, -14), bar, r * 1.02, r * 1.02)}" fill="none" stroke="${J.hi}" stroke-width="3" opacity=".7"/>`;               // barra dobrada
+  s += `<path d="M${n(kn[0] - sd * 6)},${n(kn[1] - 10)} q${sd * 8},10 0,22" fill="none" stroke="${J.ln}" stroke-width="3" opacity=".5"/>`;              // vinco do joelho
+  if (V.t === 'lado') { const d = V.d;
+    return s + `<g transform="translate(${n(an[0])} ${n(an[1])}) scale(${d} 1)"><path d="M-26,-20 Q-36,12 -24,22 L56,22 Q68,10 48,-4 Q24,-12 18,-22Z" fill="${J.tenis}" stroke="${J.tenisLn}" stroke-width="3.5" stroke-linejoin="round"/><path d="M-28,12 L62,12 Q64,22 56,24 L-22,24 Q-30,20 -28,12Z" fill="${J.sola}" stroke="${J.tenisLn}" stroke-width="3"/><path d="M-6,-6 Q16,-2 34,4" fill="none" stroke="${J.faixa}" stroke-width="6" stroke-linecap="round"/><path d="M14,-16 l10,8 M22,-12 l10,8" stroke="${J.tenisLn}" stroke-width="2.5" stroke-linecap="round"/></g>`; }
+  const fx = an[0] + sd * 6, fy = an[1];
+  s += `<path d="M${n(fx - 30)},${n(fy - 30)} Q${n(fx - 40)},${n(fy + 6)} ${n(fx - 30)},${n(fy + 16)} L${n(fx + 30)},${n(fy + 16)} Q${n(fx + 40)},${n(fy + 6)} ${n(fx + 30)},${n(fy - 30)} Q${n(fx)},${n(fy - 40)} ${n(fx - 30)},${n(fy - 30)}Z" fill="${J.tenis}" stroke="${J.tenisLn}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  s += `<path d="M${n(fx + 8)},${n(fy - 30)} Q${n(fx + 30)},${n(fy - 26)} ${n(fx + 32)},${n(fy + 4)}" fill="none" stroke="${J.tenisSh}" stroke-width="10" stroke-linecap="round" opacity=".8"/>`;
+  s += `<path d="M${n(fx - 36)},${n(fy + 4)} L${n(fx + 36)},${n(fy + 4)} L${n(fx + 33)},${n(fy + 18)} L${n(fx - 33)},${n(fy + 18)}Z" fill="${J.sola}" stroke="${J.tenisLn}" stroke-width="3"/>`;
+  s += `<path d="M${n(fx - 11)},${n(fy - 24)} l22,0 M${n(fx - 12)},${n(fy - 16)} l24,0 M${n(fx - 12)},${n(fy - 8)} l24,0" stroke="${J.tenisLn}" stroke-width="3" stroke-linecap="round" opacity=".8"/><path d="M${n(fx + sd * 22)},${n(fy - 20)} q${sd * 8},10 ${sd * 2},20" fill="none" stroke="${J.faixa}" stroke-width="6" stroke-linecap="round"/>`;
+  return s;
+}
 function perna(sd, pose, V) {
   const [a1, a2] = pose, hp = [V.quadrilX(sd), QUADRIL.y]; sd = V.sg(sd);
   const d1 = dir(a1, sd), kn = V.sentado && V.t !== 'lado' ? [hp[0] + sd * 16, hp[1] + 42] : mv(hp, d1, PERNA.a * (1 - .5 * Math.min(1, pose[2] || 0))), d2 = dir(a1 - a2, sd), an = mv(kn, d2, PERNA.b);
   const tp = `${tubo(hp, kn, PERNA.r, PERNA.r)} ${tubo(kn, an, PERNA.r, PERNA.r * .92)}`;
+  if (CALCA) return calcaTenis(hp, kn, an, d2, sd, V);
   let s = `<path d="${tp}" fill="${COR.peleLn}" stroke="${COR.peleLn}" stroke-width="7"/><path d="${tp}" fill="${COR.pele}"/>`;
   s += `<path d="${sombraTubo(hp, kn, PERNA.r, PERNA.r)} ${sombraTubo(kn, an, PERNA.r, PERNA.r)}" fill="${COR.peleSh}" opacity=".5"/>`;
   if (V.t === 'lado') return s + PE(an, V.d);
@@ -198,11 +244,28 @@ function perna(sd, pose, V) {
 }
 
 function bermuda() {
+  if (CALCA) { const J = JEANS, p = 'M-84,-458 Q0,-466 84,-458 Q92,-390 96,-290 Q52,-284 8,-292 Q3,-322 0,-352 Q-3,-322 -8,-292 Q-52,-284 -96,-290 Q-92,-390 -84,-458Z';
+    return `<path d="${p}" fill="${J.c}" stroke="${J.ln}" stroke-width="3.5"/><path d="M30,-460 Q60,-462 84,-458 Q92,-390 96,-290 Q66,-290 36,-290Z" fill="${J.sh}" opacity=".6"/><path d="${p}" fill="url(#trama)"/><path d="M-84,-446 L84,-446" stroke="#5a3b22" stroke-width="12"/><rect x="-12" y="-453" width="24" height="14" rx="3" fill="#c9a35b" stroke="#5a3b22" stroke-width="2"/><path d="M0,-438 L0,-356" stroke="${J.ln}" stroke-width="3.5" opacity=".6"/><path d="M-70,-430 Q-50,-410 -30,-430 M70,-430 Q50,-410 30,-430" fill="none" stroke="${J.hi}" stroke-width="3" opacity=".6"/>`; }
   const p = 'M-82,-458 Q0,-466 82,-458 Q90,-390 92,-300 Q52,-284 8,-292 Q3,-322 0,-352 Q-3,-322 -8,-292 Q-52,-284 -92,-300 Q-90,-390 -82,-458Z';
   return `<path d="${p}" fill="${COR.ber}" stroke="${COR.berLn}" stroke-width="3.5"/><path d="M30,-460 Q60,-462 82,-458 Q90,-390 92,-300 Q66,-290 36,-290Z" fill="${COR.berSh}" opacity=".6"/><path d="${p}" fill="url(#trama)"/>
     <path d="M0,-444 L0,-354" stroke="${COR.berLn}" stroke-width="4" opacity=".6"/><path d="M-82,-444 L82,-444" stroke="${COR.berLn}" stroke-width="3" opacity=".35"/>`;
 }
 
+function jaleco(V) {
+  const J = JAL, contorno = 'M-40,-756 Q-80,-750 -94,-722 C-100,-660 -100,-520 -102,-330 Q-50,-322 0,-324 Q50,-322 102,-330 C100,-520 100,-660 94,-722 Q80,-750 40,-756 Z';
+  let s = `<path d="${contorno}" fill="${J.cor}" stroke="${J.ln}" stroke-width="4"/><path d="M48,-752 C60,-640 62,-480 64,-328 L104,-330 C100,-520 100,-660 94,-722 Q80,-750 48,-752Z" fill="${J.sh}" opacity=".75"/>`;
+  if (V.t === 'costas') return s + `<path d="M0,-740 L0,-330" stroke="${J.ln}" stroke-width="3" opacity=".6"/><path d="M-60,-470 L60,-470" stroke="${J.ln}" stroke-width="3" opacity=".45"/>`;
+  if (V.t === 'lado') { const f = V.d * 62; return s + `<path d="M${f},-748 L${f + V.d * 8},-560 L${f + V.d * 4},-330" fill="none" stroke="${J.ln}" stroke-width="4"/><path d="M${f - V.d * 30},-748 L${f + V.d * 4},-640" fill="none" stroke="${J.ln}" stroke-width="3" opacity=".7"/><rect x="${f - V.d * 70 - 26}" y="-470" width="52" height="44" rx="4" fill="none" stroke="${J.ln}" stroke-width="3" opacity=".7"/>`; }
+  // frente/3-4: abertura no meio mostrando a camiseta verde-água, lapelas, bolsos, caneta
+  s += `<path d="M-36,-752 Q0,-740 36,-752 L20,-560 L8,-330 L-8,-330 L-20,-560Z" fill="${COR.cam}" stroke="${COR.camLn}" stroke-width="3"/><path d="M-36,-752 Q0,-740 36,-752 L20,-560 L8,-330 L-8,-330 L-20,-560Z" fill="url(#trama)"/>`;
+  s += `<path d="M-36,-752 L-60,-660 L-20,-560 M36,-752 L60,-660 L20,-560" fill="${J.cor}" stroke="${J.ln}" stroke-width="4" stroke-linejoin="round"/>`;
+  s += `<path d="M-20,-560 L-8,-330 M20,-560 L8,-330" stroke="${J.ln}" stroke-width="4"/>`;
+  for (const y of [-520, -440]) s += `<circle cx="-30" cy="${y}" r="6" fill="#fff" stroke="${J.ln}" stroke-width="2.5"/>`;
+  s += `<rect x="38" y="-650" width="44" height="40" rx="4" fill="none" stroke="${J.ln}" stroke-width="3"/><rect x="50" y="-676" width="7" height="34" rx="3" fill="#2f6fb8"/><rect x="62" y="-670" width="6" height="28" rx="3" fill="#c0392b"/>`;
+  s += `<rect x="-86" y="-430" width="54" height="48" rx="5" fill="none" stroke="${J.ln}" stroke-width="3"/><rect x="34" y="-430" width="54" height="48" rx="5" fill="none" stroke="${J.ln}" stroke-width="3"/>`;
+  s += `<g transform="translate(-60 -640)"><rect x="-22" y="-14" width="44" height="28" rx="4" fill="#fff" stroke="#2f6fb8" stroke-width="3"/><rect x="-18" y="-10" width="12" height="14" fill="#c9a07a"/><path d="M-2,-6 L16,-6 M-2,2 L12,2" stroke="#2f6fb8" stroke-width="3"/></g>`;
+  return s;
+}
 function tronco(o, V) {
   const p = 'M-34,-752 Q0,-736 34,-752 Q76,-748 88,-724 C94,-680 92,-600 92,-540 C92,-500 94,-470 94,-452 Q94,-440 80,-438 Q0,-430 -80,-438 Q-94,-440 -94,-452 C-94,-470 -92,-500 -92,-540 C-92,-600 -94,-680 -88,-724 Q-76,-748 -34,-752Z';
   let s = `<path d="M-26,-790 L26,-790 L28,-740 Q0,-728 -28,-740Z" fill="${COR.peleSh}"/>`;  // pescoço
@@ -221,9 +284,9 @@ function tronco(o, V) {
 
 // pose: { expr, olhar, inclina, bracos:[[ombro,cotovelo],[..]] (graus, 0 = pendurado), pernas:[[quadril,joelho],..], maos:[aberta?,aberta?], corpo: graus }
 export function svg(o = {}) {
-  o = { expr: 'neutro', bracos: [[6, 0], [6, 0]], pernas: [[2, 0], [2, 0]], corpo: 0, maos: [false, false], ...o };
+  o = { expr: 'neutro', bracos: [[6, 0], [6, 0]], pernas: [[2, 0], [2, 0]], corpo: 0, maos: [false, false], ...o }; CALCA = !!o.calca;
   const V = vista(o), bE = braco(o, -1, o.bracos[0], V), bD = braco(o, 1, o.bracos[1], V), pE = perna(-1, o.pernas[0], V), pD = perna(1, o.pernas[1], V);
-  const tr = `<g transform="${V.troncoT}">${bermuda()}${tronco(o, V)}</g>`, cab = cabeca(o);
+  const tr = `<g transform="${V.troncoT}">${bermuda()}${tronco(o, V)}${o.jaleco ? jaleco(V) : ''}</g>`, cab = cabeca(o);
   let pernas = pE + pD, corpo;
   if (V.t === 'frente' || V.t === 'costas') corpo = `${V.t === 'frente' || V.t === 'tq' ? cabeloTras(o) : ''}${bE.braco}${bD.braco}${tr}${bE.manga}${bD.manga}${cab}`;
   else { const L = V.d, bP = L > 0 ? bE : bD, bL = L > 0 ? bD : bE, pP = L > 0 ? pE : pD, pL = L > 0 ? pD : pE;
