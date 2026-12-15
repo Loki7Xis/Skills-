@@ -264,16 +264,56 @@ for (const z of [-14, 14, -24, 24]) arvoreUrb(4.4, z); for (const z of [-18, -6,
 function predioTex(cor, k) { return ctex(512, 1024, g => { g.fillStyle = cor; g.fillRect(0, 0, 512, 1024); grain(g, 512, 1024, 4000, .08);
   for (let y = 40; y < 1000; y += 92) for (let x = 24; x < 500; x += 96) { g.fillStyle = '#2e3a46'; g.fillRect(x, y, 70, 60); g.fillStyle = rnd() > .7 ? 'rgba(255,230,170,.55)' : 'rgba(150,190,220,.35)'; g.fillRect(x + 3, y + 3, 64, 26); g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(x, y + 60, 70, 6); }
   if (k % 2) { g.fillStyle = '#c0392b'; g.fillRect(0, 960, 512, 64); g.fillStyle = '#fff'; g.font = 'bold 40px sans-serif'; g.fillText(['FARMÁCIA', 'PADARIA', 'ÓTICA'][k % 3], 150, 1005); } }); }
-for (const [x, z, w, h, cor, k] of [[7.5, -16, 7, 18, '#c9c1b2', 1], [7.5, 16, 7, 24, '#b7b9bd', 2], [7.5, -28, 8, 14, '#d6c8a8', 3], [7.5, 28, 8, 30, '#9fa8b3', 4],
-  [-8, -20, 6, 16, '#d8cbb0', 5], [-8, -8, 6, 22, '#b9c2c9', 6], [-8, 4, 6, 12, '#e2d4b8', 7], [-8, 16, 6, 28, '#a8a29a', 8], [-8, 28, 6, 18, '#c7bba5', 9]]) {
-  const t = predioTex(cor, k); add(new THREE.BoxGeometry(4.5, h, w), std('#fff', { map: t, roughness: .85 }), x + Math.sign(x) * 1.9, h / 2, z, false, true); }
-for (let i = 0; i < 30; i++) { const a = rnd() * Math.PI * 2, r = 70 + rnd() * 40, h = 20 + rnd() * 60; add(new THREE.BoxGeometry(10 + rnd() * 10, h, 10 + rnd() * 10), std(['#a9b4bf', '#c3bba9', '#8f9aa6', '#d3cbb8'][i % 4], { roughness: 1 }), Math.cos(a) * r, h / 2, Math.sin(a) * r, false, false); }   // skyline
+// ---- CIDADE em camadas: módulos de fachada repetidos na escala certa (janela ~1,4 m, andar 3 m) em todas as faces
+const FACH = {};
+function modFachada(estilo, cor) {          // um módulo de 2 colunas x 2 andares (5,6 m x 6 m)
+  const k = estilo + cor; if (FACH[k]) return FACH[k];
+  const t = ctex(256, 256, g => {
+    g.fillStyle = cor; g.fillRect(0, 0, 256, 256); grain(g, 256, 256, 1600, .08);
+    if (estilo === 'vidro') { const gr = g.createLinearGradient(0, 0, 256, 256); gr.addColorStop(0, '#9ec3dc'); gr.addColorStop(1, '#4f7c9a'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(30, 0, 40, 256); g.fillStyle = '#c9ced4'; for (const x of [0, 128]) g.fillRect(x, 0, 6, 256); for (const y of [0, 128]) g.fillRect(0, y, 256, 8); return; }
+    for (const [cx, cy] of [[0, 0], [128, 0], [0, 128], [128, 128]]) {
+      if (estilo === 'comercial') { g.fillStyle = '#2b3846'; g.fillRect(cx + 14, cy + 20, 100, 70); g.fillStyle = rnd() > .75 ? 'rgba(255,226,160,.6)' : 'rgba(150,190,220,.42)'; g.fillRect(cx + 18, cy + 24, 92, 30); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(cx + 10, cy + 92, 108, 8); }
+      else if (estilo === 'residencial') { g.fillStyle = '#34404c'; g.fillRect(cx + 22, cy + 18, 84, 66); g.fillStyle = rnd() > .6 ? 'rgba(255,220,150,.55)' : 'rgba(160,190,210,.4)'; g.fillRect(cx + 26, cy + 22, 76, 26);
+        g.fillStyle = 'rgba(240,240,235,.9)'; g.fillRect(cx + 12, cy + 84, 104, 8); g.strokeStyle = 'rgba(240,240,235,.9)'; g.lineWidth = 3; for (let x = cx + 16; x < cx + 116; x += 12) { g.beginPath(); g.moveTo(x, cy + 84); g.lineTo(x, cy + 112); g.stroke(); } g.fillRect(cx + 12, cy + 110, 104, 4);   // sacada
+        if (rnd() > .7) { g.fillStyle = ['#c0392b', '#2f6fb8', '#e3b23c'][Math.floor(rnd() * 3)]; g.fillRect(cx + 30, cy + 92, 30, 14); } }       // roupa no varal / toldo
+      else { g.fillStyle = '#3a3029'; g.beginPath(); g.moveTo(cx + 36, cy + 100); g.lineTo(cx + 36, cy + 40); g.arc(cx + 64, cy + 40, 28, Math.PI, 0); g.lineTo(cx + 92, cy + 100); g.fill(); g.fillStyle = 'rgba(160,190,210,.35)'; g.fillRect(cx + 40, cy + 30, 48, 30); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(cx + 30, cy + 100, 68, 6); }
+    }
+    g.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i < 5; i++) g.fillRect(rnd() * 256, 0, 3 + rnd() * 5, 256);   // manchas de chuva
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; FACH[k] = t; return t;
+}
+const lojaTex3 = (nome, cor) => ctex(512, 128, g => { g.fillStyle = '#2b2f36'; g.fillRect(0, 0, 512, 128); g.fillStyle = cor; g.fillRect(0, 0, 512, 40); g.fillStyle = '#fff'; g.font = 'bold 30px sans-serif'; g.fillText(nome, 14, 30); g.fillStyle = 'rgba(255,230,170,.75)'; g.fillRect(16, 52, 230, 68); g.fillRect(266, 52, 230, 68); g.fillStyle = 'rgba(40,40,40,.5)'; for (let x = 20; x < 500; x += 12) g.fillRect(x, 52, 2, 68); });
+const telhadoM = std('#5f5a55', { roughness: 1 });
+function predio(x, z, w, d, h, estilo, cor, loja) {
+  const tex = modFachada(estilo, cor), faceM = (lw) => { const t = tex.clone(); t.needsUpdate = true; t.repeat.set(lw / 5.6, h / 6); return std('#fff', { map: t, roughness: estilo === 'vidro' ? .2 : .9, metalness: estilo === 'vidro' ? .3 : 0, emissive: estilo === 'vidro' ? '#16303f' : '#000' }); };
+  const mats = [faceM(d), faceM(d), telhadoM, telhadoM, faceM(w), faceM(w)];
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats); m.position.set(x, h / 2, z); m.castShadow = false; m.receiveShadow = true; S.add(m);
+  // topo: platibanda, caixas d'água, antena, ar-condicionado
+  add(new THREE.BoxGeometry(w + .3, .5, d + .3), std('#d9d4ca'), x, h + .25, z, false, false);
+  if (h < 60) { add(new THREE.BoxGeometry(2.2, 1.6, 2.2), std('#8f9196'), x + (rnd() - .5) * (w - 3), h + 1.3, z + (rnd() - .5) * (d - 3), false, false); add(new THREE.CylinderGeometry(.04, .04, 4, 6), std('#b9bcc0'), x + (rnd() - .5) * w * .6, h + 2.5, z + (rnd() - .5) * d * .6, false, false); }
+  if (loja) { const lm = new THREE.MeshBasicMaterial({ map: lojaTex3(loja[0], loja[1]), color: new THREE.Color(1.1, 1.1, 1.1) }); const lp = add(new THREE.PlaneGeometry(Math.min(w, 9), 2.6), lm, x - Math.sign(x) * (w / 2 + .02), 1.5, z, false, false); lp.rotation.y = x > 0 ? -Math.PI / 2 : Math.PI / 2; }
+  return m;
+}
+// 1ª camada: os dois lados da avenida (quarteirão contínuo, alturas variadas)
+const ESTILOS = ['comercial', 'residencial', 'antigo', 'vidro'], CORES_P = ['#d8cbb0', '#b9c2c9', '#e2d4b8', '#a8a29a', '#c7bba5', '#d6b9a0', '#bfc9b8', '#e6dfd2'];
+const LOJAS3 = [['FARMÁCIA', '#2f9a5a'], ['PADARIA PÃO DE OURO', '#c0392b'], ['ÓTICA VISÃO', '#2f6fb8'], ['LANCHONETE', '#e3a32c'], ['BANCO', '#1f4fa0'], ['ACADEMIA', '#7c4ac9']];
+let iP = 0;
+for (const [z0, z1] of [[-60, VELA_Z0 - .5], [VELA_Z1 + .5, 60]]) { let z = z0; while (z < z1) { const w = Math.min(z1 - z, 7 + rnd() * 6), h = 12 + rnd() * 30, est = ESTILOS[iP % 3]; predio(9.0, z + w / 2, 7, w, h, est, CORES_P[iP % 8], iP % 2 ? LOJAS3[iP % 6] : null); z += w + .2; iP++; } }
+{ let z = -60; while (z < 60) { const w = 6 + rnd() * 7, h = 10 + rnd() * 34, est = ESTILOS[(iP + 1) % 4]; predio(-9.2, z + w / 2, 7, w, h, est, CORES_P[iP % 8], iP % 3 === 0 ? LOJAS3[iP % 6] : null); z += w + .2; iP++; } }
+// 2ª camada: quadras de trás, mais altas
+for (let i = 0; i < 26; i++) { const lado = i % 2 ? 1 : -1, x = lado * (22 + rnd() * 14), z = -70 + i * 5.6 + rnd() * 3, w = 9 + rnd() * 8, h = 25 + rnd() * 55; predio(x, z, 10, w, h, ESTILOS[i % 4], CORES_P[(i * 3) % 8], null); }
+// 3ª camada: horizonte (torres) ao fundo da avenida e dos lados
+for (let i = 0; i < 46; i++) { const a = rnd() * Math.PI * 2, r = 85 + rnd() * 40, h = 30 + rnd() * 90, w = 10 + rnd() * 12; predio(Math.cos(a) * r, Math.sin(a) * r, w, w, h, ESTILOS[(i + 2) % 4], CORES_P[i % 8], null); }
+// rua com mais vida: semáforo, árvores ao longo, carros nas duas mãos
+for (const z of [-11.8]) { add(new THREE.CylinderGeometry(.07, .07, 5, 10), std('#2b2d33', { metalness: .4 }), 3.4, 2.5, z); add(box(2.4, .1, .1), std('#2b2d33'), 2.2, 4.9, z); const sem = add(rbox(.32, .8, .28, .05), std('#1b1c20'), 1.2, 4.5, z); for (let k = 0; k < 3; k++) add(new THREE.CircleGeometry(.09, 16), new THREE.MeshBasicMaterial({ color: k === 2 ? new THREE.Color(.2, 2, .6) : new THREE.Color(.25, .2, .2) }), 1.2, 4.78 - k * .26, z + .15, false, false); }
+for (const z of [-34, -44, 34, 44]) arvoreUrb(4.4, z); for (const z of [-30, -42, 30, 42]) arvoreUrb(-4.4, z);
+for (const [x, z, c] of [[-1.5, -26, '#c0392b'], [1.5, -34, '#e8e4dc'], [-1.5, 22, '#4a4f5c'], [1.5, 30, '#e3b23c'], [-2.1, -40, '#2c6fb0'], [2.1, 40, '#7a8a6a']]) { const g = carro(x, z, c); if (x > 0) g.rotation.y = Math.PI; }
 // poste de iluminação da avenida
 for (const z of [-20, -6, 8, 22]) { add(new THREE.CylinderGeometry(.07, .1, 7, 10), std('#5b6068', { metalness: .4 }), -3.3, 3.5, z); add(box(1.6, .08, .08), std('#5b6068'), -2.6, 6.9, z); add(rbox(.5, .12, .25, .04), std('#dfe3e6'), -1.9, 6.85, z); }
 // faixa de pedestre na frente da Vela e a moto do Rafa no meio-fio
 for (let k = 0; k < 8; k++) { const m = add(new THREE.PlaneGeometry(.5, 4.0), std('#e9e6de', { roughness: .8 }), -2.4 + k * .7, .005, -11, false); m.rotation.x = -Math.PI / 2; }
 const motoRafa = moto(2.4, 3.2, '#c0392b', Math.PI);
-carro(-2.1, -14, '#e8e4dc'); carro(-2.1, 12, '#2c6fb0');
+carro(-2.1, -14, '#e8e4dc'); carro(-2.1, 19, '#2c6fb0');
 
 // ---------- 2. PORTARIA da Vela (interior em x = 60): granito polido, balcão com logo, rádio AM, relógio 4:12, elevadores
 const PX = 60;
@@ -662,7 +702,7 @@ grade.material.uniforms = grade.uniforms; grade.material.needsUpdate = true;
 
 // ambientes de luz
 function ambiente(qual) {
-  if (qual === 'rua') { sol.color.set('#ffd49a'); sol.intensity = 3.1; hemi.intensity = .95; hemi.color.set('#cfe0f5'); renderer.toneMappingExposure = 1.02; ceu.visible = true; S.fog.color.set('#e4dccb'); S.fog.near = 60; S.fog.far = 230; }
+  if (qual === 'rua') { sol.color.set('#ffd49a'); sol.intensity = 3.1; hemi.intensity = .95; hemi.color.set('#cfe0f5'); renderer.toneMappingExposure = 1.02; ceu.visible = true; S.fog.color.set('#b9cadb'); S.fog.near = 25; S.fog.far = 175; }
   else if (qual === 'lobby') { sol.color.set('#ffe2b8'); sol.intensity = .9; hemi.intensity = .75; hemi.color.set('#fff0dc'); renderer.toneMappingExposure = 1.0; ceu.visible = false; S.fog.near = 200; S.fog.far = 400; }
   else { sol.color.set('#d8ecff'); sol.intensity = 1.25; hemi.intensity = .55; hemi.color.set('#cfe6ff'); renderer.toneMappingExposure = .95; ceu.visible = false; S.fog.color.set('#151a22'); S.fog.near = 9; S.fog.far = 42; }
   luzLobby.forEach(l => l.visible = qual === 'lobby'); solLobby.visible = qual === 'lobby'; PONTOS.forEach(p => p.visible = qual === 'garagem');
@@ -709,7 +749,7 @@ window.renderFrame = async (t) => {
     if (t < B('UMA CAIXA ESCRITO')) {                  // 2a. moto parada no meio-fio, ele tira a caixa do baú
       const k = lin(t, B('O RAFA DESCOBRIU'), B('UMA CAIXA ESCRITO'));
       poses.rafa = { expr: 'neutro', bracos: [[55 + 25 * Math.sin(k * 3), -50], [50, -40]], maos: [true, false], olhar: -.3 }; rafa.poe(3.5, .14, 4.55, -1.9);
-      cp = L3([-1.0, 1.45, 9.6], [-.5, 1.4, 8.8], ease(k)); lk = [2.9, 1.0, 4.0]; fov = 42; ap = .03;
+      cp = L3([-1.9, 2.3, 15.5], [-1.4, 1.9, 13.2], ease(k)); lk = L3([1.6, 3.2, -6], [2.6, 1.5, 2.5], ease(k)); fov = 44; ap = .015;
     } else if (t < B('PRÉDIO DE VIDRO:')) {             // 2b. inserto: a caixa "FRÁGIL" nas mãos dele
       poses.rafa = { expr: 'neutro', bracos: [[28, -62], [28, -62]], maos: [false, false], olhar: .5 }; rafa.poe(3.4, .14, 1.0, Math.PI / 2 - .9); caixaNaMao = true;
       depois.push(() => { const c = caixa.position; cp = [c.x - 1.05, c.y + .35, c.z + 1.05]; lk = [c.x, c.y + .12, c.z]; foco = c.clone(); });
