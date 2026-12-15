@@ -35,6 +35,7 @@ nar2 = np.frombuffer(rapida, np.int16).astype(np.float32) / 32768
 pal = [[w, m(a) / VEL, m(b) / VEL] for w, a, b in pal]
 # 3) insere as falas depois das palavras-gatilho
 FALAS = [('tempo.', 'ademir', 3.4), ('ali.', 'jessica', 2.6), ('voz.', 'taina', 3.9)]
+SLOT = {'jessica': 2.6}   # espaço fixo (o vídeo já foi feito com ele); a fala pode invadir a folga de .3 s
 pecas, t_cursor, ins, desloc = [], 0, {}, 0
 saida = []; pal2 = [[w, a, b] for w, a, b in pal]
 for gat, nome, durEst in FALAS:
@@ -43,9 +44,9 @@ for gat, nome, durEst in FALAS:
     fala = ler(f'{nome}.mp3') if os.path.exists(f'{nome}.mp3') else np.zeros(int(durEst * SR))
     fp = json.load(open(f'{nome}_palavras.json')) if os.path.exists(f'{nome}_palavras.json') else [[w, durEst * k / 4, durEst * (k + 1) / 4] for k, w in enumerate(['Rafael.', 'Ninguém', 'vai', 'te', 'machucar.'][:4])]
     ini = int(fp[0][1] * SR * 0) ; fala = fala[:int((fp[-1][2] + .15) * SR)]
-    ins[nome] = (corte + desloc + .28, fp, len(fala) / SR)
-    for p in pal2[iv + 1:]: p[1] += .28 + len(fala) / SR + .3; p[2] += .28 + len(fala) / SR + .3
-    desloc += .28 + len(fala) / SR + .3
+    ds = SLOT.get(nome, len(fala) / SR); ins[nome] = (corte + desloc + .28, fp, ds)
+    for p in pal2[iv + 1:]: p[1] += .28 + ds + .3; p[2] += .28 + ds + .3
+    desloc += .28 + ds + .3
 # monta o áudio final
 total = pal2[-1][2] + 2.6
 voz = np.zeros(int(total * SR) + SR)
@@ -54,7 +55,7 @@ cortes = sorted([(pal[[i for i, w in enumerate(pal) if w[0] == g][0]][2] + .12, 
 pos_in = 0; pos_out = 0
 for c, nome in cortes:
     seg = nar2[int(pos_in * SR):int(c * SR)]; voz[int(pos_out * SR):int(pos_out * SR) + len(seg)] += seg; pos_out += len(seg) / SR; pos_in = c
-    st, fp, d = ins[nome]; fala = ler(f'{nome}.mp3')[:int(d * SR)] if os.path.exists(f'{nome}.mp3') else np.zeros(int(d * SR))
+    st, fp, d = ins[nome]; fala = ler(f'{nome}.mp3')[:int((fp[-1][2] + .15) * SR)] if os.path.exists(f'{nome}.mp3') else np.zeros(int(d * SR))
     k = int((pos_out + .28) * SR); voz[k:k + len(fala)] += fala * 1.0; pos_out += .28 + d + .3
 seg = nar2[int(pos_in * SR):]; voz[int(pos_out * SR):int(pos_out * SR) + len(seg)] += seg
 w = wave.open('voz.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(voz, -1, 1) * 32767).astype(np.int16).tobytes()); w.close()
