@@ -132,6 +132,7 @@ function cabeca(o) {
     s += `<path d="M${ix},${by + b[0]} Q${(ix + ox) / 2},${by + (b[0] + b[1]) / 2 - 5} ${ox},${by + b[1]}" fill="none" stroke="${COR.sob}" stroke-width="13" stroke-linecap="round"/>`;
     if (lg || lado) s += '</g>';
   }
+  if (o.rubor) for (const sd of [-1, 1]) if (!(lado && sd === vd)) s += `<ellipse cx="${(lado ? fx - vd * 40 : fx + sd * 46)}" cy="${cy + 42}" rx="22" ry="12" fill="#e2404a" opacity="${(.55 * o.rubor).toFixed(2)}"/>`;
   if (!lado) s += `<path d="M${fx + 2},${cy + 24} q-8,9 2,13" fill="none" stroke="${COR.peleLn}" stroke-width="4" stroke-linecap="round" opacity=".75"/>`;
   s += `<g transform="translate(${lado ? cx + vd * 80 : fx + 2} ${cy + 58})${lado ? ` scale(${vd * .6} 1)` : ''}">${BOCA[o.boca || e.boca]}</g>`;
   // curativo na bochecha (marca do Rafa)
