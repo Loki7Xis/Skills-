@@ -117,6 +117,12 @@ Alguns caçadores **também são Despertos**, recrutados ou chantageados.
 - Quem salva é Tainá, que sabe onde os agentes estão sem ver.
 - Final: na garagem da Vela, a luz dos postes vai sumindo um por um. **Breu.**
 
+## 6b. ARCO 2: "Sentido" (Tainá, 3 episódios). Roteiro completo em `arco2-taina.md`
+
+- **EP 1: "O barulho dos vivos".** Ela "lê" o coração dos alunos quando o ECG quebra. Ciência: choque da maçaneta, ECG e ampolas do tubarão. No metrô lotado, mil corações derrubam ela (sangue no nariz). Gancho: o detector da Jéssica apita pra ela.
+- **EP 2: "Tubarão no escuro".** Vira dupla com o Rafa (o coração dele denuncia que ele gosta dela). Na Vela, Seu Ademir com o coração a 6 bpm pisca pra ela. Apagão (Breu): ela guia o Rafa no escuro pelos batimentos. Ciência: o experimento do tubarão que ataca o fio elétrico na areia. Gancho: o coração do Breu tá com medo.
+- **EP 3: "Sinal e ruído".** Laboratório da Vela com Despertos em cápsulas e a Lívia flutuando. O bloqueador da Dra. Cecília Arantes enche tudo de ruído. Ciência: liquidificador perto do rádio e o efeito coquetel. Ela acha o Rafa seguindo o único ritmo que conhece de cor. A Jéssica abaixa o detector. Custo: Eco, e o sentido dela apaga. Gancho: rádio do Seu Ademir marcando 04:12 (Arco 3, "Torpor").
+
 ## 7. Regras de escrita (pra manter a série coerente)
 
 1. **Um poder = um fenômeno.** Nada de "e ele também consegue…".
