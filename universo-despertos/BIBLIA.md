@@ -143,11 +143,15 @@ Alguns caçadores **também são Despertos**, recrutados ou chantageados.
 3. **A vida dura enquanto ele mantém a energia.** Se ele desmaia, tudo o que criou volta a ser objeto.
 4. **Reflexo do dano.** Quem machuca o que ele criou sente o golpe no próprio corpo. Já plantado no valentão (EP1). Usar pouco, como trunfo.
 5. **Cura (remendo vivo).** Transforma um objeto em tecido pra fechar um ferimento. Custo alto; guardado pra um momento de desespero.
-6. **Sobrecarga de vida (desbloqueia mais tarde no arco).** Encostando a mão na pele de alguém, ele empurra "vida demais" pra dentro da pessoa: o metabolismo e a mente disparam, ela passa a ver tudo em câmera lenta e o corpo não acompanha a cabeça. Um soco parece levar uma eternidade pra chegar, e a dor também.
-   - **Limites:** precisa de contato direto com a pele. Dura poucos segundos. Uma vez por luta.
-   - **Custo, o mais alto do poder:** o coração do próprio Kauã dispara junto, ele fica tonto e enjoado, e depois "perde" alguns segundos (apaga e acorda sem lembrar).
-   - **Ciência:** por que o tempo parece passar devagar num acidente? Com a adrenalina, o cérebro grava muito mais detalhes por segundo, e quando a gente lembra parece que durou mais. A sobrecarga faz isso na hora, no corpo do outro.
-   - **Diferença pro Seu Ademir:** o Ademir sente o próprio tempo devagar o tempo todo (poder dele). O Kauã impõe isso a outra pessoa por um instante, como efeito colateral de vida demais. Quando os dois se encontrarem, o Ademir é imune: ele já vive em câmera lenta.
+6. **Sobrecarga de vida (desbloqueia mais tarde no arco).** Funciona como no original: quando ele acerta um ser vivo com um golpe carregado de energia vital, a consciência da pessoa dispara muito à frente do corpo. Ela percebe tudo em câmera lenta extrema, pensa e vê com clareza, mas o corpo não se mexe na velocidade da mente. Ela assiste o próximo golpe chegando devagar sem conseguir desviar, e quando ele acerta, a dor também vem arrastada e prolongada. Dá até pra "ver" a consciência escapando na frente do corpo.
+   - **Como ativa:** só com contato direto, por golpe ou toque na pessoa.
+   - **Custo alto:**
+     - **Na hora:** o coração do Kauã dispara junto, a mão que acertou queima de febre e a visão dele escurece nas bordas.
+     - **Depois:** o poder dele **apaga por um tempo**. Tudo que ele criou na luta volta a ser objeto (a árvore vira asfalto de novo, a cobrinha vira cadarço) e ele não consegue dar vida a nada até se recuperar.
+     - **Se usar duas vezes no mesmo dia:** desmaia.
+     - **Resumo:** é a última carta. Se usar e não resolver, ele fica indefeso.
+   - **Ciência (gancho do episódio):** por que o tempo parece passar devagar num acidente? Com a adrenalina, o cérebro grava muito mais detalhes por segundo. A sobrecarga leva isso ao extremo, com a mente correndo e o corpo ficando pra trás.
+   - **Seu Ademir:** o Ademir já vive o tempo devagar o tempo todo, então a sobrecarga não assusta ele. Isso fica de gancho pro encontro dos dois.
    - **Fora da série:** sentir a vida (é o nicho da Tainá), reanimar corpos e o "voltar a zero" (Requiem). A criação de várias vidas a partir de um objeto só pode virar a evolução do final do arco.
 7. **Contras naturais:**
    - **Breu:** sem luz, a planta não cresce.
