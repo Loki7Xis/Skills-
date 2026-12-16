@@ -121,7 +121,52 @@ Alguns caçadores **também são Despertos**, recrutados ou chantageados.
 
 - **EP 1: "O barulho dos vivos".** Ela "lê" o coração dos alunos quando o ECG quebra. Ciência: choque da maçaneta, ECG e ampolas do tubarão. No metrô lotado, mil corações derrubam ela (sangue no nariz). Gancho: o detector da Jéssica apita pra ela.
 - **EP 2: "Tubarão no escuro".** Vira dupla com o Rafa (o coração dele denuncia que ele gosta dela). Na Vela, Seu Ademir com o coração a 6 bpm pisca pra ela. Apagão (Breu): ela guia o Rafa no escuro pelos batimentos. Ciência: o experimento do tubarão que ataca o fio elétrico na areia. Gancho: o coração do Breu tá com medo.
-- **EP 3: "Sinal e ruído".** Laboratório da Vela com Despertos em cápsulas e a Lívia flutuando. O bloqueador da Dra. Cecília Arantes enche tudo de ruído. Ciência: liquidificador perto do rádio e o efeito coquetel. Ela acha o Rafa seguindo o único ritmo que conhece de cor. A Jéssica abaixa o detector. Custo: Eco, e o sentido dela apaga. Gancho: rádio do Seu Ademir marcando 04:12 (Arco 3, "Torpor").
+- **EP 3: "Sinal e ruído".** A Tainá acorda presa no laboratório da Vela: Despertos dormindo em cápsulas e a Lívia flutuando num anel de ímãs. A Dra. Cecília Arantes liga o bloqueador e o sentido dela vira chiado. Ciência: liquidificador ao lado do rádio (ruído) e efeito coquetel. Ela acha o Rafa seguindo o coração "esquisito" dele, mas era um teste (algema frouxa de propósito). O Breu, com medo, aplica a picada; ela e o Rafa são **capturados**. Custo: Eco, e o sentido dela apaga. Gancho: no tablet da doutora, o vídeo viral de uma árvore brotando do asfalto de uma escola. "Próximo."
+
+## 6c. ARCO 3: "Broto" (Kauã, 15 anos)
+
+> O Seu Ademir ("Torpor") passa pra um arco futuro.
+
+### O protagonista
+- **Kauã, 15 anos.** Despertou há um mês e já usa o poder no dia a dia (cadarço, borracha, trapaça na escola). Lê mangá até de madrugada, vive atrasado, tem humor de quem se acha o máximo.
+- **Visual:**
+  - Cabelo preto bagunçado e espetado.
+  - Moletom verde-folha com capuz, cordão branco e bolso canguru.
+  - Calça escura inteira, sem short por cima, e tênis laranja.
+  - Mochila azul com dois chaveiros (amarelo e rosa).
+- **Cor da série:** verde-folha.
+- **Poder:** dá vida ao que toca. Um objeto vira planta, bicho ou tecido do corpo. Em potencial é o Desperto mais forte já mostrado, e por isso a Vela correu atrás dele em uma hora.
+
+### Regras do poder (equilíbrio)
+1. **Precisa encostar.** Só dá vida ao que toca; contra ataque de longe ou no escuro ele fica vulnerável.
+2. **O custo cresce com o tamanho.** Coisa pequena: formigamento. Árvore: mão roxa e gelada, tremedeira e fome absurda. Exagero: desmaio.
+3. **A vida dura enquanto ele mantém a energia.** Se ele desmaia, tudo o que criou volta a ser objeto.
+4. **Reflexo do dano.** Quem machuca o que ele criou sente o golpe no próprio corpo. Já plantado no valentão (EP1). Usar pouco, como trunfo.
+5. **Cura (remendo vivo).** Transforma um objeto em tecido pra fechar um ferimento. Custo alto; guardado pra um momento de desespero.
+6. **Contras naturais:**
+   - **Breu:** sem luz, a planta não cresce.
+   - **Tainá:** sente o campo elétrico dos bichos que ele cria.
+   - **Seu Ademir:** vê o tempo devagar e chega antes.
+
+### Estilo de combate: criatividade acima de força
+- Ele luta **pensando, como num quebra-cabeça**. A cena mostra o problema, ele olha em volta, acha um objeto ao alcance da mão, e o plano só fica claro no final.
+- Todo truque tem **um fenômeno real por trás** (regra 3 da escrita).
+
+| Truque | O que ele faz | Ciência por trás |
+|---|---|---|
+| Botão de cobra | O botão da camisa do inimigo vira cobrinha e prende o pulso | A cobra aperta por constrição |
+| Escada de cipó | O corrimão vira cipó que desce pela fachada | Trepadeira cresce até ~30 cm por dia |
+| Moedas de abelha | Moedas jogadas pro alto viram abelhas que cercam um agente | Enxame defende a colmeia seguindo o cheiro de alarme |
+| Pneu de raiz | O asfalto embaixo da van solta raízes que agarram o eixo | Raiz racha calçada crescendo com pressão enorme |
+| Cogumelo-mapa | Esporos num corredor viram cogumelos que brilham e marcam o caminho dos agentes | Fungos bioluminescentes; fungo segue a umidade |
+| Pássaro mensageiro | Um bilhete vira pombo que leva a mensagem pra Tainá | O pombo se orienta pelo campo magnético da Terra (Noite das Bússolas) |
+| Armadura de casca | A jaqueta vira casca de árvore por um instante pra aguentar um golpe | Cortiça é casca de árvore e absorve impacto |
+| Isca viva | Boneco de folha com o calor do corpo dele engana o detector da DIVISA | Folha viva tem metabolismo e solta calor |
+| Reflexo do dano | Quem ataca o que ele criou sente o golpe em si | Regra do poder (item 4) |
+| Remendo vivo | Borracha vira pele pra fechar o corte de alguém | A pele se regenera a partir de células-tronco da camada de baixo |
+
+### EP 1: "Atrasado" (feito)
+Dormiu na cadeira com o mangá na cara (04:12). A mãe grita "sete e quarenta", ele cai. Cadarço vira cobrinha; borracha vira passarinho e foge. Ciência: feijão no algodão (a semente seca está viva, dormindo) e a madeira que vem do ar (gás carbônico + água + luz). No portão, o valentão pisa na cobrinha e sente no próprio pé. No pátio, a tabela de basquete despenca em cima de uma menina; ele bate a mão no asfalto e uma árvore segura a tabela. Custo: mão roxa e gelada, lanche de três pessoas. Alguém filma; 1 milhão de visualizações; a van da Vela liga o motor.
 
 ## 7. Regras de escrita (pra manter a série coerente)
 
