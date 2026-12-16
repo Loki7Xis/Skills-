@@ -60,22 +60,46 @@ S.background = new THREE.Color('#d9e6ee'); S.fog = null;
   { const w = add(new THREE.PlaneGeometry(6, 3.2), std('#fff', { map: par.clone(), roughness: .8 }), -2.4, 1.6, .8, false, true); w.rotation.y = Math.PI / 2; }
   { const w = add(new THREE.PlaneGeometry(6, 3.2), std('#fff', { map: par.clone(), roughness: .8 }), 2.6, 1.6, .8, false, true); w.rotation.y = -Math.PI / 2; }
   const rod = add(new THREE.BoxGeometry(8, .1, .03), P('#f2ede2'), 0, .05, -2.18); rod.castShadow = false;
-  // janela com sol da manhã e cortina
-  add(new THREE.PlaneGeometry(1.3, 1.1), emis(2.3, 2.15, 1.85), 1.25, 1.75, -2.19, false, false);
-  for (const [w, h, x, y] of [[1.42, .07, 1.25, 2.33], [1.42, .07, 1.25, 1.17], [.07, 1.2, .56, 1.75], [.07, 1.2, 1.94, 1.75], [.04, 1.1, 1.25, 1.75], [1.3, .04, 1.25, 1.75]]) add(new THREE.BoxGeometry(w, h, .06), P('#f4f1ea'), x, y, -2.16);
-  for (const sd of [-1, 1]) { const c = add(new THREE.BoxGeometry(.32, 1.5, .05), P('#e7b84a'), 1.25 + sd * .86, 1.65, -2.1); c.castShadow = false; }
-  add(new THREE.CylinderGeometry(.015, .015, 2.2, 8), inox, 1.25, 2.45, -2.1).rotation.z = Math.PI / 2;
-  // pôsteres genéricos (formas, sem marca)
+  // JANELA (atrás da cama) com o céu da manhã, telhados e uma árvore lá fora
+  const fora = ctex(1024, 768, g => { const gr = g.createLinearGradient(0, 0, 0, 768); gr.addColorStop(0, '#6fa8dc'); gr.addColorStop(.55, '#bfe0f2'); gr.addColorStop(1, '#f6e7c8'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 768);
+    g.fillStyle = 'rgba(255,255,255,.85)'; for (const [x, y, r] of [[180, 140, 60], [250, 120, 80], [330, 150, 55], [700, 90, 50], [760, 80, 70], [830, 100, 45]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    const cores = ['#e9b96e', '#d98c6a', '#f0dca0', '#a9c3e0', '#e5a28c', '#c8b89a'];
+    for (let k = 0; k < 9; k++) { const x = k * 120 - 20, w = 110, h = 140 + (k % 3) * 40, y = 768 - h; g.fillStyle = cores[k % 6]; g.fillRect(x, y, w, h); g.fillStyle = '#8a4a32'; g.beginPath(); g.moveTo(x - 8, y); g.lineTo(x + w / 2, y - 50); g.lineTo(x + w + 8, y); g.fill();
+      g.fillStyle = '#4a6a8a'; for (let q = 0; q < 2; q++) g.fillRect(x + 18 + q * 48, y + 30, 28, 30); }
+    g.fillStyle = '#3f7a3a'; for (const [x, y, r] of [[560, 520, 120], [640, 470, 100], [500, 480, 90]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    g.fillStyle = '#5a3a22'; g.fillRect(580, 560, 26, 210); g.strokeStyle = '#333'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 300); g.quadraticCurveTo(512, 360, 1024, 290); g.stroke(); });
+  const JAN = [-.55, 1.7];
+  add(new THREE.PlaneGeometry(2.4, 1.8), new THREE.MeshBasicMaterial({ map: fora, color: new THREE.Color(1.25, 1.25, 1.25) }), JAN[0], JAN[1], -2.9, false, false);
+  { const vao = new THREE.Shape(); vao.moveTo(-4, -1.6); vao.lineTo(4, -1.6); vao.lineTo(4, 1.6); vao.lineTo(-4, 1.6); vao.lineTo(-4, -1.6); const h = new THREE.Path(); h.moveTo(JAN[0] - .65, JAN[1] - 1.6 - .55); h.lineTo(JAN[0] + .65, JAN[1] - 1.6 - .55); h.lineTo(JAN[0] + .65, JAN[1] - 1.6 + .55); h.lineTo(JAN[0] - .65, JAN[1] - 1.6 + .55); vao.holes.push(h);
+    const pw = new THREE.Mesh(new THREE.ShapeGeometry(vao), std('#fff', { map: par.clone(), roughness: .8 })); pw.position.set(0, 1.6, -2.195); pw.receiveShadow = true; S.add(pw); }
+  for (const [w, h, x, y] of [[1.42, .07, JAN[0], JAN[1] + .58], [1.5, .09, JAN[0], JAN[1] - .58], [.07, 1.2, JAN[0] - .68, JAN[1]], [.07, 1.2, JAN[0] + .68, JAN[1]], [.04, 1.1, JAN[0], JAN[1]]]) add(new THREE.BoxGeometry(w, h, .1), P('#f4f1ea'), x, y, -2.17);
+  for (const sd of [-1, 1]) { const c = add(new THREE.BoxGeometry(.34, 1.55, .05), P('#e7b84a'), JAN[0] + sd * .88, 1.62, -2.08); c.castShadow = false; }
+  add(new THREE.CylinderGeometry(.015, .015, 2.2, 8), inox, JAN[0], 2.45, -2.08).rotation.z = Math.PI / 2;
+  // pôsteres genéricos (formas, sem marca) e prateleira com bonequinhos/livros
   const post = (c1, c2, txt) => ctex(256, 360, g => { g.fillStyle = c1; g.fillRect(0, 0, 256, 360); g.fillStyle = c2; g.beginPath(); g.arc(128, 150, 80, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '800 36px RC'; g.textAlign = 'center'; g.fillText(txt, 128, 320); grain(g, 256, 360, 2000, .08); });
-  add(new THREE.PlaneGeometry(.55, .78), std('#fff', { map: post('#2b3a6a', '#f3b734', 'GALÁXIA') }), -1.2, 1.95, -2.19, false, false);
-  add(new THREE.PlaneGeometry(.45, .62), std('#fff', { map: post('#7a2a3a', '#5aa63f', 'SKATE') }), -.55, 2.05, -2.19, false, false).rotation.z = .05;
-  // cama bagunçada no canto (atrás) e roupa no chão
-  add(rbox(1.0, .3, 2.0, .04), P('#6a4a32'), -1.85, .15, -1.1); add(rbox(.95, .18, 1.95, .06), P('#f2f2ee'), -1.85, .38, -1.1);
-  const lenc = add(rbox(.98, .08, 1.3, .04), P('#4f8a5a'), -1.82, .5, -.75); lenc.rotation.z = .04; add(rbox(.6, .12, .35, .06), P('#e8e2d4'), -1.85, .52, -1.85);
-  add(rbox(.4, .03, .3, .01), P('#c0392b'), .9, .015, .9).rotation.y = .6; add(rbox(.35, .03, .25, .01), P('#3a5a8a'), 1.4, .015, .4).rotation.y = -.3;
+  add(new THREE.PlaneGeometry(.55, .78), std('#fff', { map: post('#2b3a6a', '#f3b734', 'GALÁXIA') }), .75, 2.05, -2.19, false, false);
+  add(new THREE.PlaneGeometry(.45, .62), std('#fff', { map: post('#7a2a3a', '#5aa63f', 'SKATE') }), 1.45, 2.1, -2.19, false, false).rotation.z = .05;
+  { const w = add(new THREE.PlaneGeometry(.5, .7), std('#fff', { map: post('#1f5a4a', '#e07ab0', 'BMX') }), -2.39, 1.95, -.35, false, false); w.rotation.y = Math.PI / 2; }
+  add(new THREE.BoxGeometry(1.1, .04, .25), P('#8a5a34'), 1.95, 1.55, -2.08); for (let i = 0; i < 7; i++) add(new THREE.BoxGeometry(.05, .2 + (i % 3) * .04, .16), P(['#c0392b', '#2b3a6a', '#f3b734', '#5aa63f', '#8a6ad9', '#e07a2a', '#3a7ad9'][i]), 1.5 + i * .065, 1.68, -2.08);
+  for (const [x, c] of [[2.05, '#e0602a'], [2.3, '#3a7ad9']]) { add(new THREE.CylinderGeometry(.05, .06, .12, 12), P(c), x, 1.63, -2.06); add(new THREE.SphereGeometry(.045, 12, 10), P('#f0c4a0'), x, 1.73, -2.06); }
+  // guarda-roupa na parede da direita, tapete, mochila e tênis no chão
+  add(rbox(.6, 2.0, 1.2, .03), P('#c9a06a'), 2.28, 1.0, -.9); for (const z of [-1.2, -.6]) add(new THREE.BoxGeometry(.02, 1.8, .56), P('#b88a52'), 1.97, 1.02, z); for (const z of [-.95, -.85]) add(new THREE.CylinderGeometry(.012, .012, .2, 8), inox, 1.95, 1.05, z);
+  { const tap = ctex(256, 256, g => { g.fillStyle = '#c05a3a'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#f0dca0'; g.lineWidth = 10; g.strokeRect(16, 16, 224, 224); g.strokeStyle = '#2b3a6a'; g.lineWidth = 6; g.strokeRect(40, 40, 176, 176); grain(g, 256, 256, 3000, .1); });
+    const t = add(new THREE.PlaneGeometry(1.4, 1.0), std('#fff', { map: tap, roughness: 1 }), -.6, .004, -.1, false, true); t.rotation.x = -Math.PI / 2; t.rotation.z = .1; }
+  { const mo = add(rbox(.34, .42, .18, .06), P('#2f4a7a'), -.95, .21, .55); mo.rotation.y = .4; add(rbox(.24, .16, .06, .03), P('#2f4a7a'), -.93, .14, .66).rotation.y = .4; }
+  for (const [x, z, r] of [[-1.1, .1, .3], [-.85, .2, -.4]]) { const te = add(rbox(.11, .08, .27, .03), P('#f07a2a'), x, .04, z); te.rotation.y = r; }
+  add(rbox(.4, .03, .3, .01), P('#c0392b'), .4, .015, .7).rotation.y = .6; add(rbox(.35, .03, .25, .01), P('#3a5a8a'), 1.2, .015, .3).rotation.y = -.3;
+  // CAMA encostada na parede da esquerda: cabeceira, estrado, colchão, travesseiro
+  add(rbox(1.05, .75, .08, .03), P('#6a4a32'), -1.85, .5, -2.12); add(rbox(1.05, .32, .06, .03), P('#6a4a32'), -1.85, .3, -.07);
+  add(rbox(1.0, .28, 2.0, .04), P('#6a4a32'), -1.85, .14, -1.1); add(rbox(.95, .18, 1.95, .06), P('#f2f2ee'), -1.85, .37, -1.1);
+  const trav = add(rbox(.62, .12, .34, .06), P('#e8e2d4'), -1.85, .5, -1.86);
 }
+// lençol/coberta por cima das pernas (mexe quando ele acorda)
+const coberta = new THREE.Group(); coberta.position.set(-1.85, .5, -.62); S.add(coberta);
+{ const c = new THREE.Mesh(rbox(1.02, .035, 1.0, .015), P('#4f8a5a')); c.castShadow = c.receiveShadow = true; coberta.add(c);
+  const d = new THREE.Mesh(rbox(.06, .35, 1.0, .03), P('#4f8a5a')); d.position.set(.5, -.16, 0); coberta.add(d); const dobra = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1.02, 12), P('#5f9a6a')); dobra.rotation.z = Math.PI / 2; dobra.position.set(0, .02, -.5); coberta.add(dobra); }
 // MESA de estudo, cadeira de rodinha, luminária, livros, despertador, celular, borracha
-const MESA = [0, -1.6];
+const MESA = [.8, -1.6];
 const mesaG = new THREE.Group(); mesaG.position.set(MESA[0], 0, MESA[1]); S.add(mesaG);
 { const m = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; mesaG.add(o); return o; };
   m(rbox(1.5, .05, .7, .02), P('#d9c29a'), 0, .62, 0); for (const [x, z] of [[-.7, -.3], [.7, -.3], [-.7, .3], [.7, .3]]) m(new THREE.BoxGeometry(.05, .62, .05), P('#5a4630'), x, .31, z);
@@ -121,10 +145,10 @@ function cobrinha(sc, pts, raio = .006) { if (cadarcoMesh) { cadarcoMesh.geometr
 // brilho verde das mãos (partículas de folha)
 const folhaTex = ctex(64, 64, g => { g.fillStyle = '#7ee06a'; g.beginPath(); g.ellipse(32, 32, 26, 12, -.6, 0, 7); g.fill(); g.strokeStyle = '#2f7a2a'; g.lineWidth = 3; g.beginPath(); g.moveTo(12, 46); g.lineTo(52, 18); g.stroke(); });
 const VERDES = [...Array(60)].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: rnd() > .5 ? folhaTex : glowTex, color: new THREE.Color(.5, 1.6, .5), transparent: true, depthWrite: false, toneMapped: false })); s.visible = false; s.userData = { a: rnd() * 6.28, r: rnd(), v: .5 + rnd(), map0: s.material.map }; S.add(s); return s; });
-const luzQuarto = new THREE.DirectionalLight('#ffe9c4', 2.2); luzQuarto.position.set(1.8, 3.2, -3.5); luzQuarto.target.position.set(0, .5, -.5); luzQuarto.castShadow = true; luzQuarto.shadow.mapSize.set(2048, 2048);
+const luzQuarto = new THREE.DirectionalLight('#ffe9c4', 2.2); luzQuarto.position.set(-.9, 3.4, -4.2); luzQuarto.target.position.set(-.6, .4, -.6); luzQuarto.castShadow = true; luzQuarto.shadow.mapSize.set(2048, 2048);
 Object.assign(luzQuarto.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .5, far: 12 }); luzQuarto.shadow.bias = -.0005; luzQuarto.shadow.radius = 4; S.add(luzQuarto, luzQuarto.target);
 const hemiQ = new THREE.HemisphereLight('#eaf2ff', '#8a6a4a', .9); S.add(hemiQ);
-const luzJan = new THREE.PointLight('#fff1d0', 4, 6, 1.5); luzJan.position.set(1.2, 1.8, -1.6); S.add(luzJan);
+const luzJan = new THREE.PointLight('#fff1d0', 4, 6, 1.5); luzJan.position.set(-.55, 1.8, -1.5); S.add(luzJan);
 // CADEIRA de rodinha (onde ele dormiu)
 const CAD = [MESA[0] + .05, MESA[1] + .78];
 const cadG = new THREE.Group(); cadG.position.set(CAD[0], 0, CAD[1]); S.add(cadG);
@@ -191,7 +215,9 @@ function cresceArvore(k, t) {   // k: 0 (semente) → 1 (árvore inteira)
 const SG = new THREE.Scene(); SG.background = new THREE.Color('#cfe3ee'); const addG = mkAdd(SG);
 SG.add(new THREE.HemisphereLight('#f4fbff', '#9a8a6a', 1.0)); { const l = new THREE.DirectionalLight('#fff0d0', 2.2); l.position.set(-1, 2, 1.5); l.castShadow = true; l.shadow.mapSize.set(1024, 1024); Object.assign(l.shadow.camera, { left: -.5, right: .5, top: .5, bottom: -.5, near: .1, far: 5 }); l.shadow.radius = 4; SG.add(l, l.target); }
 addG(new THREE.BoxGeometry(1.6, .04, .5), P('#f2efe8'), 0, 0, 0);
-addG(new THREE.PlaneGeometry(1.6, 1.2), new THREE.MeshBasicMaterial({ color: new THREE.Color(.95, 1.05, 1.15) }), 0, .6, -.3, false, false);
+{ const ceuJ = ctex(512, 384, g => { const gr = g.createLinearGradient(0, 0, 0, 384); gr.addColorStop(0, '#6fa8dc'); gr.addColorStop(.7, '#cfe6f3'); gr.addColorStop(1, '#eef2e6'); g.fillStyle = gr; g.fillRect(0, 0, 512, 384);
+    g.fillStyle = 'rgba(255,255,255,.8)'; for (const [x, y, r] of [[120, 90, 40], [170, 80, 55], [220, 95, 38], [380, 60, 35], [420, 55, 48]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } g.fillStyle = '#6a9a5a'; g.beginPath(); g.ellipse(256, 400, 320, 90, 0, 0, 7); g.fill(); });
+  addG(new THREE.PlaneGeometry(1.6, 1.2), new THREE.MeshBasicMaterial({ map: ceuJ, color: new THREE.Color(1.05, 1.05, 1.05) }), 0, .6, -.3, false, false); }
 addG(new THREE.CylinderGeometry(.075, .06, .14, 24, 1, true), new THREE.MeshStandardMaterial({ color: '#eaf6f8', transparent: true, opacity: .35, roughness: .05, side: THREE.DoubleSide, depthWrite: false }), 0, .09, 0);
 addG(new THREE.CylinderGeometry(.06, .06, .004, 24), new THREE.MeshStandardMaterial({ color: '#eaf6f8', transparent: true, opacity: .35 }), 0, .022, 0);
 for (let i = 0; i < 16; i++) { const a = i / 16 * 6.28, r = .03 + (i % 3) * .015, s = addG(new THREE.SphereGeometry(.03 + rnd() * .012, 10, 8), std('#fbfbf8', { roughness: 1 }), Math.cos(a) * r, .13 + rnd() * .02, Math.sin(a) * r); s.scale.y = .7; }
@@ -268,6 +294,45 @@ const tabela = new THREE.Group(); tabela.position.set(TAB[0], 0, TAB[1]); SE.add
   m(new THREE.CylinderGeometry(.2, .22, .06, 16), P('#555'), 0, .03, 0); }
 const parafuso = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .06, 8), inox); SE.add(parafuso); parafuso.visible = false;
 const ondaChao = new THREE.Mesh(new THREE.RingGeometry(.2, .3, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(.5, 1.8, .5), transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); ondaChao.rotation.x = -Math.PI / 2; ondaChao.visible = false; SE.add(ondaChao);
+// ================================================ CÉU de verdade (gradiente + nuvens) e cenário completo nas cenas externas
+function ceu(sc, topo = '#4f8fd0', meio = '#9cc9ea', horiz = '#e9f2f4', R = 140) {
+  const tx = ctex(2048, 1024, g => { const gr = g.createLinearGradient(0, 0, 0, 1024); gr.addColorStop(0, topo); gr.addColorStop(.38, meio); gr.addColorStop(.5, horiz); gr.addColorStop(1, horiz); g.fillStyle = gr; g.fillRect(0, 0, 2048, 1024);
+    for (let k = 0; k < 26; k++) { const x = rnd() * 2048, y = 250 + rnd() * 220, w = 90 + rnd() * 160; for (let i = 0; i < 7; i++) { const r = g.createRadialGradient(x + (i - 3) * w * .22, y - Math.sin(i / 6 * Math.PI) * w * .25, 0, x + (i - 3) * w * .22, y - Math.sin(i / 6 * Math.PI) * w * .25, w * .32);
+      r.addColorStop(0, 'rgba(255,255,255,.95)'); r.addColorStop(.7, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.beginPath(); g.arc(x + (i - 3) * w * .22, y - Math.sin(i / 6 * Math.PI) * w * .25, w * .32, 0, 7); g.fill(); } } });
+  const m = new THREE.Mesh(new THREE.SphereGeometry(R, 48, 24), new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide, fog: false, depthWrite: false }));
+  m.renderOrder = -10; sc.add(m); sc.background = new THREE.Color(horiz); return m;
+}
+const ceuSR = ceu(SR), ceuSE = ceu(SE), ceuST = ceu(ST, '#3f86cf', '#8fc3ea', '#e6f1f2');
+SR.fog = new THREE.Fog('#dfeaf0', 45, 130); SE.fog = new THREE.Fog('#dfeaf0', 40, 120); ST.fog = new THREE.Fog('#d8e9ef', 35, 120);
+// casas do outro lado da rua (fachadas coloridas, janelas, portões), postes com fiação, carro parado, árvores
+const fachada = (cor, porta) => ctex(512, 384, g => { g.fillStyle = cor; g.fillRect(0, 0, 512, 384); grain(g, 512, 384, 5000, .07);
+  g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(0, 330, 512, 54); for (const x of [40, 300]) { g.fillStyle = '#f4f1ea'; g.fillRect(x - 8, 92, 156, 116); g.fillStyle = '#5a7a9a'; g.fillRect(x, 100, 140, 100); g.strokeStyle = '#f4f1ea'; g.lineWidth = 6; g.beginPath(); g.moveTo(x + 70, 100); g.lineTo(x + 70, 200); g.stroke(); }
+  g.fillStyle = porta; g.fillRect(205, 210, 90, 174); g.fillStyle = '#d9b25a'; g.beginPath(); g.arc(280, 300, 6, 0, 7); g.fill(); });
+{ const cores = ['#e9b96e', '#9fc7a8', '#e5a28c', '#a9c3e0', '#f0dca0', '#d9a3c2', '#c8b89a', '#8fb5b0', '#e7c27a', '#b7d0a0'];
+  for (let i = 0; i < 10; i++) { const x = -22 + i * 4.6, h = 2.8 + (i % 3) * .5, g = new THREE.Group(); g.position.set(x, 0, 12.5); SR.add(g);
+    const f = new THREE.Mesh(new THREE.BoxGeometry(4.4, h, 3), [P(cores[i]), P(cores[i]), P('#8a4a32'), P(cores[i]), std('#fff', { map: fachada(cores[i], ['#7a4a2a', '#2b3a6a', '#5a8a4a'][i % 3]), roughness: .85 }), P(cores[i])]);
+    f.position.y = h / 2; f.rotation.y = Math.PI; f.castShadow = f.receiveShadow = true; g.add(f);
+    const tel = new THREE.Mesh(new THREE.CylinderGeometry(0, 3.3, 1.2, 4, 1), P('#a0523a')); tel.rotation.y = Math.PI / 4; tel.scale.set(1, 1, .7); tel.position.y = h + .6; tel.castShadow = true; g.add(tel);
+    const muro = new THREE.Mesh(new THREE.BoxGeometry(4.4, .9, .12), P(['#f4f1ea', '#d9cbb0', '#c9b89a'][i % 3])); muro.position.set(0, .45, -1.9); muro.castShadow = true; g.add(muro);
+    for (let k = 0; k < 8; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .5, 6), P('#3a3a3a')); b.position.set(-1.6 + k * .14, 1.15, -1.9); g.add(b); } }
+  const calc2 = addR(new THREE.PlaneGeometry(50, 2.4), P('#b3aca0', { roughness: .9 }), 0, .12, 10.0, false, true); calc2.rotation.x = -Math.PI / 2; addR(new THREE.BoxGeometry(50, .14, .2), P('#9a948a'), 0, .07, 8.85);
+  const asf2 = addR(new THREE.PlaneGeometry(50, 1.2), P('#4c4f55', { roughness: .9 }), 0, .002, 8.4, false, true); asf2.rotation.x = -Math.PI / 2;
+  const fios = new THREE.LineBasicMaterial({ color: '#2a2a2a' });
+  for (let i = 0; i < 6; i++) { const x = -15 + i * 6.5; addR(new THREE.CylinderGeometry(.09, .12, 7, 8), P('#9a948a'), x, 3.5, 9.4); addR(new THREE.BoxGeometry(1.2, .08, .08), P('#7a746a'), x, 6.6, 9.4);
+    if (i < 5) for (const dy of [0, .3]) { const pts = []; for (let k = 0; k <= 12; k++) { const u = k / 12; pts.push(new THREE.Vector3(x + 6.5 * u, 6.6 - dy - .45 * Math.sin(Math.PI * u), 9.4)); } SR.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), fios)); } }
+  const carro = new THREE.Group(); carro.position.set(-6.5, 0, 7.9); SR.add(carro);
+  { const m = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; carro.add(o); return o; };
+    m(rbox(3.8, .7, 1.7, .2), P('#c0392b'), 0, .6, 0); m(rbox(2.0, .6, 1.5, .2), P('#c0392b'), -.2, 1.15, 0); m(new THREE.BoxGeometry(1.9, .45, 1.52), new THREE.MeshStandardMaterial({ color: '#2a3440', roughness: .1, metalness: .3 }), -.2, 1.17, 0);
+    for (const [x, z] of [[1.2, .8], [1.2, -.8], [-1.2, .8], [-1.2, -.8]]) { const r = m(new THREE.CylinderGeometry(.33, .33, .22, 18), P('#1a1a1e'), x, .33, z); r.rotation.x = Math.PI / 2; } }
+  for (const [x, z] of [[-12, 10.2], [4, 10.3], [13, 10.1]]) { addR(new THREE.CylinderGeometry(.12, .18, 2.6, 10), P('#6a4a2e'), x, 1.3, z); for (let k = 0; k < 4; k++) addR(new THREE.IcosahedronGeometry(.9 + rnd() * .4, 1), P(['#4f8a3a', '#57a347', '#3f7a30'][k % 3]), x + (rnd() - .5) * 1.2, 3.1 + rnd() * .6, z + (rnd() - .5) * 1.2); }
+  for (let i = 0; i < 6; i++) { const b = addR(new THREE.BoxGeometry(5 + rnd() * 4, 10 + rnd() * 14, 5), P(['#c9cfd6', '#b9c3cc', '#d9d2c4'][i % 3]), -30 + i * 12, 6, 40 + rnd() * 10, false, false); b.material = b.material.clone(); } }
+// escola: segundo andar atrás do muro, telhado, caixa d'água, árvores, banco, bebedouro, lixeira
+{ const pr = ctex(1024, 256, g => { g.fillStyle = '#efd9a6'; g.fillRect(0, 0, 1024, 256); for (let x = 40; x < 1024; x += 160) { g.fillStyle = '#8fb7d6'; g.fillRect(x, 60, 110, 140); g.strokeStyle = '#f7f2e6'; g.lineWidth = 10; g.strokeRect(x, 60, 110, 140); } grain(g, 1024, 256, 3000, .06); }, [2, 1]);
+  addE(new THREE.BoxGeometry(18, 3.2, 3), std('#fff', { map: pr, roughness: .85 }), 0, 7.6, -11);
+  addE(new THREE.BoxGeometry(18.6, .35, 3.6), P('#a0523a'), 0, 9.35, -11); addE(new THREE.CylinderGeometry(1.0, 1.0, 1.4, 16), P('#5a7a9a'), 5, 10.3, -11.2);
+  for (const [x, z] of [[-7.5, -7.6], [7.6, -7.8], [-9, -4]]) { addE(new THREE.CylinderGeometry(.14, .2, 3.2, 10), P('#6a4a2e'), x, 1.6, z); for (let k = 0; k < 5; k++) addE(new THREE.IcosahedronGeometry(1.0 + rnd() * .5, 1), P(['#4f8a3a', '#57a347', '#3f7a30'][k % 3]), x + (rnd() - .5) * 1.6, 3.7 + rnd() * .9, z + (rnd() - .5) * 1.6); }
+  addE(rbox(1.8, .08, .4, .02), P('#a0723a'), -3.6, .45, -7.9); for (const x of [-4.3, -2.9]) addE(new THREE.BoxGeometry(.08, .45, .35), P('#4a4a4a'), x, .22, -7.9);
+  addE(rbox(.5, .9, .4, .04), inox, 3.4, .45, -8.4); addE(new THREE.CylinderGeometry(.22, .2, .7, 16), P('#3a7a4a'), 4.2, .35, -8.3); }
 // ================================================ personagens: boneco 2D ILUMINADO PELA CENA
 // Cada quadro a cena mede a luz que chega no peito do boneco (postes, lâmpadas, lua, luz ambiente) e passa pro shader:
 // luz principal com direção (o boneco ganha volume: a borda virada pra luz acende, a de trás escurece), luz ambiente com a cor do lugar,
@@ -508,7 +573,16 @@ function poeManga(pos, camPos, girar = 0) {          // mangá aberto "na cara":
   const y = new THREE.Vector3(...camPos).sub(pos).normalize(), z0 = new THREE.Vector3(0, 1, 0), x = new THREE.Vector3().crossVectors(y, z0).normalize(), z = new THREE.Vector3().crossVectors(x, y);
   _m4.makeBasis(x, y, z); manga.quaternion.setFromRotationMatrix(_m4); manga.rotateY(girar); manga.rotateX(.3); manga.position.copy(pos); manga.scale.setScalar(1.75);
 }
-const KX = CAD[0], KZ = CAD[1] + .02;                // onde ele dorme (de frente pra +z, de costas pra mesa)
+const KX = CAD[0], KZ = CAD[1] + .02;
+const JANP = [-.55, 1.7];
+function deitado(t, poses) {                                  // deitado de barriga pra cima na cama, cabeça no travesseiro, mangá aberto na cara, coberta nas pernas
+  kaua.poe(-1.85, .55, -.3, null); kaua.fixo = true; kaua.respira = true; kaua.grupo.rotation.set(-Math.PI / 2, 0, .04); kaua.ao.visible = false;
+  poses.kaua = { ...KAUA, expr: 'dormindo', boca: 'O', bracos: [[16, 4], [40, -100]], maos: [false, false], inclina: 8, vista: 'frente' };
+  coberta.position.set(-1.85, .585, -.55); coberta.rotation.set(0, 0, 0);
+  manga.visible = true; manga.rotation.set(0, Math.PI / 2, 0); manga.position.set(-1.85, .62 + .006 * Math.sin(t * 2.3), -1.72); manga.scale.setScalar(2.1);
+  celular.position.set(-1.45, .47, -1.35); celular.rotation.set(0, .3, 0);
+}
+function poeBaguncado() { coberta.position.set(-1.3, .22, -.9); coberta.rotation.set(.1, .3, -.5); manga.visible = true; manga.position.set(-.55, .02, -.35); manga.rotation.set(0, .7, 0); manga.scale.setScalar(1.75); celular.position.set(-1.45, .47, -1.35); }
 function lacoPts(k, t, base, lado = 1) {             // cadarço: solto no chão (k=0) → laço em cima do tênis (k=1), com ondinha de cobra
   const P = [];
   for (let i = 0; i < 14; i++) { const u = i / 13;
@@ -522,7 +596,7 @@ window.renderFrame = async (t) => {
   const ROT = [], poses = {}, depois = [], posCam = [], luzX = new Map(); ANEL = 1;
   iPul = 0; iVeia = 0; PUL.forEach(p => { p.p.visible = p.a.visible = false; }); VEIAS.forEach(s => s.visible = false);
   titulo.style.opacity = 0; videoUI.style.opacity = 0; VERDES.forEach(s => { s.visible = false; s.material.color.setRGB(.5, 1.6, .5); s.material.map = s.userData.map0; });
-  for (const b of BONECOS) { b.some(); b.frente = 0; b.respira = true; }
+  for (const b of BONECOS) { b.some(); b.frente = 0; b.respira = true; b.fixo = false; b.grupo.rotation.set(0, 0, 0); }
   manga.visible = true; passaro.visible = false; borracha.visible = true; cobraCab.visible = false; if (cadarcoMesh) cadarcoMesh.visible = false;
   cadG.position.set(CAD[0], 0, CAD[1]); cadG.rotation.set(0, 0, 0); despert.position.y = .645; relogio('07:40', true);
   tabela.rotation.set(0, 0, 0); parafuso.visible = false; ondaChao.visible = false; cresceArvore(0, t); fumaca.forEach(s => s.visible = false);
@@ -531,65 +605,69 @@ window.renderFrame = async (t) => {
   brotoR.scale.setScalar(.001); broto.scale.setScalar(.001); gota.visible = false; pulsoFeijao.visible = false; LANCHES.forEach(l => l.userData.pao.scale.set(1.3, .55, .9));
   const vK = p => poses.kaua = p;
 
-  if (t < FALA('mae1')[0] - .05) {                            // 1. GANCHO: dormiu na cadeira com o mangá na cara; o celular: última leitura 04:12
-    ambiente('quarto'); em(kaua, S);
-    kaua.poe(KX, -.13, KZ, 0); kaua.frente = .16; vK(sentado({ ...KAUA, expr: 'dormindo', boca: 'O', bracos: [[24, 6], [22, 8]], inclina: 8 }));
-    if (t < B('QUATRO E DOZE…') - .1 || t > B('COM O MANGÁ NA CARA.')) { const k = lin(t, 0, FALA('mae1')[0]); cp = L3([.95, 1.55, 1.6], [.6, 1.45, 1.05], ease(k)); lk = [KX, 1.2, KZ]; fov = 40; ap = .06; foco = new THREE.Vector3(KX, 1.3, KZ); }
-    else { const c = celular.position; cp = [c.x + .1, c.y + .32, c.z + .12]; lk = [c.x, c.y, c.z]; fov = 36; ap = .14; foco = c.clone(); }
-    posCam.push(() => poeManga(kaua.grupo.position.clone().add(new THREE.Vector3(0, 1.5, 0)).add(new THREE.Vector3(...cp).sub(kaua.grupo.position).setY(0).normalize().multiplyScalar(.14)), cp));
-    if (t > 1.0) ROT.push(['zz', 'zzz…', [KX + .28, 1.95, KZ + .1], lin(t, 1, 1.4) * (1 - lin(t, B('QUATRO E DOZE…') - .3, B('QUATRO E DOZE…') - .1)) + lin(t, B('COM O MANGÁ NA CARA.'), B('COM O MANGÁ NA CARA.') + .3) * (1 - lin(t, FALA('mae1')[0] - .3, FALA('mae1')[0]))]);
-  } else if (t < B('FAZ UM MÊS')) {                         // 2. "KAUÃ! SETE E QUARENTA!": pula, o mangá voa, cai da cadeira; o despertador
-    ambiente('quarto'); em(kaua, S); const tj = PW('mae1', 0), kf = lin(t, tj + .15, tj + .7), tc = PW('mae1', 1) - .1;
-    if (t < tc || t > tc + 1.0) {
-      const noChao = t > tj + .55;
-      if (!noChao) { kaua.poe(KX, -.13 + .12 * Math.sin(Math.PI * lin(t, tj, tj + .4)), KZ, 0); kaua.frente = .16; vK(sentado({ ...KAUA, expr: t > tj ? 'susto' : 'dormindo', bracos: t > tj ? [[120, -60], [120, -60]] : [[24, 6], [22, 8]], maos: [true, true] })); }
-      else { kaua.poe(KX, -.43, KZ + .25, 0); vK({ ...KAUA, sentado: true, pernas: [[90, 0], [84, 6]], vista: 'lado', vd: 1, expr: t > tc + 1.0 ? 'medo' : 'dor', bracos: [[30, 20], [20, 30]], maos: [true, true], inclina: -6 }); if (t < tj + .9) shake = .006; }
-      cadG.position.z = CAD[1] - .35 * eOut(kf); cadG.rotation.y = .5 * eOut(kf);
-      const mp = new THREE.Vector3(KX + .3 * kf, 1.5 + .8 * Math.sin(Math.PI * kf) - .85 * eIn(kf) * (kf > .5 ? 1 : 0), KZ + .3 * kf);
-      const k = lin(t, FALA('mae1')[0], B('FAZ UM MÊS')); if (t > tc + 1) { cp = [2.3, 1.0, KZ + .9]; lk = [KX + .15, .62, KZ + .25]; } else { cp = L3([.6, 1.45, 1.05], [.55, 1.15, 1.4], k); lk = [KX, 1.1, KZ]; } fov = 42; ap = .05; foco = new THREE.Vector3(KX, 1, KZ);
-      posCam.push(() => { if (kf <= 0) poeManga(kaua.grupo.position.clone().add(new THREE.Vector3(0, 1.5 + (t > tj ? .12 * Math.sin(Math.PI * lin(t, tj, tj + .4)) : 0), 0)).add(new THREE.Vector3(...cp).sub(kaua.grupo.position).setY(0).normalize().multiplyScalar(.14)), cp);
-        else { poeManga(mp, cp, kf * 9); if (kf >= 1) { manga.position.set(KX + .45, .02, KZ + .5); manga.rotation.set(0, .7, 0); } } });
-      if (t > tj) ROT.push(['grito', 'KAUÃ!', [KX - .3, 2.05, KZ - .2], lin(t, tj, tj + .1) * (1 - lin(t, tj + .9, tj + 1.1))]);
-    } else {                                                 // o despertador piscando 07:40, tremendo
-      relogio('07:40', Math.sin(t * 18) > -.3); despert.position.y = .645 + .006 * Math.abs(Math.sin(t * 60)); manga.visible = false;
-      kaua.poe(KX, -.43, KZ + .25, 0); vK({ ...KAUA, sentado: true, pernas: [[90, 0], [84, 6]], vista: 'lado', vd: 1, expr: 'dor', bracos: [[30, 20], [20, 30]] });
+  if (t < FALA('mae1')[0] - .05) {                            // 1. GANCHO: deitado na cama, de boca aberta, com o mangá aberto na cara; o celular do lado: última leitura 04:12
+    ambiente('quarto'); em(kaua, S); deitado(t, poses);
+    if (t < B('QUATRO E DOZE…') - .1 || t > B('COM O MANGÁ NA CARA.')) { const k = lin(t, 0, FALA('mae1')[0]); cp = L3([-1.6, 2.75, .55], [-1.68, 2.3, .15], ease(k)); lk = [-1.85, .5, -1.3]; fov = 40; ap = .05; foco = new THREE.Vector3(-1.85, .55, -1.5); }
+    else { const c = celular.position; cp = [c.x + .14, c.y + .34, c.z + .16]; lk = [c.x, c.y, c.z]; fov = 36; ap = .14; foco = c.clone(); }
+    if (t > 1.0) ROT.push(['zz', 'zzz…', [-1.55, 1.0, -1.85], lin(t, 1, 1.4) * (1 - lin(t, B('QUATRO E DOZE…') - .3, B('QUATRO E DOZE…') - .1)) + lin(t, B('COM O MANGÁ NA CARA.'), B('COM O MANGÁ NA CARA.') + .3) * (1 - lin(t, FALA('mae1')[0] - .3, FALA('mae1')[0]))]);
+  } else if (t < B('FAZ UM MÊS')) {                         // 2. "KAUÃ! SETE E QUARENTA!": senta num pulo, o mangá voa; o despertador; ele cai da cama
+    ambiente('quarto'); em(kaua, S); const tj = PW('mae1', 0), tc = PW('mae1', 1) - .1;
+    if (t < tj) { deitado(t, poses); cp = [-1.68, 2.3, .15]; lk = [-1.85, .5, -1.3]; fov = 40; ap = .05; }
+    else if (t < tc) {                                       // senta num pulo (antecipação + passa do ponto + assenta), o mangá voa girando
+      const kj = lin(t, tj, tj + .35), pulo = back(kj);
+      kaua.poe(-1.85, -.05 + .14 * Math.sin(Math.PI * Math.min(1, kj * 1.2)), -1.6, 0); vK(sentado({ ...KAUA, expr: 'susto', bracos: [[120 - 30 * pulo, -40], [130 - 30 * pulo, -50]], maos: [true, true], inclina: -4 * (1 - kj) }));
+      coberta.position.set(-1.85, .62 + .05 * Math.sin(Math.PI * kj), -1.15); coberta.rotation.x = -.08 * kj;
+      const km = lin(t, tj, tc + .2), mp = new THREE.Vector3(-1.85 + .5 * km, .62 + 1.3 * Math.sin(Math.PI * km), -1.6 + .7 * km);
+      posCam.push(() => poeManga(mp, cp, km * 11));
+      cp = [-1.45, 1.3, .7]; lk = [-1.8, 1.1, -1.5]; fov = 42; ap = .05; foco = new THREE.Vector3(-1.85, 1.2, -1.6); shake = .006 * (1 - kj);
+      ROT.push(['grito', 'KAUÃ!', [-.9, 2.05, -1.5], lin(t, tj, tj + .1)]);
+    } else if (t < tc + 1.0) {                               // o despertador piscando 07:40, tremendo
+      relogio('07:40', Math.sin(t * 14) > -.75); despert.position.y = .645 + .006 * Math.abs(Math.sin(t * 60)); manga.visible = false;
       const d = despert.position; cp = [d.x + .12, d.y + .2, d.z + .42]; lk = [d.x, d.y + .05, d.z]; fov = 36; ap = .16; foco = d.clone(); shake = .002;
-      ROT.push(['trim', 'trrrim!', [d.x + .02, d.y + .2, d.z], 1]);
+      ROT.push(['trim', 'trrrim!', [d.x + .02, d.y + .15, d.z], 1]);
+    } else {                                                 // embolado na coberta, caiu sentado no chão do lado da cama
+      const kq = lin(t, tc + 1.0, tc + 1.25);
+      kaua.poe(-1.05, -.43, -1.0, Math.PI / 2); vK({ ...KAUA, sentado: true, pernas: [[90, 0], [84, 6]], vista: 'lado', vd: 1, expr: 'medo', bracos: [[30, 20], [20, 30]], maos: [true, true], inclina: -6 });
+      coberta.position.set(-1.3, .22, -.9); coberta.rotation.set(.1, .3, -.5);
+      manga.position.set(-.55, .02, -.35); manga.rotation.set(0, .7, 0); manga.scale.setScalar(1.75);
+      if (kq < 1) shake = .008 * (1 - kq);
+      cp = [.35, 1.15, 1.25]; lk = [-1.1, .68, -1.0]; fov = 42; ap = .05; foco = new THREE.Vector3(-1.05, .6, -1.0);
+      ROT.push(['tum0', 'tum!', [-.8, 1.25, -1.0], lin(t, tc + 1.0, tc + 1.1) * (1 - lin(t, tc + 1.6, tc + 1.8))]);
     }
   } else if (t < B('O CADARÇO VIROU')) {                     // 3. faz um mês: as mãos brilham verde (tudo que ele toca pode ganhar vida)
-    ambiente('quarto'); em(kaua, S); manga.position.set(KX + .45, .02, KZ + .5); manga.rotation.set(0, .7, 0); cadG.position.z = CAD[1] - .35; cadG.rotation.y = .5;
+    ambiente('quarto'); em(kaua, S); poeBaguncado();
     const kb = lin(t, B('DESDE ENTÃO,'), B('PODE GANHAR VIDA.') + .3);
-    kaua.poe(KX - .05, 0, KZ + .35, .15); vK({ ...KAUA, expr: t > B('PODE GANHAR VIDA.') ? 'convencido' : 'focado', bracos: [[26, -150], [26, -150]], maos: [true, true], olhar: -.2 });
+    kaua.poe(-.55, 0, -.15, .1); vK({ ...KAUA, expr: t > B('PODE GANHAR VIDA.') ? 'convencido' : 'focado', bracos: [[26, -150], [26, -150]], maos: [true, true], olhar: -.2 });
     depois.push(() => { const a = naMao(kaua, poses.kaua, -1), b = naMao(kaua, poses.kaua, 1); brilhoVerde(S, a.lerp(b, .5), .7 + .6 * kb, t, .16 + .1 * kb); });
-    const k = lin(t, B('FAZ UM MÊS'), B('O CADARÇO VIROU')); cp = L3([.35, 1.45, 1.7], [.3, 1.38, 1.45], ease(k)); lk = [KX - .05, 1.25, KZ + .35]; fov = 38; ap = .1; foco = new THREE.Vector3(KX - .05, 1.2, KZ + .35);
+    const k = lin(t, B('FAZ UM MÊS'), B('O CADARÇO VIROU')); cp = L3([.05, 1.55, 1.85], [-.05, 1.48, 1.55], ease(k)); lk = [-.55, 1.3, -.15]; fov = 40; ap = .08; foco = new THREE.Vector3(-.55, 1.3, -.15);
   } else if (t < B('A BORRACHA VIROU')) {                     // 4. o cadarço vira cobrinha e se amarra sozinho (close do tênis)
-    ambiente('quarto'); em(kaua, S); manga.position.set(KX + .45, .02, KZ + .5); manga.rotation.set(0, .7, 0); cadG.position.z = CAD[1] - .35; cadG.rotation.y = .5;
-    kaua.poe(KX - .05, 0, KZ + .35, .15); vK({ ...KAUA, expr: 'sorriso', bracos: [[30, -30], [30, -30]], olhar: .3 });
+    ambiente('quarto'); em(kaua, S); poeBaguncado();
+    kaua.poe(-.55, 0, -.15, .1); vK({ ...KAUA, expr: 'sorriso', bracos: [[30, -30], [30, -30]], olhar: .3 });
     const kv = lin(t, B('COBRINHA') - .2, B('COBRINHA') + .3), kl = ease(lin(t, B('E SE AMARROU SOZINHO.'), B('A BORRACHA VIROU') - .3));
     posCam.push(() => { const rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), tc = cam.position.clone().sub(kaua.grupo.position).setY(0).normalize();
       const base = kaua.grupo.position.clone().addScaledVector(rt, .075).addScaledVector(tc, .02); const pts = lacoPts(kl, t, base); const c = cobrinha(S, pts);
-      cadarcoMesh.visible = true; const ponta = pts[pts.length - 1]; cobraCab.visible = kv > .1; S.add(cobraCab); cobraCab.position.copy(ponta); cobraCab.scale.setScalar(kv); cobraCab.lookAt(ponta.clone().add(c.getTangent(1)));  cobraCab.rotateY(-Math.PI / 2);
-      cobraCab.userData.lingua.visible = Math.sin(t * 14) > .3;
-      brilhoVerde(S, pts[6], kv * (1 - kl) * .8, t, .08); });
-    const k = lin(t, B('O CADARÇO VIROU'), B('A BORRACHA VIROU')); cp = L3([KX + .32, .3, KZ + 1.0], [KX + .25, .26, KZ + .85], k); lk = [KX - .02, .06, KZ + .35]; fov = 38; ap = .14; foco = new THREE.Vector3(KX - .02, .06, KZ + .35);
-    if (t > B('COBRINHA')) ROT.push(['ssss', 'sss…', [KX + .2, .32, KZ + .4], lin(t, B('COBRINHA'), B('COBRINHA') + .15) * (1 - lin(t, B('E SE AMARROU SOZINHO.'), B('E SE AMARROU SOZINHO.') + .2))]);
+      cadarcoMesh.visible = true; const ponta = pts[pts.length - 1]; cobraCab.visible = kv > .1; S.add(cobraCab); cobraCab.position.copy(ponta); cobraCab.scale.setScalar(kv); cobraCab.lookAt(ponta.clone().add(c.getTangent(1))); cobraCab.rotateY(-Math.PI / 2);
+      cobraCab.userData.lingua.visible = Math.sin(t * 14) > .3; brilhoVerde(S, pts[6], kv * (1 - kl) * .8, t, .08); });
+    const k = lin(t, B('O CADARÇO VIROU'), B('A BORRACHA VIROU')); cp = L3([-.28, .32, .82], [-.33, .27, .68], k); lk = [-.53, .07, -.13]; fov = 38; ap = .14; foco = new THREE.Vector3(-.52, .06, -.12);
+    if (t > B('COBRINHA')) ROT.push(['ssss', 'sss…', [-.32, .34, -.1], lin(t, B('COBRINHA'), B('COBRINHA') + .15) * (1 - lin(t, B('E SE AMARROU SOZINHO.'), B('E SE AMARROU SOZINHO.') + .2))]);
   } else if (t < FALA('kaua1')[0] - .05) {                    // 5. a borracha vira passarinho e foge pela janela
-    ambiente('quarto'); em(kaua, S); manga.visible = false; cadG.position.set(1.1, 0, -.4); cadG.rotation.y = .5;
+    ambiente('quarto'); em(kaua, S); poeBaguncado(); manga.visible = false;
     const tv = B('PASSARINHO…') - .2, tf = B('E FUGIU PELA JANELA.') + .1;
-    kaua.poe(MESA[0] - .45, 0, MESA[1] + .75, -2.6); vK({ ...KAUA, expr: t > tf ? 'susto' : 'sorriso', bracos: [[8, 0], [60, -40]], maos: [false, true], olhar: -.3 });
-    if (t > tv) { borracha.visible = false; passaro.visible = true; const kf = eIn(lin(t, tf, FALA('kaua1')[0] + .2)), A = new THREE.Vector3(...BORR).add(new THREE.Vector3(0, .02, 0)), J = new THREE.Vector3(1.25, 1.8, -2.4);
-      const hop = t < tf ? .03 * Math.abs(Math.sin((t - tv) * 9)) : 0; passaro.position.copy(A.clone().lerp(J, kf)); passaro.position.y += hop + .25 * Math.sin(Math.PI * kf);
-      passaro.lookAt(t < tf ? new THREE.Vector3(A.x + 1, A.y, A.z) : J); passaro.rotateY(-Math.PI / 2); passaro.scale.setScalar((t < tf ? 1.0 : 2.0) * Math.min(1, lin(t, tv, tv + .25)));
-      passaro.userData.asas.forEach((a, i) => a.rotation.x = (i ? 1 : -1) * (t > tf ? .9 * Math.sin(t * 40) : .2)); }
+    kaua.poe(MESA[0] + .1, 0, MESA[1] + .85, -2.9); vK({ ...KAUA, expr: t > tf ? 'susto' : 'sorriso', bracos: [[8, 0], [60, -40]], maos: [false, true], olhar: -.3 });
+    const J = new THREE.Vector3(JANP[0], JANP[1], -2.6);
+    if (t > tv) { borracha.visible = false; passaro.visible = true; const kf = ease(lin(t, tf, FALA('kaua1')[0] + .1)), A = new THREE.Vector3(...BORR).add(new THREE.Vector3(0, .03, 0));
+      const hop = t < tf ? .035 * Math.abs(Math.sin((t - tv) * 9)) : 0, P0 = A.clone().lerp(J, kf); P0.y += hop + .35 * Math.sin(Math.PI * kf) + .04 * Math.sin(t * 20) * (t > tf ? 1 : 0); passaro.position.copy(P0);
+      passaro.lookAt(t < tf ? new THREE.Vector3(A.x - 1, A.y, A.z) : J); passaro.rotateY(-Math.PI / 2); passaro.scale.setScalar((t < tf ? 1.0 : 1.8) * back(Math.min(1, lin(t, tv, tv + .3))));
+      passaro.userData.asas.forEach((a, i) => a.rotation.x = (i ? 1 : -1) * (t > tf ? .9 * Math.sin(t * 40) : .25 + .2 * Math.sin(t * 6))); }
     else { borracha.rotation.y = .08 * Math.sin(t * 30) * lin(t, B('A BORRACHA VIROU'), tv); }
     depois.push(() => brilhoVerde(S, new THREE.Vector3(...BORR), lin(t, B('A BORRACHA VIROU'), tv) * (1 - lin(t, tv + .2, tv + .6)), t, .07));
-    if (t < tf) { cp = [BORR[0] + .1, BORR[1] + .32, BORR[2] + .62]; lk = [BORR[0] + .05, BORR[1] + .05, BORR[2]]; fov = 38; ap = .14; foco = new THREE.Vector3(...BORR); if (t > tv) ROT.push(['piu', 'piu!', [BORR[0] + .08, BORR[1] + .17, BORR[2]], lin(t, tv + .2, tv + .35)]); }
-    else { cp = [-.35, 1.35, .9]; lk = [passaro.position.x * .5 + .5, passaro.position.y * .5 + .9, passaro.position.z * .5 - 1.1]; fov = 46; ap = .03; }
+    if (t < tf) { cp = [BORR[0] - .12, BORR[1] + .34, BORR[2] + .62]; lk = [BORR[0] - .05, BORR[1] + .06, BORR[2]]; fov = 38; ap = .14; foco = new THREE.Vector3(...BORR); if (t > tv) ROT.push(['piu', 'piu!', [BORR[0] - .02, BORR[1] + .2, BORR[2]], lin(t, tv + .2, tv + .35)]); }
+    else { cp = [-.1, 1.5, .8]; lk = [passaro.position.x * .5 + JANP[0] * .5, passaro.position.y * .4 + 1.0, passaro.position.z * .5 - 1.2]; fov = 48; ap = .03; }
   } else if (t < B('SABE O FEIJÃO')) {                       // 6. "volta aqui, borracha!" — ele corre pra janela, o passarinho já foi
-    ambiente('quarto'); em(kaua, S); manga.visible = false; borracha.visible = false; cadG.position.set(1.1, 0, -.4); cadG.rotation.y = .5;
-    const k = lin(t, FALA('kaua1')[0], B('SABE O FEIJÃO')), x = .2 + .75 * ease(k), z = .2 - 1.5 * ease(k);
-    kaua.poe(x, bob(t, 9, .9), z, Math.PI * .9); vK(anda(t, 9, .9 * (1 - lin(k, .8, 1)), { ...KAUA, expr: 'susto', boca: bocaFala(t, 'kaua1') || 'O', bracos: [[8, 0], [120, -40]], maos: [false, true] }));
-    cp = [1.15, 1.5, -1.9]; lk = [x, 1.25, z]; fov = 44; ap = .05; foco = new THREE.Vector3(x, 1.2, z);
+    ambiente('quarto'); em(kaua, S); poeBaguncado(); manga.visible = false; borracha.visible = false;
+    const k = lin(t, FALA('kaua1')[0], B('SABE O FEIJÃO')), x = .25 - .75 * ease(k), z = .3 - 1.7 * ease(k), corre = 1 - lin(k, .8, 1);
+    kaua.poe(x, bob(t, 11, corre), z, Math.PI * .95); vK(anda(t, 11, 1.1 * corre, { ...KAUA, expr: 'susto', boca: bocaFala(t, 'kaua1') || 'O', bracos: [[8, 0], [125, -30]], maos: [false, true] }));
+    cp = [-.25, 1.45, -2.0]; lk = [x, 1.2, z]; fov = 52; ap = .05; foco = new THREE.Vector3(x, 1.2, z);
   } else if (t < B('E SABE DE ONDE VEM')) {                  // 7. CIÊNCIA: feijão no algodão — vivo, dormindo; a água acorda
     ambiente('feijao'); cena = SG; const ta = B('A ÁGUA ACORDA ELA.') + .15;
     pulsoFeijao.visible = t > B('A SEMENTE SECA'); const bp = Math.exp(-((t * .7) % 1) * 5); pulsoFeijao.scale.setScalar(.04 + .05 * bp * (t > ta + .4 ? 1.6 : 1)); pulsoFeijao.material.opacity = .5 + .5 * bp;
@@ -633,8 +711,8 @@ window.renderFrame = async (t) => {
       posCam.push(() => { const rt = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), tc = cam.position.clone().sub(kaua.grupo.position).setY(0).normalize();
         const base = kaua.grupo.position.clone().addScaledVector(rt, .075).addScaledVector(tc, .02); base.y = .12; const pts = lacoPts(1, t, base).map(p => p.setY(p.y + .12)); cobrinha(SR, pts); cadarcoMesh.visible = true;
         cobraCab.visible = true; SR.add(cobraCab); cobraCab.scale.setScalar(1); cobraCab.position.copy(pts[pts.length - 1]); cobraCab.userData.lingua.visible = Math.sin(t * 14) > .3; });
-      cp = [-.1, .58, -.55]; lk = [-.12, .2, -1.65]; fov = 44; ap = .08; foco = new THREE.Vector3(-.2, .2, -1.6); if (t > tp) { shake = .004 * (1 - lin(t, tp, tp + .3)); ROT.push(['pisa', 'pof!', [0, .62, -1.65], lin(t, tp, tp + .1)]); }
-    } else { const k = lin(t, ts, B('AÍ A TABELA DE BASQUETE')); cp = L3([.15, 1.7, 1.0], [.12, 1.68, .8], k); lk = [.15, 1.55, -1.7]; fov = 40; ap = .05; foco = new THREE.Vector3(.42, 1.4, -1.8);
+      cp = [-.12, .6, -.5]; lk = [-.12, .2, -1.65]; fov = 54; ap = .08; foco = new THREE.Vector3(-.2, .2, -1.6); if (t > tp) { shake = .004 * (1 - lin(t, tp, tp + .3)); ROT.push(['pisa', 'pof!', [0, .62, -1.65], lin(t, tp, tp + .1)]); }
+    } else { const k = lin(t, ts, B('AÍ A TABELA DE BASQUETE')); cp = L3([.15, 1.85, 1.6], [.12, 1.83, 1.4], k); lk = [.15, 1.7, -1.7]; fov = 40; ap = .05; foco = new THREE.Vector3(.42, 1.4, -1.8);
       ROT.push(['ai', 'AI!', [.5, 2.2, -1.8], lin(t, ts, ts + .1) * (1 - lin(t, B('NO PRÓPRIO PÉ.') + .3, B('NO PRÓPRIO PÉ.') + .5))]); }
   } else if (t < B('MAS TODO PODER COBRA.')) {                // 11–12. o pátio: a tabela se solta em cima da menina; ele bate a mão no asfalto; a árvore segura
     ambiente('escola'); cena = SE; em(kaua, SE); em(menina, SE);
@@ -653,14 +731,14 @@ window.renderFrame = async (t) => {
     if (t > tbat) ROT.push(['tum', 'TUM!', [.15, .6, -1.9], lin(t, tbat, tbat + .1) * (1 - lin(t, tbat + .7, tbat + .9))]);
     if (t < B('BEM EM CIMA')) { cp = [1.2, .7, -1.0]; lk = [TAB[0] - .3, 2.6, TAB[1]]; fov = 50; ap = .02; }                                          // contra-plongée da tabela
     else if (t < B('ELE NÃO PENSOU.')) { cp = [-.6, .8, -.9]; lk = [1.1, 2.0, -3.1]; fov = 52; ap = .02; }                                          // a menina embaixo
-    else if (t < B('E UMA ÁRVORE INTEIRA')) { const k = lin(t, B('ELE NÃO PENSOU.'), B('E UMA ÁRVORE INTEIRA')); cp = L3([.9, 1.0, .9], [.7, .55, .35], k); lk = [.1, .45, -2.0]; fov = 44; ap = .05; foco = new THREE.Vector3(.05, .4, -1.9); }
+    else if (t < B('E UMA ÁRVORE INTEIRA')) { const k = lin(t, B('ELE NÃO PENSOU.'), B('E UMA ÁRVORE INTEIRA')); cp = L3([1.4, 1.6, 1.6], [1.0, 1.05, .9], k); lk = [.1, .55, -2.0]; fov = 46; ap = .05; foco = new THREE.Vector3(.05, .4, -1.9); }
     else { const k = lin(t, B('E UMA ÁRVORE INTEIRA'), B('MAS TODO PODER COBRA.')); cp = L3([.35, .45, .25], [.9, 2.0, 2.4], ease(k)); lk = L3([.1, 1.0, -3.0], [.6, 2.6, -3.2], ease(k)); fov = 50; ap = .02; }
   } else if (t < B('E ELE COMEU O LANCHE')) {                 // 13. o custo: a mão roxa e gelada, tremendo
     ambiente('escola'); cena = SE; em(kaua, SE); cresceArvore(1, t); tabela.rotation.z = .56;
     kaua.poe(.05, 0, -1.5, .2); const kr = lin(t, B('A MÃO DELE FICOU'), B('ROXA E GELADA.') + .2);
     vK({ ...KAUA_M, expr: kr > .3 ? 'medo' : 'susto', bracos: [[8, 0], [60 + 3 * Math.sin(t * 40), 95]], maos: [false, true], maoCor: kr > .2 ? '#8a6aa8' : undefined, olhar: .5 });
     depois.push(() => { const m = naMao(kaua, poses.kaua, 1); VERDES.forEach((s, i) => { if (s.parent !== SE) SE.add(s); const d = s.userData, f = (t * .4 * d.v + d.r) % 1; s.visible = kr > .2 && i % 2 === 0; s.position.set(m.x + Math.cos(d.a) * .08, m.y + f * .2, m.z + .05); s.scale.setScalar(.03 * (1 - f)); s.material.color.setRGB(1.6, 1.7, 1.9); s.material.map = glowTex; s.material.opacity = .8 * (1 - f); }); });
-    const k = lin(t, B('MAS TODO PODER COBRA.'), B('E ELE COMEU O LANCHE')); cp = L3([.1, 1.5, .35], [.08, 1.48, .1], k); lk = [.35, 1.35, -1.5]; fov = 38; ap = .12; foco = new THREE.Vector3(.1, 1.4, -1.5);
+    const k = lin(t, B('MAS TODO PODER COBRA.'), B('E ELE COMEU O LANCHE')); cp = L3([.05, 1.6, 1.05], [.05, 1.58, .8], k); lk = [.3, 1.45, -1.5]; fov = 44; ap = .12; foco = new THREE.Vector3(.1, 1.4, -1.5);
   } else if (t < B('SÓ QUE ALGUÉM')) {                        // 14. a cantina: o lanche de três pessoas; "que foi? eu tô em fase de crescimento."
     ambiente('cantina'); cena = SC; em(kaua, SC);
     const kc = lin(t, B('E ELE COMEU O LANCHE'), FALA('kaua2')[0]); LANCHES.forEach((l, i) => { const ki = THREE.MathUtils.clamp(kc * 3 - i, 0, 1); l.userData.pao.scale.set(1.3 * (1 - ki) + .001, .55 * (1 - ki) + .001, .9 * (1 - ki) + .001); });
@@ -671,9 +749,9 @@ window.renderFrame = async (t) => {
   } else if (t < B('UM MILHÃO DE VISUALIZAÇÕES')) {           // 15. alguém filmou (por cima do ombro do aluno com celular)
     ambiente('escola'); cena = SE; em(filmador, SE); em(kaua, SE); cresceArvore(1, t); tabela.rotation.z = .56;
     kaua.poe(.05, -.23, -1.9, Math.PI); vK({ ...KAUA_M, agacha: true, bracos: [[10, 0], [22, 18]], maos: [false, true], inclina: 6, corpo: 4 });
-    filmador.poe(-1.0, 0, -.2, Math.PI * .92); poses.filmador = { ...FIL, expr: 'susto', bracos: [[8, 0], [128, -140]], celular: true, maos: [false, true] };
-    cp = [-.55, 1.8, 1.0]; lk = [-.3, 1.45, -3]; fov = 42; ap = .05; foco = new THREE.Vector3(-.2, 1.4, -2.5);
-    ROT.push(['rec', '● REC', [-1.0, 2.3, -.2], lin(t, B('FILMOU.'), B('FILMOU.') + .1) * (Math.sin(t * 8) > 0 ? 1 : .4)]);
+    filmador.poe(-1.0, 0, -.2, Math.PI * .92); poses.filmador = { ...FIL, expr: 'susto', bracos: [[8, 0], [34, -150]], celular: true, maos: [false, true] };
+    cp = [-1.5, 1.55, -2.45]; lk = [-1.0, 1.25, -.2]; fov = 40; ap = .05; foco = new THREE.Vector3(-.2, 1.4, -2.5);
+    ROT.push(['rec', '● REC', [-.75, 2.1, -.2], lin(t, B('FILMOU.'), B('FILMOU.') + .1) * (Math.sin(t * 8) > 0 ? 1 : .4)]);
   } else if (t < B('E DO OUTRO LADO DA RUA,')) {              // 16. o vídeo em tela cheia: um milhão de visualizações em uma hora
     ambiente('escola'); cena = SE; em(kaua, SE); cresceArvore(1, t); tabela.rotation.z = .56; videoUI.style.opacity = 1;
     const kn = lin(t, B('UM MILHÃO DE VISUALIZAÇÕES'), B('EM UMA HORA.') + .5); videoViews.textContent = (kn < 1 ? (Math.round(50 + 950 * ease(kn)) + ' mil') : '1,0 mi') + ' visualizações';
