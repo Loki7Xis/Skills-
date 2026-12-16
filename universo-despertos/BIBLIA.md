@@ -143,7 +143,13 @@ Alguns caçadores **também são Despertos**, recrutados ou chantageados.
 3. **A vida dura enquanto ele mantém a energia.** Se ele desmaia, tudo o que criou volta a ser objeto.
 4. **Reflexo do dano.** Quem machuca o que ele criou sente o golpe no próprio corpo. Já plantado no valentão (EP1). Usar pouco, como trunfo.
 5. **Cura (remendo vivo).** Transforma um objeto em tecido pra fechar um ferimento. Custo alto; guardado pra um momento de desespero.
-6. **Contras naturais:**
+6. **Sobrecarga de vida (desbloqueia mais tarde no arco).** Encostando a mão na pele de alguém, ele empurra "vida demais" pra dentro da pessoa: o metabolismo e a mente disparam, ela passa a ver tudo em câmera lenta e o corpo não acompanha a cabeça. Um soco parece levar uma eternidade pra chegar, e a dor também.
+   - **Limites:** precisa de contato direto com a pele. Dura poucos segundos. Uma vez por luta.
+   - **Custo, o mais alto do poder:** o coração do próprio Kauã dispara junto, ele fica tonto e enjoado, e depois "perde" alguns segundos (apaga e acorda sem lembrar).
+   - **Ciência:** por que o tempo parece passar devagar num acidente? Com a adrenalina, o cérebro grava muito mais detalhes por segundo, e quando a gente lembra parece que durou mais. A sobrecarga faz isso na hora, no corpo do outro.
+   - **Diferença pro Seu Ademir:** o Ademir sente o próprio tempo devagar o tempo todo (poder dele). O Kauã impõe isso a outra pessoa por um instante, como efeito colateral de vida demais. Quando os dois se encontrarem, o Ademir é imune: ele já vive em câmera lenta.
+   - **Fora da série:** sentir a vida (é o nicho da Tainá), reanimar corpos e o "voltar a zero" (Requiem). A criação de várias vidas a partir de um objeto só pode virar a evolução do final do arco.
+7. **Contras naturais:**
    - **Breu:** sem luz, a planta não cresce.
    - **Tainá:** sente o campo elétrico dos bichos que ele cria.
    - **Seu Ademir:** vê o tempo devagar e chega antes.
