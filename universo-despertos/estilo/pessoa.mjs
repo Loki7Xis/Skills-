@@ -82,7 +82,7 @@ const BOCA = {
 };
 
 // figurante: perfil/costas com cabelo genérico por tipo
-let TIPO = 'curto', CALCA = false, SEM_SHORT = false;
+let TIPO = 'curto', CALCA = false, SEM_SHORT = false, MAO_COR = null;
 const PE = (an, d) => pePerfil(an, d, COR.pele, COR.peleLn);
 const P_CAB = {
   get COR() { return COR; }, EXPR, HEAD,
@@ -175,7 +175,7 @@ function cabeca(o) {
 // mão em luva: palma, polegar, dedos separados, unhas claras nas pontas
 function mao(p, ang, sd, aberta) {
   let s = `<g transform="translate(${n(p[0])} ${n(p[1])}) rotate(${n(ang)}) scale(${sd} 1)">`;
-  const fill = `fill="${COR.pele}" stroke="${COR.peleLn}" stroke-width="3.5" stroke-linejoin="round"`;
+  const fill = `fill="${MAO_COR || COR.pele}" stroke="${COR.peleLn}" stroke-width="3.5" stroke-linejoin="round"`;
   if (aberta) {
     s += `<path d="M-20,30 C-38,38 -44,58 -38,70 C-32,78 -22,72 -20,62 Z" ${fill}/>`;
     for (const [x, l] of [[-14, 62], [-3, 72], [8, 70], [18, 58]]) s += `<path d="${tubo([x, 40], [x + (x - 2) * .15, 40 + l], 6.5, 6)}" ${fill}/><ellipse cx="${n(x + (x - 2) * .15)}" cy="${40 + l - 1}" rx="3.6" ry="4.5" fill="${COR.unha}"/>`;
@@ -277,7 +277,7 @@ function tronco(o, V) {
 export function svg(o = {}) {
   COR = { ...BASE, ...(o.paleta || {}) };
   o = { expr: 'neutro', bracos: [[6, 0], [6, 0]], pernas: [[2, 0], [2, 0]], corpo: 0, maos: [false, false], ...o };
-  TIPO = o.cabelo || 'curto'; CALCA = !!o.calca; TUFOS = !!o.tufos; SEM_SHORT = !!o.semShort;
+  TIPO = o.cabelo || 'curto'; CALCA = !!o.calca; TUFOS = !!o.tufos; SEM_SHORT = !!o.semShort; MAO_COR = o.maoCor || null;
   const V = vista(o), bE = braco(o, -1, o.bracos[0], V), bD = braco(o, 1, o.bracos[1], V), pE = perna(-1, o.pernas[0], V), pD = perna(1, o.pernas[1], V);
   const tr = `<g transform="${V.troncoT}">${bermuda()}${tronco(o, V)}</g>`, cab = cabeca(o);
   let pernas = pE + pD, corpo;
