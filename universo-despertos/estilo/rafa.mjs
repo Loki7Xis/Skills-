@@ -189,7 +189,7 @@ function braco(o, sd, pose, V) {
 
 function perna(sd, pose, o, V) {
   const [a1, a2] = pose, hp = [V.quadrilX(sd), QUADRIL.y]; sd = V.sg(sd);
-  const d1 = dir(a1, sd), kn = V.sentado && V.t !== 'lado' ? [hp[0] + sd * 16, hp[1] + 42] : mv(hp, d1, PERNA.a * (1 - .5 * Math.min(1, pose[2] || 0))), d2 = dir(a1 - a2, sd), an = mv(kn, d2, PERNA.b);
+  const d1 = dir(a1, sd), kn = V.chao && V.t !== 'lado' ? [hp[0] + sd * 30, hp[1] + 16] : V.agacha && V.t !== 'lado' ? [hp[0] + sd * 34, hp[1] + 26] : V.sentado && V.t !== 'lado' ? [hp[0] + sd * 16, hp[1] + 42] : mv(hp, d1, PERNA.a * (1 - .5 * Math.min(1, pose[2] || 0))), d2 = dir(a1 - a2, sd), an = V.chao && V.t !== 'lado' ? [kn[0] + sd * 10, kn[1] + 26] : mv(kn, d2, PERNA.b);
   const tp = `${tubo(hp, kn, PERNA.r, PERNA.r)} ${tubo(kn, an, PERNA.r, PERNA.r * .92)}`;
   const ent = o.roupa === 'entregador';
   let s = ent ? `<path d="${tp}" fill="${COR.jeansLn}" stroke="${COR.jeansLn}" stroke-width="10"/><path d="${tp}" fill="${COR.jeans}"/>` : `<path d="${tp}" fill="${COR.peleLn}" stroke="${COR.peleLn}" stroke-width="7"/><path d="${tp}" fill="${COR.pele}"/>`;

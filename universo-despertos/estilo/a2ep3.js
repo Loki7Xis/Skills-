@@ -121,11 +121,11 @@ const algemas = [];
 function cadeira(x, z) {
   const g = new THREE.Group(); g.position.set(x, 0, z); S.add(g);
   const m = (geo, mat, px, py, pz) => { const o = new THREE.Mesh(geo, mat); o.position.set(px, py, pz); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
-  m(rbox(.52, .07, .5, .03), grafite, 0, .5, 0); m(rbox(.5, .62, .06, .03), grafite, 0, .86, .25);
-  for (const [a, b] of [[-.22, -.2], [.22, -.2], [-.22, .2], [.22, .2]]) m(new THREE.CylinderGeometry(.022, .022, .5, 10), inox, a, .25, b);
+  m(rbox(.52, .07, .5, .03), grafite, 0, .36, 0); m(rbox(.5, .62, .06, .03), grafite, 0, .72, .25);
+  for (const [a, b] of [[-.22, -.2], [.22, -.2], [-.22, .2], [.22, .2]]) m(new THREE.CylinderGeometry(.022, .022, .36, 10), inox, a, .18, b);
   const al = [];
-  for (const sd of [-1, 1]) { m(rbox(.07, .05, .44, .02), inox, sd * .29, .74, -.02); m(new THREE.CylinderGeometry(.018, .018, .24, 8), inox, sd * .29, .62, .14);
-    const c = new THREE.Group(); c.position.set(sd * .29, .785, -.1); g.add(c);                     // algema: aro aberto que gira
+  for (const sd of [-1, 1]) { m(rbox(.07, .05, .44, .02), inox, sd * .29, .6, -.02); m(new THREE.CylinderGeometry(.018, .018, .24, 8), inox, sd * .29, .48, .14);
+    const c = new THREE.Group(); c.position.set(sd * .29, .645, -.1); g.add(c);                     // algema: aro aberto que gira
     const aro = new THREE.Mesh(new THREE.TorusGeometry(.06, .012, 8, 24, Math.PI * 1.6), inox); aro.rotation.y = Math.PI / 2; c.add(aro); al.push(c); }
   algemas.push(al); return g;
 }
@@ -520,7 +520,7 @@ const TU_O = { cabelo: 'curto', calca: true, paleta: { pele: '#c98f6a', peleSh: 
 const CHAMA = FESTA[6];          // quem chama o nome (lá no fundo)
 // escola: o Kauã (de costas, moletom verde-folha) agachado com a mão no asfalto + alunos de uniforme
 const kaua = criaBoneco(PESSOA, 1400); SE.add(kaua.grupo, kaua.ao);
-const KAUA = { cabelo: 'crespo', calca: true, paleta: { pele: '#8d5a3b', peleSh: '#734429', peleLn: '#4a2a18', cab: '#1e1410', cabLn: '#050302', cabHi: '#3a2a20', cam: '#4f9a3c', camSh: '#3f7f30', camLn: '#1f4a18', ber: '#3a5a8a', berSh: '#2c4670', berLn: '#142238', sapato: '#f2f2ee' } };
+const KAUA = { cabelo: 'curto', tufos: true, traje: 'moletom', mochila: '#2f4a7a', calca: true, paleta: { pele: '#8d5a3b', peleSh: '#734429', peleLn: '#4a2a18', peleLt: '#a86c48', cab: '#1e1410', cabLn: '#050302', cabHi: '#4a3628', cam: '#5aa63f', camSh: '#468a30', camLn: '#1f4a18', cordao: '#f2f2ee', ber: '#3a3e48', berSh: '#2a2d35', berLn: '#14161a', sapato: '#f07a2a' } };
 const ALUNOS = [[-1.6, -1.6], [1.5, -1.4], [-2.2, -3.8], [2.3, -3.4], [-.9, -5.4], [1.1, -5.6]].map(([x, z], i) => { const p = PELES[(i + 2) % 7], b = criaBoneco(PESSOA, 900); SE.add(b.grupo, b.ao);
   return { b, x, z, o: { cabelo: ['liso', 'curto', 'crespo', 'coque', 'curto', 'liso'][i], calca: true, cilios: i % 3 === 0, paleta: { pele: p[0], peleSh: p[1], peleLn: p[2], cab: '#1e1410', cabLn: '#050302', cam: '#f4f4f1', camSh: '#d6d8da', camLn: '#7a7e84', ber: '#24324f', berSh: '#1a253c', berLn: '#0c1220', sapato: '#2a2a2e' } } }; });
 // ---------------- luz geral e acabamento ilustrado (textura pintada + contorno) nos objetos sem textura
@@ -565,8 +565,8 @@ function anelLivia(t) { aneis[0].rotation.set(.25 * Math.sin(t * .5), .3 * Math.
 function liviaFlutua(t, rumo = 0) { em(livia, S); livia.poe(0, ANEL_Y - .78 + .06 * Math.sin(t * 1.1), ANEL_Z, rumo); return { ...LIV, expr: 'dormindo', bracos: [[34, -10], [34, -10]], pernas: [[6, 14], [-4, 22]], inclina: 3 * Math.sin(t * .7), corpo: 2 * Math.sin(t * .5) }; }
 function escola(t, kv, camRef) {                                      // o vídeo viral: a árvore brota do asfalto
   cresceArvore(kv, t); const susto = kv > .12;
-  kaua.poe(ARV[0] + .05, -.5 + .0 * kv, ARV[1] + 1.05, Math.PI); kaua.respira = true;
-  const pK = { ...KAUA, sentado: true, pernas: [[4, 0], [4, 0]], bracos: [[8, 0], [40, 40]], maos: [false, true], inclina: 6, vista: 'costas' };
+  kaua.poe(ARV[0] + .05, -.23, ARV[1] + 1.3, Math.PI); kaua.respira = true;
+  const pK = { ...KAUA, agacha: true, pernas: [[4, 0], [4, 0]], bracos: [[10, 0], [22, 18]], maos: [false, true], inclina: 6, corpo: 4, vista: 'costas' };
   ALUNOS.forEach((a, i) => { const recua = susto ? .5 * eOut(lin(kv, .12, .5)) : 0, dx = a.x - ARV[0], dz = a.z - ARV[1], dl = Math.hypot(dx, dz);
     a.b.poe(a.x + dx / dl * recua, 0, a.z + dz / dl * recua, Math.atan2(-dx, -dz));
     a.pose = { ...a.o, expr: susto ? (i % 2 ? 'susto' : 'medo') : 'neutro', bracos: susto ? (i === 1 ? [[8, 0], [128, -140]] : [[40 + 10 * i, -100], [40 + 10 * i, -100]]) : [[8, 0], [8, 0]], celular: i === 1, maos: susto ? [true, true] : [false, false] }; });
@@ -577,12 +577,12 @@ window.renderFrame = async (t) => {
   const ROT = [], poses = {}, depois = [], posCam = [], luzX = new Map(); ANEL = 1; ESC_LAB = 0;
   iPul = 0; iVeia = 0; PUL.forEach(p => { p.p.visible = p.a.visible = false; }); VEIAS.forEach(s => s.visible = false); ONDAS.forEach(o => o.m.visible = false);
   titulo.style.opacity = 0; videoUI.style.opacity = 0; tablet.visible = false; seringa.visible = false; luzTablet.intensity = 0;
-  for (const b of BONECOS) b.some(); for (const d of DORM) d.pulsa = null;
+  for (const b of BONECOS) { b.some(); b.frente = 0; } for (const d of DORM) d.pulsa = null;
   bloqueador(false, t); telaMonitor('ecg', t); anelLivia(t); luzLivia.intensity = 2 + .4 * Math.sin(t * 2.2);
   cons.userData.bt.position.y = .985; algemas[0].forEach(c => c.rotation.x = 0); algemas[1].forEach(c => c.rotation.x = -1.3);
   liquid.userData.vit.rotation.y = 0; notas.forEach(s => s.visible = false);
   const vT = p => poses.taina = p;
-  const sentaT = (ex = {}) => { em(taina, S); taina.poe(CAD_T[0], -.12, CAD_T[1], Math.PI); vT(sentado({ ...TAI, ...ex }, ex.lado || {})); };
+  const sentaT = (ex = {}) => { em(taina, S); taina.poe(CAD_T[0], -.115, CAD_T[1], Math.PI); taina.frente = .2; vT(sentado({ ...TAI, ...ex }, ex.lado || {})); };
 
   if (t < B('A ÚLTIMA COISA')) {                             // 1. GANCHO: a Tainá acorda presa numa cadeira; a cadeira do lado (do Rafa) está vazia
     ambiente('lab'); dormentes(t, 0);
@@ -755,7 +755,7 @@ window.renderFrame = async (t) => {
     }
   } else if (t < B('NA TELA DA DOUTORA,')) {                 // 15. ECO: ela no chão, encostada na cápsula; o mundo cinza, sem pulso nenhum
     ESC_LAB = .4; ambiente('lab'); dormentes(t, 0); poses.rafa = rafaNaCapsula(t); sentido = 1; escuro = .25; cinza = lin(t, B('A TAINÁ NÃO SENTIA'), B('NINGUÉM.') + .3) * .6;
-    em(taina, S); vT(sentado({ ...TAI, expr: 'dormindo', sangue: 1, bracos: [[8, -40], [8, -40]], inclina: 14, olhar: -.3 })); taina.poe(-1.05, -.46, -5.4, Math.PI / 2 - .2);
+    em(taina, S); vT({ ...TAI, sentado: true, chao: true, expr: 'dormindo', sangue: 1, bracos: [[8, -40], [8, -40]], inclina: 14, olhar: -.3 }); taina.poe(-1.02, -.47, -5.4, Math.PI / 2 - .2);
     em(breu, S); poses.breu = { ...BREU, expr: 'medo', bracos: [[8, 0], [8, 0]] }; breu.poe(-.15, 0, -6.7, -1.9);
     em(cecilia, S); poses.cecilia = { ...CEC, expr: 'neutro', bracos: [[8, 0], [8, 0]] }; cecilia.poe(.5, 0, -6.2, -1.7);
     for (const b of [taina, rafa, breu, cecilia, ...DORM.map(d => d.b)]) luzX.set(b, CINZA_B);
@@ -793,6 +793,7 @@ window.renderFrame = async (t) => {
   if (camVideo) { const kv = vid; camE.position.set(.6, 1.5 + .4 * kv, 4.6 + .8 * kv); camE.lookAt(0, 1.2 + 1.1 * kv, ARV[1]); camEpos = [camE.position.x, camE.position.y, camE.position.z]; poses.kaua = escola(t, kv); }
   const LISTA = [[rafa, 'rafa'], [taina, 'taina'], [breu, 'breu'], [cecilia, 'cecilia'], [livia, 'livia'], [TU, 'tu'], [kaua, 'kaua']];
   for (const [b, k] of LISTA) if (b.grupo.visible && poses[k]) poses[k] = resolve(b, poses[k], b.grupo.parent === SE && camEpos ? camEpos : cp);
+  for (const b of BONECOS) if (b.grupo.visible && b.frente && b.rumo !== null) { const P = b.grupo.position, d = new THREE.Vector3(cp[0] - P.x, 0, cp[2] - P.z).normalize(), k = Math.max(0, d.x * Math.sin(b.rumo) + d.z * Math.cos(b.rumo)); P.addScaledVector(d, b.frente * k); b.ao.position.x = P.x; b.ao.position.z = P.z + .03; }
   for (const d of DORM) if (d.b.grupo.visible) d.pose = resolve(d.b, d.pose);
   FESTA.forEach((f, i) => { if (f.b.grupo.visible && poses['f' + i]) poses['f' + i] = resolve(f.b, poses['f' + i]); });
   for (const a of ALUNOS) if (a.b.grupo.visible && a.pose) a.pose = resolve(a.b, a.pose, camEpos || cp);

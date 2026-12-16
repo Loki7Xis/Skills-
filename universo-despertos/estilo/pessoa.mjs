@@ -15,7 +15,10 @@ const BASE = {
   olho: '#231612', boca: '#4b1a24', lingua: '#e07a8d', sob: '#1d1411',
   curativo: '#F0D2AE', curLn: '#B98F66',
 };
-let COR = BASE;
+let COR = BASE, TUFOS = false;
+const tufos = (cx, cy, costas) => { let f = ''; const A = costas ? [200, 228, 256, 284, 312, 340] : [196, 220, 246, 272, 298, 324, 346];
+  for (const [i, g] of A.entries()) { const a = g * Math.PI / 180, b = a + .2, c = a - .2, R0 = 112, R1 = 146 + (i % 2) * 18; f += `M${(cx + Math.cos(c) * R0).toFixed(1)},${(cy - 40 + Math.sin(c) * R0).toFixed(1)} L${(cx + Math.cos(a + (i % 2 ? .12 : -.1)) * R1).toFixed(1)},${(cy - 40 + Math.sin(a) * R1).toFixed(1)} L${(cx + Math.cos(b) * R0).toFixed(1)},${(cy - 40 + Math.sin(b) * R0).toFixed(1)}Z `; }
+  return `<path d="${f}" fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="5" stroke-linejoin="round"/>`; };
 
 const R = d => d * Math.PI / 180;
 const n = v => +v.toFixed(1);
@@ -90,7 +93,8 @@ const P_CAB = {
     const f = `<path d="M-108,${cy + 30} C-120,${cy - 60} -96,${cy - 150} -40,${cy - 164} Q0,${cy - 176} 40,${cy - 164} C96,${cy - 150} 120,${cy - 60} 108,${cy + 30} Q60,${cy + 60} 0,${cy + 56} Q-60,${cy + 60} -108,${cy + 30}Z"/>${b}`;
     return `<g fill="${COR.cabLn}" stroke="${COR.cabLn}" stroke-width="9" stroke-linejoin="round">${f}</g><g fill="${COR.cab}">${f}</g>`; })() : TIPO === 'careca' ? '' : TIPO === 'bone' ? `<path d="M-108,${cy - 20} C-110,${cy - 140} 110,${cy - 140} 108,${cy - 20}Z" fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="6"/><rect x="-30" y="${cy - 34}" width="60" height="14" rx="5" fill="${COR.cabLn}"/>`
     : `<path d="M-110,${cy + 30} C-120,${cy - 80} -70,${cy - 138} 0,${cy - 138} C70,${cy - 138} 120,${cy - 80} 110,${cy + 30} Q60,${cy + 56} 0,${cy + 58} Q-60,${cy + 56} -110,${cy + 30}Z" fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="6"/>`),
-};
+};{ const c0 = P_CAB.cabeloCostas; P_CAB.cabeloCostas = cy => (TUFOS ? tufos(0, cy, true) : '') + c0(cy); }
+
 
 function cabeca(o) {
   if (o.vista === 'costas') return cabecaCostas(o, P_CAB);
@@ -134,6 +138,7 @@ function cabeca(o) {
     s += `<path d="M${cx - 104},${cy - 30} C${cx - 104},${cy - 120} ${cx - 50},${cy - 140} ${cx},${cy - 140} C${cx + 50},${cy - 140} ${cx + 104},${cy - 120} ${cx + 104},${cy - 30}Z" fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="6"/><path d="M${cx - 104},${cy - 34} Q${cx},${cy - 50} ${cx + 150},${cy - 30} Q${cx + 40},${cy - 10} ${cx - 104},${cy - 24}Z" fill="${COR.cab}" stroke="${COR.cabLn}" stroke-width="6"/>`;
   } else { s += `<path d="M${cx - 60},${cy - 80} Q${cx - 20},${cy - 102} ${cx + 30},${cy - 96}" fill="none" stroke="${COR.peleLt}" stroke-width="10" stroke-linecap="round" opacity=".6"/>`; }
   }
+  if (TUFOS) s = s.replace('<clipPath id="cr">', tufos(cx, cy, false) + '<clipPath id="cr">');
   if (lado) s += `<ellipse cx="${cx - vd * 42}" cy="${cy + 14}" rx="15" ry="21" fill="${COR.pele}" stroke="${COR.peleLn}" stroke-width="4"/><path d="M${cx - vd * 46},${cy + 4} q${vd * 10},7 ${vd * 3},20" fill="none" stroke="${COR.peleLn}" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>`;
   if (lado && o.brinco) s += `<circle cx="${cx - vd * 42}" cy="${cy + 40}" r="8" fill="${o.brinco}" stroke="#5a5040" stroke-width="2.5"/>`;
   // rosto
@@ -202,7 +207,7 @@ function braco(o, sd, pose, V) {
 
 function perna(sd, pose, V) {
   const [a1, a2] = pose, hp = [V.quadrilX(sd), QUADRIL.y]; sd = V.sg(sd);
-  const d1 = dir(a1, sd), kn = V.sentado && V.t !== 'lado' ? [hp[0] + sd * 16, hp[1] + 42] : mv(hp, d1, PERNA.a * (1 - .5 * Math.min(1, pose[2] || 0))), d2 = dir(a1 - a2, sd), an = mv(kn, d2, PERNA.b);
+  const d1 = dir(a1, sd), kn = V.chao && V.t !== 'lado' ? [hp[0] + sd * 30, hp[1] + 16] : V.agacha && V.t !== 'lado' ? [hp[0] + sd * 34, hp[1] + 26] : V.sentado && V.t !== 'lado' ? [hp[0] + sd * 16, hp[1] + 42] : mv(hp, d1, PERNA.a * (1 - .5 * Math.min(1, pose[2] || 0))), d2 = dir(a1 - a2, sd), an = V.chao && V.t !== 'lado' ? [kn[0] + sd * 10, kn[1] + 26] : mv(kn, d2, PERNA.b);
   const tp = `${tubo(hp, kn, PERNA.r, PERNA.r)} ${tubo(kn, an, PERNA.r, PERNA.r * .92)}`;
   if (CALCA) { let s = `<path d="${tp}" fill="${COR.berLn}" stroke="${COR.berLn}" stroke-width="9"/><path d="${tp}" fill="${COR.ber}"/><path d="${sombraTubo(hp, kn, PERNA.r, PERNA.r)} ${sombraTubo(kn, an, PERNA.r, PERNA.r)}" fill="${COR.berSh}" opacity=".7"/>`;
     if (V.t === 'lado') return s + pePerfil(an, V.d, COR.sapato || '#1c1d24', '#0c0c10');
@@ -249,7 +254,20 @@ function tronco(o, V) {
     const colete = V.t === 'costas' ? 'M-92,-720 L92,-720 L94,-440 L-94,-440Z' : V.frontal ? 'M-90,-724 L-30,-720 L-10,-600 L-10,-440 L-94,-440Z M90,-724 L30,-720 L10,-600 L10,-440 L94,-440Z' : 'M-92,-720 L92,-720 L94,-440 L-94,-440Z';
     s += `<path d="${colete}" fill="${COR.colete || '#6e4a2e'}" stroke="#3a2416" stroke-width="4" stroke-linejoin="round"/>`;
     if (V.frontal) s += `<rect x="30" y="-660" width="44" height="18" rx="3" fill="#f4efe2" stroke="#8a7a5a" stroke-width="2"/><path d="M36,-651 l30,0" stroke="#3a2416" stroke-width="3"/>${[-560, -500].map(y => `<circle cx="-18" cy="${y}" r="5" fill="#d9b25a"/>`).join('')}`;
+  } else if (o.traje === 'moletom') {                    // moletom com capuz: gola do capuz, cordão, bolso canguru, barra canelada
+    s += `<path d="M-94,-462 Q0,-452 94,-462 L94,-440 Q0,-430 -94,-440Z" fill="${COR.camSh}" stroke="${COR.camLn}" stroke-width="3.5"/>`;
+    if (V.t === 'costas') s += `<path d="M-62,-760 C-80,-720 -76,-650 -40,-628 Q0,-612 40,-628 C76,-650 80,-720 62,-760 Q0,-742 -62,-760Z" fill="${COR.camSh}" stroke="${COR.camLn}" stroke-width="4" stroke-linejoin="round"/><path d="M-30,-728 Q0,-660 30,-728" fill="none" stroke="${COR.camLn}" stroke-width="3" opacity=".6"/>`;
+    else if (V.frontal) { s += `<path d="M-58,-762 Q-70,-736 -44,-722 Q0,-706 44,-722 Q70,-736 58,-762 Q0,-744 -58,-762Z" fill="${COR.camSh}" stroke="${COR.camLn}" stroke-width="4" stroke-linejoin="round"/>`;
+      s += `<path d="M-14,-722 L-18,-640 M14,-722 L18,-640" stroke="${COR.cordao || '#f2f2ee'}" stroke-width="5" stroke-linecap="round"/><circle cx="-18" cy="-636" r="5" fill="${COR.cordao || '#f2f2ee'}"/><circle cx="18" cy="-636" r="5" fill="${COR.cordao || '#f2f2ee'}"/>`;
+      s += `<path d="M-60,-470 L-48,-560 L48,-560 L60,-470Z" fill="${COR.camSh}" stroke="${COR.camLn}" stroke-width="3.5" stroke-linejoin="round" opacity=".9"/>`; }
+    else { const d = V.d || 1; s += `<path d="M${-d * 40},-766 C${-d * 96},-750 ${-d * 104},-680 ${-d * 70},-650 L${-d * 30},-690Z" fill="${COR.camSh}" stroke="${COR.camLn}" stroke-width="4" stroke-linejoin="round"/>`; }
   } else if (V.frontal) s += `<path d="M-36,-750 Q0,-726 36,-750" fill="none" stroke="${COR.costura}" stroke-width="9" stroke-linecap="round"/>`;
+  if (o.mochila) { const M = o.mochila;
+    if (V.t === 'costas') { s += `<path d="M-74,-700 Q-78,-740 -40,-748 L40,-748 Q78,-740 74,-700 L78,-480 Q78,-452 50,-452 L-50,-452 Q-78,-452 -78,-480Z" fill="${M}" stroke="#1a1a1e" stroke-width="5" stroke-linejoin="round"/>`;
+      s += `<path d="M-56,-590 L56,-590 L52,-480 Q52,-470 40,-470 L-40,-470 Q-52,-470 -52,-480Z" fill="${M}" stroke="#1a1a1e" stroke-width="4" opacity=".95"/><path d="M-56,-590 L56,-590" stroke="#2a2a2e" stroke-width="5"/><path d="M-60,-720 L60,-720" stroke="#1a1a1e" stroke-width="3" opacity=".5"/>`;
+      s += `<path d="M40,-590 l0,26" stroke="#c9c9c9" stroke-width="3"/><circle cx="40" cy="-558" r="9" fill="#f3b734" stroke="#6a4a08" stroke-width="2.5"/><path d="M-30,-590 l0,34" stroke="#c9c9c9" stroke-width="3"/><path d="M-30,-556 l-9,12 l9,10 l9,-10Z" fill="#e0457a" stroke="#6a1a30" stroke-width="2.5"/>`; }
+    else if (V.frontal) s += `<path d="M-56,-752 Q-66,-660 -64,-560 M56,-752 Q66,-660 64,-560" stroke="#1a1a1e" stroke-width="17" fill="none" stroke-linecap="round"/><path d="M-56,-752 Q-66,-660 -64,-560 M56,-752 Q66,-660 64,-560" stroke="${M}" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+    else { const d = V.d || 1; s += `<path d="M${-d * 90},-730 Q${-d * 150},-720 ${-d * 150},-600 L${-d * 146},-480 Q${-d * 140},-460 ${-d * 96},-464Z" fill="${M}" stroke="#1a1a1e" stroke-width="5" stroke-linejoin="round"/><path d="M${-d * 40},-752 Q${-d * 10},-650 ${-d * 30},-560" stroke="#1a1a1e" stroke-width="14" fill="none"/>`; } }
   if (o.arroba) s += `<text x="0" y="-610" font-family="RC" font-weight="800" font-size="34" fill="${COR.texto}" fill-opacity=".85" text-anchor="middle" letter-spacing=".5">${o.arroba}</text>`;
   return s;
 }
@@ -258,7 +276,7 @@ function tronco(o, V) {
 export function svg(o = {}) {
   COR = { ...BASE, ...(o.paleta || {}) };
   o = { expr: 'neutro', bracos: [[6, 0], [6, 0]], pernas: [[2, 0], [2, 0]], corpo: 0, maos: [false, false], ...o };
-  TIPO = o.cabelo || 'curto'; CALCA = !!o.calca;
+  TIPO = o.cabelo || 'curto'; CALCA = !!o.calca; TUFOS = !!o.tufos;
   const V = vista(o), bE = braco(o, -1, o.bracos[0], V), bD = braco(o, 1, o.bracos[1], V), pE = perna(-1, o.pernas[0], V), pD = perna(1, o.pernas[1], V);
   const tr = `<g transform="${V.troncoT}">${bermuda()}${tronco(o, V)}</g>`, cab = cabeca(o);
   let pernas = pE + pD, corpo;
