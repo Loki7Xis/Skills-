@@ -520,7 +520,7 @@ const TU_O = { cabelo: 'curto', calca: true, paleta: { pele: '#c98f6a', peleSh: 
 const CHAMA = FESTA[6];          // quem chama o nome (lá no fundo)
 // escola: o Kauã (de costas, moletom verde-folha) agachado com a mão no asfalto + alunos de uniforme
 const kaua = criaBoneco(PESSOA, 1400); SE.add(kaua.grupo, kaua.ao);
-const KAUA = { cabelo: 'curto', tufos: true, traje: 'moletom', mochila: '#2f4a7a', calca: true, paleta: { pele: '#8d5a3b', peleSh: '#734429', peleLn: '#4a2a18', peleLt: '#a86c48', cab: '#1e1410', cabLn: '#050302', cabHi: '#4a3628', cam: '#5aa63f', camSh: '#468a30', camLn: '#1f4a18', cordao: '#f2f2ee', ber: '#3a3e48', berSh: '#2a2d35', berLn: '#14161a', sapato: '#f07a2a' } };
+const KAUA = { cabelo: 'curto', tufos: true, semShort: true, traje: 'moletom', mochila: '#2f4a7a', calca: true, paleta: { pele: '#8d5a3b', peleSh: '#734429', peleLn: '#4a2a18', peleLt: '#a86c48', cab: '#1e1410', cabLn: '#050302', cabHi: '#4a3628', cam: '#5aa63f', camSh: '#468a30', camLn: '#1f4a18', cordao: '#f2f2ee', ber: '#3a3e48', berSh: '#2a2d35', berLn: '#14161a', sapato: '#f07a2a' } };
 const ALUNOS = [[-1.6, -1.6], [1.5, -1.4], [-2.2, -3.8], [2.3, -3.4], [-.9, -5.4], [1.1, -5.6]].map(([x, z], i) => { const p = PELES[(i + 2) % 7], b = criaBoneco(PESSOA, 900); SE.add(b.grupo, b.ao);
   return { b, x, z, o: { cabelo: ['liso', 'curto', 'crespo', 'coque', 'curto', 'liso'][i], calca: true, cilios: i % 3 === 0, paleta: { pele: p[0], peleSh: p[1], peleLn: p[2], cab: '#1e1410', cabLn: '#050302', cam: '#f4f4f1', camSh: '#d6d8da', camLn: '#7a7e84', ber: '#24324f', berSh: '#1a253c', berLn: '#0c1220', sapato: '#2a2a2e' } } }; });
 // ---------------- luz geral e acabamento ilustrado (textura pintada + contorno) nos objetos sem textura

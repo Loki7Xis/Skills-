@@ -82,7 +82,7 @@ const BOCA = {
 };
 
 // figurante: perfil/costas com cabelo genérico por tipo
-let TIPO = 'curto', CALCA = false;
+let TIPO = 'curto', CALCA = false, SEM_SHORT = false;
 const PE = (an, d) => pePerfil(an, d, COR.pele, COR.peleLn);
 const P_CAB = {
   get COR() { return COR; }, EXPR, HEAD,
@@ -223,6 +223,7 @@ function perna(sd, pose, V) {
 }
 
 function bermuda() {
+  if (CALCA && SEM_SHORT) return `<path d="M-84,-458 L84,-458 L68,-296 L-68,-296Z" fill="${COR.ber}"/><path d="M-84,-458 L-68,-296 M84,-458 L68,-296" stroke="${COR.berLn}" stroke-width="4"/><path d="M0,-440 L0,-330" stroke="${COR.berLn}" stroke-width="3" opacity=".45"/>`;
   if (CALCA) return `<path d="M-86,-458 L86,-458 L92,-300 L-92,-300Z" fill="${COR.ber}" stroke="${COR.berLn}" stroke-width="4"/><path d="M0,-446 L0,-330" stroke="${COR.berLn}" stroke-width="4"/><path d="M-86,-452 L86,-452" stroke="${COR.berLn}" stroke-width="10" opacity=".5"/>`;
   const p = 'M-82,-458 Q0,-466 82,-458 Q90,-390 92,-300 Q52,-284 8,-292 Q3,-322 0,-352 Q-3,-322 -8,-292 Q-52,-284 -92,-300 Q-90,-390 -82,-458Z';
   return `<path d="${p}" fill="${COR.ber}" stroke="${COR.berLn}" stroke-width="3.5"/><path d="M30,-460 Q60,-462 82,-458 Q90,-390 92,-300 Q66,-290 36,-290Z" fill="${COR.berSh}" opacity=".6"/><path d="${p}" fill="url(#trama)"/>
@@ -276,7 +277,7 @@ function tronco(o, V) {
 export function svg(o = {}) {
   COR = { ...BASE, ...(o.paleta || {}) };
   o = { expr: 'neutro', bracos: [[6, 0], [6, 0]], pernas: [[2, 0], [2, 0]], corpo: 0, maos: [false, false], ...o };
-  TIPO = o.cabelo || 'curto'; CALCA = !!o.calca; TUFOS = !!o.tufos;
+  TIPO = o.cabelo || 'curto'; CALCA = !!o.calca; TUFOS = !!o.tufos; SEM_SHORT = !!o.semShort;
   const V = vista(o), bE = braco(o, -1, o.bracos[0], V), bD = braco(o, 1, o.bracos[1], V), pE = perna(-1, o.pernas[0], V), pD = perna(1, o.pernas[1], V);
   const tr = `<g transform="${V.troncoT}">${bermuda()}${tronco(o, V)}</g>`, cab = cabeca(o);
   let pernas = pE + pD, corpo;
