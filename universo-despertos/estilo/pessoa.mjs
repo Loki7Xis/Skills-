@@ -99,6 +99,7 @@ function cabeca(o) {
   let s = `<g transform="rotate(${o.inclina || 0} ${cx} ${cy + 110}) translate(0 ${cy}) scale(1.17) translate(0 ${-cy})">`;
   // orelhas
   for (const sd of [-1, 1]) if (sd !== vd && !lado) s += `<path d="M${cx + sd * (r - 6)},${cy - 10} a${18},${22} 0 0 ${sd > 0 ? 1 : 0} 0,44" fill="${sd > 0 ? COR.peleSh : COR.pele}" stroke="${COR.peleLn}" stroke-width="4"/>`;
+  if (o.brinco) for (const sd of [-1, 1]) if (sd !== vd && !lado) s += `<circle cx="${cx + sd * (r - 2)}" cy="${cy + 40}" r="8" fill="${o.brinco}" stroke="#5a5040" stroke-width="2.5"/>`;
   // crânio: sombra lateral em meia-lua do lado direito
   s += `<clipPath id="cr"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>`;
   s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${COR.peleSh}"/>`;
@@ -134,6 +135,7 @@ function cabeca(o) {
   } else { s += `<path d="M${cx - 60},${cy - 80} Q${cx - 20},${cy - 102} ${cx + 30},${cy - 96}" fill="none" stroke="${COR.peleLt}" stroke-width="10" stroke-linecap="round" opacity=".6"/>`; }
   }
   if (lado) s += `<ellipse cx="${cx - vd * 42}" cy="${cy + 14}" rx="15" ry="21" fill="${COR.pele}" stroke="${COR.peleLn}" stroke-width="4"/><path d="M${cx - vd * 46},${cy + 4} q${vd * 10},7 ${vd * 3},20" fill="none" stroke="${COR.peleLn}" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>`;
+  if (lado && o.brinco) s += `<circle cx="${cx - vd * 42}" cy="${cy + 40}" r="8" fill="${o.brinco}" stroke="#5a5040" stroke-width="2.5"/>`;
   // rosto
   const fx = lado ? cx + vd * 100 : cx + olhar - (vd ? 0 : 4), ey = cy + 10;
   for (const sd of [-1, 1]) {
@@ -145,6 +147,7 @@ function cabeca(o) {
     else if (ol === 'grande') s += `<circle cx="${ex}" cy="${ey - 2}" r="21" fill="#fff" stroke="#6b5a52" stroke-width="4"/><circle cx="${ex + (lado ? vd * 8 : olhar * .3)}" cy="${ey}" r="7.5" fill="${COR.olho}"/>`;
     else if (ol === 'fechado') s += `<path d="M${ex - 11},${ey - 2} Q${ex},${ey + 9} ${ex + 11},${ey - 2}" fill="none" stroke="${COR.olho}" stroke-width="5" stroke-linecap="round"/>`;
     else s += `<path d="M${ex - 12},${ey - 6} L${ex + 10},${ey} L${ex - 12},${ey + 6}" transform="scale(${sd} 1) translate(${sd < 0 ? -2 * ex : 0} 0)" fill="none" stroke="${COR.olho}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (o.cilios && ol !== 'fechado') { const cxo = ex + (lado ? vd : sd) * 13; s += `<path d="M${cxo},${ey - 8} l${(lado ? vd : sd) * 9},-7 M${cxo - (lado ? vd : sd) * 4},${ey - 12} l${(lado ? vd : sd) * 6},-9" fill="none" stroke="${COR.olho}" stroke-width="4" stroke-linecap="round"/>`; }
     const b = Array.isArray(e.sob) ? e.sob : e.sob[sd < 0 ? 'L' : 'R'];
     const by = cy - 30, ix = fx + sd * 11, ox = fx + sd * 50;
     s += `<path d="M${ix},${by + b[0]} Q${(ix + ox) / 2},${by + (b[0] + b[1]) / 2 - 5} ${ox},${by + b[1]}" fill="none" stroke="${COR.sob}" stroke-width="13" stroke-linecap="round"/>`;
