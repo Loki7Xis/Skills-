@@ -34,7 +34,7 @@ rapida = subprocess.run(['ffmpeg', '-v', 'error', '-f', 's16le', '-ar', str(SR),
 nar2 = np.frombuffer(rapida, np.int16).astype(np.float32) / 32768
 pal = [[w, m(a) / VEL, m(b) / VEL] for w, a, b in pal]
 # 3) insere as falas depois das palavras-gatilho
-FALAS = [("cara.", "mae1", .25, .3), ("janela.", "kaua1", .2, .3), ("asfalto.", "_p1", 1.1, 0), (("ar.", 1), "_p2", .9, 0), ("pessoas.", "kaua2", .25, .4), ("filmou.", "_p3", .5, 0), ("porta…", "_p4", .6, 0)]
+FALAS = [("cara.", "mae1", .25, .3), ("sozinho.", "_p5", 1.5, 0), ("passarinho…", "_p6", 1.0, 0), ("janela.", "kaua1", .5, .3), ("parte.", "_p7", .6, 0), ("pé.", "_p8", .7, 0), ("menina.", "_p9", .5, 0), ("asfalto.", "_p1", 1.1, 0), (("ar.", 1), "_p2", .9, 0), ("pessoas.", "kaua2", .25, .4), ("filmou.", "_p3", .5, 0), ("porta…", "_p4", .6, 0)]
 ins, desloc = {}, 0; pal2 = [[w, a, b] for w, a, b in pal]
 for gat, nome, pre, pos in FALAS:
     g, oc = gat if isinstance(gat, tuple) else (gat, 0); iv = [i for i, w in enumerate(pal) if w[0] == g][oc]
